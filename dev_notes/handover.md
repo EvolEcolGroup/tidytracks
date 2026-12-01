@@ -1,6 +1,6 @@
 # tidytracks: handover
 
-Updated 2026-11-23 (manica01). For the next session: read this and
+Updated 2026-12-01 (manica01). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -8,7 +8,7 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `kde_units` | distances with units: `h`/`res` of the UD functions, LoCoH `n`/`buffer`, split-trip buffers, `uere`; error for lon/lat data in KDE, LoCoH and the bridges; decisions in `dev_notes/units.md` | `dev` (`6b3d855`; `dev` at `a433574` merged in) | yes | no (PR #103) |
+| `kde_units` | distances with units: `h`/`res` of the UD functions, LoCoH `n`/`buffer`, split-trip buffers, `uere`; error for lon/lat data in KDE, LoCoH, MCP and the bridges; decisions in `dev_notes/units.md` | `dev` (`6b3d855`; `dev` at `a433574` merged in) | yes | no (PR #103) |
 | `interpolate_empty` | events without a location are flagged by `event_flag_mcconnell()` and `event_flag_outliers()` (#81) | `dev` | yes | no (PR #104) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
@@ -75,7 +75,8 @@ The next steps of `summary.md`, in the same order and with the same labels.
   the error for longitude/latitude data: `14ea301` (`hr_tt_kde()`, the
   shared `check_projected()`, the examples of the UD functions), `57935fb`
   (`hr_tt_locoh()`, its lon/lat code removed), `90fe551` (the bridges'
-  message), `caa43a6` (main vignette in LAEA).
+  message), `caa43a6` (main vignette in LAEA); on 1 Dec, `a124367`
+  (`hr_tt_mcp()` gets the same error, as Andrea asked).
 - **Checks already done:** the full suite with move2utils (only the emdist
   test skipped); R CMD check on `0a5e131`: 0 errors, 0 warnings (the NOTEs
   and the WKT/multipolygon spelling words predate the branch). After #102
@@ -86,8 +87,12 @@ The next steps of `summary.md`, in the same order and with the same labels.
   on `caa43a6` (23 Nov): 0 errors, 0 warnings, the same 3 NOTEs; 2,047
   tests pass, 1 skipped (emdist); the main vignette renders. CI passes
   on `f31f2d9` (R CMD check on all platforms, lint, coverage, pkgdown).
-- **To know:** breaking changes, in NEWS: `hr_tt_kde()` and
-  `hr_tt_locoh()` give an error for longitude/latitude data; plain numbers give an error; the
+  On `a124367` (1 Dec): the test files of MCP, `group_by_meta()`, LoCoH
+  and KDE pass (523 tests), the `hr_tt_mcp()` example runs, lint is clean;
+  the full suite and R CMD check were not rerun (CI runs them).
+- **To know:** breaking changes, in NEWS: `hr_tt_kde()`,
+  `hr_tt_locoh()` and `hr_tt_mcp()` give an error for longitude/latitude
+  data; plain numbers give an error; the
   `hr_tt_locoh()` `buffer` default is `NULL`; code that compares the `h`,
   `res` or `n` columns with plain numbers needs `as.numeric()`. The
   deprecated `hr_kde()` still takes plain numbers.

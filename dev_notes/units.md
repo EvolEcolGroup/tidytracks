@@ -26,8 +26,9 @@ functions already followed this rule; PR #103 (branch `kde_units`, 19 Nov
   2026, after Lizzie's exploration
   `explorations/kde_longlat_units.Rmd`: a KDE in degrees is stretched
   north-south, e.g. +7% area and 1.25x elongation at 60 degrees, silently).
-  `hr_tt_kde()`, `hr_tt_locoh()`, `hr_tt_dbbmm()` and `hr_tt_dbgb()` give
-  an error for longitude/latitude data (`check_projected()`), which says
+  `hr_tt_kde()`, `hr_tt_locoh()`, `hr_tt_mcp()`, `hr_tt_dbbmm()` and
+  `hr_tt_dbgb()` give an error for longitude/latitude data
+  (`check_projected()`), which says
   why and suggests a Lambert azimuthal equal-area projection centred on the
   data, ready to paste, or `crstools::suggest_crs(x)`. Before, KDE and
   LoCoH ran in degrees, with `h`, `res`, `n` and `buffer` as angles (a
@@ -38,8 +39,13 @@ functions already followed this rule; PR #103 (branch `kde_units`, 19 Nov
   without a CRS still run. `ctmm_tt_fit()` already refused
   longitude/latitude with its own message (which suggests
   `crstools::suggest_crs()`, equal-area by default), and is unchanged.
-  `hr_tt_mcp()` still takes longitude/latitude: its hulls and areas are
-  computed on the sphere (s2).
+- **MCP needs projected data too** (Andrea, 1 Dec 2026, replacing the
+  exception of 23 Nov). Only its areas were computed on the sphere (s2): the
+  distances from the centroid, which choose the locations kept at each
+  level, and the convex hulls were computed in degrees. `hr_tt_mcp()` now
+  gives the same error (`a124367`). Repeated vertices of the hull are still
+  dropped, so that the hull of two places is an empty polygon, not one
+  with no area.
 - **Distances are converted to the units in which the computation is done**:
   - on the plane, in the units of the (projected) CRS (`to_crs_units()`):
     `h` and `res` of `hr_tt_kde()`, `res` of `hr_tt_akde()`, `n` (types
@@ -74,8 +80,8 @@ functions already followed this rule; PR #103 (branch `kde_units`, 19 Nov
 ## How it works
 
 - `check_projected(x, crs, fun)` (in `R/hr_tt_kde.R`): the error for
-  longitude/latitude data, called first by `hr_tt_kde()`, `hr_tt_locoh()`
-  and `hr_tt_bridge()`. `lonlat_centre()` finds the centre of the
+  longitude/latitude data, called first by `hr_tt_kde()`, `hr_tt_locoh()`,
+  `hr_tt_mcp()` and `hr_tt_bridge()`. `lonlat_centre()` finds the centre of the
   suggested projection: the mean of the locations as unit vectors (so it
   works across the antimeridian), rounded to whole degrees (example_tt:
   `"+proj=laea +lon_0=-1 +lat_0=0"`, the CRS of the examples).

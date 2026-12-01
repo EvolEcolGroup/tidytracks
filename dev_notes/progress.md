@@ -3,6 +3,19 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-01 (manica01): MCP needs projected data too (PR #103)
+
+- **Done:** `hr_tt_mcp()` gives the error of the other UD functions for
+  longitude/latitude data (`check_projected()`); its example projects
+  `example_tt` to LAEA. The NEWS bug fix of the s2 "duplicate vertex" error
+  (unreleased) is removed, as lon/lat data no longer reach s2.
+- **Where:** `kde_units`, `a124367`, PR #103.
+- **Result:** the MCP, group_by_meta, LoCoH and KDE test files pass (523
+  tests); the new test fails on the old code. Full suite and R CMD check
+  not rerun.
+- **Decisions:** MCP is no longer an exception (Andrea).
+- **Notes changed:** `units.md`, `summary.md`, `handover.md`.
+
 ## 2026-11-23 (manica01): home ranges need projected data (PR #103)
 
 - **Done:** `hr_tt_kde()` and `hr_tt_locoh()` give an error for
