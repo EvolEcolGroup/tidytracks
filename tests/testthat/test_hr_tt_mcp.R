@@ -59,10 +59,11 @@ test_that("hr_tt_mcp returns the groups in the order of the group keys", {
 
 test_that("hr_tt_mcp returns the tracks of ungrouped data in metadata order", {
   # the events are in the order a, b, c, whilst the metadata is in the order
-  # b, a, c
+  # b, a, c (projected, as example_tt_2 is in longitude/latitude)
   x <- tt_order_time(
     readRDS(file.path(test_path("testdata"), "example_tt_2.rds"))
   )
+  x <- sf::st_transform(x, "+proj=laea +lon_0=0 +lat_0=0")
   # (the 50% MCP of track c has no area)
   expect_warning(
     track_mcp <- hr_tt_mcp(x),
@@ -127,19 +128,24 @@ test_that("hr_tt_mcp rejects infinite coordinates", {
 
 test_that("hr_tt_mcp drops repeated vertices of the hull", {
   # grDevices::chull() returns both copies of the duplicated location (a) as
-  # vertices of these hulls, which s2 rejected as a degenerate edge
-  a <- c(10.038, 45.011)
-  b <- c(10.039, 45.004)
-  c <- c(10.030, 45.008)
+  # vertices of these hulls, which made an edge of length zero, and a hull of
+  # two places with three vertices
+  a <- c(2995.607, 1223.151)
+  b <- c(3074.813, 445.265)
+  c <- c(2365.076, 889.491)
   make_track <- function(locations) {
     events <- data.frame(
       id = "t1",
       time = as.POSIXct("2024-01-01", tz = "UTC") + seq_len(nrow(locations)),
-      lon = locations[, 1],
-      lat = locations[, 2]
+      x = locations[, 1],
+      y = locations[, 2]
     )
     mt_as_move2(
-      sf::st_as_sf(events, coords = c("lon", "lat"), crs = 4326),
+      sf::st_as_sf(
+        events,
+        coords = c("x", "y"),
+        crs = "+proj=laea +lon_0=10 +lat_0=45"
+      ),
       time_column = "time",
       track_id_column = "id"
     )
@@ -188,22 +194,43 @@ test_that("hr_tt_mcp gives empty polygons for levels with no area", {
   # empty geometry and an NA area, with a warning
   coords <- data.frame(id = "a", x = c(0, 1, 3, 0), y = c(0, 0, 1, 4))
   coords$time <- as.POSIXct("2024-01-01", tz = "UTC") + seq_len(4) * 60
-  for (crs in c(32630, 4326)) {
-    track <- move2::mt_as_move2(
-      sf::st_as_sf(coords, coords = c("x", "y"), crs = crs),
-      time_column = "time",
-      track_id_column = "id"
+  track <- move2::mt_as_move2(
+    sf::st_as_sf(coords, coords = c("x", "y"), crs = 32630),
+    time_column = "time",
+    track_id_column = "id"
+  )
+  expect_warning(
+    track_mcp <- hr_tt_mcp(track),
+    "* 'a', 50%: the locations within it",
+    fixed = TRUE
+  )
+  expect_equal(sf::st_is_empty(track_mcp), c(FALSE, TRUE))
+  expect_equal(is.na(track_mcp$area), c(FALSE, TRUE))
+  expect_gt(as.numeric(track_mcp$area[1]), 0)
+  expect_true(all(sf::st_is_valid(track_mcp)))
+})
+
+test_that("hr_tt_mcp gives an error for longitude/latitude data", {
+  # in degrees, the distances from the centroid and the hulls would be
+  # distorted, so the error asks for an equal-area projection
+  expect_error(
+    hr_tt_mcp(example_tt),
+    paste0(
+      "x is in longitude/latitude, but hr_tt_mcp\\(\\) needs it in an ",
+      "equal-area projection"
     )
-    expect_warning(
-      track_mcp <- hr_tt_mcp(track),
-      "* 'a', 50%: the locations within it",
-      fixed = TRUE
-    )
-    expect_equal(sf::st_is_empty(track_mcp), c(FALSE, TRUE))
-    expect_equal(is.na(track_mcp$area), c(FALSE, TRUE))
-    expect_gt(as.numeric(track_mcp$area[1]), 0)
-    expect_true(all(sf::st_is_valid(track_mcp)))
-  }
+  )
+  # it suggests a Lambert azimuthal equal-area projection centred on the
+  # data, which works
+  expect_error(
+    hr_tt_mcp(example_tt, levels = 1),
+    "sf::st_transform(x, \"+proj=laea +lon_0=-1 +lat_0=0\")",
+    fixed = TRUE
+  )
+  expect_s3_class(
+    hr_tt_mcp(sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")),
+    "hr_tt_poly_tbl"
+  )
 })
 
 test_that("hr_tt_mcp rejects groups without events", {

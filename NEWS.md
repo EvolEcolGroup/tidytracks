@@ -116,9 +116,9 @@ duplicated track ids in the metadata.
 * `hr_tt_kde()` takes `h` and `res`, and `hr_tt_akde()` takes `res`, as
   distances with units (e.g. `as_units(50, "m")`), converted to the units of
   the CRS; plain numbers give an error
-* `hr_tt_kde()` and `hr_tt_locoh()` give an error for longitude/latitude
-  data, which they ask to project to an equal-area projection (the kernels
-  and hulls were computed in degrees)
+* `hr_tt_kde()`, `hr_tt_locoh()` and `hr_tt_mcp()` give an error for
+  longitude/latitude data, which they ask to project to an equal-area
+  projection (the kernels, hulls and distances were computed in degrees)
 * the `h` and `res` columns returned by `hr_tt_kde()`, `hr_tt_akde()`,
   `hr_tt_akde_pop()`, `hr_tt_dbbmm()` and `hr_tt_dbgb()` have units
 * `hr_tt_locoh()` takes `buffer`, and `n` for types `"r"` and `"a"`, as
@@ -133,8 +133,6 @@ duplicated track ids in the metadata.
 
 ## Bug fixes
 
-* `hr_tt_mcp()`: fix an error from s2 ("duplicate vertex") with longitudes
-  and latitudes when locations are duplicated, e.g. with rounded coordinates
 * `hr_tt_mcp()`: give a clear error for infinite coordinates
 * fix isopleths that could not be drawn (e.g. a 50% isopleth when one cell
   holds most of the UD) being dropped silently; the `hr_tt_*()` functions now

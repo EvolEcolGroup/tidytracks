@@ -534,12 +534,12 @@ with_crs_units <- function(value, crs) {
 #' Stop if the coordinates are longitudes and latitudes
 #'
 #' Internal function used by the `hr_tt_*()` functions that estimate home
-#' ranges on the plane of the coordinates (KDE, LoCoH, the bridges). In
+#' ranges on the plane of the coordinates (KDE, LoCoH, MCP, the bridges). In
 #' longitude/latitude, that plane is in degrees, and a degree of longitude
 #' shrinks with latitude (to half a degree of latitude at 60 degrees), so
-#' kernels, neighbourhoods and areas would be distorted. The error asks for
-#' an equal-area projection, and gives one centred on the data, ready to
-#' paste.
+#' kernels, neighbourhoods, hulls and areas would be distorted. The error
+#' asks for an equal-area projection, and gives one centred on the data,
+#' ready to paste.
 #'
 #' @param x A `move2` object.
 #' @param crs The coordinate reference system of `x` (an `sf` `crs` object),

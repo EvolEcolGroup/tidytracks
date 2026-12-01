@@ -7,7 +7,9 @@
 hr_tt_mcp(x, levels = c(0.5, 0.95))
 }
 \arguments{
-\item{x}{A move2 object; if explicitly grouped, the home range is estimated
+\item{x}{A move2 object, in a projected coordinate reference system,
+ideally an equal-area one (not longitude/latitude; see Details); if
+explicitly grouped, the home range is estimated
 for each group, combining all tracks within each group. Otherwise, the
 track id is used as grouping variable. Every group must have events, so
 groupings with empty groups (e.g. from grouping by a factor with unused
@@ -28,7 +30,9 @@ column per variable, with the keys of the groups (with their own types,
 e.g. a factor, or an \code{sfc} column of locations from \code{\link[=group_by_meta]{group_by_meta()}})
 \item \code{method}: the method used to estimate the home range (\code{"mcp"})
 \item \code{level}: the level of the contour line
-\item \code{area}: the area of the home range (as computed by \code{sf::st_area()})
+\item \code{area}: the area of the home range (as computed by \code{sf::st_area()}, in
+the squared units of the projection of \code{x}, e.g. m^2 for a projection in
+metres)
 \item \code{geometry}: the geometry of the home range as sf polygons; the polygon
 is empty, and its area is \code{NA} (with a warning), if the locations within
 the level are fewer than three, or are on a line (e.g. for small levels
@@ -50,9 +54,23 @@ hull of all the locations (Mohr 1947). This is the rule of
 \code{amt::hr_mcp()}; \code{adehabitatHR::mcp()} uses the quantile of the distances
 rather than of their squares, which can keep a different set of
 locations when the quantile falls between two of them.
+
+The distances from the centroid and the hulls are computed on the plane
+of the coordinates, so \code{x} must be projected, ideally with an equal-area
+projection (e.g. a Lambert azimuthal equal-area projection centred on the
+data, \code{"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"}, or the
+projection suggested by \code{crstools::suggest_crs()}), so that the areas of
+the home ranges are not distorted. Longitude/latitude data give
+an error: in degrees, the distances from the centroid (and so the
+locations kept at each level) and the hulls would be distorted,
+increasingly so away from the equator (a degree of longitude is half as
+long at 60 degrees of latitude as at the equator).
 }
 \examples{
-example_mcp <- hr_tt_mcp(example_tt)
+# example_tt is in longitude/latitude: project it first, to an equal-area
+# projection centred on the data (Lambert azimuthal equal-area)
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_mcp <- hr_tt_mcp(example_proj)
 example_mcp
 library(ggplot2)
 ggplot(example_mcp) +
