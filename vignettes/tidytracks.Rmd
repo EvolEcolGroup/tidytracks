@@ -82,7 +82,8 @@ library(sf)
 
 shags_csv <- system.file(
   "extdata",
-  "shags_example.csv",
+  # "shags_example.csv",
+  "shags_sim.csv",
   package = "tidytracks"
 )
 
@@ -103,7 +104,7 @@ which is more in line with the grammar from `tidytracks`, you can use:
 ```{r eval = FALSE}
 tidytracks_printing(TRUE)
 ```
-```{r echo = FALSE, echo = FALSE}
+```{r echo = FALSE}
 # avoid saving our preference as on CRAN and CI we don't want to be
 # writing files in the user settings
 tidytracks_printing(TRUE, sticky = FALSE)
