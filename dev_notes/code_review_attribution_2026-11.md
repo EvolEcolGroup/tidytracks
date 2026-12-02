@@ -1,3 +1,5 @@
+<!-- shags_example.csv was removed and replaced with simulated data, inst/extdata/shags_sim.csv (Dec 2026) -->
+
 # Code attribution and licence audit, November 2026
 
 ## Summary

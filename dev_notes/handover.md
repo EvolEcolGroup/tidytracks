@@ -1,3 +1,5 @@
+<!-- shags_example.csv was removed and replaced with simulated data, inst/extdata/shags_sim.csv (Dec 2026) -->
+
 # tidytracks: handover
 
 Updated 2026-11-19 (manica01). For the next session: read this and
