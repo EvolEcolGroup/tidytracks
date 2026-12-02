@@ -49,11 +49,11 @@ which asks for an equal-area projection and gives one centred on the data;
 since 1 Dec, so does `hr_tt_mcp()` (Andrea). The examples project
 `example_tt` with `"+proj=laea +lon_0=-1 +lat_0=0"`. R CMD check gave 0
 errors and 0 warnings on 23 Nov (2,047 tests pass); after the MCP commit,
-the test files that call `hr_tt_mcp()` pass. The decisions are in
+the test files that call `hr_tt_mcp()` pass, and so does CI. The decisions are in
 `dev_notes/units.md`.
 
 **Next steps**
-- [ ] **P2** [review] Review and merge PR #103 (one commit per function; breaking changes listed in NEWS, including the lon/lat error of KDE, LoCoH and MCP); check that CI passes on the MCP commit.
+- [ ] **P2** [review] Review and merge PR #103 (one commit per function; breaking changes listed in NEWS, including the lon/lat error of KDE, LoCoH and MCP); CI passes on the MCP commit.
 
 ## Events without a location in the cleaning functions (PR #104, #81)
 

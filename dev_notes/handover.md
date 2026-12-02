@@ -89,7 +89,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
   on `f31f2d9` (R CMD check on all platforms, lint, coverage, pkgdown).
   On `a124367` (1 Dec): the test files of MCP, `group_by_meta()`, LoCoH
   and KDE pass (523 tests), the `hr_tt_mcp()` example runs, lint is clean;
-  the full suite and R CMD check were not rerun (CI runs them).
+  the full suite and R CMD check were not rerun locally. CI passes on
+  `34ba6cc` (all platforms; the R-devel job failed once on an apt download
+  error and passed on the re-run, which took 65 min, mostly installing
+  dependencies for R 4.7.0).
 - **To know:** breaking changes, in NEWS: `hr_tt_kde()`,
   `hr_tt_locoh()` and `hr_tt_mcp()` give an error for longitude/latitude
   data; plain numbers give an error; the
