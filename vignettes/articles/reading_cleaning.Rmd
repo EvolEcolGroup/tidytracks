@@ -169,6 +169,12 @@ rather than UTC, give their time zone with `time_zone` (e.g.
 time zones). All the date-times, including those with a `Z` or an offset, are
 then shown in that time zone.
 
+Local times can be ambiguous when the clocks change. A time skipped when the
+clocks go forward (e.g. 01:30 on 31 March 2024 in `"Europe/London"`) gives a
+warning, as the time zone is probably wrong; a time that happens twice when the
+clocks go back (e.g. 01:30 on 27 October 2024) is read as the first of the
+two, also with a warning. Date-times in UTC, or with their offset, avoid both.
+
 ## The example dataset
 
 The file `shags_raw.csv` has the tracks of the 9 shags of the main vignette, in
