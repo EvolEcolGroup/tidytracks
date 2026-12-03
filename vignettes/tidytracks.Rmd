@@ -391,9 +391,12 @@ Note: because of this, sometimes if there are two consecutive points with
 unrealistically high speeds, the algorithm may miss one, this can be remedied by 
 recalculating speeds and then running the filter again. 
 
-`tidytracks` can also use the methods of the suggested package `move2utils`
-to choose a maximum speed, detect outliers with data-driven thresholds, and thin
-tracks (see the article "Reading and cleaning data").
+For more details on cleaning the data, see the article "Reading and cleaning
+data" on the package website. It shows how to choose a maximum speed, compares
+McConnell's filter with other methods to detect outliers (including methods
+with data-driven thresholds from the suggested package `move2utils`), and
+covers other steps such as removing duplicated records, interpolating missing
+locations, and resampling and thinning tracks.
 
 # Splitting trips
 
