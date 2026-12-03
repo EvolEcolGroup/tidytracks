@@ -183,13 +183,11 @@ tt_read_data <- function(
   # check that format_date_time, if given, is a single format: as.POSIXct()
   # reads any value with the empty format "" as the current date, and gives
   # unclear errors for the others
-  if (
-    !is.null(format_date_time) &&
-      (!is.character(format_date_time) ||
-        length(format_date_time) != 1 ||
-        is.na(format_date_time) ||
-        !nzchar(format_date_time))
-  ) {
+  is_one_format <- is.character(format_date_time) &&
+    length(format_date_time) == 1 &&
+    !is.na(format_date_time) &&
+    nzchar(format_date_time)
+  if (!is.null(format_date_time) && !is_one_format) {
     stop(
       "format_date_time must be NULL (to detect the format) or a single ",
       "format, e.g. \"%Y-%m-%d %H:%M:%S\" (see ?strptime).",
