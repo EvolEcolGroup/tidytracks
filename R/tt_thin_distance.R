@@ -1,4 +1,5 @@
-#' Thin tracks by distance travelled
+#' Thin tracks by distance travelled (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function keeps, within each track, events spaced by the distance
 #' travelled along the track, and removes the other events. It is a wrapper
@@ -10,6 +11,9 @@
 #'
 #' @inheritParams event_flag_thin_distance
 #' @returns The `move2` object `x` with only the kept events.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' # keep events at least 200 km apart along each track

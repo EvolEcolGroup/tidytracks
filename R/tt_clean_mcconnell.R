@@ -24,6 +24,13 @@
 #'   filter is rerun on the reduced track until the result is stable.
 #' @return The `move2` object `x`, with the flagged events removed, or with
 #'   their location set to empty or interpolated (see `flag_action`).
+#' @references
+#'   McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+#'   southern elephant seals in relation to the bathymetry and productivity of
+#'   the Southern Ocean. Antarctic Science, 4, 393-398.
+#'
+#'   Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+#'   of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 #' @export
 #' @examples
 #' # this removes 3 events from the example dataset

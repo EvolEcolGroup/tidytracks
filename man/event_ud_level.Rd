@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_ud_level.R
 \name{event_ud_level}
 \alias{event_ud_level}
-\title{Find the isopleth level of each event in a utilisation distribution}
+\title{Find the isopleth level of each event in a UD (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_ud_level(x, ud)
 }
@@ -49,4 +50,8 @@ event_ud_level(example_proj, ud)
 # the level of each event in the UD of track "a"
 event_ud_level(example_proj, ud$ud[["a"]])
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

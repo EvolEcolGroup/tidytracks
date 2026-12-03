@@ -66,6 +66,29 @@ locations kept at each level) and the hulls would be distorted,
 increasingly so away from the equator (a degree of longitude is half as
 long at 60 degrees of latitude as at the equator).
 }
+\section{Order of the results}{
+
+If \code{x} is not grouped, the results are in the order of the tracks in the
+metadata (see \code{\link[=show_meta]{show_meta()}}). If \code{x} is grouped by the user (with
+\code{\link[dplyr:group_by]{dplyr::group_by()}} or \code{\link[=group_by_meta]{group_by_meta()}}), they are in the order of the
+groups, as given by \code{\link[dplyr:group_keys]{dplyr::group_keys()}}: sorted by the grouping
+variables, i.e. alphabetically for characters, by level for factors, and in
+increasing order for numbers. This applies even when \code{x} is grouped by its
+track id column, which gives the same groups as no grouping: the tracks are
+then sorted by track id, rather than in the order of the metadata. To keep
+the order of the metadata, do not group by track id, or reorder the results
+afterwards (e.g. with \code{\link[dplyr:arrange]{dplyr::arrange()}} or by joining them to the
+metadata). Per-group arguments (e.g. a bandwidth per group) are matched to
+the groups in the same order.
+
+The \verb{track_*} functions ignore any grouping: they always return one value
+per track, in the order of the metadata. \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} accepts \code{x}
+grouped by its track id column only, and drops that grouping, so it also
+returns the tracks in the order of the metadata. A tibble of UDs grouped by
+the user (e.g. for \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} or \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}) gives one result
+per group, in the order of its groups, as \code{\link[dplyr:group_modify]{dplyr::group_modify()}} does.
+}
+
 \examples{
 # example_tt is in longitude/latitude: project it first, to an equal-area
 # projection centred on the data (Lambert azimuthal equal-area)

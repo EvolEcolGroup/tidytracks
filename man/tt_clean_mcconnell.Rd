@@ -51,3 +51,11 @@ tt_clean_mcconnell(example_tt,
   flag_action = "remove"
 )
 }
+\references{
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity of
+the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
+}

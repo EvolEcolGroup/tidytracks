@@ -54,8 +54,8 @@
 #'   `buffer_trip`.
 #'   * `"return"`: each trip that ends back at the centre also includes the
 #'   location that ends it, i.e. its first location back within
-#'   `buffer_trip`, as the trips of `tripSplit()` in the `track2KBA`
-#'   package do.
+#'   `buffer_trip`, as the trips of [track2KBA::tripSplit()] in the
+#'   package `track2KBA` (Beal et al. 2021) do.
 #'   * `"departure"`: each trip that does not start the track also includes
 #'   its departure location, i.e. the last location within `buffer_trip`
 #'   before it.
@@ -91,6 +91,13 @@
 #'   without a complete trip are dropped, and the numbering can have gaps
 #'   (e.g. if the first trip of a track is incomplete, its first trip kept is
 #'   `<track id>_trip_2`).
+#' @references
+#'   Beal, M., Oppel, S., Pearmain, E., Morera-Pujol, V., Carneiro, A., Davies,
+#'   T., Phillips, R., Taylor, P., Miller, M., Franco, A., Catry, I., Patricio,
+#'   A., Regalla, A., Staniland, I., Boyd, C., Catry, P. & Dias, M. (2021)
+#'   track2KBA: an R package for identifying important sites for biodiversity
+#'   from tracking data. Methods in Ecology and Evolution, 12, 2372-2378.
+#'   \doi{10.1111/2041-210X.13713}
 #' @export
 #' @importFrom foreach %do%
 #' @importFrom rlang :=
