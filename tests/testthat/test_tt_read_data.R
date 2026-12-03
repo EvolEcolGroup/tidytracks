@@ -766,6 +766,19 @@ test_that("tt_read_data reads times that happen twice as the first", {
       )
     }
   }
+  # the offsets a day after 9999-12-31 cannot be found: no error
+  events$date_time <- c("2024-07-01 12:00:00", "9999-12-31 12:00:00")
+  read <- event_time(tt_read_data(
+    events,
+    col_track_id = "track_id",
+    col_coords = c("lon", "lat"),
+    col_date_time = "date_time",
+    time_zone = "Europe/London"
+  ))
+  expect_contains(
+    format(read, "%Y-%m-%d %H:%M %Z"),
+    "9999-12-31 12:00 GMT"
+  )
 })
 
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {

@@ -1101,14 +1101,17 @@ fix_local_times <- function(
          format(clock_time, clock_format, tz = "UTC"))
   # date-times that happen twice: those whose clock time is that of an
   # instant with the offset before, and of another with the offset after
-  # (the offset at each instant is the offset that gives it)
+  # (the offset at each instant is the offset that gives it). An offset is
+  # NA where the clock time of the instant cannot be read back (a day after
+  # 9999-12-31, or before 0000-01-01): such date-times are not compared
   ambiguous <- !is.na(clock_time) & !nonexistent &
-    offset_before != offset_after
+    (offset_before != offset_after) %in% TRUE
   if (any(ambiguous)) {
     at_before <- whole_seconds[ambiguous] - offset_before[ambiguous]
     at_after <- whole_seconds[ambiguous] - offset_after[ambiguous]
-    ambiguous[ambiguous] <- offset_at(at_before) == offset_before[ambiguous] &
-      offset_at(at_after) == offset_after[ambiguous]
+    valid_before <- offset_at(at_before) == offset_before[ambiguous]
+    valid_after <- offset_at(at_after) == offset_after[ambiguous]
+    ambiguous[ambiguous] <- (valid_before & valid_after) %in% TRUE
   }
   local_time <- time[to_compare]
   if (any(nonexistent)) {
