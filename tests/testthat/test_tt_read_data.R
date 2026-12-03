@@ -231,6 +231,25 @@ test_that("tt_read_data combines separate CSV date and time fields", {
       tz = "UTC"
     )
   )
+
+  # another column called date_time would be replaced: an error
+  events <- read.csv(
+    test_path("testdata/test_tt_read_data_separate_date_time.csv")
+  )
+  events$date_time <- "a column of the user"
+  expect_error(
+    tt_read_data(
+      events = events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = c("date", "time")
+    ),
+    regexp = paste0(
+      "The events already have a column 'date_time', which would be ",
+      "replaced by the date-times combined from 'date' and 'time'"
+    ),
+    fixed = TRUE
+  )
 })
 
 # test errors if you try to parse a dataframe that doesn't have the correct

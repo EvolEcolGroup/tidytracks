@@ -32,7 +32,9 @@
 #'   file.
 #' @param col_date_time The name of the column in the CSV file that contains the
 #'   date-time information (or a vector of two elements, the names of separate
-#'   date and time columns). Times are in `time_zone` (UTC by default), unless
+#'   date and time columns, which are combined into a column `date_time`; the
+#'   events must not have another column of that name). Times are in
+#'   `time_zone` (UTC by default), unless
 #'   they give their own offset from UTC (see `format_date_time`). The column
 #'   can have text, factors or date-times (`POSIXct` or `Date`), but not
 #'   numbers, which could be seconds since 1970 or days (e.g. the serial dates
@@ -218,6 +220,17 @@ tt_read_data <- function(
     # Store original name(s) for error messages.
     col_date_time_original <- col_date_time
   } else {
+    # the combined column is called date_time: give an error rather than
+    # replace another column of that name
+    if ("date_time" %in% setdiff(names(events), col_date_time)) {
+      stop(
+        "The events already have a column 'date_time', which would be ",
+        "replaced by the date-times combined from '",
+        paste(col_date_time, collapse = "' and '"),
+        "': rename it first.",
+        call. = FALSE
+      )
+    }
     # combine separate date + time columns into one string, separated by a space
     date_time_raw <- paste(
       events[[col_date_time[1]]],

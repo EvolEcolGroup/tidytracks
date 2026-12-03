@@ -180,6 +180,8 @@ duplicated track ids in the metadata.
 * `tt_read_data()`: fix `format_date_time = ""` reading every date-time as
   the current date; a `format_date_time` that is not a single string gives
   an error
+* `tt_read_data()`: fix separate date and time columns silently replacing a
+  column of the events called `date_time`, which now gives an error
 
 ## Documentation
 

@@ -28,7 +28,9 @@ file.}
 
 \item{col_date_time}{The name of the column in the CSV file that contains the
 date-time information (or a vector of two elements, the names of separate
-date and time columns). Times are in \code{time_zone} (UTC by default), unless
+date and time columns, which are combined into a column \code{date_time}; the
+events must not have another column of that name). Times are in
+\code{time_zone} (UTC by default), unless
 they give their own offset from UTC (see \code{format_date_time}). The column
 can have text, factors or date-times (\code{POSIXct} or \code{Date}), but not
 numbers, which could be seconds since 1970 or days (e.g. the serial dates
