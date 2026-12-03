@@ -646,6 +646,21 @@ cilla_sim_tt <- mt_as_move2(cilla_sim)
 cilla_sim_tt
 ```
 
+Note that interpolating and resampling tracks with `ctmm` and with
+`tidytracks` are based on different frameworks. `ctmm::predict()` and
+`ctmm::simulate()` use the movement model: `predict()` gives the most likely
+locations at the requested times, with their uncertainty, and `simulate()`
+gives one of the many tracks compatible with the model and the observed
+locations. The resampling functions of `tidytracks`, such as
+`tt_regular_time()`, interpolate geometrically along the observed path,
+without a model and without uncertainty (and `tt_thin_time()` only removes
+locations). The two approaches can give quite different tracks, especially
+across long gaps, so decide which one suits your analysis. Also, do not fit
+movement models to tracks that have been interpolated or resampled: `ctmm`
+would treat the interpolated locations as observations. The models handle
+irregular sampling and gaps themselves (with `weights = TRUE` for AKDE, see
+above).
+
 `ctmm` offers much more than we have shown here: models of location error
 calibrated with calibration data (`ctmm::uere.fit()`), detection of outliers
 (`ctmm::outlie()`), periodic models, occurrence distributions
