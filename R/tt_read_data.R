@@ -76,7 +76,9 @@
 #'   It must give the year, the month and the day (or the year, the week and
 #'   the day of the week, e.g. `"%Y %U %u"`): R would take those missing from
 #'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%s` (seconds
-#'   since 1970), which R reads in the time zone of the computer.
+#'   since 1970), which R reads in the time zone of the computer. R reads `%D`
+#'   and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write `%m/%d/%y` for American
+#'   dates.
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
 #'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
 #'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`

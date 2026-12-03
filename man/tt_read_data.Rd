@@ -73,7 +73,9 @@ whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
 It must give the year, the month and the day (or the year, the week and
 the day of the week, e.g. \code{"\%Y \%U \%u"}): R would take those missing from
 the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%s} (seconds
-since 1970), which R reads in the time zone of the computer.
+since 1970), which R reads in the time zone of the computer. R reads \verb{\%D}
+and \verb{\%x} as \verb{\%y/\%m/\%d}, not as \verb{\%m/\%d/\%y}: write \verb{\%m/\%d/\%y} for American
+dates.
 \verb{\%z} reads offsets from UTC without a colon (\code{+0200}), and a \code{Z} in the
 format (e.g. \code{"\%Y-\%m-\%dT\%H:\%M:\%SZ"}) is only text, so the date-times are
 read in \code{time_zone}: leave \code{format_date_time} as \code{NULL} to read the \code{Z}
