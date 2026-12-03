@@ -1304,7 +1304,7 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
-  # seconds since 1970 (%s), which would be misread in time zones other than
+  # seconds since 1970 (%s), which can be misread in time zones other than
   # UTC
   expect_error(
     tt_read_data(
@@ -1315,7 +1315,7 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       format_date_time = "%s"
     ),
     regexp = paste0(
-      "format_date_time '%s' has %s (seconds since 1970), which would be ",
+      "format_date_time '%s' has %s (seconds since 1970), which can be ",
       "misread in time zones other than UTC: convert them to date-times first"
     ),
     fixed = TRUE

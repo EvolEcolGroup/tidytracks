@@ -75,7 +75,7 @@ of the year, as in \code{"\%Y-\%j"}, or the year, the week from Sunday and the
 day of the week, as in \code{"\%Y \%U \%u"}): R would take those missing from
 the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%W} (the week
 from Monday), with which R reads Sundays a week early, nor \verb{\%s}
-(seconds since 1970), which would be misread in time zones other than
+(seconds since 1970), which can be misread in time zones other than
 UTC. R reads \verb{\%D} and \verb{\%x} as \verb{\%y/\%m/\%d}, not as \verb{\%m/\%d/\%y}: write
 \verb{\%m/\%d/\%y} for American dates.
 \verb{\%z} reads offsets from UTC without a colon (\code{+0200}), and a \code{Z} in the
