@@ -130,6 +130,9 @@ duplicated track ids in the metadata.
   from `ctmm::uere.fit()`)
 * Speed improvements (same results) for `hr_tt_mcp()`, `hr_tt_kde()` and
   `hr_tt_ud_iso()`.
+* `to_move()` is re-exported from `move2`, and the reference lists the
+  functions that convert tibbles of tracks to and from other classes under
+  "Class conversions" (#90)
 
 ## Bug fixes
 
