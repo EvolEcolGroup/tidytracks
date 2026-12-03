@@ -60,7 +60,7 @@ library(sf)
 
 # read the GPS locations, one track per bird
 shags_tt <- tt_read_data(
-  events = system.file("extdata", "shags_example.csv", package = "tidytracks"),
+  events = system.file("extdata", "shags_example.csv", package = "tidytracks"), # replaced with simulated data shags_sim.csv
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time",

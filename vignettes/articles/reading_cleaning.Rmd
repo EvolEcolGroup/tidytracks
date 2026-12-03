@@ -25,12 +25,13 @@ animal, and the interval between fixes may vary. This article shows how to read
 tracking data into a tibble of tracks, and how to find and fix these problems,
 one step at a time, inspecting the data after each step.
 
-We use the Antarctic shag tracks from the main vignette
-(`vignette("tidytracks")`), to which we added some of the errors that are
-typical of raw tracking data. Remember that these data were modified to show
-the functionality of `tidytracks`, and should not be used for analyses of shag
-movement. All the files used in this article are in the directory
-`vignettes/articles/data` of the source code of the package.
+We use the simulated Antarctic shag tracks from the main vignette
+(`vignette("tidytracks")` or see the "Get started" page), to which we have
+added some of the errors that are typical of raw tracking data. Remember that
+these are simulated data, used to show the functionality of `tidytracks`, and
+should not be used for analyses of shag movement. All the files used in this
+article are in the directory `vignettes/articles/data` of the source code of the
+package.
 
 ```{r packages, message = FALSE}
 library(tidytracks)
@@ -173,13 +174,13 @@ zone with `time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see
 
 ## The example dataset
 
-The file `shags_raw.csv` has the tracks of the 9 shags of the main vignette, in
+The file `shags_sim.csv` has the tracks of the 9 shags of the main vignette, in
 the state in which they could come from the loggers. Its date-times are in the
 year-month-day format, which is detected automatically:
 
 ```{r read_raw}
 shags_tt <- tt_read_data(
-  events = "data/shags_raw.csv",
+  events = "data/shags_sim.csv",
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time",
@@ -224,11 +225,11 @@ track_summary_health(shags_tt) %>% print(width = Inf)
 For each track, we get the median interval between events and the duration of
 the track (both in seconds), the number of events expected given that interval
 and duration, the actual number of events, and the proportion of the expected
-events that are missing. Most birds were tracked every 2 minutes, but four of
-them (`kb_17`, `kb_19`, `kb_27` and `kb_29`) were tracked every 10 minutes.
-Most tracks miss only a few events, but `kb_40` misses almost a fifth of them,
-and `kb_29` and `kb_38` have long gaps (of about 12 and 13 hours), so that they
-miss a quarter and more than three quarters of their events. Note that, at
+events that are missing. Most birds were tracked every 5 minutes, but two of
+them (`kb_17` and `kb_19`) were tracked every 10 minutes. Most tracks miss only
+a few events or none, but `kb_40` misses almost a fifth of them, and `kb_29` and
+`kb_38` have long gaps (of 6 hours each), so that they miss about a quarter and
+about 60% of their events. Note that, at
 this stage, the failed fixes and the duplicated records are counted as
 events, so the proportions of missing events are underestimated.
 
@@ -250,12 +251,12 @@ and remove them:
 shags_tt <- shags_tt %>% filter(!at_null_island)
 ```
 
-To plot the locations around the colony, we use the azimuthal equidistant
+To plot the locations around the colony, we use the Lambert azimuthal equal-area
 projection centred on the colony from the main vignette:
 
 ```{r projection}
 shags_crs <- paste0(
-  "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+  "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
   "+units=m +datum=WGS84 +no_defs"
 )
 ```
@@ -278,16 +279,16 @@ track_summary_health(shags_tt) %>% print(width = Inf)
 ```
 
 The proportion of missing events has increased for most tracks, in
-particular for `kb_43` (from about 1% to 5%), which now has a gap of more
+particular for `kb_43` (from 0 to about 5%), which now has a gap of more
 than an hour (we will come back to it when resampling the tracks).
 
 Locations at null island are an extreme case of poor fixes. If the loggers
-report the quality of each fix, poor fixes can be removed too:
-`move2utils::mt_filter_gps_quality()` removes fixes with fewer than 5
-satellites, a dilution of precision above 10, or an estimated horizontal
+report the quality of each fix, poor fixes can be removed too: you can apply
+your own filtering rules using `dplyr::filter()`, or use pre-existing functions,
+for example: `move2utils::mt_filter_gps_quality()` removes fixes with fewer than
+5 satellites, a dilution of precision above 10, or an estimated horizontal
 accuracy above 100 m, from the columns named as in Movebank
 (`gps_satellite_count`, `gps_dop` and `eobs_horizontal_accuracy_estimate`).
-These shag data have no such columns.
 
 # Removing duplicated records
 
@@ -330,9 +331,8 @@ which record to keep (see the `criterion` argument of `mt_filter_unique()`).
 track_summary_health(shags_tt) %>% print(width = Inf)
 ```
 
-The tracks that had duplicated records now have fewer events, and most of
-them a higher proportion of missing events (e.g. `kb_42`, from about 1.8% to
-2.5%).
+The tracks that had duplicated records now have fewer events, and a higher
+proportion of missing events (e.g. `kb_42`, from about 1.8% to 3.6%).
 
 # Removing outliers
 
@@ -363,8 +363,8 @@ ggplot() +
   )
 ```
 
-Some steps are far faster than a shag can fly (shags have been observed flying
-at 58 km/h, see the main vignette).
+Some steps are far faster than a shag can fly (the fastest is about 519 km/h,
+whereas shags have been observed flying at 58 km/h, see the main vignette).
 
 ## Choosing a maximum speed
 
@@ -391,14 +391,12 @@ track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 ```
 
 Data-driven suggestions must always be checked against the biology of the
-species: for example, for `kb_38`, which hardly moved, a break is more likely
-to separate resting from moving than plausible steps from outliers. Here, we
-use the maximum speed of 60 km/h from the main vignette.
-
-`v_phys_estimate()` is a function of the suggested package `move2utils`,
-which is also needed by `track_suggest_max_speed()`, and by
-`event_flag_outliers()` and `tt_clean_outliers()` below (see the article
-"Using move2utils with tidytracks").
+species. Here, a break is only found in two tracks (`kb_27` and `kb_42`, the
+ones with the fastest steps), and the suggested speeds (about 199 and 145 km/h)
+are far higher than the speeds at which shags fly. In the other tracks, no break
+is found (including `kb_38`, which hardly moved: where a break exists in such a
+track, it is more likely to separate resting from moving than plausible steps
+from outliers). We use the maximum speed of 60 km/h from the main vignette.
 
 ## Comparing methods to detect outliers
 
@@ -451,9 +449,12 @@ are, for three of the birds:
 
 ```{r outliers_long, eval = has_move2utils}
 shags_flags_long <- shags_flags %>%
-  filter(bird_id %in% c("kb_19", "kb_27", "kb_42")) %>%
-  # project the locations, so that distances are not distorted
-  st_transform(shags_crs) %>%
+  filter(bird_id %in% c("kb_27", "kb_42", "kb_45")) %>%
+  # project the data (azimuthal equidistant) to avoid distance distortion
+  st_transform(paste0(
+    "+proj=aeqd +lon_0=-68.0 +lat_0=-67.6 ",
+    "+units=m +datum=WGS84 +no_defs"
+  )) %>%
   mutate(
     x = st_coordinates(.)[, 1],
     y = st_coordinates(.)[, 2]
@@ -474,7 +475,7 @@ ggplot(shags_flags_long, aes(x, y)) +
   geom_point(
     data = filter(shags_flags_long, !valid),
     colour = "red",
-    size = 0.8
+    size = 1.5
   ) +
   facet_grid(method ~ bird_id, scales = "free") +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
@@ -482,23 +483,15 @@ ggplot(shags_flags_long, aes(x, y)) +
 
 The speed cap flags the events at both ends of every step faster than 60 km/h,
 whilst McConnell's filter, which uses the speeds to the neighbouring events,
-flags a single event per spike, and keeps steps that are only just too fast.
-Whatever the method, look at the flagged events before removing them.
+flags a single event per spike (the one at the tip, in `kb_27` and `kb_42`), and
+keeps steps that are only just too fast. The fast flight of `kb_45` is flagged
+by the speed cap, `mt_clean_track()` and McConnell's filter, but not by the
+detour method, as it is not an out-and-back spike. Whatever the method, look at
+the flagged events before removing them.
 
-The checks combined by `mt_clean_track()` compare each event with a single
-distribution (e.g. of speeds) for the whole track, so, for animals with very
-different behaviours, the normal events of one behaviour can look like
-outliers. If they are flagged, `move2utils` recommends cleaning each behaviour
-separately, giving the behaviour of each event with the `state` argument (e.g.
-`event_flag_outliers(., v_max = as_units(60, "km/h"), state = "behaviour")`,
-for a column `behaviour` of the events; see
-`vignette("OUTLIER_3_state_conditional", package = "move2utils")`). To check a
-run of `mt_clean_track()`, call it directly on the tibble of tracks, without
-removing the outliers, e.g.
-`move2utils::mt_clean_track(shags_tt, v_max = 16.7, remove = FALSE)`
-(`move2utils` takes speeds as plain numbers in m/s, here 60 km/h), and pass
-the result to `move2utils::mt_diagnose_clean_track()`, which plots
-diagnostics of the run and suggests remedies.
+For more details on detecting outliers, including more advanced methods such as
+cleaning different behavioural states within the same track separately, see the
+documentation and vignettes of the `move2utils` package.
 
 ## Removing outliers with McConnell's filter
 
@@ -549,8 +542,8 @@ track_summary_health(shags_clean) %>% print(width = Inf)
 ```
 
 Removing the outliers has increased the proportion of missing events, in
-particular for `kb_45` (from about 2.7% to 5.1%), from which McConnell's
-filter removed 10 consecutive events (we look at them below).
+particular for `kb_45` (from about 1.6% to 3.1%), from which McConnell's
+filter removed 3 consecutive events (we look at them below).
 
 # Interpolating missing locations
 
@@ -574,7 +567,8 @@ shags_interpolated <- shags_flagged %>%
   )
 ```
 
-No event was removed:
+Now we still have the original number of points - instead of removing the
+outliers, we have interpolated their locations:
 
 ```{r interpolate_n}
 nrow(shags_interpolated) == nrow(shags_tt)
@@ -597,9 +591,10 @@ ggplot() +
   )
 ```
 
-Look at `kb_45`: McConnell's filter flagged 10 consecutive events, and
-interpolation moved them (by up to almost 3 km) onto a straight line. Let us
-compare the speeds along this stretch before and after interpolation:
+Look at `kb_45`: McConnell's filter flagged 3 consecutive events, and
+interpolation moved them only slightly (by less than 200 m, as they were
+already almost on a straight line). Let us compare the speeds along this
+stretch before and after interpolation:
 
 ```{r kb_45_flight}
 shags_interpolated %>%
@@ -607,27 +602,29 @@ shags_interpolated %>%
   mutate(speed_interpolated = event_speed(., units = as_units("km/h"))) %>%
   filter(
     bird_id == "kb_45",
-    date_time >= as.POSIXct("2022-12-31 02:02", tz = "UTC"),
-    date_time <= as.POSIXct("2022-12-31 02:25", tz = "UTC")
+    date_time >= as.POSIXct("2022-12-31 01:44", tz = "UTC"),
+    date_time <= as.POSIXct("2022-12-31 02:05", tz = "UTC")
   ) %>%
   as.data.frame(drop_geometry = TRUE) %>%
   select(date_time, outlier, speed, speed_interpolated)
 ```
 
 These events are not spikes: the bird was flying back to the colony at a
-steady 77-87 km/h. Interpolation did not make it any slower, as the valid
-events on either side of the run are about 28 km and 22 minutes apart:
+steady 80 km/h. Interpolation did not make it any slower, as the valid
+events on either side of the run are about 26.5 km and 20 minutes apart:
 whatever its path, the bird must have flown faster than our maximum speed.
 These are likely to be good data. GPS loggers measure the speed over the
 ground, which includes the wind, so a shag flying with a tailwind can be much
 faster than its usual flight speed, and 60 km/h is too low a maximum for this
-flight. The same is probably true of the shorter runs flagged in `kb_40` and
-`kb_43` (at 61-79 km/h); by contrast, the detour method, which looks for
-out-and-back spikes rather than fast steps, flagged none of these events.
-Removing them, as we did above, is no better: it leaves a single step across
-the gap, the fastest (76.5 km/h) in `shags_clean`. So, before removing or
-interpolating outliers, check that they are not real movements; if they are,
-use a higher maximum speed, or a method that does not rely on speed alone.
+flight. By contrast, the detour method, which looks for out-and-back spikes
+rather than fast steps, flagged none of these events. The single events flagged
+in `kb_27` and `kb_42` (with steps of over 400 km/h) are of a different kind:
+they are out-and-back spikes, which are likely to be errors. Removing the events
+of `kb_45`, as we did above, is no better than interpolating: it leaves a single
+step across the gap, the fastest (80 km/h) in `shags_clean`. So, before
+removing or interpolating outliers, check that they are not real movements; if
+they are, use a higher maximum speed, or a method that does not rely on speed
+alone.
 
 `tt_clean_outliers()` interpolates outliers in the same way:
 
@@ -654,7 +651,7 @@ After cleaning, the intervals between events are irregular:
 summary(event_interval(shags_clean, units = as_units("min")))
 ```
 
-Most intervals are about 2 or 10 minutes, the two sampling schedules of the
+Most intervals are about 5 or 10 minutes, the two sampling schedules of the
 loggers, but the failed fixes and the outliers that we removed left longer
 intervals, and some tracks have gaps of several hours (the `NA`s are the last
 event of each track). Many analyses need regular tracks, with the same
@@ -722,8 +719,8 @@ track_summary_health(shags_regular) %>% print(width = Inf)
 ```
 
 The gaps longer than one hour are now missing events again: about a quarter
-of the events of `kb_29` and three quarters of those of `kb_38`, and a few
-events of `kb_43`. Each track is
+of the events of `kb_29` and about 60% of those of `kb_38`, and a few events
+of `kb_43`. Each track is
 resampled from its first event, so the time stamps of different tracks do not
 match; with `snap_times = TRUE`, all tracks are resampled at whole multiples
 of the interval (e.g. at 10:00, 10:10, 10:20...), so that tracks recorded at

@@ -43,6 +43,7 @@ In `tidytracks`, we start by reading a table of events (e.g., GPS locations)
 from a CSV file or as existing `data.frame` in R.
 
 This table should contain at least the following columns:
+
 - one column which is the `track_id` (i.e. the variable that groups events into 
  a track, e.g. `bird_id`, `logger_id`, or `deployment_id`)
 - two columns representing the `x` and `y` coordinates (e.g. `longitude` and 
@@ -57,11 +58,11 @@ the individual, colony coordinates, breeding status, etc.).
 
 ## Example data
 
-This vignette will use an example dataset of GPS tracks from the Antarctic shag
-*Leucocarbo bransfieldensis*, a seabird acting as a central-place forager.
-This dataset contains 9 tracks with nearly 4,000 locations. Note that these are
-based on real data, but have been modified to show the functionality of
-`tidytracks`. Please do not use them for any real analyses of shag movement!
+The example data used in this vignette are simulated GPS tracks that mimic
+Antarctic shags *Leucocarbo bransfieldensis*, seabirds acting as central-place
+foragers from a colony on the Antarctic Peninsula. The dataset contains 9 tracks
+with just over 2,000 locations. These simulated data are for demonstration only
+and should not be used for any real analyses of shag movement!
 
 We have a single CSV. Each row includes information about the locations (in this
 case `lon` and `lat`) and time (in this case, one `date_time` column). Locations
@@ -82,7 +83,7 @@ library(sf)
 
 shags_csv <- system.file(
   "extdata",
-  "shags_example.csv",
+  "shags_sim.csv",
   package = "tidytracks"
 )
 
@@ -103,7 +104,7 @@ which is more in line with the grammar from `tidytracks`, you can use:
 ```{r eval = FALSE}
 tidytracks_printing(TRUE)
 ```
-```{r echo = FALSE, echo = FALSE}
+```{r echo = FALSE}
 # avoid saving our preference as on CRAN and CI we don't want to be
 # writing files in the user settings
 tidytracks_printing(TRUE, sticky = FALSE)
@@ -156,14 +157,14 @@ compatible with `coord_sf()` so we can add a projection directly into the
 `ggplot`. All other decorations of `ggplot2` can be used; in this case, we will
 also adjust the aspect ratio within `theme()`.
 
-(This projection string is for an Azimuthal Equidistant projection centred 
-on the colony location, which is appropriate for this small area.)
+(This projection string is for a Lambert Azimuthal Equal Area projection centred 
+approximately on the colony location, which is appropriate for this small area.)
 
 ```{r plot_events, fig.width=6, fig.height=4}
 ggplot() +
   geom_event_point(data = shags_tt, aes(color = bird_id)) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -182,7 +183,7 @@ ggplot() +
   geom_event_path(data = shags_tt, aes(color = bird_id)) +
   facet_wrap(~bird_id) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -228,7 +229,7 @@ shags_tt %>%
   geom_histogram(bins = 100)
 ```
 
-Note the message about 9 rows having been dropped; those are the last events
+Note the warning about 9 rows having been dropped; those are the last events
 (for which speed is `NA`) of each of the 9 tracks.
 
 When appropriate, functions in `tidytracks` return values with units, to avoid
@@ -237,7 +238,7 @@ conversion problems (in this case, meters per minute). Functions usually have a
 details about working with units below).
 
 The histogram above suggests that there might be outliers or errors in the data,
-as we seem to have a few events with very high speeds. We will see later how we
+as we seem to have a couple of events with very high speeds. We will see later how we
 can clean up the data using McConnell's algorithm.
 
 Finally, there are `track_*` functions, which operate on the whole track, and
@@ -290,7 +291,7 @@ shags_tt %>%
   summary()
 ```
 
-Some of those speeds (>15000 m/minute) seem a bit high. We can check the units
+Some of those speeds (>8000 m/minute) seem a bit high. We can check the units
 (to make sure we have them right):
 ```{r units}
 units(shags_tt$speed)
@@ -304,7 +305,7 @@ shags_tt <- shags_tt %>%
 shags_tt %>%
   summary()
 ```
-Hmm, 904 km/h is much faster than typical flight speed for a shag (European
+Hmm, 519 km/h is much faster than typical flight speed for a shag (European
 shags usually fly at speeds around 50–65 km/h; see e.g. Wanless et al. 1997).
 
 Let's plot the speed of each event:
@@ -316,7 +317,7 @@ ggplot() +
   ) +
   facet_wrap(~bird_id) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -325,8 +326,9 @@ ggplot() +
   )
 ```
 
-It looks like there are a few GPS location errors here, resulting in unrealistic
-speeds (we can easily see the very fast outlier is at the end of a track).
+It looks like there are a couple of GPS location errors here, resulting in
+unrealistic speeds (we can easily see the two very fast outliers, in `kb_27` and
+`kb_42`: single locations that are far from the rest of the track).
 
 We can remove locations characterised by unlikely speeds using the McConnell's
 algorithm (the same used by `trip::speedfilter()`). Max speed can be set to an
@@ -362,11 +364,12 @@ summary(shags_tt$speed)
 
 Note again the use of '.' to pass the tibble to `event_speed()`.
 
-We can see that we have removed some locations with unrealistic speeds. Note
-that the McConnell algorithm does not simply remove steps above the threshold
-speed, but uses the root mean square speed for previous/next and 2nd previous to
-next point, thus allowing for individual steps that might have a speed just
-above the threshold if the subsequent point is not too far away.
+We can see that we have removed the locations with unrealistic speeds (the
+maximum speed is now 67 km/h). Note that the McConnell algorithm does not simply
+remove steps above the threshold speed, but uses the root mean square speed for
+previous/next and 2nd previous to next point, thus allowing for individual steps
+that might have a speed just above the threshold (such as the one at 67 km/h) if
+the subsequent point is not too far away.
 
 Note: because of this, sometimes if there are two consecutive points with 
 unrealistically high speeds, the algorithm may miss one, this can be remedied by 
@@ -374,8 +377,7 @@ recalculating speeds and then running the filter again.
 
 `tidytracks` can also use the methods of the suggested package `move2utils`
 to choose a maximum speed, detect outliers with data-driven thresholds, and thin
-tracks (see the article "Using move2utils with tidytracks" on the package
-website).
+tracks (see the article "Reading and cleaning data").
 
 # Splitting trips
 
@@ -429,7 +431,10 @@ str(show_meta(shags_tt_split))
 We can see that all the birds except for `'kb_38'` and `'kb_40'` made between 1
 and 3 central place foraging trips. `'kb_38'` didn't move and was therefore
 filtered out. `'kb_40'` migrated away from the colony and did not return so was
-also removed.
+also removed. Trips that were not completed within the track were also removed,
+for example the first trip of `'kb_29'` (the track starts when the bird is
+already away from the colony, so only `kb_29_trip_2` is kept), or the last trip
+of `'kb_43'` (the track ends when the bird is still away).
 
 **How the trip splitting works:**
 
@@ -451,7 +456,7 @@ ggplot() +
   geom_event_path(data = shags_tt_split, aes(color = trip_id)) +
   geom_sf(data = show_meta(shags_tt_split)$colony_coord, color = "grey20") +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -502,10 +507,9 @@ We can now plot the trips:
 ```{r plot_females, fig.width=6, fig.height=4}
 ggplot() +
   geom_event_path(
-    # bird_id is in the metadata, whose columns can be used for mapping and
-    # facets
+    # colour by bird_id from the metadata
     data = shags_females,
-    aes(color = bird_id)
+    aes(colour = bird_id)
   ) +
   facet_wrap(~bird_id) +
   theme(
@@ -544,7 +548,7 @@ shags_tt_split %>%
 
 # Home Range estimates
 
-For this analysis, we will use the shags_females data set we just created. To
+For this analysis, we will use the `shags_females` data set we just created. To
 estimate home ranges, we need to project the data to an equal area projection:
 utilisation distributions computed in degrees of longitude and latitude would
 be distorted, so the home range functions give an error for unprojected data.
@@ -553,7 +557,10 @@ with the `sf::st_transform()` function (`crstools::suggest_crs()` can suggest
 a projection for other data):
 ```{r female_crs}
 shags_females_proj <- shags_females %>%
-  st_transform(crs = "+proj=laea +lon_0=-68 +lat_0=-67")
+  st_transform(crs = paste0(
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
+    "+units=m +datum=WGS84 +no_defs"
+  ))
 ```
 
 ## Kernel UDs
