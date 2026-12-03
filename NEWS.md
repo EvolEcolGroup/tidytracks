@@ -184,8 +184,8 @@ duplicated track ids in the metadata.
   error; the date-times were read in UTC
 * `tt_read_data()`: fix `format_date_time = ""` reading every date-time as
   the current date; a `format_date_time` that is not a single string, or
-  that has no year, month or day (taken from the current date), gives an
-  error
+  that has no year, month or day (taken from the current date), or that has
+  `%s` (read in the computer's time zone), gives an error
 * `tt_read_data()`: fix separate date and time columns silently replacing a
   column of the events called `date_time`, which now gives an error
 * `tt_read_data()`: fix `Date` columns being read as midnight UTC rather than

@@ -75,7 +75,8 @@
 #'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
 #'   It must give the year, the month and the day (or the year, the week and
 #'   the day of the week, e.g. `"%Y %U %u"`): R would take those missing from
-#'   the current date (e.g. with `"%H:%M:%S"`).
+#'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%s` (seconds
+#'   since 1970), which R reads in the time zone of the computer.
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
 #'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
 #'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
@@ -217,6 +218,19 @@ tt_read_data <- function(
   if (!is.null(format_date_time)) {
     # without the literal "%" ("%%")
     conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
+    # %s (seconds since 1970) is for output only (see ?strptime): R reads it
+    # in the time zone of the computer when time_zone is UTC, and reads the
+    # second of two repeated local times as the first
+    if (grepl("%s", conversions, fixed = TRUE)) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' has %s (seconds since 1970), which R does not read correctly: ",
+        "convert them to date-times first, e.g. with ",
+        "as.POSIXct(as.numeric(x), origin = \"1970-01-01\", tz = \"UTC\").",
+        call. = FALSE
+      )
+    }
     has_date <- grepl("%[EO]?[FDxc]", conversions, perl = TRUE)
     has_year <- grepl("%[EO]?[Yy]", conversions, perl = TRUE)
     has_month_day <- grepl("%[EO]?[mbBh]", conversions, perl = TRUE) &&

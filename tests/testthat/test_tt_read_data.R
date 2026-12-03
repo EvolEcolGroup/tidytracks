@@ -1304,6 +1304,18 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
+  # seconds since 1970 (%s), which R reads in the time zone of the computer
+  expect_error(
+    tt_read_data(
+      events = read.csv(test_path("testdata/test_tt_read_data_simple.csv")),
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      format_date_time = "%s"
+    ),
+    regexp = "format_date_time '%s' has %s (seconds since 1970), which R",
+    fixed = TRUE
+  )
   # a year, a week (from the first Sunday, or Monday) and a day of the week
   # give the date
   events <- data.frame(
