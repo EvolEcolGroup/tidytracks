@@ -71,8 +71,8 @@
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
 #' @param time_zone a character string with the time zone of the date-times
-#'   (see [OlsonNames()]), used to read those that do not give their own offset
-#'   from UTC, and to show them all. Defaults to `"UTC"`.
+#'   (one of [OlsonNames()]), used to read those that do not give their own
+#'   offset from UTC, and to show them all. Defaults to `"UTC"`.
 #' @param convert_meta a boolean on whether to attempt to transfer information
 #'   in the events table that is track specific (e.g. bird id or colony
 #'   coordinates) to the meta data table. Defaults to `TRUE`.
@@ -158,6 +158,23 @@ tt_read_data <- function(
       length(col_date_time) > 2
   ) {
     stop("col_date_time must be a character vector of length 1 or 2.")
+  }
+
+  # check that time_zone is a known time zone: R reads date-times in an
+  # unknown time zone (e.g. a misspelt one) as if they were in UTC, without a
+  # warning ("" is the current time zone of the R session)
+  if (
+    !is.character(time_zone) ||
+      length(time_zone) != 1 ||
+      !time_zone %in% c("", "UTC", "GMT", OlsonNames())
+  ) {
+    stop(
+      "time_zone '",
+      paste(time_zone, collapse = "', '"),
+      "' is not a known time zone: see OlsonNames() for their names (e.g. ",
+      "\"UTC\" or \"Europe/London\").",
+      call. = FALSE
+    )
   }
 
   # make sure there are no pre-existing NAs in any of the required columns

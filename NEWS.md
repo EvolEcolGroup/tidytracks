@@ -170,6 +170,8 @@ duplicated track ids in the metadata.
   seconds since 1970 (e.g. Excel dates became times on 1 January 1970)
 * `tt_read_data()`: fix `POSIXlt` date-times being moved when their time zone
   was not `time_zone` (their clock times were read in `time_zone`)
+* `tt_read_data()`: an unknown `time_zone` (e.g. a misspelt one) gives an
+  error; the date-times were read in UTC
 
 ## Documentation
 

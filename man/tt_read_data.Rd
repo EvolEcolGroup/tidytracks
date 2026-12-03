@@ -70,8 +70,8 @@ whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
 system of the data. Defaults to \code{4326} (WGS 84).}
 
 \item{time_zone}{a character string with the time zone of the date-times
-(see \code{\link[=OlsonNames]{OlsonNames()}}), used to read those that do not give their own offset
-from UTC, and to show them all. Defaults to \code{"UTC"}.}
+(one of \code{\link[=OlsonNames]{OlsonNames()}}), used to read those that do not give their own
+offset from UTC, and to show them all. Defaults to \code{"UTC"}.}
 
 \item{convert_meta}{a boolean on whether to attempt to transfer information
 in the events table that is track specific (e.g. bird id or colony

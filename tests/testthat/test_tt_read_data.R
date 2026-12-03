@@ -590,6 +590,27 @@ test_that("tt_read_data keeps the instants of date-times", {
   )
 })
 
+test_that("tt_read_data gives an error for unknown time zones", {
+  events <- data.frame(
+    track_id = "a",
+    lon = 1:2,
+    lat = 0,
+    date_time = c("2024-07-15 13:45:30", "2024-07-16 14:45:00")
+  )
+  # R would read the date-times in UTC, without a warning
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      time_zone = "Europe/Lodnon"
+    ),
+    regexp = "time_zone 'Europe/Lodnon' is not a known time zone",
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(
