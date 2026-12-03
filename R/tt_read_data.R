@@ -73,8 +73,9 @@
 #'   `?strptime`. A format given with `format_date_time` must describe the
 #'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
 #'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
-#'   It must give the year, the month and the day (e.g. not `"%H:%M:%S"`, as
-#'   R would take them from the current date).
+#'   It must give the year, the month and the day (or the year, the week and
+#'   the day of the week, e.g. `"%Y %U %u"`): R would take those missing from
+#'   the current date (e.g. with `"%H:%M:%S"`).
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
 #'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
 #'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
@@ -211,7 +212,8 @@ tt_read_data <- function(
   # and that it gives the year, the month and the day, which strptime() would
   # otherwise take from the current date (e.g. "%H:%M:%S" gives today's date,
   # and "%d/%m %H:%M" the current year): directly, through a conversion that
-  # gives them all (%F, %D, %x, %c), or as a year and the day of the year (%j)
+  # gives them all (%F, %D, %x, %c), as a year and the day of the year (%j),
+  # or as a year, a week (%U, %W) and a day of the week (%u, %w, %a, %A)
   if (!is.null(format_date_time)) {
     # without the literal "%" ("%%")
     conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
@@ -220,7 +222,10 @@ tt_read_data <- function(
     has_month_day <- grepl("%[EO]?[mbBh]", conversions, perl = TRUE) &&
       grepl("%[EO]?[de]", conversions, perl = TRUE)
     has_day_of_year <- grepl("%j", conversions, fixed = TRUE)
-    if (!(has_date || (has_year && (has_month_day || has_day_of_year)))) {
+    has_week_day <- grepl("%[EO]?[UW]", conversions, perl = TRUE) &&
+      grepl("%[EO]?[uwaA]", conversions, perl = TRUE)
+    has_year_day <- has_month_day || has_day_of_year || has_week_day
+    if (!(has_date || (has_year && has_year_day))) {
       stop(
         "format_date_time '",
         format_date_time,

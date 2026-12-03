@@ -1304,6 +1304,26 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
+  # a year, a week (from the first Sunday, or Monday) and a day of the week
+  # give the date
+  events <- data.frame(
+    track_id = "a",
+    lon = 1:2,
+    lat = 0,
+    date_time = c("2019 11 4 13:45", "2019 11 5 13:45")
+  )
+  for (format_date_time in c("%Y %U %u %H:%M", "%Y %W %u %H:%M")) {
+    expect_equal(
+      event_time(tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time",
+        format_date_time = format_date_time
+      )),
+      as.POSIXct(c("2019-03-21 13:45", "2019-03-22 13:45"), tz = "UTC")
+    )
+  }
 })
 
 # test how duplicated columns in the event and meta data are handled
