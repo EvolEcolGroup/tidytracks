@@ -73,10 +73,13 @@
 #'   `?strptime`. A format given with `format_date_time` must describe the
 #'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
 #'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`).
-#'   It must give the year, the month and the day (or the year, the week and
-#'   the day of the week, e.g. `"%Y %U %u"`): R would take those missing from
-#'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%s` (seconds
-#'   since 1970), which R reads in the time zone of the computer. R reads `%D`
+#'   It must give the year, the month and the day (or the year and the day
+#'   of the year, as in `"%Y-%j"`, or the year, the week from Sunday and the
+#'   day of the week, as in `"%Y %U %u"`): R would take those missing from
+#'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%W` (the week
+#'   from Monday), with which R reads every Sunday a week early, nor `%s`
+#'   (seconds since 1970), which R reads in the time zone of the computer.
+#'   R reads `%D`
 #'   and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write `%m/%d/%y` for American
 #'   dates.
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
@@ -216,7 +219,8 @@ tt_read_data <- function(
   # otherwise take from the current date (e.g. "%H:%M:%S" gives today's date,
   # and "%d/%m %H:%M" the current year): directly, through a conversion that
   # gives them all (%F, %D, %x, %c), as a year and the day of the year (%j),
-  # or as a year, a week (%U, %W) and a day of the week (%u, %w, %a, %A)
+  # or as a year, a week from Sunday (%U) and a day of the week (%u, %w, %a,
+  # %A)
   if (!is.null(format_date_time)) {
     # without the literal "%" ("%%")
     conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
@@ -233,13 +237,26 @@ tt_read_data <- function(
         call. = FALSE
       )
     }
+    # %W (the week of the year, from Monday): R reads every Sunday a week
+    # early (e.g. "2019 11 7" with "%Y %W %u" is 2019-03-17, not 2019-03-24),
+    # or up to a month early with %m or %d
+    if (grepl("%O?W", conversions, perl = TRUE)) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' has %W (the week of the year, from Monday), with which R reads ",
+        "every Sunday a week early: convert the dates first, or use %U (the ",
+        "week from Sunday).",
+        call. = FALSE
+      )
+    }
     has_date <- grepl("%[EO]?[FDxc]", conversions, perl = TRUE)
     has_year <- grepl("%[EO]?[Yy]", conversions, perl = TRUE)
     has_month_day <- grepl("%[EO]?[mbBh]", conversions, perl = TRUE) &&
       grepl("%[EO]?[de]", conversions, perl = TRUE)
     has_day_of_year <- grepl("%j", conversions, fixed = TRUE)
-    has_week_day <- grepl("%[EO]?[UW]", conversions, perl = TRUE) &&
-      grepl("%[EO]?[uwaA]", conversions, perl = TRUE)
+    has_week_day <- grepl("%O?U", conversions, perl = TRUE) &&
+      grepl("%(O?w|[uaA])", conversions, perl = TRUE)
     has_year_day <- has_month_day || has_day_of_year || has_week_day
     if (!(has_date || (has_year && has_year_day))) {
       stop(

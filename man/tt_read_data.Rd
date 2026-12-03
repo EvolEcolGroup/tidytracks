@@ -70,10 +70,13 @@ auto-detection. For help with specifying date-time formats, see
 \code{?strptime}. A format given with \code{format_date_time} must describe the
 whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
 \code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"}).
-It must give the year, the month and the day (or the year, the week and
-the day of the week, e.g. \code{"\%Y \%U \%u"}): R would take those missing from
-the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%s} (seconds
-since 1970), which R reads in the time zone of the computer. R reads \verb{\%D}
+It must give the year, the month and the day (or the year and the day
+of the year, as in \code{"\%Y-\%j"}, or the year, the week from Sunday and the
+day of the week, as in \code{"\%Y \%U \%u"}): R would take those missing from
+the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%W} (the week
+from Monday), with which R reads every Sunday a week early, nor \verb{\%s}
+(seconds since 1970), which R reads in the time zone of the computer.
+R reads \verb{\%D}
 and \verb{\%x} as \verb{\%y/\%m/\%d}, not as \verb{\%m/\%d/\%y}: write \verb{\%m/\%d/\%y} for American
 dates.
 \verb{\%z} reads offsets from UTC without a colon (\code{+0200}), and a \code{Z} in the

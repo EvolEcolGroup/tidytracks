@@ -1316,26 +1316,36 @@ test_that("tt_read_data rejects an incorrect date_time format", {
     regexp = "format_date_time '%s' has %s (seconds since 1970), which R",
     fixed = TRUE
   )
-  # a year, a week (from the first Sunday, or Monday) and a day of the week
-  # give the date
+  # a year, a week from Sunday and a day of the week give the date (a
+  # Thursday and a Sunday)
   events <- data.frame(
     track_id = "a",
     lon = 1:2,
     lat = 0,
-    date_time = c("2019 11 4 13:45", "2019 11 5 13:45")
+    date_time = c("2019 11 4 13:45", "2019 11 7 13:45")
   )
-  for (format_date_time in c("%Y %U %u %H:%M", "%Y %W %u %H:%M")) {
-    expect_equal(
-      event_time(tt_read_data(
-        events,
-        col_track_id = "track_id",
-        col_coords = c("lon", "lat"),
-        col_date_time = "date_time",
-        format_date_time = format_date_time
-      )),
-      as.POSIXct(c("2019-03-21 13:45", "2019-03-22 13:45"), tz = "UTC")
-    )
-  }
+  expect_equal(
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      format_date_time = "%Y %U %u %H:%M"
+    )),
+    as.POSIXct(c("2019-03-21 13:45", "2019-03-17 13:45"), tz = "UTC")
+  )
+  # but with a week from Monday, R reads every Sunday a week early
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      format_date_time = "%Y %W %u %H:%M"
+    ),
+    regexp = "format_date_time '%Y %W %u %H:%M' has %W (the week of the year",
+    fixed = TRUE
+  )
 })
 
 # test how duplicated columns in the event and meta data are handled
