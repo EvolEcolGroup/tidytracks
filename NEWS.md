@@ -126,6 +126,8 @@
 duplicated track ids in the metadata.
 * Speed improvements (same results) for `hr_tt_mcp()`, `hr_tt_kde()` and
   `hr_tt_ud_iso()`.
+* `tt_read_data()` reads date-times faster when it detects their format (same
+  results; e.g. 1.1 rather than 5.0 seconds for a million date-times in UTC)
 
 ## Bug fixes
 

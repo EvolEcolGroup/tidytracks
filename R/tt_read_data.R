@@ -247,11 +247,7 @@ tt_read_data <- function(
         # use the provided format (for text: date-times and dates are read
         # below)
         # NB. if the provided format is wrong, you'll silently get NAs here
-        date_time <- as.POSIXct(
-          date_time_raw,
-          format = format_date_time,
-          tz = time_zone
-        )
+        date_time <- read_date_time(date_time_raw, format_date_time, time_zone)
         # unless the format reads offsets from UTC, check for local times
         # that do not exist in time_zone
         if (!grepl("%z", format_date_time, fixed = TRUE)) {
@@ -550,24 +546,58 @@ tt_date_time_formats$regex <- paste0(
 #' parses all of them. As strptime() ignores trailing characters, the pattern
 #' makes sure that nothing is left out: e.g. a format without seconds is not
 #' used if any of the values has seconds (it would drop them), and values
-#' with a time zone name (e.g. `"CEST"`) match no format.
+#' with a time zone name (e.g. `"CEST"`) match no format. The date-times are
+#' read in UTC to check the format, and returned, so that they are not read
+#' twice.
 #'
-#' @param x A character vector of date-times.
-#' @returns The format as a string, or `NULL` if no format matches.
+#' @param x A character vector of date-times, without leading or trailing
+#'   whitespace.
+#' @returns A list with `format`, the format, and `seconds`, the date-times
+#'   read with it in UTC, in seconds since 1970 (`NA` where `x` is `NA`); or
+#'   `NULL` if no format matches.
 #' @keywords internal
 #' @noRd
 guess_date_time_format <- function(x) {
-  x <- trimws(x[!is.na(x)])
+  not_na <- !is.na(x)
   for (i in seq_len(nrow(tt_date_time_formats))) {
     format <- tt_date_time_formats$format[i]
-    if (
-      all(grepl(tt_date_time_formats$regex[i], x)) &&
-        !anyNA(strptime(x, format, tz = "UTC"))
-    ) {
-      return(format)
+    if (all(grepl(tt_date_time_formats$regex[i], x[not_na], perl = TRUE))) {
+      # read the date-times in UTC, which has no gaps: they are all read if the
+      # format is right (e.g. not a day 15 read as a month)
+      seconds <- as.numeric(read_date_time(x, format, "UTC"))
+      if (!anyNA(seconds[not_na])) {
+        return(list(format = format, seconds = seconds))
+      }
     }
   }
   NULL
+}
+
+# time zones with no offset from UTC, which read_date_time() reads as
+# "Etc/UTC", and in which no local time is skipped
+utc_time_zones <- c("UTC", "GMT", "Etc/UTC", "Etc/GMT")
+
+#' Read date-times with a format, in a time zone
+#'
+#' Reads date-times with as.POSIXct(), but in `"Etc/UTC"` rather than in
+#' `"UTC"` or `"GMT"`, which gives the same instants several times faster (in
+#' R 4.5.2, 0.4 rather than 2.1 seconds for a million date-times), and gives
+#' them the time zone asked for.
+#'
+#' @param x A character vector of date-times.
+#' @param format The format of `x`, for strptime().
+#' @param time_zone The time zone of `x`, and of the result.
+#' @returns A `POSIXct` vector in `time_zone`.
+#' @keywords internal
+#' @noRd
+read_date_time <- function(x, format, time_zone) {
+  time <- as.POSIXct(
+    x,
+    format = format,
+    tz = if (time_zone %in% utc_time_zones) "Etc/UTC" else time_zone
+  )
+  attr(time, "tzone") <- time_zone
+  time
 }
 
 #' Describe why no common format matches date-times
@@ -589,11 +619,11 @@ describe_unmatched_date_times <- function(x, date_time) {
   # by it
   matches_format <- function(i, date_time) {
     matches <- !is.na(date_time) &
-      grepl(tt_date_time_formats$regex[i], date_time)
-    matches[matches] <- !is.na(strptime(
+      grepl(tt_date_time_formats$regex[i], date_time, perl = TRUE)
+    matches[matches] <- !is.na(read_date_time(
       date_time[matches],
       tt_date_time_formats$format[i],
-      tz = "UTC"
+      "UTC"
     ))
     matches
   }
@@ -647,18 +677,24 @@ describe_unmatched_date_times <- function(x, date_time) {
 split_date_time_zone <- function(x) {
   # find the designator or offset at the end of each value, and any spaces
   # before it
-  pos <- regexpr("[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$", x)
+  # (PCRE is several times faster than the default regular expressions)
+  pos <- regexpr(
+    "[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$",
+    x,
+    perl = TRUE
+  )
   has_zone <- !is.na(pos) & pos > 0
   offset <- rep(NA_real_, length(x))
   if (any(has_zone)) {
     # split the designators and offsets off the date-times
-    zone <- trimws(substring(x[has_zone], pos[has_zone]))
-    x[has_zone] <- substr(x[has_zone], 1, pos[has_zone] - 1)
+    with_zone <- x[has_zone]
+    zone <- trimws(substring(with_zone, pos[has_zone]))
+    x[has_zone] <- substr(with_zone, 1, pos[has_zone] - 1)
     # "Z" (or "z"), "UTC" and "GMT" have no offset from UTC
     zone_offset <- numeric(length(zone))
     # an offset is a sign, two digits for the hours and, optionally, two for
     # the minutes (with or without a colon)
-    is_offset <- grepl("^[+-]", zone)
+    is_offset <- startsWith(zone, "+") | startsWith(zone, "-")
     if (any(is_offset)) {
       digits <- sub(":", "", zone[is_offset], fixed = TRUE)
       hours <- as.numeric(substr(digits, 2, 3))
@@ -695,13 +731,17 @@ split_date_time_zone <- function(x) {
 #' @noRd
 to_24_hour <- function(x) {
   # find AM or PM at the end of the date-times, and any spaces before it
-  pos <- regexpr("[[:space:]]*[AaPp][.]?[Mm][.]?$", x)
+  pos <- regexpr("[[:space:]]*[AaPp][.]?[Mm][.]?$", x, perl = TRUE)
   is_12_hour <- !is.na(pos) & pos > 0
   if (!any(is_12_hour)) {
     return(x)
   }
   date_time <- x[is_12_hour]
-  is_pm <- grepl("^[[:space:]]*[Pp]", substring(date_time, pos[is_12_hour]))
+  is_pm <- grepl(
+    "^[[:space:]]*[Pp]",
+    substring(date_time, pos[is_12_hour]),
+    perl = TRUE
+  )
   date_time <- substr(date_time, 1, pos[is_12_hour] - 1)
   # split each date-time into what comes before the hour, the hour, and the
   # minutes and seconds that follow it
@@ -745,26 +785,51 @@ to_24_hour <- function(x) {
 #' @keywords internal
 #' @noRd
 normalise_iso_8601 <- function(x) {
-  # the basic format: year, month, day, "T", hours and minutes, followed by
-  # the seconds (and their fractions) or not
-  basic_date_hours_minutes <- paste0(
-    "^([0-9]{4})([0-9]{2})([0-9]{2})",
-    "[Tt]([0-9]{2})([0-9]{2})"
-  )
-  x <- sub(
-    paste0(basic_date_hours_minutes, "([0-9]{2}([.,][0-9]+)?)$"),
-    "\\1-\\2-\\3T\\4:\\5:\\6",
-    x
-  )
-  x <- sub(
-    paste0(basic_date_hours_minutes, "$"),
-    "\\1-\\2-\\3T\\4:\\5",
-    x
-  )
-  # a "T" (or "t") right after a date in year-month-day order
-  x <- sub("^([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})[Tt]", "\\1 ", x)
+  # only the date-times with a "T" (or "t") are changed, and only those with a
+  # comma have one replaced, as the replacements take most of the time
+  has_t <- grepl("T", x, fixed = TRUE) | grepl("t", x, fixed = TRUE)
+  if (any(has_t)) {
+    iso <- x[has_t]
+    # the basic format: year, month, day, "T", hours and minutes, followed by
+    # the seconds (and their fractions) or not
+    is_basic <- grepl("^[0-9]{8}[Tt]", iso, perl = TRUE)
+    if (any(is_basic)) {
+      basic_date_hours_minutes <- paste0(
+        "^([0-9]{4})([0-9]{2})([0-9]{2})",
+        "[Tt]([0-9]{2})([0-9]{2})"
+      )
+      iso <- sub(
+        paste0(basic_date_hours_minutes, "([0-9]{2}([.,][0-9]+)?)$"),
+        "\\1-\\2-\\3T\\4:\\5:\\6",
+        iso,
+        perl = TRUE
+      )
+      iso <- sub(
+        paste0(basic_date_hours_minutes, "$"),
+        "\\1-\\2-\\3T\\4:\\5",
+        iso,
+        perl = TRUE
+      )
+    }
+    # a "T" (or "t") right after a date in year-month-day order
+    x[has_t] <- sub(
+      "^([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})[Tt]",
+      "\\1 ",
+      iso,
+      perl = TRUE
+    )
+  }
   # a comma between the seconds and their fraction, at the end of the value
-  sub("(:[0-9]{2}),([0-9]+)$", "\\1.\\2", x)
+  has_comma <- grepl(",", x, fixed = TRUE)
+  if (any(has_comma)) {
+    x[has_comma] <- sub(
+      "(:[0-9]{2}),([0-9]+)$",
+      "\\1.\\2",
+      x[has_comma],
+      perl = TRUE
+    )
+  }
+  x
 }
 
 #' Read date-times in one of the common formats
@@ -790,32 +855,34 @@ parse_date_time_auto <- function(x, time_zone) {
   # write ISO 8601 date-times with a space instead of the "T", and a dot as
   # the decimal sign of the seconds
   date_time <- normalise_iso_8601(date_time)
-  # find the first format that matches all the date-times
-  format <- guess_date_time_format(date_time)
-  if (is.null(format)) {
+  # find the first format that matches all the date-times, and read them in
+  # UTC with it
+  guess <- guess_date_time_format(date_time)
+  if (is.null(guess)) {
     stop(describe_unmatched_date_times(x, date_time), call. = FALSE)
   }
+  seconds <- guess$seconds
+  # date-times with a designator or offset are moved back by their offset
+  # (e.g. 13:45 at +02:00 is 11:45 UTC)
   has_zone <- !is.na(parts$offset)
-  seconds <- rep(NA_real_, length(x))
-  # date-times without a designator or offset are in time_zone
-  local_time <- as.POSIXct(
-    date_time[!has_zone],
-    format = format,
-    tz = time_zone
-  )
-  local_time <- fix_nonexistent_times(
-    local_time,
-    date_time[!has_zone],
-    format,
-    time_zone,
-    original = x[!has_zone]
-  )
-  seconds[!has_zone] <- as.numeric(local_time)
-  # date-times with one are read in UTC, and moved back by their offset (e.g.
-  # 13:45 at +02:00 is 11:45 UTC)
-  seconds[has_zone] <- as.numeric(
-    as.POSIXct(date_time[has_zone], format = format, tz = "UTC")
-  ) - parts$offset[has_zone]
+  seconds[has_zone] <- seconds[has_zone] - parts$offset[has_zone]
+  # date-times without one are in time_zone: read them again in it, unless it
+  # is UTC
+  if (!time_zone %in% utc_time_zones && !all(has_zone)) {
+    local_time <- read_date_time(
+      date_time[!has_zone],
+      guess$format,
+      time_zone
+    )
+    local_time <- fix_nonexistent_times(
+      local_time,
+      date_time[!has_zone],
+      guess$format,
+      time_zone,
+      original = x[!has_zone]
+    )
+    seconds[!has_zone] <- as.numeric(local_time)
+  }
   .POSIXct(seconds, tz = time_zone)
 }
 
@@ -828,7 +895,10 @@ parse_date_time_auto <- function(x, time_zone) {
 #' (a time moved by an hour, or `NA`), so they are found by comparing the
 #' clock times read in the time zone with those read in UTC (which has no
 #' gaps), read with the offset from UTC in use six hours earlier (before the
-#' clocks went forward, as glibc does), and reported with a warning.
+#' clocks went forward, as glibc does), and reported with a warning. Only the
+#' date-times within a day of a change of the offset of the time zone (found
+#' from its offset at daily intervals), or that could not be read in it, are
+#' compared, as comparing all of them would take longer than reading them.
 #'
 #' @param time A `POSIXct` vector, `x` read with `format` in `time_zone`.
 #' @param x A character vector of date-times.
@@ -846,30 +916,74 @@ fix_nonexistent_times <- function(
   time_zone,
   original = x
 ) {
-  # UTC and GMT have no gaps
-  if (time_zone %in% c("UTC", "GMT") || length(x) == 0) {
+  # UTC has no gaps
+  if (time_zone %in% utc_time_zones || length(x) == 0) {
+    return(time)
+  }
+  seconds <- as.numeric(time)
+  clock_format <- "%Y-%m-%d %H:%M:%S"
+  day <- 86400
+  # the date-times to compare: those that could not be read in time_zone
+  # (which, on some platforms, are those that do not exist)
+  to_compare <- is.na(seconds) & !is.na(x)
+  if (any(!is.na(seconds))) {
+    # and those within a day of a change of the offset from UTC of time_zone,
+    # found from its offset at daily intervals over the date-times (all of
+    # them, if there would be more intervals than date-times)
+    days <- seq(
+      floor(min(seconds, na.rm = TRUE)) - 2 * day,
+      max(seconds, na.rm = TRUE) + 2 * day,
+      by = day
+    )
+    if (length(days) > length(seconds)) {
+      to_compare <- !is.na(x)
+    } else {
+      # the offset is the clock time in time_zone, read in UTC, minus the
+      # instant
+      offset <- as.numeric(read_date_time(
+        format(.POSIXct(days, tz = time_zone), clock_format),
+        clock_format,
+        "UTC"
+      )) - days
+      change <- which(diff(offset) != 0)
+      if (length(change) > 0) {
+        # the date-times from a day before to a day after each change (the
+        # windows are in order, and do not overlap)
+        window_start <- days[change] - day
+        window_end <- days[change + 1] + day
+        window <- findInterval(seconds, window_start)
+        in_window <- !is.na(seconds) & window > 0
+        in_window[in_window] <- seconds[in_window] <=
+          window_end[window[in_window]]
+        to_compare <- to_compare | in_window
+      }
+    }
+  }
+  if (!any(to_compare)) {
     return(time)
   }
   # the clock times, read as if they were in UTC
-  clock_time <- as.POSIXct(x, format = format, tz = "UTC")
+  clock_time <- read_date_time(x[to_compare], format, "UTC")
   # date-times that were read (so they are valid), but whose clock time in
   # time_zone is not the one given, or that could not be read in time_zone
-  clock_format <- "%Y-%m-%d %H:%M:%S"
-  nonexistent <- !is.na(clock_time) &
-    (is.na(time) |
-       format(time, clock_format, tz = time_zone) !=
+  nonexistent <- rep(FALSE, length(x))
+  nonexistent[to_compare] <- !is.na(clock_time) &
+    (is.na(time[to_compare]) |
+       format(time[to_compare], clock_format, tz = time_zone) !=
          format(clock_time, clock_format, tz = "UTC"))
   if (any(nonexistent)) {
+    clock_time <- clock_time[nonexistent[to_compare]]
     # the offset from UTC of time_zone six hours earlier, before the clocks
     # went forward: the difference between a clock time read in UTC and in
     # time_zone
-    earlier <- clock_time[nonexistent] - 6 * 3600
+    earlier <- clock_time - 6 * 3600
     offset_earlier <- as.numeric(earlier) -
-      as.numeric(as.POSIXct(
+      as.numeric(read_date_time(
         format(earlier, clock_format, tz = "UTC"),
-        tz = time_zone
+        clock_format,
+        time_zone
       ))
-    time[nonexistent] <- clock_time[nonexistent] - offset_earlier
+    time[nonexistent] <- clock_time - offset_earlier
     warning(
       sum(nonexistent),
       " date-time(s) do not exist in time zone '",
