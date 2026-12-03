@@ -5,6 +5,15 @@ template:
     danger: "#A6081A"
 development:
   mode: auto
+articles:
+  - title: "Articles"
+    navbar: ~
+    contents:
+      - articles/reading_cleaning
+      - articles/animations
+      - articles/ctmm_models
+      - articles/benchmark
+      - articles/hr_benchmark
 reference:
   - title: "Tibble of tracks"
     desc: "Functions for loading, saving and displaying tibbles of tracks."
