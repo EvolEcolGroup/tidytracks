@@ -72,7 +72,11 @@ candidate models in parallel (only used with \code{model = "auto"}).}
 
 \item{...}{Additional arguments passed to \code{\link[ctmm:ctmm.select]{ctmm::ctmm.select()}} (if
 \code{model = "auto"}) or \code{\link[ctmm:ctmm.fit]{ctmm::ctmm.fit()}} (otherwise), e.g. \code{method} or
-\code{control}.}
+\code{control}. As in \code{ctmm}, \code{method} (the default is \code{"pHREML"}) is used to
+fit every model, including all the candidate models with
+\code{model = "auto"}. As with \code{\link[ctmm:ctmm.fit]{ctmm::ctmm.fit()}}, a fitted model given as a
+template is refitted with \code{method}, not with the method it was fitted
+with, so give \code{method} again if it was not the default.}
 }
 \value{
 A tibble of class \code{ctmm_tt_fit_tbl}, with one row per track, in
