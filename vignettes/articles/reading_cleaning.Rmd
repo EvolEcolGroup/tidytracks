@@ -245,7 +245,30 @@ at_null_island <- coords[, "X"] == 0 & coords[, "Y"] == 0
 sum(at_null_island)
 ```
 
-and remove them:
+"Null island" is a specific logger error to look out for, especially if (0, 0)
+is within your study area, where these locations could be mistaken for real
+ones. If you know the expected extent of your tracking data, a simple filter on
+the longitude and latitude with `dplyr::filter()` removes all the locations
+outside this extent, including those at null island. Our shags were all tracked
+within about 100 km of their colony, so we could keep only the locations
+between 66° and 70° W, and between 67° and 68° S:
+
+```{r extent_filter}
+shags_extent <- shags_tt %>%
+  filter(
+    between(st_coordinates(.)[, "X"], -70, -66),
+    between(st_coordinates(.)[, "Y"], -68, -67)
+  )
+# the number of events outside the extent
+nrow(shags_tt) - nrow(shags_extent)
+```
+
+Here, the events outside the extent are exactly those at null island, but such
+a filter would also remove any other impossible location. Choose the extent
+generously, so that it does not remove real locations of animals that
+travelled further than expected.
+
+We remove the events at null island:
 
 ```{r remove_null_island}
 shags_tt <- shags_tt %>% filter(!at_null_island)
