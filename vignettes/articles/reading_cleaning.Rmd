@@ -325,12 +325,32 @@ per time stamp, which we can check with
 mt_has_unique_location_time_records(shags_tt)
 ```
 
-There are duplicated time stamps. `mt_unique()` flags the records that are
-copies of other records (`FALSE`), so we can count them:
+There are duplicated time stamps. Before removing anything, it is worth looking
+at the records that share their time stamp with another record of the same
+track, to understand why they are duplicated:
+
+```{r show_duplicates}
+shags_tt %>%
+  # group the records by track and time stamp, and keep the groups with more
+  # than one record
+  group_by(bird_id, date_time) %>%
+  filter(n() > 1) %>%
+  ungroup()
+```
+
+`mt_unique()` flags the records that are copies of other records (`FALSE`), so
+we can count them:
 
 ```{r count_duplicates}
 sum(!mt_unique(shags_tt))
 ```
+
+`mt_unique()` works like the `event_flag_*()` functions of `tidytracks`: it
+returns one value per event, `TRUE` for the events to keep, looking for
+duplicates within each track, so it can be used with `mutate()` to add a column
+of flags, or with `filter()`. Its `criterion` argument chooses which of the
+records with the same time stamp to keep (see its documentation), so
+`tidytracks` has no function of its own to flag duplicated time stamps.
 
 and `mt_filter_unique()` removes them:
 
