@@ -39,8 +39,9 @@
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
 #'   date-time. If `NULL` (default), a set of common formats will be tried:
 #'   ISO 8601 date-times with a `T` between the date and the time
-#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`, also with a lower-case `t`), or
-#'   a date in ISO format
+#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`, also with a lower-case `t`, or
+#'   in the basic format without separators, e.g. `20240115T134530Z`), or a
+#'   date in ISO format
 #'   (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`, `%d-%m-%Y`, `%d/%m/%y`,
 #'   `%d-%m-%y`), or MDY format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
 #'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
@@ -573,7 +574,10 @@ to_24_hour <- function(x) {
 
 #' Write ISO 8601 date-times in the form of the common formats
 #'
-#' ISO 8601 date-times are written with a space instead of the `T` between
+#' ISO 8601 date-times in the basic format, without separators (e.g.
+#' `"20240115T134530"`), are written in the extended format
+#' (`"2024-01-15T13:45:30"`). ISO 8601 date-times are then written with a
+#' space instead of the `T` between
 #' the date and the time (`T` or `t`, as RFC 3339 allows lower case), so
 #' that they match the formats of `tt_date_time_formats` (and can be mixed
 #' with date-times written with a space). A comma before the fractions of a
@@ -582,10 +586,27 @@ to_24_hour <- function(x) {
 #'
 #' @param x A character vector of date-times, without leading or trailing
 #'   whitespace, nor UTC designators or offsets.
-#' @returns `x`, with a space instead of the `T`, and a dot instead of a comma.
+#' @returns `x` in the extended format, with a space instead of the `T`, and
+#'   a dot instead of a comma.
 #' @keywords internal
 #' @noRd
 normalise_iso_8601 <- function(x) {
+  # the basic format: year, month, day, "T", hours and minutes, followed by
+  # the seconds (and their fractions) or not
+  basic_date_hours_minutes <- paste0(
+    "^([0-9]{4})([0-9]{2})([0-9]{2})",
+    "[Tt]([0-9]{2})([0-9]{2})"
+  )
+  x <- sub(
+    paste0(basic_date_hours_minutes, "([0-9]{2}([.,][0-9]+)?)$"),
+    "\\1-\\2-\\3T\\4:\\5:\\6",
+    x
+  )
+  x <- sub(
+    paste0(basic_date_hours_minutes, "$"),
+    "\\1-\\2-\\3T\\4:\\5",
+    x
+  )
   # a "T" (or "t") right after a date in year-month-day order
   x <- sub("^([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})[Tt]", "\\1 ", x)
   # a comma between the seconds and their fraction, at the end of the value

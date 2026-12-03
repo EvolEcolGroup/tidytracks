@@ -36,8 +36,9 @@ date-time field(s): either the single date-time column, or the date and
 time columns separated by a space, for \code{as.POSIXct()} to parse the
 date-time. If \code{NULL} (default), a set of common formats will be tried:
 ISO 8601 date-times with a \code{T} between the date and the time
-(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}, also with a lower-case \code{t}), or
-a date in ISO format
+(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}, also with a lower-case \code{t}, or
+in the basic format without separators, e.g. \verb{20240115T134530Z}), or a
+date in ISO format
 (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y}, \verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y},
 \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
 \verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}

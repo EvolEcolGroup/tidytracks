@@ -662,6 +662,15 @@ test_that("tt_read_data reads other forms of ISO 8601 date-times", {
     read_date_times(c("15/01/2024 13:45:30,5", "01/02/2024 14:45:00")),
     expected
   )
+  # the basic format, without separators
+  expect_equal(
+    read_date_times(c("20240115T134530,5Z", "20240201T164500+0200")),
+    expected
+  )
+  expect_equal(
+    read_date_times(c("20240115T1345", "20240201t1445z")),
+    expected - c(30.5, 0)
+  )
 })
 
 test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {

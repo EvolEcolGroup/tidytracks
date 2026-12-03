@@ -30,8 +30,8 @@
   (when the values are the same) or in both tables (when they differ, the
   version in the metadata is renamed with a `.meta` suffix) (#92)
 * `tt_read_data()` auto-detects ISO 8601 date-times with a `T` separator
-  (e.g. `2024-01-15T13:45:30Z`, also in lower case or with a comma before the
-  fractions of a second), and reads date-times that end with `Z`,
+  (e.g. `2024-01-15T13:45:30Z`, also in lower case, with a comma before the
+  fractions of a second, or in the basic format `20240115T134530Z`), and reads date-times that end with `Z`,
   `UTC` or an offset from UTC (e.g. `+02:00`) as the instants they give,
   whatever `time_zone`
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
