@@ -692,6 +692,37 @@ test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {
   )
 })
 
+test_that("tt_read_data auto-detects dates with dots", {
+  read_date_times <- function(date_times) {
+    events <- data.frame(
+      track_id = "a",
+      lon = seq_along(date_times),
+      lat = 0,
+      date_time = date_times
+    )
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ))
+  }
+  expected <- as.POSIXct(
+    c("2024-01-15 13:45:30", "2024-02-01 14:45:00"),
+    tz = "UTC"
+  )
+
+  # day.month.year, as in much of Europe
+  expect_equal(
+    read_date_times(c("15.01.2024 13:45:30", "01.02.2024 14:45:00")),
+    expected
+  )
+  expect_equal(
+    read_date_times(c("15.1.24 13:45", "1.2.24 14:45")),
+    expected - c(30, 0)
+  )
+})
+
 test_that("tt_read_data auto-detects MDY (American) date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

@@ -41,9 +41,9 @@
 #'   ISO 8601 date-times with a `T` between the date and the time
 #'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`, also with a lower-case `t`, or
 #'   in the basic format without separators, e.g. `20240115T134530Z`), or a
-#'   date in ISO format
-#'   (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`, `%d-%m-%Y`, `%d/%m/%y`,
-#'   `%d-%m-%y`), or MDY format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
+#'   date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
+#'   `%d-%m-%Y`, `%d.%m.%Y`, `%d/%m/%y`, `%d-%m-%y`, `%d.%m.%y`), or MDY
+#'   format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
 #'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
 #'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`);
 #'   the fractions of a second can follow a dot or a comma (`13:45:30,5`).
@@ -393,6 +393,8 @@ tt_date_time_formats <- data.frame(
     "%d-%m-%Y %H:%M:%OS", # 15-01-2024 13:45:30.123
     "%d/%m/%Y %H:%M", # 15/01/2024 13:45
     "%d-%m-%Y %H:%M", # 15-01-2024 13:45
+    "%d.%m.%Y %H:%M:%OS", # 15.01.2024 13:45:30.123
+    "%d.%m.%Y %H:%M", # 15.01.2024 13:45
 
     # --- 4-Digit Year: MDY (American) ---
     "%m/%d/%Y %H:%M:%OS", # 01/15/2024 13:45:30.123
@@ -405,6 +407,8 @@ tt_date_time_formats <- data.frame(
     "%d-%m-%y %H:%M:%OS", # 15-01-24 13:45:30.123
     "%d/%m/%y %H:%M", # 15/01/24 13:45
     "%d-%m-%y %H:%M", # 15-01-24 13:45
+    "%d.%m.%y %H:%M:%OS", # 15.01.24 13:45:30.123
+    "%d.%m.%y %H:%M", # 15.01.24 13:45
 
     # --- 2-Digit Year: MDY (American) ---
     "%m/%d/%y %H:%M:%OS", # 01/15/24 13:45:30.123
@@ -424,6 +428,8 @@ tt_date_time_formats <- data.frame(
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
       "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+      "^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{4}",
+      "^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{4}",
       # 4-Digit MDY
       "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
@@ -434,6 +440,8 @@ tt_date_time_formats <- data.frame(
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
       "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+      "^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2}",
+      "^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2}",
       # 2-Digit MDY
       "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
       "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",

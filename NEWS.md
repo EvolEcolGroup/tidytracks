@@ -34,6 +34,8 @@
   fractions of a second, or in the basic format `20240115T134530Z`), and reads date-times that end with `Z`,
   `UTC` or an offset from UTC (e.g. `+02:00`) as the instants they give,
   whatever `time_zone`
+* `tt_read_data()` auto-detects dates with dots (day.month.year, e.g.
+  `15.01.2024 13:45:30`)
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
   that is already in both the events and the metadata (#92)
 * `show_meta<-` removes from the events a column of the new metadata with the
