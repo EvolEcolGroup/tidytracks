@@ -52,9 +52,9 @@ vignette for more details).
 Date-times are stored in many different formats. If `format_date_time` is not
 given, `tt_read_data()` tries a set of common formats: ISO 8601 date-times
 (see below), or dates as year-month-day, day/month/year or month/day/year (with
-`/` or `-` as separators), followed by the time as hours:minutes:seconds or
-hours:minutes. To
-see how this works, we use three small files with the first five locations of
+`/` or `-` as separators, or dots for day.month.year), followed by the time as hours:minutes:seconds or
+hours:minutes (in the 24-hour clock, or in the 12-hour clock with `AM` or
+`PM`). To see how this works, we use three small files with the first five locations of
 bird `kb_17`, each with its date-times in a different format.
 
 ### Separate date and time columns
@@ -155,19 +155,25 @@ shags_iso <- tt_read_data(
 event_time(shags_iso)
 ```
 
-The `Z` itself is not read: the date-times are taken to be in the time zone
-given by `time_zone`, which is UTC by default. If the date-times were recorded
-in local time rather than UTC (without a `Z`), give their time zone with
-`time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see `OlsonNames()` for
-the names of all time zones).
+The `Z` means that the date-times are in UTC. ISO 8601 date-times can also
+end with their offset from UTC instead (e.g. `2022-01-04T02:09:13+02:00`, or
+with `+0200` or `+02`), as can date-times with a space instead of the `T`
+(e.g. `2022-01-04 02:09:13+02:00`, as written by Python). Each date-time is
+then read as the instant that it gives: `2022-01-04T02:09:13+02:00` is
+`2022-01-04 00:09:13` UTC.
 
-ISO 8601 date-times can also end with an offset from UTC instead of the `Z`
-(e.g. `2022-01-04T02:09:13+02:00`). These are not detected automatically, so
-that the offset is not silently ignored. If the offset has no colon (e.g.
-`+0200`), give the format with `%z` for the offset (e.g.
-`format_date_time = "%Y-%m-%dT%H:%M:%S%z"`), and the date-times will be
-converted to UTC; if it has a colon, remove it first (e.g. with
-`sub("([+-][0-9]{2}):([0-9]{2})$", "\\1\\2", date_time)`).
+Date-times without a `Z` or an offset are taken to be in the time zone given
+by `time_zone`, which is UTC by default. If they were recorded in local time
+rather than UTC, give their time zone with `time_zone` (e.g.
+`time_zone = "Antarctica/Rothera"`; see `OlsonNames()` for the names of all
+time zones). All the date-times, including those with a `Z` or an offset, are
+then shown in that time zone.
+
+Local times can be ambiguous when the clocks change. A time skipped when the
+clocks go forward (e.g. 01:30 on 31 March 2024 in `"Europe/London"`) gives a
+warning, as the time zone is probably wrong; a time that happens twice when the
+clocks go back (e.g. 01:30 on 27 October 2024) is read as the first of the
+two, also with a warning. Date-times in UTC, or with their offset, avoid both.
 
 ## The example dataset
 
