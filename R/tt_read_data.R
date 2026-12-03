@@ -973,17 +973,19 @@ fix_nonexistent_times <- function(
          format(clock_time, clock_format, tz = "UTC"))
   if (any(nonexistent)) {
     clock_time <- clock_time[nonexistent[to_compare]]
-    # the offset from UTC of time_zone six hours earlier, before the clocks
-    # went forward: the difference between a clock time read in UTC and in
-    # time_zone (in whole seconds, as the clock time is formatted without
-    # its fraction of a second, which is kept in clock_time)
-    earlier <- .POSIXct(floor(as.numeric(clock_time)) - 6 * 3600, tz = "UTC")
-    offset_earlier <- as.numeric(earlier) -
-      as.numeric(read_date_time(
-        format(earlier, clock_format, tz = "UTC"),
-        clock_format,
-        time_zone
-      ))
+    # the offset from UTC of time_zone before the clocks went forward: its
+    # offset at the instant a day before the clock time (read in UTC), which
+    # is before the change whatever the length of the gap, as offsets from
+    # UTC are less than a day (Samoa skipped a whole day in 2011). As on the
+    # daily grid above, the offset is the clock time of that instant in
+    # time_zone, read in UTC, minus the instant, in whole seconds (the
+    # fraction of a second is kept in clock_time)
+    earlier <- floor(as.numeric(clock_time)) - day
+    offset_earlier <- as.numeric(read_date_time(
+      format(.POSIXct(earlier, tz = time_zone), clock_format),
+      clock_format,
+      "UTC"
+    )) - earlier
     time[nonexistent] <- clock_time - offset_earlier
     warning(
       sum(nonexistent),

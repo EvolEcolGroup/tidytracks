@@ -651,6 +651,28 @@ test_that("tt_read_data warns about times that do not exist in time_zone", {
       tolerance = 0
     )
   }
+  # Samoa skipped 30 December 2011, when it went from UTC-10 to UTC+14: a gap
+  # of a whole day, read at UTC-10
+  events$date_time <- c(
+    "2011-12-29 12:00:00",
+    "2011-12-30 12:00:00",
+    "2011-12-31 18:00:00"
+  )
+  expect_warning(
+    read <- event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      time_zone = "Pacific/Apia"
+    )),
+    regexp = "1 date-time(s) do not exist in time zone 'Pacific/Apia'",
+    fixed = TRUE
+  )
+  expect_equal(
+    format(read, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
+    c("2011-12-29 22:00:00", "2011-12-30 22:00:00", "2011-12-31 04:00:00")
+  )
 })
 
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
