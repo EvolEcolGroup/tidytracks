@@ -2,7 +2,8 @@
 % Please edit documentation in R/tt_thin_time.R
 \name{tt_thin_time}
 \alias{tt_thin_time}
-\title{Thin tracks to a time interval}
+\title{Thin tracks to a time interval (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 tt_thin_time(x, interval, tolerance = NULL, criterion = c("closest", "first"))
 }

@@ -2,7 +2,8 @@
 % Please edit documentation in R/tt_clean_outliers.R
 \name{tt_clean_outliers}
 \alias{tt_clean_outliers}
-\title{Clean a \code{move2} object using the outlier methods of move2utils}
+\title{Clean a \code{move2} object of outliers (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 tt_clean_outliers(
   x,

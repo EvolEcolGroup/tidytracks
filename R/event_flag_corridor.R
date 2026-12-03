@@ -1,4 +1,5 @@
-#' Flag the steps that are part of movement corridors
+#' Flag the steps that are part of movement corridors (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects corridors: places where animals move fast, in a
 #' consistent direction (either way along the corridor). It is a wrapper

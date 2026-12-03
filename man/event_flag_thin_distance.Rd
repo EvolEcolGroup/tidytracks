@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_thin_distance.R
 \name{event_flag_thin_distance}
 \alias{event_flag_thin_distance}
-\title{Flag events to keep when thinning tracks by distance travelled}
+\title{Flag events to keep when thinning tracks by distance (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_thin_distance(
   x,

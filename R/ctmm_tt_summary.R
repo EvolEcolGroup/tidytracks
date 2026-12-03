@@ -1,4 +1,5 @@
-#' Summarise the parameters of the movement models fitted with `ctmm`
+#' Summarise the parameters of the fitted movement models (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function extracts the estimates of the parameters of the movement
 #' models fitted with [ctmm_tt_fit()], with their confidence intervals (as

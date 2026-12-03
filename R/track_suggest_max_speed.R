@@ -1,4 +1,5 @@
-#' Suggest a maximum speed for each track from the data
+#' Suggest a maximum speed for each track (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function suggests, for each track, a maximum speed that separates the
 #' speeds of plausible steps from those of outliers, by looking for a break in

@@ -1,4 +1,5 @@
-#' Quantify the home range using dynamic Brownian bridges
+#' Quantify the home range using dynamic Brownian bridges (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' These functions estimate the utilisation distribution (UD) of each track
 #' with a dynamic Brownian bridge movement model (dBBMM, Kranstauber et al.

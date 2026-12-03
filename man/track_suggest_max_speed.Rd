@@ -2,7 +2,8 @@
 % Please edit documentation in R/track_suggest_max_speed.R
 \name{track_suggest_max_speed}
 \alias{track_suggest_max_speed}
-\title{Suggest a maximum speed for each track from the data}
+\title{Suggest a maximum speed for each track (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 track_suggest_max_speed(
   x,

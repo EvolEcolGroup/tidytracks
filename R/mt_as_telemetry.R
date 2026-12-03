@@ -1,4 +1,5 @@
-#' Convert a `move2` object to a list of `ctmm` telemetry objects
+#' Convert a `move2` object to a list of [ctmm][ctmm::ctmm-package] telemetry
+#' objects
 #'
 #' This function converts a tibble of tracks (a `move2` object) into the
 #' `telemetry` objects used by the package `ctmm` to fit continuous-time

@@ -1,4 +1,5 @@
-#' Clean a `move2` object using the outlier methods of move2utils
+#' Clean a `move2` object of outliers (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils` (see [event_flag_outliers()] for the methods), and

@@ -2,7 +2,8 @@
 % Please edit documentation in R/ctmm_tt_summary.R
 \name{ctmm_tt_summary}
 \alias{ctmm_tt_summary}
-\title{Summarise the parameters of the movement models fitted with \code{ctmm}}
+\title{Summarise the parameters of the fitted movement models (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 ctmm_tt_summary(x, level = 0.95)
 }

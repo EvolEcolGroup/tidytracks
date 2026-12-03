@@ -1,4 +1,5 @@
-#' Thin tracks to a time interval
+#' Thin tracks to a time interval (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function keeps, within each track, the largest subset of events such
 #' that consecutive kept events are separated by `interval` (plus or minus

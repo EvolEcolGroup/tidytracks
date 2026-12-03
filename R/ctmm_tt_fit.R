@@ -1,4 +1,5 @@
-#' Fit continuous-time movement models to each track with `ctmm`
+#' Fit continuous-time movement models to each track (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function fits a continuous-time movement model, using the package
 #' `ctmm`, to each track of a tibble of tracks. The fitted models are returned

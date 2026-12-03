@@ -1,4 +1,4 @@
-#' Flag outliers using the methods of move2utils
+#' Flag outliers (wraps [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils`, which requires the suggested package `move2utils`

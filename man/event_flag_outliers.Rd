@@ -2,7 +2,7 @@
 % Please edit documentation in R/event_flag_outliers.R
 \name{event_flag_outliers}
 \alias{event_flag_outliers}
-\title{Flag outliers using the methods of move2utils}
+\title{Flag outliers (wraps \link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_outliers(
   x,

@@ -2,7 +2,8 @@
 % Please edit documentation in R/animate_map.R
 \name{animate_map}
 \alias{animate_map}
-\title{Animate a user-built map with track paths or points}
+\title{Animate a user-built map of tracks with
+\link[gganimate:gganimate-package]{gganimate}}
 \usage{
 animate_map(
   p,

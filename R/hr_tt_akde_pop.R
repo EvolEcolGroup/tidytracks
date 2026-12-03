@@ -1,4 +1,5 @@
-#' Combine AKDE home ranges into population home ranges
+#' Combine AKDE home ranges into population home ranges (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function combines the utilisation distributions (UDs) of individual
 #' tracks estimated with [hr_tt_akde()] into population-level UDs, using the

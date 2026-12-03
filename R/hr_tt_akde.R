@@ -1,4 +1,5 @@
-#' Quantify the home range using autocorrelated kernel density estimation
+#' Quantify the home range using autocorrelated KDE (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function estimates the home range of each track using autocorrelated
 #' kernel density estimation (AKDE, Fleming et al. 2015), as implemented in

@@ -1,4 +1,5 @@
-#' Find the isopleth level of each event in a utilisation distribution
+#' Find the isopleth level of each event in a UD (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function returns, for each event, the level of the smallest isopleth
 #' of a utilisation distribution (UD) that contains its location, i.e. the

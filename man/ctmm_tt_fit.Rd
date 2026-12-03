@@ -2,7 +2,8 @@
 % Please edit documentation in R/ctmm_tt_fit.R
 \name{ctmm_tt_fit}
 \alias{ctmm_tt_fit}
-\title{Fit continuous-time movement models to each track with \code{ctmm}}
+\title{Fit continuous-time movement models to each track (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 ctmm_tt_fit(
   x,

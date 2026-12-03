@@ -1,4 +1,5 @@
-#' Flag events to keep when thinning tracks by distance travelled
+#' Flag events to keep when thinning tracks by distance (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function selects, within each track, events spaced by the distance
 #' travelled along the track. It is a wrapper around

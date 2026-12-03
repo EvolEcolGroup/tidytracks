@@ -1,4 +1,5 @@
-#' Thin tracks by distance travelled
+#' Thin tracks by distance travelled (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function keeps, within each track, events spaced by the distance
 #' travelled along the track, and removes the other events. It is a wrapper

@@ -2,7 +2,8 @@
 % Please edit documentation in R/hr_tt_akde.R
 \name{hr_tt_akde}
 \alias{hr_tt_akde}
-\title{Quantify the home range using autocorrelated kernel density estimation}
+\title{Quantify the home range using autocorrelated KDE (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 hr_tt_akde(
   x,

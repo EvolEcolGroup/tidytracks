@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_corridor.R
 \name{event_flag_corridor}
 \alias{event_flag_corridor}
-\title{Flag the steps that are part of movement corridors}
+\title{Flag the steps that are part of movement corridors (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_corridor(
   x,

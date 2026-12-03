@@ -3,7 +3,8 @@
 \name{hr_tt_dbbmm}
 \alias{hr_tt_dbbmm}
 \alias{hr_tt_dbgb}
-\title{Quantify the home range using dynamic Brownian bridges}
+\title{Quantify the home range using dynamic Brownian bridges (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 hr_tt_dbbmm(
   x,

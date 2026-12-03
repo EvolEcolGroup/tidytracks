@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_thin_time.R
 \name{event_flag_thin_time}
 \alias{event_flag_thin_time}
-\title{Flag events to keep when thinning tracks to a time interval}
+\title{Flag events to keep when thinning tracks to a time interval (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_thin_time(
   x,

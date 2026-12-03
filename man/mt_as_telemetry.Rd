@@ -2,7 +2,8 @@
 % Please edit documentation in R/mt_as_telemetry.R
 \name{mt_as_telemetry}
 \alias{mt_as_telemetry}
-\title{Convert a \code{move2} object to a list of \code{ctmm} telemetry objects}
+\title{Convert a \code{move2} object to a list of \link[ctmm:ctmm-package]{ctmm} telemetry
+objects}
 \usage{
 mt_as_telemetry(x, error_cols = "auto", ...)
 }

@@ -2,7 +2,8 @@
 % Please edit documentation in R/hr_tt_akde_pop.R
 \name{hr_tt_akde_pop}
 \alias{hr_tt_akde_pop}
-\title{Combine AKDE home ranges into population home ranges}
+\title{Combine AKDE home ranges into population home ranges (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 hr_tt_akde_pop(
   x,
