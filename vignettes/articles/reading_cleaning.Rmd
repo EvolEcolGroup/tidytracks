@@ -114,8 +114,8 @@ event_time(shags_mdy)
 Month/day/year would be detected if any of the days was after the 12th (e.g.
 `01/13/2022`), as that cannot be read as day/month/year. To avoid any
 ambiguity, we give the format with `format_date_time`, using the codes of
-`strptime()`: `%m` for the month, `%d` for the day, `%Y` for the year (with the
-century), and `%H`, `%M` and `%S` for hours, minutes and seconds:
+`strptime()`: `%m` for the month, `%d` for the day, `%Y` for the year (four
+digits), and `%H`, `%M` and `%S` for hours, minutes and seconds:
 
 ```{r read_mdy_format}
 shags_mdy <- tt_read_data(
