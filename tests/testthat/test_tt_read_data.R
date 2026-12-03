@@ -467,6 +467,93 @@ test_that("tt_read_data does not drop seconds of auto-detected times", {
   )
 })
 
+test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
+  read_date_times <- function(date_times) {
+    events <- data.frame(
+      track_id = "a",
+      lon = seq_along(date_times),
+      lat = 0,
+      date_time = date_times
+    )
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ))
+  }
+  expected <- as.POSIXct(
+    c("2024-01-15 13:45:30", "2024-02-01 14:45:00"),
+    tz = "UTC"
+  )
+
+  # with "Z" for UTC
+  expect_equal(
+    read_date_times(c("2024-01-15T13:45:30Z", "2024-02-01T14:45:00Z")),
+    expected
+  )
+  # without "Z"
+  expect_equal(
+    read_date_times(c("2024-01-15T13:45:30", "2024-02-01T14:45:00")),
+    expected
+  )
+  # fractional seconds are kept
+  expect_equal(
+    read_date_times(c("2024-01-15T13:45:30.5Z", "2024-02-01T14:45:00Z")),
+    expected + c(0.5, 0)
+  )
+  # without seconds, with and without "Z"
+  expect_equal(
+    read_date_times(c("2024-01-15T13:45Z", "2024-02-01T14:45")),
+    expected - c(30, 0)
+  )
+})
+
+test_that("tt_read_data does not auto-detect ISO 8601 with UTC offsets", {
+  # strptime() ignores trailing characters, so the offset would be silently
+  # dropped (giving the wrong time) if these were auto-detected
+  for (offset in c("+02:00", "+0200", "-05")) {
+    events <- data.frame(
+      track_id = "a",
+      lon = 1:2,
+      lat = 0,
+      date_time = paste0(
+        c("2024-01-15T13:45:30", "2024-02-01T14:45:00"),
+        offset
+      )
+    )
+    expect_error(
+      tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time"
+      ),
+      regexp = "Failed to parse date-time field(s) 'date_time'",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {
+  events <- data.frame(
+    track_id = "a",
+    lon = 1:2,
+    lat = 0,
+    date_time = c("2024-01-15T13:45:30Z", "2024-01-15T13:46Z")
+  )
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ),
+    regexp = "Failed to parse date-time field(s) 'date_time'",
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data auto-detects MDY (American) date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

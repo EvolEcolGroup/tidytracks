@@ -37,13 +37,16 @@
 #'   date-time field(s): either the single date-time column, or the date and
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
 #'   date-time. If `NULL` (default), a set of common formats will be tried:
+#'   ISO 8601 date-times with a `T` between the date and the time, optionally
+#'   ending in `Z` for UTC (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`; date-times
+#'   with a UTC offset, such as `+02:00`, are not detected), or
 #'   a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
 #'   `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a time in `%H:%M:%OS` or
-#'   `%H:%M`. DMY formats are tried before MDY formats, so a date that is
-#'   ambiguous between the two (e.g. `"03/04/2024"`, where both day and month
-#'   are valid as either) will be silently parsed as DMY (4 March 2024), not
-#'   MDY (3 April 2024). If your dates are in MDY format and could be
+#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a space and a time in
+#'   `%H:%M:%OS` or `%H:%M`. DMY formats are tried before MDY formats, so a date
+#'   that is ambiguous between the two (e.g. `"03/04/2024"`, where both day and
+#'   month are valid as either) will be silently parsed as DMY (4 March 2024),
+#'   not MDY (3 April 2024). If your dates are in MDY format and could be
 #'   ambiguous, specify `format_date_time` explicitly rather than relying on
 #'   auto-detection. For help with specifying date-time formats, see
 #'   `?strptime`.
@@ -359,13 +362,27 @@ tt_read_data <- function(
 }
 
 # Date-time formats tried by tt_read_data() when no format is given, in order,
-# each with a regular expression that the date part has to match. The pattern
-# fixes the number of digits of the year, as strptime() also accepts 2-digit
-# years for "%Y" (e.g. "15/01/24" would be read as 24 January of year 15 with
-# "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't require
-# them.
+# each with a regular expression that the values have to match (the date part
+# and the separator that follows it, or the whole value for ISO 8601). The
+# pattern fixes the number of digits of the year, as strptime() also accepts
+# 2-digit years for "%Y" (e.g. "15/01/24" would be read as 24 January of year
+# 15 with "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't
+# require them.
+
+# ISO 8601 date-times with a "T" separator, optionally ending in "Z" (UTC). The
+# pattern covers the whole value, as strptime() ignores trailing characters
+# and would silently drop a UTC offset (e.g. "+02:00"), giving the wrong time.
+iso_8601_regex <- paste0(
+  "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}T",
+  "[0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?Z?$"
+)
+
 tt_date_time_formats <- data.frame(
   format = c(
+    # --- ISO 8601 (Unambiguous) ---
+    "%Y-%m-%dT%H:%M:%OS", # 2024-01-15T13:45:30.123Z
+    "%Y-%m-%dT%H:%M", # 2024-01-15T13:45Z
+
     # --- ISO Formats (Unambiguous) ---
     "%Y-%m-%d %H:%M:%OS", # 2024-01-15 13:45:30.123
     "%Y/%m/%d %H:%M:%OS", # 2024/01/15 13:45:30.123
@@ -396,35 +413,40 @@ tt_date_time_formats <- data.frame(
     "%m/%d/%y %H:%M", # 01/15/24 13:45
     "%m-%d-%y %H:%M" # 01-15-24 13:45
   ),
-  date_regex = paste0(
-    c(
-      # ISO
-      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-      # 4-Digit DMY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      # 4-Digit MDY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      # 2-Digit DMY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      # 2-Digit MDY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}"
-    ),
-    "[[:space:]]"
+  date_regex = c(
+    # ISO 8601
+    iso_8601_regex,
+    iso_8601_regex,
+    paste0(
+      c(
+        # ISO
+        "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
+        "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
+        "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
+        "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
+        # 4-Digit DMY
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+        # 4-Digit MDY
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+        # 2-Digit DMY
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+        # 2-Digit MDY
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}"
+      ),
+      "[[:space:]]"
+    )
   )
 )
 
