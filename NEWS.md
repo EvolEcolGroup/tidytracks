@@ -29,9 +29,10 @@
 * `tt_read_data()` no longer leaves a column of the metadata in the events
   (when the values are the same) or in both tables (when they differ, the
   version in the metadata is renamed with a `.meta` suffix) (#92)
-* `tt_read_data()` auto-detects ISO 8601 date-times with a `T` separator,
-  optionally ending in `Z` (e.g. `2024-01-15T13:45:30Z`). Date-times with a
-  UTC offset (e.g. `+02:00`) are not detected, as the offset would be ignored.
+* `tt_read_data()` auto-detects ISO 8601 date-times with a `T` separator
+  (e.g. `2024-01-15T13:45:30Z`), and reads date-times that end with `Z`,
+  `UTC` or an offset from UTC (e.g. `+02:00`) as the instants they give,
+  whatever `time_zone`
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
   that is already in both the events and the metadata (#92)
 * `show_meta<-` removes from the events a column of the new metadata with the
@@ -154,6 +155,8 @@ duplicated track ids in the metadata.
 * `event_flag_mcconnell()` and `event_flag_outliers()` now flag events without
   a location, so `tt_clean_mcconnell()` and `tt_clean_outliers()` remove them
   or interpolate their location (#81)
+* `tt_read_data()`: fix auto-detected date-times ignoring their offset from UTC
+  (e.g. `2024-01-15 13:45:30+02:00`, as written by Python)
 
 ## Documentation
 

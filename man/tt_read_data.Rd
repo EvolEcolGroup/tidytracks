@@ -28,22 +28,26 @@ file.}
 
 \item{col_date_time}{The name of the column in the CSV file that contains the
 date-time information (or a vector of two elements, the names of separate
-date and time columns). Time is assumed to be in UTC.}
+date and time columns). Times are in \code{time_zone} (UTC by default), unless
+they give their own offset from UTC (see \code{format_date_time}).}
 
 \item{format_date_time}{optional, a string containing the format of the
 date-time field(s): either the single date-time column, or the date and
 time columns separated by a space, for \code{as.POSIXct()} to parse the
 date-time. If \code{NULL} (default), a set of common formats will be tried:
-ISO 8601 date-times with a \code{T} between the date and the time, optionally
-ending in \code{Z} for UTC (\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}; date-times
-with a UTC offset, such as \code{+02:00}, are not detected), or
-a date in ISO format (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y},
-\verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y}, \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y},
-\verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y}, \verb{\%m-\%d-\%y}), followed by a space and a time in
-\verb{\%H:\%M:\%OS} or \verb{\%H:\%M}. DMY formats are tried before MDY formats, so a date
-that is ambiguous between the two (e.g. \code{"03/04/2024"}, where both day and
-month are valid as either) will be silently parsed as DMY (4 March 2024),
-not MDY (3 April 2024). If your dates are in MDY format and could be
+ISO 8601 date-times with a \code{T} between the date and the time
+(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}), or a date in ISO format
+(\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y}, \verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y},
+\verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
+\verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}.
+Any of these can end with \code{Z}, \code{UTC} or \code{GMT} for UTC, or with an offset
+from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
+are read as the instants that they give (e.g.
+\code{"2024-01-15T13:45:30+02:00"} is 11:45:30 UTC), whatever \code{time_zone}.
+DMY formats are tried before MDY formats, so a date that is ambiguous
+between the two (e.g. \code{"03/04/2024"}, where both day and month are valid
+as either) will be silently parsed as DMY (4 March 2024), not MDY (3
+April 2024). If your dates are in MDY format and could be
 ambiguous, specify \code{format_date_time} explicitly rather than relying on
 auto-detection. For help with specifying date-time formats, see
 \code{?strptime}.}
@@ -51,8 +55,9 @@ auto-detection. For help with specifying date-time formats, see
 \item{crs}{a proj4 string or EPSG code defining the coordinate reference
 system of the data. Defaults to \code{4326} (WGS 84).}
 
-\item{time_zone}{a character string specifying the time zone of the
-date-time. Defaults to \code{"UTC"}.}
+\item{time_zone}{a character string with the time zone of the date-times
+(see \code{\link[=OlsonNames]{OlsonNames()}}), used to read those that do not give their own offset
+from UTC, and to show them all. Defaults to \code{"UTC"}.}
 
 \item{convert_meta}{a boolean on whether to attempt to transfer information
 in the events table that is track specific (e.g. bird id or colony

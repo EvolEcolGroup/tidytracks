@@ -32,28 +32,33 @@
 #'   file.
 #' @param col_date_time The name of the column in the CSV file that contains the
 #'   date-time information (or a vector of two elements, the names of separate
-#'   date and time columns). Time is assumed to be in UTC.
+#'   date and time columns). Times are in `time_zone` (UTC by default), unless
+#'   they give their own offset from UTC (see `format_date_time`).
 #' @param format_date_time optional, a string containing the format of the
 #'   date-time field(s): either the single date-time column, or the date and
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
 #'   date-time. If `NULL` (default), a set of common formats will be tried:
-#'   ISO 8601 date-times with a `T` between the date and the time, optionally
-#'   ending in `Z` for UTC (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`; date-times
-#'   with a UTC offset, such as `+02:00`, are not detected), or
-#'   a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-#'   `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a space and a time in
-#'   `%H:%M:%OS` or `%H:%M`. DMY formats are tried before MDY formats, so a date
-#'   that is ambiguous between the two (e.g. `"03/04/2024"`, where both day and
-#'   month are valid as either) will be silently parsed as DMY (4 March 2024),
-#'   not MDY (3 April 2024). If your dates are in MDY format and could be
+#'   ISO 8601 date-times with a `T` between the date and the time
+#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`), or a date in ISO format
+#'   (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`, `%d-%m-%Y`, `%d/%m/%y`,
+#'   `%d-%m-%y`), or MDY format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
+#'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`.
+#'   Any of these can end with `Z`, `UTC` or `GMT` for UTC, or with an offset
+#'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
+#'   are read as the instants that they give (e.g.
+#'   `"2024-01-15T13:45:30+02:00"` is 11:45:30 UTC), whatever `time_zone`.
+#'   DMY formats are tried before MDY formats, so a date that is ambiguous
+#'   between the two (e.g. `"03/04/2024"`, where both day and month are valid
+#'   as either) will be silently parsed as DMY (4 March 2024), not MDY (3
+#'   April 2024). If your dates are in MDY format and could be
 #'   ambiguous, specify `format_date_time` explicitly rather than relying on
 #'   auto-detection. For help with specifying date-time formats, see
 #'   `?strptime`.
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
-#' @param time_zone a character string specifying the time zone of the
-#'   date-time. Defaults to `"UTC"`.
+#' @param time_zone a character string with the time zone of the date-times
+#'   (see [OlsonNames()]), used to read those that do not give their own offset
+#'   from UTC, and to show them all. Defaults to `"UTC"`.
 #' @param convert_meta a boolean on whether to attempt to transfer information
 #'   in the events table that is track specific (e.g. bird id or colony
 #'   coordinates) to the meta data table. Defaults to `TRUE`.
@@ -193,12 +198,9 @@ tt_read_data <- function(
         # NB. if the provided format is wrong, you'll silently get NAs here
         as.POSIXct(date_time_raw, format = format_date_time, tz = time_zone)
       } else if (is.character(date_time_raw)) {
-        # try a set of common formats
-        format_auto <- guess_date_time_format(date_time_raw)
-        if (is.null(format_auto)) {
-          stop("no common date-time format matches all values")
-        }
-        as.POSIXct(trimws(date_time_raw), format = format_auto, tz = time_zone)
+        # try a set of common formats, reading the UTC designators and
+        # offsets at the end of the date-times
+        parse_date_time_auto(date_time_raw, time_zone)
       } else {
         # already a date-time (e.g. POSIXct) or a date
         as.POSIXct(date_time_raw, tz = time_zone)
@@ -364,24 +366,25 @@ tt_read_data <- function(
 # Date-time formats tried by tt_read_data() when no format is given, in order,
 # each with a regular expression that the values have to match (the date part
 # and the separator that follows it, or the whole value for ISO 8601). The
-# pattern fixes the number of digits of the year, as strptime() also accepts
-# 2-digit years for "%Y" (e.g. "15/01/24" would be read as 24 January of year
-# 15 with "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't
-# require them.
+# values are matched without their UTC designator or offset (e.g. "Z" or
+# "+02:00"), which split_date_time_zone() splits off first. The pattern fixes
+# the number of digits of the year, as strptime() also accepts 2-digit years
+# for "%Y" (e.g. "15/01/24" would be read as 24 January of year 15 with
+# "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't require
+# them.
 
-# ISO 8601 date-times with a "T" separator, optionally ending in "Z" (UTC). The
-# pattern covers the whole value, as strptime() ignores trailing characters
-# and would silently drop a UTC offset (e.g. "+02:00"), giving the wrong time.
+# ISO 8601 date-times with a "T" separator. The pattern covers the whole value,
+# as strptime() ignores trailing characters.
 iso_8601_regex <- paste0(
   "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}T",
-  "[0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?Z?$"
+  "[0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?$"
 )
 
 tt_date_time_formats <- data.frame(
   format = c(
     # --- ISO 8601 (Unambiguous) ---
-    "%Y-%m-%dT%H:%M:%OS", # 2024-01-15T13:45:30.123Z
-    "%Y-%m-%dT%H:%M", # 2024-01-15T13:45Z
+    "%Y-%m-%dT%H:%M:%OS", # 2024-01-15T13:45:30.123
+    "%Y-%m-%dT%H:%M", # 2024-01-15T13:45
 
     # --- ISO Formats (Unambiguous) ---
     "%Y-%m-%d %H:%M:%OS", # 2024-01-15 13:45:30.123
@@ -477,4 +480,93 @@ guess_date_time_format <- function(x) {
     }
   }
   NULL
+}
+
+#' Split the UTC designator or offset off date-time strings
+#'
+#' A date-time in ISO 8601 can end with `Z` for UTC, or with its offset from
+#' UTC (`+02:00`, `+0200` or `+02`), as can those written by Python (e.g.
+#' `"2024-01-15 13:45:30+02:00"`); tt_write_data() writes them with `UTC` at
+#' the end. As strptime() ignores any characters after its format, these are
+#' split off the date-times, and turned into offsets in seconds, so that each
+#' date-time can be read as the instant that it gives.
+#'
+#' @param x A character vector of date-times, without leading or trailing
+#'   whitespace.
+#' @returns A list with `date_time`, the date-times without their designator or
+#'   offset (`NA` if the offset is not valid), and `offset`, their offsets from
+#'   UTC in seconds (`0` for `Z`, `UTC` and `GMT`), `NA` for the date-times
+#'   without one.
+#' @keywords internal
+#' @noRd
+split_date_time_zone <- function(x) {
+  # find the designator or offset at the end of each value, and any spaces
+  # before it
+  pos <- regexpr("[[:space:]]*(Z|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$", x)
+  has_zone <- !is.na(pos) & pos > 0
+  offset <- rep(NA_real_, length(x))
+  if (any(has_zone)) {
+    # split the designators and offsets off the date-times
+    zone <- trimws(substring(x[has_zone], pos[has_zone]))
+    x[has_zone] <- substr(x[has_zone], 1, pos[has_zone] - 1)
+    # "Z", "UTC" and "GMT" have no offset from UTC
+    zone_offset <- numeric(length(zone))
+    # an offset is a sign, two digits for the hours and, optionally, two for
+    # the minutes (with or without a colon)
+    is_offset <- grepl("^[+-]", zone)
+    if (any(is_offset)) {
+      digits <- sub(":", "", zone[is_offset], fixed = TRUE)
+      hours <- as.numeric(substr(digits, 2, 3))
+      minutes <- ifelse(nchar(digits) == 5, as.numeric(substr(digits, 4, 5)), 0)
+      sign <- ifelse(startsWith(digits, "-"), -1, 1)
+      # hours above 23 or minutes above 59 are not valid offsets
+      zone_offset[is_offset] <- ifelse(
+        hours <= 23 & minutes <= 59,
+        sign * (hours * 3600 + minutes * 60),
+        NA
+      )
+    }
+    offset[has_zone] <- zone_offset
+    # date-times with an offset that is not valid cannot be read
+    x[has_zone][is.na(zone_offset)] <- NA
+  }
+  list(date_time = x, offset = offset)
+}
+
+#' Read date-times in one of the common formats
+#'
+#' Reads date-times with the first of the common formats in
+#' `tt_date_time_formats` that matches them all (see
+#' guess_date_time_format()). Date-times that end with a UTC designator or an
+#' offset from UTC (see split_date_time_zone()) are read as the instants that
+#' they give; the others are read in `time_zone`.
+#'
+#' @param x A character vector of date-times.
+#' @param time_zone The time zone of the date-times without a UTC designator
+#'   or offset, and of the result.
+#' @returns A `POSIXct` vector in `time_zone`, with `NA` for the date-times
+#'   that could not be read. An error if no format matches all the date-times.
+#' @keywords internal
+#' @noRd
+parse_date_time_auto <- function(x, time_zone) {
+  # split the UTC designators and offsets off the date-times
+  parts <- split_date_time_zone(trimws(x))
+  date_time <- parts$date_time
+  # find the first format that matches all the date-times
+  format <- guess_date_time_format(date_time)
+  if (is.null(format)) {
+    stop("no common date-time format matches all values")
+  }
+  has_zone <- !is.na(parts$offset)
+  seconds <- rep(NA_real_, length(x))
+  # date-times without a designator or offset are in time_zone
+  seconds[!has_zone] <- as.numeric(
+    as.POSIXct(date_time[!has_zone], format = format, tz = time_zone)
+  )
+  # date-times with one are read in UTC, and moved back by their offset (e.g.
+  # 13:45 at +02:00 is 11:45 UTC)
+  seconds[has_zone] <- as.numeric(
+    as.POSIXct(date_time[has_zone], format = format, tz = "UTC")
+  ) - parts$offset[has_zone]
+  .POSIXct(seconds, tz = time_zone)
 }

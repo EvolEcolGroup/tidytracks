@@ -509,30 +509,81 @@ test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   )
 })
 
-test_that("tt_read_data does not auto-detect ISO 8601 with UTC offsets", {
-  # strptime() ignores trailing characters, so the offset would be silently
-  # dropped (giving the wrong time) if these were auto-detected
-  for (offset in c("+02:00", "+0200", "-05")) {
+test_that("tt_read_data reads offsets from UTC of auto-detected formats", {
+  read_date_times <- function(date_times, time_zone = "UTC") {
     events <- data.frame(
       track_id = "a",
-      lon = 1:2,
+      lon = seq_along(date_times),
       lat = 0,
-      date_time = paste0(
-        c("2024-01-15T13:45:30", "2024-02-01T14:45:00"),
-        offset
-      )
+      date_time = date_times
     )
-    expect_error(
-      tt_read_data(
-        events,
-        col_track_id = "track_id",
-        col_coords = c("lon", "lat"),
-        col_date_time = "date_time"
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time",
+      time_zone = time_zone
+    ))
+  }
+  expected <- as.POSIXct(
+    c("2024-01-15 11:45:30", "2024-02-01 12:45:00"),
+    tz = "UTC"
+  )
+
+  # the date-times are moved by their offset, in any of its ISO 8601 forms
+  for (offset in c("+02:00", "+0200", "+02")) {
+    expect_equal(
+      read_date_times(
+        paste0(c("2024-01-15T13:45:30", "2024-02-01T14:45:00"), offset)
       ),
-      regexp = "Failed to parse date-time field(s) 'date_time'",
-      fixed = TRUE
+      expected
     )
   }
+  # negative offsets with minutes, also after a space (as written by Python)
+  expect_equal(
+    read_date_times(c("2024-01-15 08:15:30-03:30", "2024-02-01 09:15:00-0330")),
+    expected
+  )
+  # the offset can change within a track (e.g. with daylight saving time)
+  expect_equal(
+    read_date_times(
+      c("2024-03-31T00:30:00+00:00", "2024-03-31T02:30:00+01:00")
+    ),
+    as.POSIXct(c("2024-03-31 00:30:00", "2024-03-31 01:30:00"), tz = "UTC")
+  )
+  # date-times in UTC ("Z", or "UTC" as written by tt_write_data()) stay in
+  # UTC whatever time_zone, which is used for those without an offset, and to
+  # show them all
+  in_london <- read_date_times(
+    c("2024-07-15T13:45:30Z", "2024-07-15T15:45:00"),
+    time_zone = "Europe/London"
+  )
+  expect_equal(attr(in_london, "tzone"), "Europe/London")
+  expect_equal(
+    as.numeric(in_london),
+    as.numeric(as.POSIXct(
+      c("2024-07-15 13:45:30", "2024-07-15 14:45:00"),
+      tz = "UTC"
+    ))
+  )
+  expect_equal(
+    read_date_times(
+      c("2024-07-15 13:45:30 UTC", "2024-07-15 15:45:00 UTC"),
+      time_zone = "Europe/London"
+    ),
+    as.POSIXct(
+      c("2024-07-15 14:45:30", "2024-07-15 16:45:00"),
+      tz = "Europe/London"
+    )
+  )
+  # an offset that is not valid gives an error
+  expect_error(
+    read_date_times(
+      c("2024-01-15T13:45:30+25:00", "2024-02-01T14:45:00+02:00")
+    ),
+    regexp = "unparsed date-time values: '2024-01-15T13:45:30+25:00'",
+    fixed = TRUE
+  )
 })
 
 test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {
