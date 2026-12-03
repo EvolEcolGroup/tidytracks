@@ -19,6 +19,7 @@ reference:
         - as_event_column
         - filter_by_meta
         - group_by_meta
+        - tidytracks-grouping
         - mt_as_move2.trip
         - mt_as_telemetry
         - sf_point_col

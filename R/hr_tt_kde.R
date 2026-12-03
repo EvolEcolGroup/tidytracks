@@ -156,6 +156,7 @@
 #'
 #'   Wand, M.P. (1994) Fast computation of multivariate kernel estimators.
 #'   Journal of Computational and Graphical Statistics, 3, 433-445.
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examples
 #' # example_tt is in longitude/latitude: project it first, to an equal-area

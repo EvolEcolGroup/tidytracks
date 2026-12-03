@@ -121,6 +121,7 @@
 #' @seealso [ctmm_tt_fit()] to fit the movement models, [hr_tt_akde_pop()]
 #'   to combine the UDs into population UDs, [hr_tt_kde()] for conventional
 #'   kernel density estimation.
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examplesIf rlang::is_installed("ctmm")
 #' data(buffalo, package = "ctmm")
