@@ -181,6 +181,26 @@ buffalo_tel <- mt_as_telemetry(buffalo_tt)
 names(buffalo_tel)
 ```
 
+The conversion also works the other way: `mt_as_move2()` (from `move2`, and
+also available from `tidytracks`) converts a `telemetry` object, or a list of
+them, back to a tibble of tracks. So data created or modified with `ctmm`
+(e.g. tracks simulated from a model, see [Going further](#going-further))
+can be brought back to `tidytracks`:
+
+```{r telemetry_back}
+mt_as_move2(buffalo_tel)
+```
+
+The tibble of tracks keeps the coordinates of `ctmm` (which, for data
+converted with `mt_as_telemetry()`, are the original ones), but its
+coordinate reference system is the PROJ4 string stored by `ctmm`, which can
+lack some of the details of the original one (e.g. its datum shifts). If
+needed, it can be reset with `sf::st_set_crs()`, or the tracks transformed
+with `sf::st_transform()`. Only the data stored in the `telemetry` objects
+come back: the track id column is called `track`, and the metadata of the
+tracks (here, `sex` and `age`) are not included, but can be added back from
+the original tibble of tracks if needed.
+
 We can now compute the empirical variogram of Cilla, the first buffalo, and
 extract its fitted model:
 
@@ -567,7 +587,7 @@ the mean of the squared speeds, which gives more weight to fast movements.
 
 We can also simulate a track from the model of Cilla, conditional on the observed
 locations (e.g. to fill gaps), and convert it back to a tibble of tracks with
-`mt_as_move2()`:
+`mt_as_move2()` (see above):
 
 ```{r simulate}
 # times every 20 minutes during the first two days of the track
