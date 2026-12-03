@@ -231,9 +231,22 @@ tt_read_data <- function(
         # try a set of common formats, reading the UTC designators and
         # offsets at the end of the date-times
         parse_date_time_auto(date_time_raw, time_zone)
-      } else {
-        # already a date-time (e.g. POSIXct) or a date
+      } else if (inherits(date_time_raw, "POSIXt")) {
+        # already date-times: keep their instants, and show them in
+        # time_zone (as.POSIXct(tz = time_zone) would read the clock times of
+        # POSIXlt date-times in time_zone, moving them)
+        date_time <- as.POSIXct(date_time_raw)
+        attr(date_time, "tzone") <- time_zone
+        date_time
+      } else if (inherits(date_time_raw, "Date")) {
+        # dates
         as.POSIXct(date_time_raw, tz = time_zone)
+      } else {
+        stop(
+          "its values are of class '",
+          class(date_time_raw)[1],
+          "', not text, dates or date-times"
+        )
       }
     },
     error = function(e) {

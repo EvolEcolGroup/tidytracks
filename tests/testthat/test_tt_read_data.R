@@ -558,6 +558,38 @@ test_that("tt_read_data gives an error for numeric date-times", {
   }
 })
 
+test_that("tt_read_data keeps the instants of date-times", {
+  date_times <- as.POSIXlt(
+    c("2024-07-15 13:45:30", "2024-07-16 14:45:00"),
+    tz = "Europe/London"
+  )
+  events <- data.frame(track_id = "a", lon = 1:2, lat = 0)
+  # POSIXlt (kept by $<-) and POSIXct date-times, in another time zone
+  for (date_times in list(date_times, as.POSIXct(date_times))) {
+    events$date_time <- date_times
+    read <- event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ))
+    expect_equal(as.numeric(read), as.numeric(as.POSIXct(date_times)))
+    expect_equal(attr(read, "tzone"), "UTC")
+  }
+  # values that are not text, dates or date-times
+  events$date_time <- c(TRUE, FALSE)
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ),
+    regexp = "its values are of class 'logical'",
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

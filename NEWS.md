@@ -168,6 +168,8 @@ duplicated track ids in the metadata.
   a time zone name such as `CEST`), which now gives an error
 * `tt_read_data()`: numeric date-times give an error; they were read as
   seconds since 1970 (e.g. Excel dates became times on 1 January 1970)
+* `tt_read_data()`: fix `POSIXlt` date-times being moved when their time zone
+  was not `time_zone` (their clock times were read in `time_zone`)
 
 ## Documentation
 
