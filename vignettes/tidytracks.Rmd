@@ -633,10 +633,18 @@ shags_females_kde <- shags_females_proj %>%
   hr_tt_kde(levels = c(0.5, 0.95), res = as_units(100, "m"))
 ```
 
-If you get a warning here, it may be because one of the datasets is small, and
-so the 0.50 isopleth could not be computed. This is because the KDE is based on
-a grid, and if there are too few points, the grid will not be able to capture
-the distribution of the points.
+Here, all the isopleths can be drawn. With other data, some might not: on a
+grid that is coarse relative to the UD (e.g. for an animal that spends most of
+its time in one place), the cells with the highest values of the UD can hold
+more of it than the level of an isopleth (e.g. 50%), so that no cell is within
+that isopleth. `hr_tt_kde()` then gives a
+warning that says which isopleths could not be drawn, and what to do about it
+(use a finer grid, with a smaller `res`, or a larger bandwidth `h`). The rows
+of these isopleths are kept, with an `NA` area and an empty geometry, so that
+each bird still has one row per level. Keep this in mind for further operations
+on the table: for example, `sum(shags_females_kde$area)` would then be `NA`, so
+use `sum(shags_females_kde$area, na.rm = TRUE)`, or remove those rows first
+with `filter(!is.na(area))`.
 
 `shags_females_kde` is an `sf` object, with estimates of the area (in the units
 of the projection, in this case m^2) and a geometry column:
