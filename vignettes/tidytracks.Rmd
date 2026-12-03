@@ -535,9 +535,8 @@ We can now plot the trips:
 ```{r plot_females, fig.width=6, fig.height=4}
 ggplot() +
   geom_event_path(
-    # colour by bird_id from the metadata
     data = shags_females,
-    aes(colour = bird_id)
+    aes(colour = bird_id) # bird_id is taken from the metadata
   ) +
   facet_wrap(~bird_id) +
   theme(
