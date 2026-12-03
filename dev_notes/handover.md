@@ -17,7 +17,7 @@ documents listed in `README.md`.
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
 | `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`) | `dev` (`19baa6e`) | yes | no |
-| `iso8601_review` | review of `add_iso8601_dttm`: 31 fixes, 2 speed-ups; report in `dev_notes/code_review_iso8601_2026-12.md`; worktree `~/git/tidytracks_iso8601` | `add_iso8601_dttm` (`ed1e4f3`) | no | no |
+| `iso8601_review` | review of `add_iso8601_dttm`: 31 fixes, 2 speed-ups; report in `dev_notes/code_review_iso8601_2026-12.md`; worktree `~/git/tidytracks_iso8601` | `add_iso8601_dttm` (`ed1e4f3`) | yes | no (PR #112) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
@@ -172,12 +172,14 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - See `ctmm_integration.md`, "Later: further analyses built on the model
   table".
 
-### 13. **P2** [review] Review `iso8601_review`, then merge it
+### 13. **P2** [review] Review PR #112 (`iso8601_review`), then merge it
 
-- **Read:** `dev_notes/code_review_iso8601_2026-12.md` on `iso8601_review`
-  (worktree `~/git/tidytracks_iso8601`): "Changes in behaviour to check
-  before merging", then the commits by area. NEWS.md lists the user-visible
-  changes.
+- **Read:** the examples in PR #112 (before and after), then
+  `dev_notes/code_review_iso8601_2026-12.md` on `iso8601_review` (worktree
+  `~/git/tidytracks_iso8601`): "Changes in behaviour to check before
+  merging", then the commits by area. NEWS.md lists the user-visible
+  changes. Check that CI passes on Windows and macOS (only Linux was run
+  locally).
 - **Checks already done:**
   - the tests of each commit fail before it and pass with it;
   - seven independent agents verified the commits and hunted for bugs
@@ -189,23 +191,17 @@ The next steps of `summary.md`, in the same order and with the same labels.
   - The scripts are outside the repository: the stress test was
     `stress_dates.R` in the session's scratchpad, now deleted. Ask Claude to
     rewrite it into `dev_notes/` if it is needed again.
-- **Then (with Andrea's go-ahead):** push `iso8601_review`, and merge it
-  into `add_iso8601_dttm` (fast-forward: it starts at `ed1e4f3`), or open a
-  PR of `iso8601_review` into `dev`.
-  - Expect conflicts with `dev` in `vignettes/articles/reading_cleaning.Rmd`
-    (simulated data, #105; documentation review, #90) and in `NEWS.md`.
+- **Then (Andrea merges):** merge PR #112 into `add_iso8601_dttm`
+  (fast-forward: it starts at `ed1e4f3`), then open a PR of
+  `add_iso8601_dttm` into `dev`.
+  - Expect conflicts with `dev` in `dev_notes/summary.md`, `handover.md`
+    and `progress.md` (keep this branch's versions, which include `dev`'s;
+    checked on 3 Dec). `NEWS.md` and `reading_cleaning.Rmd` merge
+    cleanly, but the PRs of #90 also change the article.
   - Tell Lizzie: her note on offsets and `time_zone` is answered by reading
     offsets as instants and using `time_zone` for the others.
 - **Done when:** the branch is in `dev`; then delete `add_iso8601_dttm` and
   `iso8601_review`, and remove the worktree.
-
-### 14. **P3** [decide] Check that an explicit format describes the whole value?
-
-- The report, "Design questions": `as.POSIXct()` ignores what follows the
-  format, so `"%Y-%m-%d %H:%M"` drops the seconds of `13:45:30`, and
-  `"%Y-%m-%d %H:%M:%S"` an offset. Base R does not say how much of each
-  value it read. Recommended: leave it documented (as in `?tt_read_data`).
-  Formats without a year, month or day already give an error (`ce0bf97`).
 
 ## Desktop queue
 

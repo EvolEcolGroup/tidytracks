@@ -154,8 +154,9 @@ Lizzie's branch `add_iso8601_dttm` (`ed1e4f3`) auto-detects ISO 8601
 date-times. Andrea asked for a stress test that makes the parsing
 bullet-proof (3 Dec).
 
-**Status.** `iso8601_review` (from `ed1e4f3`, local, not pushed; worktree
-`~/git/tidytracks_iso8601`) has 43 commits.
+**Status.** `iso8601_review` (from `ed1e4f3`; PR #112 into
+`add_iso8601_dttm`, not merged; worktree `~/git/tidytracks_iso8601`) has 43
+commits.
 
 - **31 fixes:**
   - offsets from UTC read as instants;
@@ -179,5 +180,5 @@ the changes in behaviour, the decisions (Andrea, 3 Dec) and the findings
 not fixed.
 
 **Next steps**
-- [ ] **P2** [review] Review `iso8601_review` (the report's "Changes in behaviour", then its list of commits); then, with a go-ahead, push it, merge it into `add_iso8601_dttm` (or open a PR into `dev`), and tell Lizzie. Expect conflicts with `dev` in `reading_cleaning.Rmd` and `NEWS.md` (#105, and #90 in progress).
-- [ ] **P3** [decide] Check that a `format_date_time` describes the whole value? `as.POSIXct()` ignores what follows the format (e.g. the seconds with `"%Y-%m-%d %H:%M"`), and base R does not say how much it read (report, "Design questions"). Recommended: leave it documented, as now.
+- [ ] **P2** [review] Review PR #112 (`iso8601_review` into `add_iso8601_dttm`: its examples, then the report's "Changes in behaviour" and commits); merge it, then open a PR of `add_iso8601_dttm` into `dev` and tell Lizzie. Expect conflicts with `dev` in `dev_notes/` (keep this branch's versions), and check the article against the PRs of #90.
+- [x] **P3** [decide] Check that a `format_date_time` describes the whole value? *Done: Andrea, 3 Dec: leave it documented.*

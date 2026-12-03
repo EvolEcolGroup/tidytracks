@@ -9,7 +9,8 @@ correction as a new entry.
   the date-time code of `tt_read_data()`. The new local branch
   `iso8601_review` has 43 commits: 31 fixes and 2 speed-ups, plus test,
   documentation and lint commits. Seven independent agents verified them.
-- **Where:** `iso8601_review` (from `ed1e4f3`, not pushed), worktree
+- **Where:** `iso8601_review` (from `ed1e4f3`; PR #112 into
+  `add_iso8601_dttm`, not merged), worktree
   `~/git/tidytracks_iso8601`; report `code_review_iso8601_2026-12.md`.
 - **Result:**
   - of 79 inputs, 12 were read silently wrong on `ed1e4f3`, none now;
@@ -26,8 +27,11 @@ correction as a new entry.
   - a date alone among date-times is read as midnight, and `Date` columns
     as midnight in `time_zone`;
   - an existing `date_time` column gives an error;
-  - a `format_date_time` without a year, month or day gives an error.
-- **Notes changed:** new report; `summary.md`, `handover.md`, `README.md`.
+  - a `format_date_time` without a year, month or day gives an error;
+  - a check that an explicit format describes the whole value: no, leave
+    it documented.
+- **Notes changed:** new report (with before/after examples);
+  `summary.md`, `handover.md`, `README.md`.
 
 ## 2026-12-01 (manica01): MCP needs projected data too (PR #103)
 

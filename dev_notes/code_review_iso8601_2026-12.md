@@ -6,7 +6,8 @@
   `dev` at `19baa6e`): auto-detection of ISO 8601 date-times with a `T`,
   optionally ending in `Z`; date-times with an offset from UTC (`+02:00`)
   were meant to give an error.
-- **Review branch:** `iso8601_review`, from `ed1e4f3` (local, not pushed):
+- **Review branch:** `iso8601_review`, from `ed1e4f3` (PR #112 into
+  `add_iso8601_dttm`, not merged):
   43 commits. There are 31 fixes, each with its test, roxygen, `man/` and
   NEWS, and 2 speed-ups. The other 10 are 2 test-only commits, 7 on the
   documentation (one on NEWS, one on the article) and 1 lint fix.
@@ -23,7 +24,8 @@
 - **Clock changes:** every change of offset of 1900-2036 in the 372 time
   zones that R and tzdb agree on gives the same instants as the clock
   package: 14,770 gaps and 14,544 repeated hours, 146,570 values.
-- **Findings not fixed:** 4 design questions (1 needs a decision), a few
+- **Findings not fixed:** 4 design questions (1 decided by Andrea on
+  3 Dec: left documented), a few
   minor points, and the limits of auto-detection and of base R; none gives
   silently wrong times with auto-detection.
 - **Decisions** (Andrea, 3 Dec):
@@ -223,6 +225,52 @@ a data frame of 100 tracks. Run on 3 Dec 2026, with the load below 1.6:
   not valid dates or times, offsets that are not valid, or hours that are
   not valid with AM/PM. The tests match only its start.
 
+## Examples: before and after
+
+Each value read by `ed1e4f3` and by the review branch (`3414f49`; R 4.5.2,
+manica01, 3 Dec), with the instant shown in UTC.
+
+### Read silently wrong before
+
+| Case | Value | `time_zone` | Before (`ed1e4f3`) | Now |
+|---|---|---|---|---|
+| offset after a space (Python) | `2024-01-15 13:45:30 +02:00` | UTC | 2024-01-15 13:45:30 UTC | 2024-01-15 11:45:30 UTC |
+| `Z` with time_zone London | `2024-07-15T13:45:30Z` | Europe/London | 2024-07-15 12:45:30 UTC | 2024-07-15 13:45:30 UTC |
+| `UTC` (tt_write_data()) with time_zone London | `2024-07-15 13:45:30 UTC` | Europe/London | 2024-07-15 12:45:30 UTC | 2024-07-15 13:45:30 UTC |
+| time zone name after the time | `2024-07-15 13:45:30 CEST` | UTC | 2024-07-15 13:45:30 UTC | error: text after the time |
+| 12-hour clock, PM | `01/15/2024 01:45:30 PM` | UTC | 2024-01-15 01:45:30 UTC | 2024-01-15 13:45:30 UTC |
+| 12-hour clock, 12 AM | `01/15/2024 12:30:00 AM` | UTC | 2024-01-15 12:30:00 UTC | 2024-01-15 00:30:00 UTC |
+| numbers: Excel date | `45306.5` | UTC | 1970-01-01 12:35:06.50 UTC | error: numbers, not date-times |
+| numbers: yyyymmddHHMMSS | `20240115134530` | UTC | 643353-09-18 20:02:10 UTC | error: numbers, not date-times |
+| `Date` column, time_zone London | `as.Date("2024-07-15")` | Europe/London | 2024-07-15 01:00 BST | 2024-07-15 00:00 BST |
+| `POSIXlt` in New York, time_zone UTC | 2024-01-15 13:45:30 EST | UTC | 2024-01-15 13:45:30 UTC | 2024-01-15 18:45:30 UTC |
+| misspelt time_zone | `2024-07-15 13:45:30` | Europe/Londn | 2024-07-15 13:45:30 UTC | error: unknown time zone |
+| repeated hour (clocks go back), after a winter row | `2024-12-01 12:00:00`, `2024-10-27 01:30:00` | Europe/London | 2024-10-27 01:30:00 UTC | 2024-10-27 00:30:00 UTC (warning) |
+| `format_date_time = ""` | `2024-01-15 13:45:30` with `""` | UTC | 2026-12-03 00:00:00 UTC (today) | error: not a format |
+| `format_date_time = "%H:%M:%S"` | `13:45:30` with `"%H:%M:%S"` | UTC | 2026-12-03 13:45:30 UTC (today) | error: no year, month or day |
+| `format_date_time` with `%W` (a Sunday) | `2019 11 7 13:45` with `"%Y %W %u %H:%M"` | UTC | 2019-03-17 13:45:00 UTC | error: `%W` |
+| `format_date_time = "%s"` (summer) | `1718445600` with `"%s"` | UTC | 2024-06-15 11:00:00 UTC (computer in London) | error: `%s` |
+| separate date and time, and a column `date_time` | `2024-01-15` | UTC | column `date_time` replaced | error: `date_time` exists |
+| comma before the fraction | `2024-01-15 13:45:30,5` | UTC | 2024-01-15 13:45:30 UTC | 2024-01-15 13:45:30.50 UTC |
+
+### The same instant, now with a warning
+
+| Case | Value | `time_zone` | Before (`ed1e4f3`) | Now |
+|---|---|---|---|---|
+| repeated hour, after a summer row | `2024-07-01 12:00:00`, `2024-10-27 01:30:00` | Europe/London | 2024-10-27 00:30:00 UTC | 2024-10-27 00:30:00 UTC (warning) |
+| time skipped (clocks go forward) | `2024-03-31 01:30:00` | Europe/London | 2024-03-31 01:30:00 UTC | 2024-03-31 01:30:00 UTC (warning) |
+
+### Errors before, read now
+
+| Case | Value | `time_zone` | Before (`ed1e4f3`) | Now |
+|---|---|---|---|---|
+| ISO 8601 offset, with a fraction | `2024-01-15T13:45:30.75+01:00` | UTC | error | 2024-01-15 12:45:30.75 UTC |
+| ISO 8601 offset | `2024-01-15T13:45:30+02:00` | UTC | error | 2024-01-15 11:45:30 UTC |
+| dotted DMY | `15.01.2024 13:45:30` | UTC | error | 2024-01-15 13:45:30 UTC |
+| basic ISO 8601 | `20240115T134530Z` | UTC | error | 2024-01-15 13:45:30 UTC |
+| lower-case `t` and `z` | `2024-01-15t13:45:30z` | UTC | error | 2024-01-15 13:45:30 UTC |
+| midnight as written by write.csv() | `2024-01-14 23:00:00`, `2024-01-15` | UTC | error | 2024-01-15 00:00:00 UTC |
+
 ## Fixes by area
 
 ### Offsets from UTC and time zones
@@ -302,8 +350,7 @@ a data frame of 100 tracks. Run on 3 Dec 2026, with the load below 1.6:
   - A check would need to know how much of each value `strptime()` read,
     which base R does not report; reformatting the values and comparing
     them fails on unpadded numbers and fractions.
-  - **Decision needed:** leave it documented, or check the explicit formats
-    in some other way?
+  - **Decided** (Andrea, 3 Dec): leave it documented.
 - **`%z` reads only `+hhmm`** (base R): `+02:00` and `Z` give `NA` with a
   given format. Auto-detection reads all of them, so `format_date_time` is
   only needed for unusual dates. The colon could be removed before
