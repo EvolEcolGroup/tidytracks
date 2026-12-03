@@ -181,6 +181,24 @@ models of each track, which is useful to inspect the model selection. Instead
 of selecting a model, we can also fit a given model to all tracks (e.g.
 `model = "ouf"`), or provide model templates created with `ctmm::ctmm()`.
 
+### Using the models with ctmm
+
+The column `model` is a list of standard `ctmm` model objects, named by the
+id of the track. We can take it out of the table with `pull()` and use it
+with any function of `ctmm`, exactly as if we had fitted the models with
+`ctmm` ourselves:
+
+```{r pull_models}
+buffalo_models <- pull(buffalo_fit, model)
+class(buffalo_models$Cilla)
+summary(buffalo_models$Cilla)
+```
+
+Most functions of `ctmm` that use models also need the data, as `telemetry`
+objects, which we create with `mt_as_telemetry()` in the next section: with
+both, the whole of `ctmm` is available, as we show in the rest of this
+article.
+
 ## Checking the fit of the models
 
 The models are standard `ctmm` objects, so we can use all the functions of
