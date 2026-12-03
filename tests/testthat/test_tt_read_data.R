@@ -1304,8 +1304,8 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
-  # seconds since 1970 (%s), which R misreads in time zones that change their
-  # clocks
+  # seconds since 1970 (%s), which would be misread in time zones other than
+  # UTC
   expect_error(
     tt_read_data(
       events = read.csv(test_path("testdata/test_tt_read_data_simple.csv")),
@@ -1314,7 +1314,10 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       col_date_time = "date_time",
       format_date_time = "%s"
     ),
-    regexp = "format_date_time '%s' has %s (seconds since 1970), which R",
+    regexp = paste0(
+      "format_date_time '%s' has %s (seconds since 1970), which would be ",
+      "misread in time zones other than UTC: convert them to date-times first"
+    ),
     fixed = TRUE
   )
   # a year, a week from Sunday and a day of the week give the date (a

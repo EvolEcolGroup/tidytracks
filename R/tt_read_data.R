@@ -78,11 +78,9 @@
 #'   day of the week, as in `"%Y %U %u"`): R would take those missing from
 #'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%W` (the week
 #'   from Monday), with which R reads Sundays a week early, nor `%s`
-#'   (seconds since 1970), which R does not read correctly in time zones that
-#'   change their clocks.
-#'   R reads `%D`
-#'   and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write `%m/%d/%y` for American
-#'   dates.
+#'   (seconds since 1970), which would be misread in time zones other than
+#'   UTC. R reads `%D` and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write
+#'   `%m/%d/%y` for American dates.
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
 #'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
 #'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
@@ -226,15 +224,17 @@ tt_read_data <- function(
     # without the literal "%" ("%%")
     conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
     # %s (seconds since 1970) is for output only (see ?strptime): in time
-    # zones that change their clocks, R reads the second of two repeated
-    # local times as the first, and fix_local_times() would take the instants
-    # for clock times (in "UTC", rather than "Etc/UTC", R also reads them in
-    # the time zone of the computer)
+    # zones other than UTC, fix_local_times() would take the instants for
+    # clock times (moving them by the offset from UTC, with false warnings),
+    # and R reads the second of two repeated local times as the first (in
+    # "UTC", rather than "Etc/UTC", R also reads them in the time zone of the
+    # computer)
     if (grepl("%s", conversions, fixed = TRUE)) {
       stop(
         "format_date_time '",
         format_date_time,
-        "' has %s (seconds since 1970), which R does not read correctly: ",
+        "' has %s (seconds since 1970), which would be misread in time ",
+        "zones other than UTC: ",
         "convert them to date-times first, e.g. with ",
         "as.POSIXct(as.numeric(x), origin = \"1970-01-01\", tz = \"UTC\").",
         call. = FALSE
