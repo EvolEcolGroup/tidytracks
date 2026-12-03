@@ -174,13 +174,13 @@ zone with `time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see
 
 ## The example dataset
 
-The file `shags_sim.csv` has the tracks of the 9 shags of the main vignette, in
+The file `shag_tracks_raw.csv` has the tracks of the 9 shags of the main vignette, in
 the state in which they could come from the loggers. Its date-times are in the
 year-month-day format, which is detected automatically:
 
 ```{r read_raw}
 shags_tt <- tt_read_data(
-  events = "data/shags_sim.csv",
+  events = "data/shag_tracks_raw.csv",
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time",

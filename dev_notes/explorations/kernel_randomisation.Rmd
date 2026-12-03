@@ -84,7 +84,7 @@ library(sf)
 
 shags_csv <- system.file(
   "extdata",
-  "shags_example.csv", # replaced with simulated data shags_sim.csv
+  "shags_example.csv", # replaced with simulated data shag_tracks.csv
   package = "tidytracks"
 )
 
