@@ -233,6 +233,85 @@ about 60% of their events. Note that, at
 this stage, the failed fixes and the duplicated records are counted as
 events, so the proportions of missing events are underestimated.
 
+## Your own checks
+
+`track_summary_health()` gives a fixed set of summaries, but it is easy to
+compute your own. A tibble of tracks (a `move2` object) is a tibble with one
+row per event, so we can add columns to it with `mutate()`, group it by track,
+or by any other column, with `group_by()`, and summarise each group with
+`summarise()`, as with any other tibble. The columns that have a single value
+per track (here, the sex of each bird, the location of its colony and the model
+of its logger) were moved to the metadata of the tracks by `tt_read_data()`:
+
+```{r show_meta_raw}
+show_meta(shags_tt)
+```
+
+To summarise the events by a column of the metadata, we can turn the tracks into
+a plain data frame that includes the metadata (dropping the geometry, which we
+do not need here and which would slow down the summaries). Let us add the
+interval between each event and the next one in the same track, with
+`event_interval()`:
+
+```{r intervals_raw}
+shags_intervals <- shags_tt %>%
+  # the interval to the next event of the same track (NA for the last event)
+  mutate(interval = event_interval(., units = "min")) %>%
+  # a plain data frame, with the metadata and without the geometry
+  as.data.frame(include_meta = TRUE, drop_geometry = TRUE)
+```
+
+A first summary tells us how many birds and events there are for each model of
+logger and each sex (a useful first look at any dataset, in particular if it
+was processed by someone else):
+
+```{r count_groups}
+shags_intervals %>%
+  group_by(logger_model, sex) %>%
+  summarise(n_birds = n_distinct(bird_id), n_events = n(), .groups = "drop")
+```
+
+We can then summarise the intervals of each track, choosing the statistics we
+are interested in:
+
+```{r intervals_track}
+shags_intervals %>%
+  group_by(logger_model, bird_id) %>%
+  summarise(
+    median = median(interval, na.rm = TRUE),
+    max = max(interval, na.rm = TRUE),
+    # intervals of 0 are duplicated time stamps
+    n_zero = sum(interval == as_units(0, "min"), na.rm = TRUE),
+    # gaps of more than an hour
+    n_gaps = sum(interval > as_units(1, "h"), na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+and plot the distribution of the intervals for each model of logger (zooming
+in on intervals shorter than half an hour, to leave out the long gaps):
+
+```{r intervals_hist, fig.width = 6, fig.height = 4}
+ggplot(
+  filter(shags_intervals, !is.na(interval)),
+  aes(x = as.numeric(interval))
+) +
+  geom_histogram(binwidth = 1) +
+  facet_wrap(
+    ~logger_model,
+    ncol = 1, scales = "free_y", labeller = label_both
+  ) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(x = "Interval to the next event (min)", y = "Number of intervals")
+```
+
+The loggers of model A recorded every 5 minutes, and those of model B every 10
+minutes. Longer intervals are missing events, and intervals of 0 are records
+with the same time stamp as the previous one, which we deal with below. To
+group the tracks themselves (rather than a data frame) by a column of the
+metadata, e.g. to estimate a home range for each model of logger, use
+`group_by_meta()`.
+
 # Removing locations at null island
 
 We find the events at null island from their coordinates:
