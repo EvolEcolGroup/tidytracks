@@ -693,8 +693,8 @@ shags_females_ud
 
 Home ranges can also be estimated with dynamic Brownian bridges, using
 `hr_tt_dbbmm()` or `hr_tt_dbgb()`, which require the suggested package
-`move2utils` (see the article "Using move2utils with tidytracks" on the package
-website).
+`move2utils` (see their help pages, and the
+[move2utils website](https://move2universe.github.io/move2utils/)).
 
 ## Minimum Convex Polygons
 
