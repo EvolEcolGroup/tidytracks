@@ -26,7 +26,7 @@ tracking data into a tibble of tracks, and how to find and fix these problems,
 one step at a time, inspecting the data after each step.
 
 We use the simulated Antarctic shag tracks from the main vignette
-(`vignette("tidytracks")`; simulated data based on Antarctic shags), to which we
+(`vignette("tidytracks")` or see the "Get started" page), to which we have
 added some of the errors that are typical of raw tracking data. Remember that
 these are simulated data, used to show the functionality of `tidytracks`, and
 should not be used for analyses of shag movement. All the files used in this
@@ -283,12 +283,12 @@ particular for `kb_43` (from 0 to about 5%), which now has a gap of more
 than an hour (we will come back to it when resampling the tracks).
 
 Locations at null island are an extreme case of poor fixes. If the loggers
-report the quality of each fix, poor fixes can be removed too:
-`move2utils::mt_filter_gps_quality()` removes fixes with fewer than 5
-satellites, a dilution of precision above 10, or an estimated horizontal
+report the quality of each fix, poor fixes can be removed too: you can apply
+your own filtering rules using `dplyr::filter()`, or use pre-existing functions,
+for example: `move2utils::mt_filter_gps_quality()` removes fixes with fewer than
+5 satellites, a dilution of precision above 10, or an estimated horizontal
 accuracy above 100 m, from the columns named as in Movebank
 (`gps_satellite_count`, `gps_dop` and `eobs_horizontal_accuracy_estimate`).
-These shag data have no such columns.
 
 # Removing duplicated records
 
@@ -398,11 +398,6 @@ is found (including `kb_38`, which hardly moved: where a break exists in such a
 track, it is more likely to separate resting from moving than plausible steps
 from outliers). We use the maximum speed of 60 km/h from the main vignette.
 
-`v_phys_estimate()` is a function of the suggested package `move2utils`,
-which is also needed by `track_suggest_max_speed()`, and by
-`event_flag_outliers()` and `tt_clean_outliers()` below (see the article
-"Using move2utils with tidytracks").
-
 ## Comparing methods to detect outliers
 
 `event_flag_mcconnell()` flags outliers with McConnell's filter (McConnell et
@@ -455,8 +450,7 @@ are, for three of the birds:
 ```{r outliers_long, eval = has_move2utils}
 shags_flags_long <- shags_flags %>%
   filter(bird_id %in% c("kb_27", "kb_42", "kb_45")) %>%
-  # project the locations (azimuthal equidistant), so that distances are not
-  # distorted
+  # project the data (azimuthal equidistant) to avoid distance distortion
   st_transform(paste0(
     "+proj=aeqd +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
@@ -495,20 +489,9 @@ by the speed cap, `mt_clean_track()` and McConnell's filter, but not by the
 detour method, as it is not an out-and-back spike. Whatever the method, look at
 the flagged events before removing them.
 
-The checks combined by `mt_clean_track()` compare each event with a single
-distribution (e.g. of speeds) for the whole track, so, for animals with very
-different behaviours, the normal events of one behaviour can look like
-outliers. If they are flagged, `move2utils` recommends cleaning each behaviour
-separately, giving the behaviour of each event with the `state` argument (e.g.
-`event_flag_outliers(., v_max = as_units(60, "km/h"), state = "behaviour")`,
-for a column `behaviour` of the events; see
-`vignette("OUTLIER_3_state_conditional", package = "move2utils")`). To check a
-run of `mt_clean_track()`, call it directly on the tibble of tracks, without
-removing the outliers, e.g.
-`move2utils::mt_clean_track(shags_tt, v_max = 16.7, remove = FALSE)`
-(`move2utils` takes speeds as plain numbers in m/s, here 60 km/h), and pass
-the result to `move2utils::mt_diagnose_clean_track()`, which plots
-diagnostics of the run and suggests remedies.
+For more details on detecting outliers, including more advanced methods such as
+cleaning different behavioural states within the same track separately, see the
+documentation and vignettes of the `move2utils` package.
 
 ## Removing outliers with McConnell's filter
 
@@ -584,7 +567,8 @@ shags_interpolated <- shags_flagged %>%
   )
 ```
 
-No event was removed:
+Now we still have the original number of points - instead of removing the
+outliers, we have interpolated their locations:
 
 ```{r interpolate_n}
 nrow(shags_interpolated) == nrow(shags_tt)

@@ -43,6 +43,7 @@ In `tidytracks`, we start by reading a table of events (e.g., GPS locations)
 from a CSV file or as existing `data.frame` in R.
 
 This table should contain at least the following columns:
+
 - one column which is the `track_id` (i.e. the variable that groups events into 
  a track, e.g. `bird_id`, `logger_id`, or `deployment_id`)
 - two columns representing the `x` and `y` coordinates (e.g. `longitude` and 
@@ -57,12 +58,11 @@ the individual, colony coordinates, breeding status, etc.).
 
 ## Example data
 
-This vignette uses an example simulated dataset of GPS tracks from the
-Antarctic shag *Leucocarbo bransfieldensis*, a seabird acting as a central-place
-forager. This dataset contains 9 tracks with just over 2,000 locations. Note
-that these are simulated data, based on Antarctic shags, which we use to show
-the functionality of `tidytracks`. Please do not use them for any real analyses
-of shag movement!
+The example data used in this vignette are simulated GPS tracks that mimic
+Antarctic shags *Leucocarbo bransfieldensis*, seabirds acting as central-place
+foragers from a colony on the Antarctic Peninsula. The dataset contains 9 tracks
+with just over 2,000 locations. These simulated data are for demonstration only
+and should not be used for any real analyses of shag movement!
 
 We have a single CSV. Each row includes information about the locations (in this
 case `lon` and `lat`) and time (in this case, one `date_time` column). Locations
@@ -377,8 +377,7 @@ recalculating speeds and then running the filter again.
 
 `tidytracks` can also use the methods of the suggested package `move2utils`
 to choose a maximum speed, detect outliers with data-driven thresholds, and thin
-tracks (see the article "Using move2utils with tidytracks" on the package
-website).
+tracks (see the article "Reading and cleaning data").
 
 # Splitting trips
 
@@ -508,10 +507,9 @@ We can now plot the trips:
 ```{r plot_females, fig.width=6, fig.height=4}
 ggplot() +
   geom_event_path(
-    # bird_id is in the metadata, whose columns can be used for mapping and
-    # facets
+    # colour by bird_id from the metadata
     data = shags_females,
-    aes(color = bird_id)
+    aes(colour = bird_id)
   ) +
   facet_wrap(~bird_id) +
   theme(
@@ -550,7 +548,7 @@ shags_tt_split %>%
 
 # Home Range estimates
 
-For this analysis, we will use the shags_females data set we just created. To 
+For this analysis, we will use the `shags_females` data set we just created. To 
 estimate home ranges, we need to project the data to an equal area projection. 
 We can use the `sf::st_transform()` function to do this:
 ```{r female_crs}
