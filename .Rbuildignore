@@ -8,6 +8,7 @@
 ^docs$
 ^Meta$
 ^\.github$
+^\.git$
 ^\.positai$
 ^\.claude$
 ^_pkgdown\.yml$
