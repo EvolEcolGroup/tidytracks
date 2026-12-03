@@ -59,3 +59,10 @@ directly.
 track_suggest_max_speed(example_tt)
 \dontshow{\}) # examplesIf}
 }
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+
+Safi, K. (2026) Self-thresholding hierarchical outlier-detection for animal
+movement tracks. bioRxiv preprint. \doi{10.64898/2026.07.11.737894}
+}

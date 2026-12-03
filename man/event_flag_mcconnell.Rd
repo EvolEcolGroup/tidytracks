@@ -25,8 +25,9 @@ filter or have no location (\code{FALSE}).
 }
 \description{
 This function uses the algorithm by McConnell et al. (1992) to clean data
-based on speed. This is a port of the \code{speedfilter} function from the \code{trip}
-package, with an optional endpoint check.
+based on speed. This is a port of \code{\link[trip:speedfilter]{trip::speedfilter()}} from the package
+\link[trip:trip-package]{trip} (Sumner et al. 2009), with an optional endpoint
+check.
 }
 \details{
 When \code{check_first_last = TRUE}, the function also evaluates the first and
@@ -51,4 +52,12 @@ duplicated records).
 }
 \examples{
 event_flag_mcconnell(example_tt, max_speed = as_units(50, "m/s"))
+}
+\references{
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity of
+the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 }

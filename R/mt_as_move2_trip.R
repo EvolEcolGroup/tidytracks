@@ -1,9 +1,14 @@
 #' Convert [trip][trip::trip-package] objects to `move2` objects
 #'
-#' Convert `trip` objects to `move2` objects.
+#' A method of [move2::mt_as_move2()] that converts the `trip` objects of the
+#' package [trip][trip::trip-package] (Sumner et al. 2009) to `move2` objects.
+#'
 #' @param x A trip object
 #' @param ... Additional arguments (currently ignored)
 #' @return A move2 object
+#' @references
+#'   Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+#'   of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 #' @export
 #' @examplesIf rlang::is_installed("trip")
 #' mt_as_move2(trip::walrus818)

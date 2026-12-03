@@ -39,6 +39,9 @@
 #'   keeps the subset that starts earliest.
 #' @returns A logical vector with one value per event of `x`, `TRUE` for the
 #'   events to keep.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' # keep events at least 200 km apart along each track

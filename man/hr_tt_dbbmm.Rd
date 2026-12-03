@@ -179,4 +179,7 @@ Animal Ecology}, 81, 738-746. \doi{10.1111/j.1365-2656.2012.01955.x}
 Kranstauber, B., Safi, K. & Bartumeus, F. (2014). Bivariate Gaussian
 bridges: directional factorization of diffusion in Brownian bridge
 models. \emph{Movement Ecology}, 2, 5. \doi{10.1186/2051-3933-2-5}
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

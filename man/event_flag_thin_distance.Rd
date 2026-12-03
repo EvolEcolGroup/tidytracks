@@ -69,3 +69,7 @@ that are not kept, use \code{\link[=tt_thin_distance]{tt_thin_distance()}}.
 event_flag_thin_distance(example_tt, distance = as_units(200, "km"))
 \dontshow{\}) # examplesIf}
 }
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+}

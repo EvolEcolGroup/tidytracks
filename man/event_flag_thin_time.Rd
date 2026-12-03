@@ -52,3 +52,7 @@ are not kept, use \code{\link[=tt_thin_time]{tt_thin_time()}}.
 event_flag_thin_time(example_tt, interval = as_units(40, "min"))
 \dontshow{\}) # examplesIf}
 }
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+}

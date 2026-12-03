@@ -15,10 +15,15 @@
 A move2 object
 }
 \description{
-Convert \code{trip} objects to \code{move2} objects.
+A method of \code{\link[move2:mt_as_move2]{move2::mt_as_move2()}} that converts the \code{trip} objects of the
+package \link[trip:trip-package]{trip} (Sumner et al. 2009) to \code{move2} objects.
 }
 \examples{
 \dontshow{if (rlang::is_installed("trip")) withAutoprint(\{ # examplesIf}
 mt_as_move2(trip::walrus818)
 \dontshow{\}) # examplesIf}
+}
+\references{
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 }

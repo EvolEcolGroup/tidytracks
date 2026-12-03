@@ -100,7 +100,7 @@ the isopleth for the appropriate level
 }
 \description{
 This function estimates the home range of an animal using kernel density
-estimation (KDE).
+estimation (KDE, Worton 1989).
 The home range is estimated for each group in \code{x}, which can be defined by
 grouping \code{x} by one or more variables. If \code{x} is not grouped, the track ID
 is used as grouping variable, and the home range is estimated for each track
@@ -140,11 +140,11 @@ cell (with \code{\link[MASS:kde2d]{MASS::kde2d()}}), so the time it takes grows 
 of locations times the number of cells.
 \item \code{"binned"} (the default) first bins the locations onto the grid, i.e.
 splits each location between the four cells whose centres surround it,
-in proportion to how close it is to each of them (linear binning, as in
-\code{\link[KernSmooth:bkde2D]{KernSmooth::bkde2D()}}), and then smooths the bin counts with the
-kernel. As the Gaussian kernel is separable, the smoothing is computed
-along one axis of the grid and then along the other, over the cells
-within reach of the kernel only, so the time it takes grows with the
+in proportion to how close it is to each of them (linear binning, Wand
+1994, as in \code{\link[KernSmooth:bkde2D]{KernSmooth::bkde2D()}}), and then smooths the bin counts
+with the kernel. As the Gaussian kernel is separable, the smoothing is
+computed along one axis of the grid and then along the other, over the
+cells within reach of the kernel only, so the time it takes grows with the
 number of cells times the width of the kernel (in cells), whatever the
 number of locations: it is much faster than the exact method, except
 for groups with only a few locations, for which both are fast. Binning
@@ -167,11 +167,12 @@ the Gaussian kernel: a location at a distance \eqn{d} from the centre of a
 cell adds \eqn{\exp(-d^2 / (2 h^2)) / (2 \pi h^2)} to its density, so \code{h},
 like \eqn{d}, is a distance in the units of the coordinates of \code{x}. So are
 the resolution \code{res} (the side of the cells) and the reference bandwidth
-(the standard deviation of the coordinates times \eqn{n^{-1/6}}, with
-\eqn{n} the number of locations). A plain number would be read in the
-units of the coordinates (e.g. metres or feet, depending on the
-projection), so that a bandwidth of 5 meant in kilometres would give a
-kernel 1000 times too narrow on data in metres. \code{h} and \code{res} must
+(Silverman 1986; Worton 1989: the standard deviation of the coordinates
+times \eqn{n^{-1/6}}, with \eqn{n} the number of locations). A plain
+number would be read in the units of the coordinates (e.g. metres or feet,
+depending on the projection), so that a bandwidth of 5 meant in kilometres
+would give a kernel 1000 times too narrow on data in metres. \code{h} and \code{res}
+must
 therefore be given as \code{units} objects (e.g. \code{as_units(500, "m")} or
 \code{as_units(0.5, "km")}), which are converted to the units of the coordinate
 reference system of \code{x}; they are returned in those units (columns \code{h} and
@@ -203,4 +204,14 @@ hr_tt_kde(
   res = as_units(10, "km")
 )
 
+}
+\references{
+Worton, B.J. (1989) Kernel methods for estimating the utilization
+distribution in home-range studies. Ecology, 70, 164-168.
+
+Silverman, B.W. (1986) Density Estimation for Statistics and Data Analysis.
+Chapman and Hall, London.
+
+Wand, M.P. (1994) Fast computation of multivariate kernel estimators.
+Journal of Computational and Graphical Statistics, 3, 433-445.
 }

@@ -174,6 +174,15 @@ Fleming, C.H., Sheldon, D., Fagan, W.F., Leimgruber, P., Mueller, T.,
 Nandintsetseg, D., Noonan, M.J., Olson, K.A., Setyawan, E., Sianipar, A.
 & Calabrese, J.M. (2018) Correcting for missing and irregular data in
 home-range estimation. Ecological Applications, 28, 1003-1010.
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
+\doi{10.1111/2041-210X.12559}
+
+Fleming, C.H. & Calabrese, J.M. (2017) A new kernel density estimator for
+accurate home-range and species-range area estimation. Methods in Ecology
+and Evolution, 8, 571-579. \doi{10.1111/2041-210X.12673}
 }
 \seealso{
 \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} to fit the movement models, \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}

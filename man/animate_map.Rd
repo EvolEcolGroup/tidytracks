@@ -41,8 +41,9 @@ argument of \code{gganimate::animate()}.
 }
 \description{
 Takes a \code{ggplot} object built by the user, and the \code{tidytracks} tracking
-layer plotted, and adds \code{gganimate} animation so that track data moves
-through time.
+layer plotted, and adds an animation with the package
+\link[gganimate:gganimate-package]{gganimate}, so that track data moves through
+time.
 }
 \details{
 The user first builds a complete map with all desired layers (e.g. raster

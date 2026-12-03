@@ -27,6 +27,9 @@
 #' @param ud A UD, either as a `terra::SpatRaster` (with a layer named `ud`, or
 #'   a single layer), or as a tibble of class `hr_tt_ud_tbl`.
 #' @returns A numeric vector with one value per event of `x`, between 0 and 1.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' # project example_tt (in longitude/latitude) to an equal-area projection
