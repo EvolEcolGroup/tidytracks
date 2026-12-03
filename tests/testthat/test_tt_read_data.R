@@ -677,10 +677,12 @@ test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
     read_date_times(c("2024-01-15T13:45:30", "2024-02-01T14:45:00")),
     expected
   )
-  # fractional seconds are kept
+  # fractional seconds are kept (tolerance = 0, as the default tolerance of
+  # expect_equal() is relative, about 25 seconds for date-times of 2024)
   expect_equal(
     read_date_times(c("2024-01-15T13:45:30.5Z", "2024-02-01T14:45:00Z")),
-    expected + c(0.5, 0)
+    expected + c(0.5, 0),
+    tolerance = 0
   )
   # without seconds, with and without "Z"
   expect_equal(
@@ -830,22 +832,26 @@ test_that("tt_read_data reads other forms of ISO 8601 date-times", {
   # fraction of a second (as ISO 8601 prefers)
   expect_equal(
     read_date_times(c("2024-01-15t13:45:30,5z", "2024-02-01t14:45:00z")),
-    expected
+    expected,
+    tolerance = 0
   )
   # with a "T" or a space in the same column
   expect_equal(
     read_date_times(c("2024-01-15T13:45:30.5Z", "2024-02-01 14:45:00")),
-    expected
+    expected,
+    tolerance = 0
   )
   # the fraction after a comma is not dropped in other formats either
   expect_equal(
     read_date_times(c("15/01/2024 13:45:30,5", "01/02/2024 14:45:00")),
-    expected
+    expected,
+    tolerance = 0
   )
   # the basic format, without separators
   expect_equal(
     read_date_times(c("20240115T134530,5Z", "20240201T164500+0200")),
-    expected
+    expected,
+    tolerance = 0
   )
   expect_equal(
     read_date_times(c("20240115T1345", "20240201t1445z")),
