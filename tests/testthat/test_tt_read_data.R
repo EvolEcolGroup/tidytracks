@@ -490,6 +490,48 @@ test_that("tt_read_data does not ignore the end of auto-detected values", {
   }
 })
 
+test_that("tt_read_data gives examples of date-times it cannot detect", {
+  events <- data.frame(
+    track_id = "a",
+    lon = 1:3,
+    lat = 0,
+    date_time = c("2024-07-15 13:45:30", "2024-07-16 14:45:00 CEST", "15 July")
+  )
+  # values in none of the formats
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ),
+    regexp = paste0(
+      "not in any of the formats that are detected automatically: ",
+      "'2024-07-16 14:45:00 CEST', '15 July'"
+    ),
+    fixed = TRUE
+  )
+  # values in different formats (DMY and MDY)
+  events$date_time <- c(
+    "15/01/2024 13:45",
+    "01/15/2024 13:45",
+    "16/01/2024 9:45"
+  )
+  expect_error(
+    tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ),
+    regexp = paste0(
+      "not all in the same format ",
+      "(e.g. '15/01/2024 13:45' and '01/15/2024 13:45')"
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

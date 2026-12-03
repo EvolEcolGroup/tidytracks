@@ -36,6 +36,8 @@
   whatever `time_zone`
 * `tt_read_data()` auto-detects dates with dots (day.month.year, e.g.
   `15.01.2024 13:45:30`)
+* `tt_read_data()` gives examples of the date-times that it cannot read when
+  no format is detected
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
   that is already in both the events and the metadata (#92)
 * `show_meta<-` removes from the events a column of the new metadata with the

@@ -221,7 +221,10 @@ tt_read_data <- function(
       stop(
         "Failed to parse date-time field(s) '",
         paste(col_date_time_original, collapse = "', '"),
-        "'.\nPlease check that the format is consistent and uses a ",
+        # say why (e.g. which values match no format)
+        "': ",
+        conditionMessage(e),
+        ".\nPlease check that the format is consistent and uses a ",
         "standard format (e.g. YYYY-mm-dd hh:mm:ss).\n",
         "You can specify a format with the format_date_time parameter.",
         call. = FALSE
@@ -499,6 +502,63 @@ guess_date_time_format <- function(x) {
   NULL
 }
 
+#' Describe why no common format matches date-times
+#'
+#' When guess_date_time_format() finds no format that matches all the
+#' date-times, says which date-times match none of the formats, or, if each
+#' matches one, gives two date-times in different formats (e.g. a DMY date and
+#' an MDY date, or a time with seconds and one without).
+#'
+#' @param x A character vector of date-times, as given.
+#' @param date_time `x` as matched with the formats (without UTC designators
+#'   and offsets, in the 24-hour clock, with a space instead of the `T`), `NA`
+#'   for the date-times that cannot be read.
+#' @returns A string, for an error message.
+#' @keywords internal
+#' @noRd
+describe_unmatched_date_times <- function(x, date_time) {
+  # whether a date-time matches the format of row i, as a whole, and is read
+  # by it
+  matches_format <- function(i, date_time) {
+    matches <- !is.na(date_time) &
+      grepl(tt_date_time_formats$regex[i], date_time)
+    matches[matches] <- !is.na(strptime(
+      date_time[matches],
+      tt_date_time_formats$format[i],
+      tz = "UTC"
+    ))
+    matches
+  }
+  # find the date-times that match some format
+  matches_any <- rep(FALSE, length(x))
+  for (i in seq_len(nrow(tt_date_time_formats))) {
+    matches_any[!matches_any] <- matches_format(i, date_time[!matches_any])
+  }
+  if (!all(matches_any)) {
+    return(paste0(
+      "these values are not in any of the formats that are detected ",
+      "automatically: '",
+      paste(utils::head(x[!matches_any], 2), collapse = "', '"),
+      "'"
+    ))
+  }
+  # each date-time matches a format, but no format matches them all: give the
+  # first date-time, and the first one that its format does not match
+  for (i in seq_len(nrow(tt_date_time_formats))) {
+    if (matches_format(i, date_time[1])) {
+      other <- which(!matches_format(i, date_time))[1]
+      break
+    }
+  }
+  paste0(
+    "the values are not all in the same format (e.g. '",
+    x[1],
+    "' and '",
+    x[other],
+    "')"
+  )
+}
+
 #' Split the UTC designator or offset off date-time strings
 #'
 #' A date-time in ISO 8601 can end with `Z` for UTC, or with its offset from
@@ -665,7 +725,7 @@ parse_date_time_auto <- function(x, time_zone) {
   # find the first format that matches all the date-times
   format <- guess_date_time_format(date_time)
   if (is.null(format)) {
-    stop("no common date-time format matches all values")
+    stop(describe_unmatched_date_times(x, date_time), call. = FALSE)
   }
   has_zone <- !is.na(parts$offset)
   seconds <- rep(NA_real_, length(x))
