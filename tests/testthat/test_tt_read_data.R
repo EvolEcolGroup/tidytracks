@@ -849,7 +849,10 @@ test_that("tt_read_data reads offsets from UTC of auto-detected formats", {
     read_date_times(
       c("2024-01-15T13:45:30+25:00", "2024-02-01T14:45:00+02:00")
     ),
-    regexp = "unparsed date-time values: '2024-01-15T13:45:30+25:00'",
+    regexp = paste0(
+      "these values have an offset from UTC that is not valid: ",
+      "'2024-01-15T13:45:30+25:00'"
+    ),
     fixed = TRUE
   )
 })
@@ -889,7 +892,10 @@ test_that("tt_read_data reads auto-detected times of the 12-hour clock", {
   # hours above 12 are not in the 12-hour clock
   expect_error(
     read_date_times(c("2024-01-15 13:45:30 PM", "2024-02-01 2:45:00 PM")),
-    regexp = "unparsed date-time values: '2024-01-15 13:45:30 PM'",
+    regexp = paste0(
+      "these values have AM or PM, but not an hour from 1 to 12: ",
+      "'2024-01-15 13:45:30 PM'"
+    ),
     fixed = TRUE
   )
 })
