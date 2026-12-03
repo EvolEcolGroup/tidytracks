@@ -80,7 +80,10 @@ system of the data. Defaults to \code{4326} (WGS 84).}
 offset from UTC, and to show them all. Defaults to \code{"UTC"}. Local times
 that do not exist in \code{time_zone}, as the clocks skip them when they go
 forward, give a warning (\code{time_zone} is probably wrong), and are read with
-the offset from UTC in use before the clocks went forward.}
+the offset from UTC in use before the clocks went forward. Local times
+that happen twice, as the clocks go back, give a warning, and are read as
+the first of the two (with the offset from UTC in use before the clocks
+went back).}
 
 \item{convert_meta}{a boolean on whether to attempt to transfer information
 in the events table that is track specific (e.g. bird id or colony

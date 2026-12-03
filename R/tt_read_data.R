@@ -81,7 +81,10 @@
 #'   offset from UTC, and to show them all. Defaults to `"UTC"`. Local times
 #'   that do not exist in `time_zone`, as the clocks skip them when they go
 #'   forward, give a warning (`time_zone` is probably wrong), and are read with
-#'   the offset from UTC in use before the clocks went forward.
+#'   the offset from UTC in use before the clocks went forward. Local times
+#'   that happen twice, as the clocks go back, give a warning, and are read as
+#'   the first of the two (with the offset from UTC in use before the clocks
+#'   went back).
 #' @param convert_meta a boolean on whether to attempt to transfer information
 #'   in the events table that is track specific (e.g. bird id or colony
 #'   coordinates) to the meta data table. Defaults to `TRUE`.
@@ -281,9 +284,9 @@ tt_read_data <- function(
         # NB. if the provided format is wrong, you'll silently get NAs here
         date_time <- read_date_time(date_time_raw, format_date_time, time_zone)
         # unless the format reads offsets from UTC, check for local times
-        # that do not exist in time_zone
+        # that do not exist, or happen twice, in time_zone
         if (!grepl("%z", format_date_time, fixed = TRUE)) {
-          date_time <- fix_nonexistent_times(
+          date_time <- fix_local_times(
             date_time,
             date_time_raw,
             format_date_time,
@@ -306,9 +309,10 @@ tt_read_data <- function(
         # dates: midnight in time_zone, as for text read with the format
         # "%Y-%m-%d" (as.POSIXct() would give midnight UTC, and no time zone
         # in R < 4.3.0), with a warning for a midnight that the clocks skip
+        # or repeat
         dates <- format(date_time_raw, "%Y-%m-%d")
         date_time <- read_date_time(dates, "%Y-%m-%d", time_zone)
-        fix_nonexistent_times(date_time, dates, "%Y-%m-%d", time_zone)
+        fix_local_times(date_time, dates, "%Y-%m-%d", time_zone)
       } else {
         stop(
           "its values are of class '",
@@ -972,7 +976,7 @@ parse_date_time_auto <- function(x, time_zone) {
       guess$format,
       time_zone
     )
-    local_time <- fix_nonexistent_times(
+    local_time <- fix_local_times(
       local_time,
       date_time[!has_zone],
       guess$format,
@@ -984,7 +988,7 @@ parse_date_time_auto <- function(x, time_zone) {
   .POSIXct(seconds, tz = time_zone)
 }
 
-#' Fix local date-times that do not exist in a time zone
+#' Fix local date-times that do not exist, or happen twice, in a time zone
 #'
 #' Local times that are skipped when the clocks go forward (e.g. 01:30 on 31
 #' March 2024 in `"Europe/London"`, when the clocks went from 01:00 GMT to
@@ -992,35 +996,58 @@ parse_date_time_auto <- function(x, time_zone) {
 #' that time zone. What as.POSIXct() returns for them depends on the platform
 #' (a time moved by an hour, or `NA`), so they are found by comparing the
 #' clock times read in the time zone with those read in UTC (which has no
-#' gaps), read with the offset from UTC in use six hours earlier (before the
-#' clocks went forward, as glibc does), and reported with a warning. Only the
-#' date-times within a day of a change of the offset of the time zone (found
-#' from its offset at daily intervals), or that could not be read in it, are
-#' compared, as comparing all of them would take longer than reading them.
+#' gaps), read with the offset from UTC in use before the clocks went forward
+#' (as glibc does, and as the clock package does with
+#' `nonexistent = "shift-forward"`), and reported with a warning.
+#'
+#' Local times that are repeated when the clocks go back (e.g. 01:30 on 27
+#' October 2024 in `"Europe/London"`, first in BST, then in GMT) happen
+#' twice. What as.POSIXct() returns for them depends on the platform and, with
+#' glibc, on the date-time read before (so on the order of the data): they
+#' are read as the first of the two, with the offset from UTC in use before
+#' the clocks went back (as Python does, and as the clock package does with
+#' `ambiguous = "earliest"`), and reported with a warning.
+#'
+#' The offsets on either side of a change are those a day before and a day
+#' after the clock time (as offsets from UTC are less than a day; Samoa
+#' skipped a whole day in 2011). Only the date-times within a day of a change
+#' of the offset of the time zone (found from its offset at daily intervals),
+#' or that could not be read in it, are compared, as comparing all of them
+#' would take longer than reading them.
 #'
 #' @param time A `POSIXct` vector, `x` read with `format` in `time_zone`.
 #' @param x A character vector of date-times.
 #' @param format The format of `x`, without offsets from UTC (`%z`).
 #' @param time_zone The time zone of `x`.
-#' @param original The date-times to give as examples in the warning.
+#' @param original The date-times to give as examples in the warnings.
 #' @returns `time`, with the date-times that do not exist in `time_zone` read
-#'   with the offset from UTC in use before the clocks went forward.
+#'   with the offset from UTC in use before the clocks went forward, and those
+#'   that happen twice read as the first of the two.
 #' @keywords internal
 #' @noRd
-fix_nonexistent_times <- function(
+fix_local_times <- function(
   time,
   x,
   format,
   time_zone,
   original = x
 ) {
-  # UTC has no gaps
+  # UTC has no gaps, and no time happens twice
   if (time_zone %in% utc_time_zones || length(x) == 0) {
     return(time)
   }
   seconds <- as.numeric(time)
   clock_format <- "%Y-%m-%d %H:%M:%S"
   day <- 86400
+  # the offset from UTC of time_zone at instants in whole seconds: the clock
+  # time of each instant in time_zone, read in UTC, minus the instant
+  offset_at <- function(instants) {
+    as.numeric(read_date_time(
+      format(.POSIXct(instants, tz = time_zone), clock_format),
+      clock_format,
+      "UTC"
+    )) - instants
+  }
   # the date-times to compare: those that could not be read in time_zone
   # (which, on some platforms, are those that do not exist)
   to_compare <- is.na(seconds) & !is.na(x)
@@ -1036,13 +1063,7 @@ fix_nonexistent_times <- function(
     if (length(days) > length(seconds)) {
       to_compare <- !is.na(x)
     } else {
-      # the offset is the clock time in time_zone, read in UTC, minus the
-      # instant
-      offset <- as.numeric(read_date_time(
-        format(.POSIXct(days, tz = time_zone), clock_format),
-        clock_format,
-        "UTC"
-      )) - days
+      offset <- offset_at(days)
       change <- which(diff(offset) != 0)
       if (length(change) > 0) {
         # the date-times from a day before to a day after each change (the
@@ -1062,39 +1083,61 @@ fix_nonexistent_times <- function(
   }
   # the clock times, read as if they were in UTC
   clock_time <- read_date_time(x[to_compare], format, "UTC")
+  # the offsets from UTC of time_zone a day before and a day after each clock
+  # time (read in UTC), in whole seconds (the fraction of a second is kept in
+  # clock_time): those before and after a change
+  whole_seconds <- floor(as.numeric(clock_time))
+  offset_before <- offset_at(whole_seconds - day)
+  offset_after <- offset_at(whole_seconds + day)
   # date-times that were read (so they are valid), but whose clock time in
   # time_zone is not the one given, or that could not be read in time_zone
-  nonexistent <- rep(FALSE, length(x))
-  nonexistent[to_compare] <- !is.na(clock_time) &
+  nonexistent <- !is.na(clock_time) &
     (is.na(time[to_compare]) |
        format(time[to_compare], clock_format, tz = time_zone) !=
          format(clock_time, clock_format, tz = "UTC"))
+  # date-times that happen twice: those whose clock time is that of an
+  # instant with the offset before, and of another with the offset after
+  # (the offset at each instant is the offset that gives it)
+  ambiguous <- !is.na(clock_time) & !nonexistent &
+    offset_before != offset_after
+  if (any(ambiguous)) {
+    at_before <- whole_seconds[ambiguous] - offset_before[ambiguous]
+    at_after <- whole_seconds[ambiguous] - offset_after[ambiguous]
+    ambiguous[ambiguous] <- offset_at(at_before) == offset_before[ambiguous] &
+      offset_at(at_after) == offset_after[ambiguous]
+  }
+  local_time <- time[to_compare]
   if (any(nonexistent)) {
-    clock_time <- clock_time[nonexistent[to_compare]]
-    # the offset from UTC of time_zone before the clocks went forward: its
-    # offset at the instant a day before the clock time (read in UTC), which
-    # is before the change whatever the length of the gap, as offsets from
-    # UTC are less than a day (Samoa skipped a whole day in 2011). As on the
-    # daily grid above, the offset is the clock time of that instant in
-    # time_zone, read in UTC, minus the instant, in whole seconds (the
-    # fraction of a second is kept in clock_time)
-    earlier <- floor(as.numeric(clock_time)) - day
-    offset_earlier <- as.numeric(read_date_time(
-      format(.POSIXct(earlier, tz = time_zone), clock_format),
-      clock_format,
-      "UTC"
-    )) - earlier
-    time[nonexistent] <- clock_time - offset_earlier
+    # read with the offset from UTC in use before the clocks went forward
+    local_time[nonexistent] <- clock_time[nonexistent] -
+      offset_before[nonexistent]
     warning(
       sum(nonexistent),
       " date-time(s) do not exist in time zone '",
       time_zone,
       "', as the clocks skip them when they go forward (e.g. '",
-      original[nonexistent][1],
+      original[to_compare][nonexistent][1],
       "'): check time_zone. They are read with the offset from UTC in use ",
       "before the clocks went forward.",
       call. = FALSE
     )
   }
+  if (any(ambiguous)) {
+    # read as the first of the two instants, with the larger offset
+    local_time[ambiguous] <- clock_time[ambiguous] -
+      pmax(offset_before[ambiguous], offset_after[ambiguous])
+    warning(
+      sum(ambiguous),
+      " date-time(s) happen twice in time zone '",
+      time_zone,
+      "', as the clocks go back (e.g. '",
+      original[to_compare][ambiguous][1],
+      "'). They are read as the first of the two, with the offset from UTC ",
+      "in use before the clocks went back; to avoid this, give date-times ",
+      "in UTC, or with their offset from UTC.",
+      call. = FALSE
+    )
+  }
+  time[to_compare] <- local_time
   time
 }

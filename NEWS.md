@@ -43,6 +43,9 @@
   impossible date, time or offset)
 * `tt_read_data()` warns about local times that do not exist in `time_zone`
   (skipped when the clocks go forward), a sign that `time_zone` is wrong
+* `tt_read_data()` reads local times that happen twice in `time_zone` (when
+  the clocks go back) as the first of the two, with a warning; their offset
+  depended on the platform and on the date-time before
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
   that is already in both the events and the metadata (#92)
 * `show_meta<-` removes from the events a column of the new metadata with the

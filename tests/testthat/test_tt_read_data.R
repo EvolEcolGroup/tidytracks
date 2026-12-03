@@ -733,6 +733,41 @@ test_that("tt_read_data warns about times that do not exist in time_zone", {
   )
 })
 
+test_that("tt_read_data reads times that happen twice as the first", {
+  # 01:30 happened twice in London on 27 October 2024, at 00:30 UTC (BST),
+  # then at 01:30 UTC (GMT): it is read as the first, whatever the date-time
+  # before it (with glibc, as.POSIXct() took the offset of the one before)
+  for (before in c("2024-07-01 12:00:00", "2024-12-01 12:00:00")) {
+    events <- data.frame(
+      track_id = "a",
+      lon = 1:2,
+      lat = 0,
+      date_time = c(before, "2024-10-27 01:30:00")
+    )
+    for (format_date_time in list(NULL, "%Y-%m-%d %H:%M:%S")) {
+      expect_warning(
+        read <- event_time(tt_read_data(
+          events,
+          col_track_id = "track_id",
+          col_coords = c("lon", "lat"),
+          col_date_time = "date_time",
+          format_date_time = format_date_time,
+          time_zone = "Europe/London"
+        )),
+        regexp = paste0(
+          "1 date-time(s) happen twice in time zone 'Europe/London', as the ",
+          "clocks go back (e.g. '2024-10-27 01:30:00')"
+        ),
+        fixed = TRUE
+      )
+      expect_contains(
+        format(read, "%Y-%m-%d %H:%M", tz = "UTC"),
+        "2024-10-27 00:30"
+      )
+    }
+  }
+})
+
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(
