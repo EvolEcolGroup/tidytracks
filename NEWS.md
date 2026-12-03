@@ -166,6 +166,8 @@ duplicated track ids in the metadata.
   without their `PM` (`1/15/2024 1:45:30 PM` was read as 01:45:30)
 * `tt_read_data()`: fix auto-detection ignoring anything after the time (e.g.
   a time zone name such as `CEST`), which now gives an error
+* `tt_read_data()`: numeric date-times give an error; they were read as
+  seconds since 1970 (e.g. Excel dates became times on 1 January 1970)
 
 ## Documentation
 

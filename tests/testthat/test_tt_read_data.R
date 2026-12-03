@@ -532,6 +532,32 @@ test_that("tt_read_data gives examples of date-times it cannot detect", {
   )
 })
 
+test_that("tt_read_data gives an error for numeric date-times", {
+  # Excel dates, seconds since 1970, and date-times without separators
+  for (date_times in list(
+    c(45306.573, 45323.615),
+    c(1705326330, 1706798700),
+    c(20240115134530, 20240201144500)
+  )) {
+    events <- data.frame(
+      track_id = "a",
+      lon = 1:2,
+      lat = 0,
+      date_time = date_times
+    )
+    expect_error(
+      tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time"
+      ),
+      regexp = "Column 'date_time' has numbers rather than date-times",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("tt_read_data auto-detects ISO 8601 date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

@@ -33,7 +33,10 @@
 #' @param col_date_time The name of the column in the CSV file that contains the
 #'   date-time information (or a vector of two elements, the names of separate
 #'   date and time columns). Times are in `time_zone` (UTC by default), unless
-#'   they give their own offset from UTC (see `format_date_time`).
+#'   they give their own offset from UTC (see `format_date_time`). The column
+#'   can have text, factors or date-times (`POSIXct` or `Date`), but not
+#'   numbers, which could be seconds since 1970 or days (e.g. the serial dates
+#'   of Excel): convert them to date-times first.
 #' @param format_date_time optional, a string containing the format of the
 #'   date-time field(s): either the single date-time column, or the date and
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
@@ -201,6 +204,22 @@ tt_read_data <- function(
   # block to provide informative error messages
   if (is.factor(date_time_raw)) {
     date_time_raw <- as.character(date_time_raw)
+  }
+  # numbers are not read as date-times: they could be seconds (or
+  # milliseconds) since 1970, or days (e.g. the serial dates of Excel), and
+  # as.POSIXct() would read them as seconds since 1970 (in R >= 4.3.0) or give
+  # an error (in older versions)
+  if (is.numeric(date_time_raw)) {
+    stop(
+      "Column '",
+      col_date_time_original,
+      "' has numbers rather than date-times, which could be seconds since ",
+      "1970 or days (e.g. Excel dates).\nConvert them to date-times first, ",
+      "e.g. with as.POSIXct(x, origin = \"1970-01-01\", tz = \"UTC\") for ",
+      "seconds since 1970, or as.POSIXct(x * 86400, origin = ",
+      "\"1899-12-30\", tz = \"UTC\") for Excel dates.",
+      call. = FALSE
+    )
   }
   events[[col_date_time]] <- tryCatch(
     {
