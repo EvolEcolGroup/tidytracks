@@ -57,8 +57,8 @@ which can be ambiguous), gives an error: remove it, and give the time
 zone with \code{time_zone}.
 DMY formats are tried before MDY formats, so a date that is ambiguous
 between the two (e.g. \code{"03/04/2024"}, where both day and month are valid
-as either) will be silently parsed as DMY (4 March 2024), not MDY (3
-April 2024). If your dates are in MDY format and could be
+as either) will be silently parsed as DMY (3 April 2024), not MDY (4
+March 2024). If your dates are in MDY format and could be
 ambiguous, specify \code{format_date_time} explicitly rather than relying on
 auto-detection. For help with specifying date-time formats, see
 \code{?strptime}. A format given with \code{format_date_time} must describe the
