@@ -1001,6 +1001,44 @@ test_that("tt_read_data auto-detects dates with dots", {
   )
 })
 
+test_that("tt_read_data reads dates alone among date-times as midnight", {
+  read_date_times <- function(date_times) {
+    events <- data.frame(
+      track_id = "a",
+      lon = seq_along(date_times),
+      lat = 0,
+      date_time = date_times
+    )
+    format(
+      event_time(tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time"
+      )),
+      "%Y-%m-%d %H:%M:%S"
+    )
+  }
+  # as R (>= 4.3.0) writes midnight, e.g. with write.csv(), with or without
+  # seconds, in other date formats, and with a "T"
+  expected <- c("2024-01-14 23:00:00", "2024-01-15 00:00:00")
+  for (date_times in list(
+    c("2024-01-14 23:00:00", "2024-01-15"),
+    c("2024-01-14 23:00", "2024-01-15"),
+    c("14/01/2024 23:00", "15/01/2024"),
+    c("14-01-2024 23:00", "15-01-2024"),
+    c("2024-01-14T23:00Z", "2024-01-15")
+  )) {
+    expect_equal(read_date_times(date_times), expected)
+  }
+  # a column of dates alone needs a format
+  expect_error(
+    read_date_times(c("2024-01-14", "2024-01-15")),
+    regexp = "not in any of the formats that are detected automatically",
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data auto-detects MDY (American) date_time formats", {
   read_date_times <- function(date_times) {
     events <- data.frame(

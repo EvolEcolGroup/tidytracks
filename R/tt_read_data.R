@@ -53,6 +53,9 @@
 #'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
 #'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`);
 #'   the fractions of a second can follow a dot or a comma (`13:45:30,5`).
+#'   A date alone among date-times is read as midnight (R >= 4.3.0 writes
+#'   midnight as a date alone, e.g. with `write.csv()`), but a column of
+#'   dates alone needs a format (e.g. `"%Y-%m-%d"`).
 #'   Any of these can end with `Z` (or `z`), `UTC` or `GMT` for UTC, or with
 #'   an offset
 #'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
@@ -733,6 +736,14 @@ split_date_time_zone <- function(x) {
     perl = TRUE
   )
   has_zone <- !is.na(pos) & pos > 0
+  # a date alone can end like an offset (e.g. the "-15" of "2024-01-15"): a
+  # designator or offset follows a time, with a colon or (in the basic format
+  # of ISO 8601) after a "T"
+  if (any(has_zone)) {
+    before_zone <- substr(x[has_zone], 1, pos[has_zone] - 1)
+    has_zone[has_zone] <- grepl(":", before_zone, fixed = TRUE) |
+      grepl("[Tt]", before_zone, perl = TRUE)
+  }
   offset <- rep(NA_real_, length(x))
   if (any(has_zone)) {
     # split the designators and offsets off the date-times
@@ -928,6 +939,20 @@ parse_date_time_auto <- function(x, time_zone) {
   # write ISO 8601 date-times with a space instead of the "T", and a dot as
   # the decimal sign of the seconds
   date_time <- normalise_iso_8601(date_time)
+  # R (>= 4.3.0) writes midnight as a date alone among date-times (e.g.
+  # "2024-01-15" after "2024-01-14 23:00:00", with as.character() and
+  # write.csv()): in a column with times, read dates alone as midnight, with
+  # seconds if the first time has them (a column of dates alone is not read)
+  no_time <- !is.na(date_time) & !grepl(":", date_time, fixed = TRUE)
+  if (any(no_time) && !all(no_time | is.na(date_time))) {
+    first_time <- date_time[!no_time & !is.na(date_time)][1]
+    midnight <- if (grepl(":[0-9]{1,2}:", first_time, perl = TRUE)) {
+      "00:00:00"
+    } else {
+      "00:00"
+    }
+    date_time[no_time] <- paste(date_time[no_time], midnight)
+  }
   # find the first format that matches all the date-times, and read them in
   # UTC with it
   guess <- guess_date_time_format(date_time)

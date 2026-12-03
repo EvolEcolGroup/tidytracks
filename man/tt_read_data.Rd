@@ -50,6 +50,9 @@ format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
 \verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}
 (or in the 12-hour clock, followed by \code{AM} or \code{PM}, e.g. \verb{1:45:30 PM});
 the fractions of a second can follow a dot or a comma (\verb{13:45:30,5}).
+A date alone among date-times is read as midnight (R >= 4.3.0 writes
+midnight as a date alone, e.g. with \code{write.csv()}), but a column of
+dates alone needs a format (e.g. \code{"\%Y-\%m-\%d"}).
 Any of these can end with \code{Z} (or \code{z}), \code{UTC} or \code{GMT} for UTC, or with
 an offset
 from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
