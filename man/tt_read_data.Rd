@@ -71,7 +71,10 @@ system of the data. Defaults to \code{4326} (WGS 84).}
 
 \item{time_zone}{a character string with the time zone of the date-times
 (one of \code{\link[=OlsonNames]{OlsonNames()}}), used to read those that do not give their own
-offset from UTC, and to show them all. Defaults to \code{"UTC"}.}
+offset from UTC, and to show them all. Defaults to \code{"UTC"}. Local times
+that do not exist in \code{time_zone}, as the clocks skip them when they go
+forward, give a warning (\code{time_zone} is probably wrong), and are read with
+the offset from UTC in use before the clocks went forward.}
 
 \item{convert_meta}{a boolean on whether to attempt to transfer information
 in the events table that is track specific (e.g. bird id or colony

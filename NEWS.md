@@ -38,6 +38,8 @@
   `15.01.2024 13:45:30`)
 * `tt_read_data()` gives examples of the date-times that it cannot read when
   no format is detected
+* `tt_read_data()` warns about local times that do not exist in `time_zone`
+  (skipped when the clocks go forward), a sign that `time_zone` is wrong
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
   that is already in both the events and the metadata (#92)
 * `show_meta<-` removes from the events a column of the new metadata with the

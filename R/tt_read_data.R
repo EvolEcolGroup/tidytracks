@@ -72,7 +72,10 @@
 #'   system of the data. Defaults to `4326` (WGS 84).
 #' @param time_zone a character string with the time zone of the date-times
 #'   (one of [OlsonNames()]), used to read those that do not give their own
-#'   offset from UTC, and to show them all. Defaults to `"UTC"`.
+#'   offset from UTC, and to show them all. Defaults to `"UTC"`. Local times
+#'   that do not exist in `time_zone`, as the clocks skip them when they go
+#'   forward, give a warning (`time_zone` is probably wrong), and are read with
+#'   the offset from UTC in use before the clocks went forward.
 #' @param convert_meta a boolean on whether to attempt to transfer information
 #'   in the events table that is track specific (e.g. bird id or colony
 #'   coordinates) to the meta data table. Defaults to `TRUE`.
@@ -243,7 +246,25 @@ tt_read_data <- function(
       if (!is.null(format_date_time)) {
         # use the provided format
         # NB. if the provided format is wrong, you'll silently get NAs here
-        as.POSIXct(date_time_raw, format = format_date_time, tz = time_zone)
+        date_time <- as.POSIXct(
+          date_time_raw,
+          format = format_date_time,
+          tz = time_zone
+        )
+        # unless the format reads offsets from UTC, check for local times
+        # that do not exist in time_zone
+        if (
+          is.character(date_time_raw) &&
+            !grepl("%z", format_date_time, fixed = TRUE)
+        ) {
+          date_time <- fix_nonexistent_times(
+            date_time,
+            date_time_raw,
+            format_date_time,
+            time_zone
+          )
+        }
+        date_time
       } else if (is.character(date_time_raw)) {
         # try a set of common formats, reading the UTC designators and
         # offsets at the end of the date-times
@@ -779,13 +800,88 @@ parse_date_time_auto <- function(x, time_zone) {
   has_zone <- !is.na(parts$offset)
   seconds <- rep(NA_real_, length(x))
   # date-times without a designator or offset are in time_zone
-  seconds[!has_zone] <- as.numeric(
-    as.POSIXct(date_time[!has_zone], format = format, tz = time_zone)
+  local_time <- as.POSIXct(
+    date_time[!has_zone],
+    format = format,
+    tz = time_zone
   )
+  local_time <- fix_nonexistent_times(
+    local_time,
+    date_time[!has_zone],
+    format,
+    time_zone,
+    original = x[!has_zone]
+  )
+  seconds[!has_zone] <- as.numeric(local_time)
   # date-times with one are read in UTC, and moved back by their offset (e.g.
   # 13:45 at +02:00 is 11:45 UTC)
   seconds[has_zone] <- as.numeric(
     as.POSIXct(date_time[has_zone], format = format, tz = "UTC")
   ) - parts$offset[has_zone]
   .POSIXct(seconds, tz = time_zone)
+}
+
+#' Fix local date-times that do not exist in a time zone
+#'
+#' Local times that are skipped when the clocks go forward (e.g. 01:30 on 31
+#' March 2024 in `"Europe/London"`, when the clocks went from 01:00 GMT to
+#' 02:00 BST) do not exist: the date-times were probably not recorded in
+#' that time zone. What as.POSIXct() returns for them depends on the platform
+#' (a time moved by an hour, or `NA`), so they are found by comparing the
+#' clock times read in the time zone with those read in UTC (which has no
+#' gaps), read with the offset from UTC in use six hours earlier (before the
+#' clocks went forward, as glibc does), and reported with a warning.
+#'
+#' @param time A `POSIXct` vector, `x` read with `format` in `time_zone`.
+#' @param x A character vector of date-times.
+#' @param format The format of `x`, without offsets from UTC (`%z`).
+#' @param time_zone The time zone of `x`.
+#' @param original The date-times to give as examples in the warning.
+#' @returns `time`, with the date-times that do not exist in `time_zone` read
+#'   with the offset from UTC in use before the clocks went forward.
+#' @keywords internal
+#' @noRd
+fix_nonexistent_times <- function(
+  time,
+  x,
+  format,
+  time_zone,
+  original = x
+) {
+  # UTC and GMT have no gaps
+  if (time_zone %in% c("UTC", "GMT") || length(x) == 0) {
+    return(time)
+  }
+  # the clock times, read as if they were in UTC
+  clock_time <- as.POSIXct(x, format = format, tz = "UTC")
+  # date-times that were read (so they are valid), but whose clock time in
+  # time_zone is not the one given, or that could not be read in time_zone
+  clock_format <- "%Y-%m-%d %H:%M:%S"
+  nonexistent <- !is.na(clock_time) &
+    (is.na(time) |
+       format(time, clock_format, tz = time_zone) !=
+         format(clock_time, clock_format, tz = "UTC"))
+  if (any(nonexistent)) {
+    # the offset from UTC of time_zone six hours earlier, before the clocks
+    # went forward: the difference between a clock time read in UTC and in
+    # time_zone
+    earlier <- clock_time[nonexistent] - 6 * 3600
+    offset_earlier <- as.numeric(earlier) -
+      as.numeric(as.POSIXct(
+        format(earlier, clock_format, tz = "UTC"),
+        tz = time_zone
+      ))
+    time[nonexistent] <- clock_time[nonexistent] - offset_earlier
+    warning(
+      sum(nonexistent),
+      " date-time(s) do not exist in time zone '",
+      time_zone,
+      "', as the clocks skip them when they go forward (e.g. '",
+      original[nonexistent][1],
+      "'): check time_zone. They are read with the offset from UTC in use ",
+      "before the clocks went forward.",
+      call. = FALSE
+    )
+  }
+  time
 }
