@@ -115,6 +115,33 @@ test_that("ctmm_tt_fit selects the best model with model = 'auto'", {
   expect_false("candidates" %in% names(fits))
 })
 
+test_that("ctmm_tt_fit passes the fitting method to ctmm", {
+  x <- ctmm_example_tt(n = 60, tracks = "Cilla")
+  fit_method <- function(...) {
+    suppressMessages(ctmm_tt_fit(x, ...))$model[[1]]$method
+  }
+  # the default of ctmm is perturbative REML
+  expect_equal(fit_method(model = "ou"), "pHREML")
+  # method (in ...) is used for keywords and templates
+  expect_equal(fit_method(model = "ou", method = "ML"), "ML")
+  expect_equal(fit_method(model = "iid", method = "ML"), "ML")
+  expect_equal(
+    fit_method(model = ctmm::ctmm(isotropic = TRUE), method = "ML"),
+    "ML"
+  )
+  # and for all the candidate models of model selection
+  skip_on_cran()
+  fits <- suppressMessages(
+    ctmm_tt_fit(x, method = "ML", candidates = TRUE)
+  )
+  candidate_methods <- vapply(
+    fits$candidates$Cilla,
+    function(m) m$method,
+    character(1)
+  )
+  expect_true(all(candidate_methods == "ML"))
+})
+
 test_that("ctmm_tt_fit keeps a row for the tracks that cannot be fitted", {
   x <- ctmm_example_tt(n = 20)
   # Gabs has a single location
