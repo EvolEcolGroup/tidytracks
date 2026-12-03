@@ -1289,6 +1289,21 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
+  # formats without the year, the month or the day (R takes them from the
+  # current date)
+  for (format_date_time in list(" ", "%H:%M:%S", "%d/%m %H:%M")) {
+    expect_error(
+      tt_read_data(
+        events = read.csv(test_path("testdata/test_tt_read_data_simple.csv")),
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time",
+        format_date_time = format_date_time
+      ),
+      regexp = "' must give the year, the month and the day",
+      fixed = TRUE
+    )
+  }
 })
 
 # test how duplicated columns in the event and meta data are handled

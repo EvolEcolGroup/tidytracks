@@ -73,6 +73,8 @@
 #'   `?strptime`. A format given with `format_date_time` must describe the
 #'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
 #'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
+#'   It must give the year, the month and the day (e.g. not `"%H:%M:%S"`, as
+#'   R would take them from the current date).
 #'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
 #'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
 #'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
@@ -205,6 +207,28 @@ tt_read_data <- function(
       "format, e.g. \"%Y-%m-%d %H:%M:%S\" (see ?strptime).",
       call. = FALSE
     )
+  }
+  # and that it gives the year, the month and the day, which strptime() would
+  # otherwise take from the current date (e.g. "%H:%M:%S" gives today's date,
+  # and "%d/%m %H:%M" the current year): directly, through a conversion that
+  # gives them all (%F, %D, %x, %c), or as a year and the day of the year (%j)
+  if (!is.null(format_date_time)) {
+    # without the literal "%" ("%%")
+    conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
+    has_date <- grepl("%[EO]?[FDxc]", conversions, perl = TRUE)
+    has_year <- grepl("%[EO]?[Yy]", conversions, perl = TRUE)
+    has_month_day <- grepl("%[EO]?[mbBh]", conversions, perl = TRUE) &&
+      grepl("%[EO]?[de]", conversions, perl = TRUE)
+    has_day_of_year <- grepl("%j", conversions, fixed = TRUE)
+    if (!(has_date || (has_year && (has_month_day || has_day_of_year)))) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' must give the year, the month and the day (e.g. \"%d/%m/%Y ",
+        "%H:%M\"): R takes those missing from the current date.",
+        call. = FALSE
+      )
+    }
   }
 
   # make sure there are no pre-existing NAs in any of the required columns
