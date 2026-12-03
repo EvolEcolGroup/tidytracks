@@ -72,7 +72,7 @@
 #'   auto-detection. For help with specifying date-time formats, see
 #'   `?strptime`. A format given with `format_date_time` must describe the
 #'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
-#'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
+#'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`).
 #'   It must give the year, the month and the day (or the year, the week and
 #'   the day of the week, e.g. `"%Y %U %u"`): R would take those missing from
 #'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%s` (seconds

@@ -69,7 +69,7 @@ ambiguous, specify \code{format_date_time} explicitly rather than relying on
 auto-detection. For help with specifying date-time formats, see
 \code{?strptime}. A format given with \code{format_date_time} must describe the
 whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
-\code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"});
+\code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"}).
 It must give the year, the month and the day (or the year, the week and
 the day of the week, e.g. \code{"\%Y \%U \%u"}): R would take those missing from
 the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%s} (seconds
