@@ -240,6 +240,26 @@ plot(cilla_svf, CTMM = cilla_model, fraction = 0.65, level = c(0.5, 0.95))
 title("Cilla: long lags")
 ```
 
+Another check is the correlogram of the residuals of the model (see
+`?ctmm::correlogram`). If the model describes the autocorrelation of the
+track well, its standardised residuals, computed with `residuals()`, should
+be independent, and their correlogram (the autocorrelation of the residuals
+as a function of the time lag) should be close to zero at all lags, within
+the dashed lines (with a few chance exceptions). The `ctmm` functions work
+directly on the `telemetry` object and on the model from the table:
+
+```{r correlogram}
+cilla_res <- residuals(buffalo_tel$Cilla, cilla_model)
+# res > 1 refines the lag bins for the slightly irregular sampling times
+cilla_acf <- correlogram(cilla_res, res = 10)
+plot(cilla_acf, fraction = 0.1)
+title("Cilla: correlogram of the residuals")
+```
+
+Here, some autocorrelation remains only at the shortest lags, which the
+model does not fully capture. As `ctmm` notes, the correlogram of irregularly
+sampled tracks can show some structure even for a well specified model.
+
 ## Summarising the models
 
 `ctmm_tt_summary()` extracts the parameters of the models, with their
