@@ -52,13 +52,19 @@
 #'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
 #'   are read as the instants that they give (e.g.
 #'   `"2024-01-15T13:45:30+02:00"` is 11:45:30 UTC), whatever `time_zone`.
+#'   Anything else after the time, such as a time zone name (e.g. `CEST`,
+#'   which can be ambiguous), gives an error: remove it, and give the time
+#'   zone with `time_zone`.
 #'   DMY formats are tried before MDY formats, so a date that is ambiguous
 #'   between the two (e.g. `"03/04/2024"`, where both day and month are valid
 #'   as either) will be silently parsed as DMY (4 March 2024), not MDY (3
 #'   April 2024). If your dates are in MDY format and could be
 #'   ambiguous, specify `format_date_time` explicitly rather than relying on
 #'   auto-detection. For help with specifying date-time formats, see
-#'   `?strptime`.
+#'   `?strptime`. A format given with `format_date_time` must describe the
+#'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
+#'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
+#'   `%z` reads offsets from UTC without a colon (`+0200`).
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
 #' @param time_zone a character string with the time zone of the date-times
@@ -369,16 +375,18 @@ tt_read_data <- function(
 }
 
 # Date-time formats tried by tt_read_data() when no format is given, in order,
-# each with a regular expression that the values have to match (the date part
-# and the separator that follows it). The values are matched without their
+# each with a regular expression that the whole value has to match (`regex`,
+# made of the pattern of the date, `date_regex`, and of the time), as
+# strptime() ignores any characters after its format (e.g. it would read
+# "13:45:30" with "%H:%M", dropping the seconds, or "13:45:30 CEST" with
+# "%H:%M:%OS", dropping the time zone). The values are matched without their
 # UTC designator or offset (e.g. "Z" or "+02:00"), which
 # split_date_time_zone() splits off first, and ISO 8601 date-times are
 # matched with a space instead of the "T" (see normalise_iso_8601()). The
-# pattern fixes
-# the number of digits of the year, as strptime() also accepts 2-digit years
-# for "%Y" (e.g. "15/01/24" would be read as 24 January of year 15 with
-# "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't require
-# them.
+# pattern of the date fixes the number of digits of the year, as strptime()
+# also accepts 2-digit years for "%Y" (e.g. "15/01/24" would be read as 24
+# January of year 15 with "%Y/%m/%d"). NB. "%OS" accounts for fractional
+# seconds but doesn't require them.
 
 tt_date_time_formats <- data.frame(
   format = c(
@@ -451,15 +459,27 @@ tt_date_time_formats <- data.frame(
     "[[:space:]]"
   )
 )
+# the pattern of the whole value: the date, spaces, then the hours and
+# minutes, and the seconds (with or without a fraction) for the formats with
+# "%OS", or nothing more for those without seconds
+tt_date_time_formats$regex <- paste0(
+  tt_date_time_formats$date_regex,
+  "[[:space:]]*[0-9]{1,2}:[0-9]{1,2}",
+  ifelse(
+    endsWith(tt_date_time_formats$format, "%OS"),
+    ":[0-9]{1,2}([.][0-9]+)?$",
+    "$"
+  )
+)
 
 #' Guess the format of date-time strings
 #'
 #' Returns the first of the common formats in `tt_date_time_formats` whose
-#' date pattern matches all the (non-missing) values in `x` and which parses
-#' all of them. As strptime() ignores trailing characters, a format without
-#' seconds would also parse times with seconds, dropping them (e.g. if only
-#' some of the values have seconds), so such formats are only used if none of
-#' the values has seconds.
+#' pattern matches all the (non-missing) values in `x` as a whole, and which
+#' parses all of them. As strptime() ignores trailing characters, the pattern
+#' makes sure that nothing is left out: e.g. a format without seconds is not
+#' used if any of the values has seconds (it would drop them), and values
+#' with a time zone name (e.g. `"CEST"`) match no format.
 #'
 #' @param x A character vector of date-times.
 #' @returns The format as a string, or `NULL` if no format matches.
@@ -467,12 +487,10 @@ tt_date_time_formats <- data.frame(
 #' @noRd
 guess_date_time_format <- function(x) {
   x <- trimws(x[!is.na(x)])
-  has_seconds <- any(grepl("[0-9]:[0-9]{1,2}:[0-9]", x))
   for (i in seq_len(nrow(tt_date_time_formats))) {
     format <- tt_date_time_formats$format[i]
     if (
-      (!has_seconds || grepl("%OS", format, fixed = TRUE)) &&
-        all(grepl(tt_date_time_formats$date_regex[i], x)) &&
+      all(grepl(tt_date_time_formats$regex[i], x)) &&
         !anyNA(strptime(x, format, tz = "UTC"))
     ) {
       return(format)

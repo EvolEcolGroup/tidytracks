@@ -49,13 +49,19 @@ an offset
 from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
 are read as the instants that they give (e.g.
 \code{"2024-01-15T13:45:30+02:00"} is 11:45:30 UTC), whatever \code{time_zone}.
+Anything else after the time, such as a time zone name (e.g. \code{CEST},
+which can be ambiguous), gives an error: remove it, and give the time
+zone with \code{time_zone}.
 DMY formats are tried before MDY formats, so a date that is ambiguous
 between the two (e.g. \code{"03/04/2024"}, where both day and month are valid
 as either) will be silently parsed as DMY (4 March 2024), not MDY (3
 April 2024). If your dates are in MDY format and could be
 ambiguous, specify \code{format_date_time} explicitly rather than relying on
 auto-detection. For help with specifying date-time formats, see
-\code{?strptime}.}
+\code{?strptime}. A format given with \code{format_date_time} must describe the
+whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
+\code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"});
+\verb{\%z} reads offsets from UTC without a colon (\code{+0200}).}
 
 \item{crs}{a proj4 string or EPSG code defining the coordinate reference
 system of the data. Defaults to \code{4326} (WGS 84).}
