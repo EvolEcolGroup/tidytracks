@@ -107,6 +107,21 @@ stopifnot(
   ) == 0
 )
 trip_version <- session$value[session$item == "trip"]
+# the simulated outliers among the first two or last two locations of a
+# track, which the speed filter does not check
+end_check <- "outliers among the first two or last two locations of a track"
+ends_outliers <- if (check_total("speed_filter", "both", end_check) == 0) {
+  paste(
+    "None of the", count("speed_filter", "both", "outliers"),
+    "simulated outliers is among them, so the results do not show this."
+  )
+} else {
+  paste(
+    count("speed_filter", "both", end_check),
+    "of the", count("speed_filter", "both", "outliers"),
+    "simulated outliers are among them."
+  )
+}
 ```
 
 ```{r read_timings, include = FALSE}
@@ -479,18 +494,23 @@ tibble::tribble(
 - **Speed filter**: the two packages flag the same locations, except in
   tracks whose second-to-last location is an outlier
   (`r count_of("speed_filter", "trip", "tracks with locations flagged differently", "track")`
-  here). `tidytracks` then flags the locations before the outlier, one at a
-  time, until the speeds to the outlier are low enough, whereas `trip` (in
-  version `r trip_version`) flags only the location just before it, as it
-  computes the speeds between locations two steps apart wrongly for
-  longitudes and latitudes. Neither package can flag the first two and last
-  two locations of a track, whose speeds are not computed by the filter, and
-  an outlier among them can make them flag other locations of the same track
-  instead
-  (`r count("speed_filter", "both", "outliers among the first two or last two locations of a track", zero = "none")`
-  of the `r count("speed_filter", "both", "outliers")` simulated outliers are
-  among them; `check_first_last = TRUE` makes `tidytracks` also check the
-  first and last locations).
+  here). This is because `trip` (in version `r trip_version`) measures the
+  steps between locations two apart wrongly for longitudes and latitudes: it
+  takes the distance of a single step (from the first of the two locations to
+  the next one), except for the last such step of the track. With projected
+  coordinates, the two packages flag the same locations. Neither package
+  checks the first two and last two locations of a track, which do not have
+  two locations on each side, as in the original algorithm. An outlier among
+  them is not flagged, and makes the filter flag good locations next to it
+  instead: the location next to an outlier first or last, and, with an
+  outlier second or second to last, the locations after it (or before it),
+  one at a time, until the speeds to the outlier fall below the maximum
+  speed. `tidytracks` then flags more locations than `trip` before an outlier
+  second to last, as it measures the steps to it correctly.
+  `r ends_outliers` With `check_first_last = TRUE`,
+  `tidytracks` also checks these locations, with the speeds of the steps of
+  the window that they have, so that it flags the outlier rather than the
+  locations next to it.
 - **Trip split**: `track2KBA` includes in each trip the first location back
   within 5 km of the nest, and, when the last location of a track is the
   first one beyond 5 km of the nest, `tidytracks` makes it a trip of its own
@@ -816,8 +836,9 @@ The settings are matched so that the packages give the same results:
   turn, as in its documentation, and this is included in its time.
 - **Speed filter**: `tidytracks` and `trip` run the same algorithm, with a
   maximum speed of 120 km/h (`trip` takes it in km/h, for longitudes and
-  latitudes). The optional check of the first and last locations of each
-  track of `tidytracks` is off by default.
+  latitudes). The optional check of the first two and last two locations of
+  each track of `tidytracks` (`check_first_last`) is off by default, as in
+  `trip`.
 - **Trip split**: both packages use the nest of each animal, start a trip when
   the animal goes further than 5 km from it, end it when it comes back
   within 5 km, and keep the locations at the nest. `track2KBA` drops trips

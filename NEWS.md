@@ -167,6 +167,11 @@ duplicated track ids in the metadata.
 * `event_flag_mcconnell()` and `event_flag_outliers()` now flag events without
   a location, so `tt_clean_mcconnell()` and `tt_clean_outliers()` remove them
   or interpolate their location (#81)
+* `event_flag_mcconnell()` and `tt_clean_mcconnell()`: fix
+  `check_first_last = TRUE` flagging good locations, sometimes most of a
+  track, next to an outlier among the first or last three locations; the
+  first two and last two locations are now checked with the other
+  locations, so only the outlier is flagged (#90)
 
 ## Documentation
 
