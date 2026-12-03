@@ -73,7 +73,10 @@
 #'   `?strptime`. A format given with `format_date_time` must describe the
 #'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
 #'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`);
-#'   `%z` reads offsets from UTC without a colon (`+0200`).
+#'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
+#'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
+#'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
+#'   as UTC.
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
 #' @param time_zone a character string with the time zone of the date-times

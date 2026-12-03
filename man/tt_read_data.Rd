@@ -70,7 +70,10 @@ auto-detection. For help with specifying date-time formats, see
 \code{?strptime}. A format given with \code{format_date_time} must describe the
 whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
 \code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"});
-\verb{\%z} reads offsets from UTC without a colon (\code{+0200}).}
+\verb{\%z} reads offsets from UTC without a colon (\code{+0200}), and a \code{Z} in the
+format (e.g. \code{"\%Y-\%m-\%dT\%H:\%M:\%SZ"}) is only text, so the date-times are
+read in \code{time_zone}: leave \code{format_date_time} as \code{NULL} to read the \code{Z}
+as UTC.}
 
 \item{crs}{a proj4 string or EPSG code defining the coordinate reference
 system of the data. Defaults to \code{4326} (WGS 84).}
