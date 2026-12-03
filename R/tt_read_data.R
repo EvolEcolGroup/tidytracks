@@ -975,8 +975,9 @@ fix_nonexistent_times <- function(
     clock_time <- clock_time[nonexistent[to_compare]]
     # the offset from UTC of time_zone six hours earlier, before the clocks
     # went forward: the difference between a clock time read in UTC and in
-    # time_zone
-    earlier <- clock_time - 6 * 3600
+    # time_zone (in whole seconds, as the clock time is formatted without
+    # its fraction of a second, which is kept in clock_time)
+    earlier <- .POSIXct(floor(as.numeric(clock_time)) - 6 * 3600, tz = "UTC")
     offset_earlier <- as.numeric(earlier) -
       as.numeric(read_date_time(
         format(earlier, clock_format, tz = "UTC"),

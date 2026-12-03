@@ -617,14 +617,19 @@ test_that("tt_read_data gives an error for unknown time zones", {
 
 test_that("tt_read_data warns about times that do not exist in time_zone", {
   # 01:30 did not exist in London on 31 March 2024, when the clocks went from
-  # 01:00 GMT to 02:00 BST: it is read in GMT, on all platforms
+  # 01:00 GMT to 02:00 BST: it is read in GMT, on all platforms, with its
+  # fraction of a second
   events <- data.frame(
     track_id = "a",
-    lon = 1:2,
+    lon = 1:3,
     lat = 0,
-    date_time = c("2024-03-31 00:30:00", "2024-03-31 01:30:00")
+    date_time = c(
+      "2024-03-31 00:30:00",
+      "2024-03-31 01:30:00",
+      "2024-03-31 01:45:30.75"
+    )
   )
-  for (format_date_time in list(NULL, "%Y-%m-%d %H:%M:%S")) {
+  for (format_date_time in list(NULL, "%Y-%m-%d %H:%M:%OS")) {
     expect_warning(
       read <- event_time(tt_read_data(
         events,
@@ -635,14 +640,15 @@ test_that("tt_read_data warns about times that do not exist in time_zone", {
         time_zone = "Europe/London"
       )),
       regexp = paste0(
-        "1 date-time(s) do not exist in time zone 'Europe/London', as the ",
+        "2 date-time(s) do not exist in time zone 'Europe/London', as the ",
         "clocks skip them when they go forward (e.g. '2024-03-31 01:30:00')"
       ),
       fixed = TRUE
     )
     expect_equal(
       as.numeric(read),
-      as.numeric(as.POSIXct(events$date_time, tz = "UTC"))
+      as.numeric(as.POSIXct(events$date_time, tz = "UTC")),
+      tolerance = 0
     )
   }
 })
