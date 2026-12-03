@@ -735,19 +735,23 @@ describe_unmatched_date_times <- function(x, date_time) {
 #' @noRd
 split_date_time_zone <- function(x) {
   # find the designator or offset at the end of each value, and any spaces
-  # before it, but not the end of a date alone, which can look like an offset
-  # (e.g. the "-15" of "2024-01-15", or the "-2024" of "15-1-2024"): not
-  # after a "-" and one or two digits
+  # before it
   # (PCRE is several times faster than the default regular expressions)
   pos <- regexpr(
-    paste0(
-      "(?<!-[0-9]{2})(?<!-[0-9])",
-      "[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$"
-    ),
+    "[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$",
     x,
     perl = TRUE
   )
   has_zone <- !is.na(pos) & pos > 0
+  # a date alone can end like an offset (e.g. the "-15" of "2024-01-15"): a
+  # designator or offset follows a time, so a colon or (in the basic format
+  # of ISO 8601) a "T" must come before it (the first one is found, which is
+  # faster than looking in the text before the designator)
+  if (any(has_zone)) {
+    first_time_sign <- regexpr("[:Tt]", x[has_zone], perl = TRUE)
+    has_zone[has_zone] <- first_time_sign > 0 &
+      first_time_sign < pos[has_zone]
+  }
   offset <- rep(NA_real_, length(x))
   if (any(has_zone)) {
     # split the designators and offsets off the date-times

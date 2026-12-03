@@ -1090,12 +1090,19 @@ test_that("tt_read_data reads dates alone among date-times as midnight", {
   )) {
     expect_equal(read_date_times(date_times), expected)
   }
-  # a column of dates alone needs a format
-  expect_error(
-    read_date_times(c("2024-01-14", "2024-01-15")),
-    regexp = "not in any of the formats that are detected automatically",
-    fixed = TRUE
-  )
+  # a column of dates alone needs a format, and a designator or offset must
+  # follow a time
+  for (date_times in list(
+    c("2024-01-14", "2024-01-15"),
+    c("2024-01-14 23:00:00", "2024-01-15 UTC"),
+    c("14/01/2024 23:00", "15/01/2024Z")
+  )) {
+    expect_error(
+      read_date_times(date_times),
+      regexp = "not in any of the formats that are detected automatically",
+      fixed = TRUE
+    )
+  }
 })
 
 test_that("tt_read_data auto-detects MDY (American) date_time formats", {
