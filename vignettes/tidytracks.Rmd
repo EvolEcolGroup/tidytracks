@@ -37,6 +37,27 @@ do not have to repeat information (such as the **ring_number** or **sex** of the
 animal, or the tracking deployment information) for each **event**. Instead, we
 store this track-level information in the **metadata** of the **track**.
 
+# Loading libraries
+
+We start by loading `tidytracks`. This also loads the `move2` package, on which
+`tidytracks` is built, and the `units` package, which handles the units of
+measurements such as distances and speeds. We also load `dplyr` for data
+manipulation functions (e.g. `mutate()`, `filter()` and `left_join()`), `sf` for
+the spatial objects that we will create (e.g. the location of the colony, and
+the home ranges), and `ggplot2` for plotting figures and maps:
+
+```{r load_libraries, message=FALSE}
+library(tidytracks)
+library(dplyr)
+library(sf)
+library(ggplot2)
+```
+
+The utilisation distributions that we will estimate for home ranges are stored
+as rasters from the `terra` package. `tidytracks` handles them for us, so we do
+not need to load `terra` for this vignette, but you will need it
+(`library(terra)`) to work on the rasters directly.
+
 # Reading data into a tibble of tracks
 
 In `tidytracks`, we start by reading a table of events (e.g., GPS locations)
@@ -76,11 +97,6 @@ for each event, so they will be moved to the metadata table when we create the
 `tidytracks` object.
 
 ```{r read_events, message=FALSE}
-library(tidytracks)
-library(dplyr)
-library(ggplot2)
-library(sf)
-
 shags_csv <- system.file(
   "extdata",
   "shags_sim.csv",
