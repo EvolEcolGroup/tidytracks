@@ -9,6 +9,20 @@
 #'
 #' @details Events with an empty geometry (i.e. no location) are ignored.
 #'
+#' **Grouping.** If `x` is grouped with [dplyr::group_by()] (or
+#' [group_by_meta()]), the locations of all the tracks in each group are
+#' pooled, and a single kernel density is estimated from them, as if they
+#' came from one track: tracks with more locations weigh more in the UD of
+#' their group, and the reference bandwidth (for `h = "h_ref_indiv"`, and
+#' before averaging for `"h_ref_mean"`) is computed from the pooled locations
+#' of each group. To
+#' estimate instead one UD per track and then combine them per group, so that
+#' each track weighs the same, run `hr_tt_kde()` on the ungrouped `x` (which
+#' estimates one UD per track, grouping by the track id column), then group
+#' the result (e.g. after joining the metadata with [show_meta()]) and sum the
+#' UDs of each group with [hr_tt_ud_sum()] (see its examples). The UDs must
+#' then share a grid, as they do with the default `bbox` and `res`.
+#'
 #' The kernel is computed on the plane of the coordinates, so `x` must be
 #' projected, ideally with an equal-area projection (e.g. a Lambert
 #' azimuthal equal-area projection centred on the data,
@@ -64,7 +78,8 @@
 #' @param x A move2 object, in a projected coordinate reference system,
 #'   ideally an equal-area one (not longitude/latitude; see Details); if
 #'   explicitly grouped, the home range is estimated
-#'   for each group, combining all tracks within each group. Otherwise, the
+#'   for each group, pooling the locations of all the tracks within each group
+#'   into a single kernel density (see Details). Otherwise, the
 #'   track id is used as grouping variable. Every group must have events, so
 #'   groupings with empty groups (e.g. from grouping by a factor with unused
 #'   levels with `.drop = FALSE`) give an error.

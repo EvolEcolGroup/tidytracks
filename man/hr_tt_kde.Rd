@@ -17,7 +17,8 @@ hr_tt_kde(
 \item{x}{A move2 object, in a projected coordinate reference system,
 ideally an equal-area one (not longitude/latitude; see Details); if
 explicitly grouped, the home range is estimated
-for each group, combining all tracks within each group. Otherwise, the
+for each group, pooling the locations of all the tracks within each group
+into a single kernel density (see Details). Otherwise, the
 track id is used as grouping variable. Every group must have events, so
 groupings with empty groups (e.g. from grouping by a factor with unused
 levels with \code{.drop = FALSE}) give an error.}
@@ -101,6 +102,20 @@ separately.
 }
 \details{
 Events with an empty geometry (i.e. no location) are ignored.
+
+\strong{Grouping.} If \code{x} is grouped with \code{\link[dplyr:group_by]{dplyr::group_by()}} (or
+\code{\link[=group_by_meta]{group_by_meta()}}), the locations of all the tracks in each group are
+pooled, and a single kernel density is estimated from them, as if they
+came from one track: tracks with more locations weigh more in the UD of
+their group, and the reference bandwidth (for \code{h = "h_ref_indiv"}, and
+before averaging for \code{"h_ref_mean"}) is computed from the pooled locations
+of each group. To
+estimate instead one UD per track and then combine them per group, so that
+each track weighs the same, run \code{hr_tt_kde()} on the ungrouped \code{x} (which
+estimates one UD per track, grouping by the track id column), then group
+the result (e.g. after joining the metadata with \code{\link[=show_meta]{show_meta()}}) and sum the
+UDs of each group with \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} (see its examples). The UDs must
+then share a grid, as they do with the default \code{bbox} and \code{res}.
 
 The kernel is computed on the plane of the coordinates, so \code{x} must be
 projected, ideally with an equal-area projection (e.g. a Lambert
