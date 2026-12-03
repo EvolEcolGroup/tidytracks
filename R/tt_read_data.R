@@ -243,14 +243,16 @@ tt_read_data <- function(
     # %W (the week of the year, from Monday): R reads Sundays a week early
     # (e.g. "2019 11 7" with "%Y %W %u" is 2019-03-17, not 2019-03-24), and
     # with %m or %d, wrong by up to a month. Reading such dates with %U
-    # instead would be wrong too, as the weeks are numbered differently
+    # instead would be wrong too, as the weeks are numbered differently, and
+    # so would converting them with as.Date(), strptime() or lubridate
     if (grepl("%O?W", conversions, perl = TRUE)) {
       stop(
         "format_date_time '",
         format_date_time,
         "' has %W (the week of the year, from Monday), with which R reads ",
         "Sundays a week early: convert the dates to the year, the month and ",
-        "the day first.",
+        "the day first, without %W (R's own conversions with %W have the same ",
+        "problem).",
         call. = FALSE
       )
     }

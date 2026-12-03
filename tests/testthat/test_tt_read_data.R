@@ -1350,7 +1350,8 @@ test_that("tt_read_data rejects an incorrect date_time format", {
     regexp = paste0(
       "format_date_time '%Y %W %u %H:%M' has %W (the week of the year, from ",
       "Monday), with which R reads Sundays a week early: convert the dates to ",
-      "the year, the month and the day first."
+      "the year, the month and the day first, without %W (R's own conversions ",
+      "with %W have the same problem)."
     ),
     fixed = TRUE
   )
