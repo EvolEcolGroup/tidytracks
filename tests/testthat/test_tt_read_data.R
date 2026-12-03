@@ -626,6 +626,44 @@ test_that("tt_read_data reads auto-detected times of the 12-hour clock", {
   )
 })
 
+test_that("tt_read_data reads other forms of ISO 8601 date-times", {
+  read_date_times <- function(date_times) {
+    events <- data.frame(
+      track_id = "a",
+      lon = seq_along(date_times),
+      lat = 0,
+      date_time = date_times
+    )
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ))
+  }
+  expected <- as.POSIXct(
+    c("2024-01-15 13:45:30.5", "2024-02-01 14:45:00"),
+    tz = "UTC"
+  )
+
+  # "T" and "Z" in lower case (as RFC 3339 allows), and a comma before the
+  # fraction of a second (as ISO 8601 prefers)
+  expect_equal(
+    read_date_times(c("2024-01-15t13:45:30,5z", "2024-02-01t14:45:00z")),
+    expected
+  )
+  # with a "T" or a space in the same column
+  expect_equal(
+    read_date_times(c("2024-01-15T13:45:30.5Z", "2024-02-01 14:45:00")),
+    expected
+  )
+  # the fraction after a comma is not dropped in other formats either
+  expect_equal(
+    read_date_times(c("15/01/2024 13:45:30,5", "01/02/2024 14:45:00")),
+    expected
+  )
+})
+
 test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {
   events <- data.frame(
     track_id = "a",

@@ -36,12 +36,15 @@ date-time field(s): either the single date-time column, or the date and
 time columns separated by a space, for \code{as.POSIXct()} to parse the
 date-time. If \code{NULL} (default), a set of common formats will be tried:
 ISO 8601 date-times with a \code{T} between the date and the time
-(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}), or a date in ISO format
+(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}, also with a lower-case \code{t}), or
+a date in ISO format
 (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y}, \verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y},
 \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
 \verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}
-(or in the 12-hour clock, followed by \code{AM} or \code{PM}, e.g. \verb{1:45:30 PM}).
-Any of these can end with \code{Z}, \code{UTC} or \code{GMT} for UTC, or with an offset
+(or in the 12-hour clock, followed by \code{AM} or \code{PM}, e.g. \verb{1:45:30 PM});
+the fractions of a second can follow a dot or a comma (\verb{13:45:30,5}).
+Any of these can end with \code{Z} (or \code{z}), \code{UTC} or \code{GMT} for UTC, or with
+an offset
 from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
 are read as the instants that they give (e.g.
 \code{"2024-01-15T13:45:30+02:00"} is 11:45:30 UTC), whatever \code{time_zone}.

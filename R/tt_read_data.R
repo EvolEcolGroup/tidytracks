@@ -39,12 +39,15 @@
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
 #'   date-time. If `NULL` (default), a set of common formats will be tried:
 #'   ISO 8601 date-times with a `T` between the date and the time
-#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`), or a date in ISO format
+#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`, also with a lower-case `t`), or
+#'   a date in ISO format
 #'   (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`, `%d-%m-%Y`, `%d/%m/%y`,
 #'   `%d-%m-%y`), or MDY format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
 #'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
-#'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`).
-#'   Any of these can end with `Z`, `UTC` or `GMT` for UTC, or with an offset
+#'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`);
+#'   the fractions of a second can follow a dot or a comma (`13:45:30,5`).
+#'   Any of these can end with `Z` (or `z`), `UTC` or `GMT` for UTC, or with
+#'   an offset
 #'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
 #'   are read as the instants that they give (e.g.
 #'   `"2024-01-15T13:45:30+02:00"` is 11:45:30 UTC), whatever `time_zone`.
@@ -366,29 +369,20 @@ tt_read_data <- function(
 
 # Date-time formats tried by tt_read_data() when no format is given, in order,
 # each with a regular expression that the values have to match (the date part
-# and the separator that follows it, or the whole value for ISO 8601). The
-# values are matched without their UTC designator or offset (e.g. "Z" or
-# "+02:00"), which split_date_time_zone() splits off first. The pattern fixes
+# and the separator that follows it). The values are matched without their
+# UTC designator or offset (e.g. "Z" or "+02:00"), which
+# split_date_time_zone() splits off first, and ISO 8601 date-times are
+# matched with a space instead of the "T" (see normalise_iso_8601()). The
+# pattern fixes
 # the number of digits of the year, as strptime() also accepts 2-digit years
 # for "%Y" (e.g. "15/01/24" would be read as 24 January of year 15 with
 # "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't require
 # them.
 
-# ISO 8601 date-times with a "T" separator. The pattern covers the whole value,
-# as strptime() ignores trailing characters.
-iso_8601_regex <- paste0(
-  "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}T",
-  "[0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?$"
-)
-
 tt_date_time_formats <- data.frame(
   format = c(
-    # --- ISO 8601 (Unambiguous) ---
-    "%Y-%m-%dT%H:%M:%OS", # 2024-01-15T13:45:30.123
-    "%Y-%m-%dT%H:%M", # 2024-01-15T13:45
-
     # --- ISO Formats (Unambiguous) ---
-    "%Y-%m-%d %H:%M:%OS", # 2024-01-15 13:45:30.123
+    "%Y-%m-%d %H:%M:%OS", # 2024-01-15 13:45:30.123 (or 2024-01-15T13:45:30.123)
     "%Y/%m/%d %H:%M:%OS", # 2024/01/15 13:45:30.123
     "%Y-%m-%d %H:%M", # 2024-01-15 13:45
     "%Y/%m/%d %H:%M", # 2024/01/15 13:45
@@ -417,40 +411,35 @@ tt_date_time_formats <- data.frame(
     "%m/%d/%y %H:%M", # 01/15/24 13:45
     "%m-%d-%y %H:%M" # 01-15-24 13:45
   ),
-  date_regex = c(
-    # ISO 8601
-    iso_8601_regex,
-    iso_8601_regex,
-    paste0(
-      c(
-        # ISO
-        "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-        "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-        "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-        "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-        # 4-Digit DMY
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-        # 4-Digit MDY
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-        # 2-Digit DMY
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-        # 2-Digit MDY
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-        "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-        "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}"
-      ),
-      "[[:space:]]"
-    )
+  date_regex = paste0(
+    c(
+      # ISO
+      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
+      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
+      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
+      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
+      # 4-Digit DMY
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+      # 4-Digit MDY
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
+      # 2-Digit DMY
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+      # 2-Digit MDY
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
+      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
+      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}"
+    ),
+    "[[:space:]]"
   )
 )
 
@@ -496,21 +485,21 @@ guess_date_time_format <- function(x) {
 #'   whitespace.
 #' @returns A list with `date_time`, the date-times without their designator or
 #'   offset (`NA` if the offset is not valid), and `offset`, their offsets from
-#'   UTC in seconds (`0` for `Z`, `UTC` and `GMT`), `NA` for the date-times
+#'   UTC in seconds (`0` for `Z`, `z`, `UTC` and `GMT`), `NA` for the date-times
 #'   without one.
 #' @keywords internal
 #' @noRd
 split_date_time_zone <- function(x) {
   # find the designator or offset at the end of each value, and any spaces
   # before it
-  pos <- regexpr("[[:space:]]*(Z|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$", x)
+  pos <- regexpr("[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$", x)
   has_zone <- !is.na(pos) & pos > 0
   offset <- rep(NA_real_, length(x))
   if (any(has_zone)) {
     # split the designators and offsets off the date-times
     zone <- trimws(substring(x[has_zone], pos[has_zone]))
     x[has_zone] <- substr(x[has_zone], 1, pos[has_zone] - 1)
-    # "Z", "UTC" and "GMT" have no offset from UTC
+    # "Z" (or "z"), "UTC" and "GMT" have no offset from UTC
     zone_offset <- numeric(length(zone))
     # an offset is a sign, two digits for the hours and, optionally, two for
     # the minutes (with or without a colon)
@@ -582,6 +571,27 @@ to_24_hour <- function(x) {
   x
 }
 
+#' Write ISO 8601 date-times in the form of the common formats
+#'
+#' ISO 8601 date-times are written with a space instead of the `T` between
+#' the date and the time (`T` or `t`, as RFC 3339 allows lower case), so
+#' that they match the formats of `tt_date_time_formats` (and can be mixed
+#' with date-times written with a space). A comma before the fractions of a
+#' second (preferred by ISO 8601) is replaced with a dot, the decimal sign
+#' that strptime() reads (it would ignore the comma and the fraction).
+#'
+#' @param x A character vector of date-times, without leading or trailing
+#'   whitespace, nor UTC designators or offsets.
+#' @returns `x`, with a space instead of the `T`, and a dot instead of a comma.
+#' @keywords internal
+#' @noRd
+normalise_iso_8601 <- function(x) {
+  # a "T" (or "t") right after a date in year-month-day order
+  x <- sub("^([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})[Tt]", "\\1 ", x)
+  # a comma between the seconds and their fraction, at the end of the value
+  sub("(:[0-9]{2}),([0-9]+)$", "\\1.\\2", x)
+}
+
 #' Read date-times in one of the common formats
 #'
 #' Reads date-times with the first of the common formats in
@@ -602,6 +612,9 @@ parse_date_time_auto <- function(x, time_zone) {
   parts <- split_date_time_zone(trimws(x))
   # convert times of the 12-hour clock (with AM or PM) to the 24-hour clock
   date_time <- to_24_hour(parts$date_time)
+  # write ISO 8601 date-times with a space instead of the "T", and a dot as
+  # the decimal sign of the seconds
+  date_time <- normalise_iso_8601(date_time)
   # find the first format that matches all the date-times
   format <- guess_date_time_format(date_time)
   if (is.null(format)) {
