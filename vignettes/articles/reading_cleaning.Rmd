@@ -86,6 +86,54 @@ The format was detected correctly. Note that, by default, date-times are
 assumed to be in UTC (`time_zone = "UTC"`), and coordinates to be longitude and
 latitude on WGS 84 (`crs = 4326`).
 
+### Date-times split across several columns
+
+Some loggers write each part of the date-time in its own column (year, month,
+day, hour, minute and second), sometimes with the year in two digits:
+
+```{r split_dates}
+shags_split <- data.frame(
+  bird_id = "kb_17",
+  year = 22,
+  month = 1,
+  day = 4,
+  hour = 0,
+  minute = c(9, 19, 29),
+  second = c(13, 11, 9),
+  lon = c(-68.069428, -68.069594, -68.06947),
+  lat = c(-67.570761, -67.570788, -67.57085)
+)
+shags_split
+```
+
+`tt_read_data()` takes at most two date-time columns, so we first combine the
+parts into a single date-time column with `ISOdatetime()` (giving the time zone
+in which the date-times were recorded), and then give that column to
+`col_date_time`:
+
+```{r split_dates_read}
+shags_split <- shags_split %>%
+  mutate(
+    # add the century to the year
+    date_time = ISOdatetime(
+      2000 + year, month, day, hour, minute, second,
+      tz = "UTC"
+    )
+  ) %>%
+  # remove the columns that are no longer needed
+  select(-c(year, month, day, hour, minute, second))
+shags_split <- tt_read_data(
+  events = shags_split,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time"
+)
+```
+
+```{r time_split}
+event_time(shags_split)
+```
+
 ### Month/day/year dates
 
 In the second file, the dates are given as month/day/year:
@@ -200,6 +248,168 @@ shags_tt <- shags_tt %>% tt_order_time()
 shags_tt
 ```
 
+## Events and metadata
+
+A tibble of tracks has two tables: the events, with one row per location, and
+the metadata, with one row per track. By default (`convert_meta = TRUE`),
+`tt_read_data()` moves the columns that have a single value within each track
+(here, the sex of each bird, the location of its colony and the model of its
+logger) to the metadata, which we can see with `show_meta()` (see below).
+Information on the tracks is often kept in a separate table (e.g. one row per
+animal, with its sex, mass or the model of its logger), which can be given to
+`tt_read_data()` with `meta` (a file or a data frame), and is joined to the
+metadata by the track id:
+
+```{r read_meta}
+# the events, without the columns about the birds
+shags_events <- read.csv("data/shags_sim.csv") %>%
+  select(bird_id, date_time, lon, lat)
+# a table with one row per bird
+shags_birds <- read.csv("data/shags_sim.csv") %>%
+  distinct(bird_id, sex, logger_model)
+shags_birds
+shags_with_meta <- tt_read_data(
+  events = shags_events,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time",
+  meta = shags_birds
+)
+```
+
+Raw files from loggers often have many more columns than those needed for an
+analysis. Before reading them, think about which columns to keep. Keep those
+on the quality of each fix that you may want to filter by, such as the number
+of GPS satellites, the dilution of precision or the Argos location class, and
+those on the behaviour or environment of the animal that you will analyse;
+drop those that you will not need (e.g. the battery voltage of the logger),
+with `select()`. For example, for a file with the date and time in separate
+columns and the number of satellites of each fix:
+
+```{r select_columns, eval = FALSE}
+# not run: the file and its columns are only an example
+raw_events <- read.csv("logger_download.csv") %>%
+  # keep the columns needed to build the tracks, and the number of satellites
+  # of each fix, to filter out poor fixes later
+  select(bird_id, date, time, longitude, latitude, satellites)
+tt_read_data(
+  events = raw_events,
+  col_track_id = "bird_id",
+  col_coords = c("longitude", "latitude"),
+  col_date_time = c("date", "time")
+)
+```
+
+## Reading several files
+
+Loggers often give one file per animal, or per download. To read them all,
+list the files with `list.files()`, read each one, and bind them into a single
+table before giving it to `tt_read_data()`. To show this, we first write the
+example data to one file per bird, in a temporary directory:
+
+```{r write_files}
+files_dir <- file.path(tempdir(), "shags_raw")
+dir.create(files_dir, showWarnings = FALSE)
+shags_raw <- read.csv("data/shags_sim.csv")
+for (bird in unique(shags_raw$bird_id)) {
+  write.csv(
+    filter(shags_raw, bird_id == bird),
+    file.path(files_dir, paste0(bird, ".csv")),
+    row.names = FALSE
+  )
+}
+list.files(files_dir)
+```
+
+We read all the files, and bind them:
+
+```{r read_files}
+# the full paths of all the CSV files in the directory
+shags_files <- list.files(files_dir, pattern = "\\.csv$", full.names = TRUE)
+# read each file, and bind them into a single data frame
+shags_all <- lapply(shags_files, read.csv) %>%
+  bind_rows()
+shags_from_files <- tt_read_data(
+  events = shags_all,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time"
+)
+```
+
+If the files do not have a column with the id of the animal, name the list of
+data frames with the file names (e.g.
+`names(shags_files) <- basename(shags_files)`), and give the name of the new
+column to `bind_rows()` with `.id`. The files must all have the same columns,
+with the same names: if they come from different loggers, rename the columns
+(`rename()`) and convert their formats (e.g. the date-times) before binding
+them.
+
+Keep the raw files as they came from the loggers, in a directory of their own,
+and never edit them by hand: all the changes should be made by code, which
+reads the raw files and writes the processed data to another directory. The
+package [`resrepo`](https://evolecolgroup.github.io/resrepo/) sets up a
+repository with this structure (raw data, intermediate data, code and
+results), and helps to keep large data files out of git.
+
+## Data from online repositories
+
+Tracking data are often shared through online repositories, each with its own
+format.
+
+[Movebank](https://www.movebank.org) data can be downloaded directly into R
+with the functions of `move2` (which is loaded with `tidytracks`), which give a
+`move2` object: a tibble of tracks that can be used with the functions of
+`tidytracks` straight away. You need a Movebank account, and to accept the
+licence of each study before downloading it (see the `move2` article
+["Downloading data from movebank"](https://bartk.gitlab.io/move2/articles/movebank.html),
+or `vignette("movebank", package = "move2")`):
+
+```{r movebank, eval = FALSE}
+# not run: needs a Movebank account and access to the internet
+# store your credentials (once per computer)
+movebank_store_credentials("your_username")
+# download the GPS locations of a study, by its name or id
+albatrosses <- movebank_download_study(
+  "Galapagos Albatrosses",
+  sensor_type_id = "gps"
+)
+# or read a file downloaded from the Movebank website
+albatrosses <- mt_read("Galapagos Albatrosses.csv")
+```
+
+The columns of Movebank data have standard names (e.g. `gps_satellite_count`
+and `gps_dop` for the quality of GPS fixes, which
+`move2utils::mt_filter_gps_quality()` uses). As for any other data, order the
+events by time (`tt_order_time()`) and check them before the analyses.
+
+The [Seabird Tracking Database](https://www.seabirdtracking.org) of BirdLife
+International gives its data as CSV files, with one row per location, the date
+and the time in separate columns (`date_gmt` and `time_gmt`, in UTC), and the
+coordinates in `longitude` and `latitude`. A trip of a bird is identified by
+`track_id` (a bird may have several trips, with the same `bird_id`). A file
+downloaded from the database can be read with:
+
+```{r stdb, eval = FALSE}
+# not run: the file is only an example
+seabirds <- tt_read_data(
+  events = "stdb_download.csv",
+  col_track_id = "track_id",
+  col_coords = c("longitude", "latitude"),
+  col_date_time = c("date_gmt", "time_gmt")
+)
+```
+
+The columns that have a single value within each trip (e.g. `bird_id`, `sex`,
+`age`, `breed_stage` and the location of the colony) are moved to the
+metadata, while those that change between locations (e.g. `argos_quality`)
+stay with the events. Check that the date-times were parsed correctly, and
+give `format_date_time` if needed (see above).
+
+Data received from colleagues may already have been processed, for example
+filtered, split into trips, or converted to local time. Ask how they were
+processed, and inspect them as shown below before using them.
+
 # Inspecting the raw data
 
 Let us plot the locations of all the events:
@@ -240,8 +450,7 @@ compute your own. A tibble of tracks (a `move2` object) is a tibble with one
 row per event, so we can add columns to it with `mutate()`, group it by track,
 or by any other column, with `group_by()`, and summarise each group with
 `summarise()`, as with any other tibble. The columns that have a single value
-per track (here, the sex of each bird, the location of its colony and the model
-of its logger) were moved to the metadata of the tracks by `tt_read_data()`:
+per track are in the metadata (see "Events and metadata" above):
 
 ```{r show_meta_raw}
 show_meta(shags_tt)
