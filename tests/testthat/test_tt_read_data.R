@@ -1304,7 +1304,8 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       fixed = TRUE
     )
   }
-  # seconds since 1970 (%s), which R reads in the time zone of the computer
+  # seconds since 1970 (%s), which R misreads in time zones that change their
+  # clocks
   expect_error(
     tt_read_data(
       events = read.csv(test_path("testdata/test_tt_read_data_simple.csv")),

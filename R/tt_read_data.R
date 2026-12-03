@@ -78,7 +78,8 @@
 #'   day of the week, as in `"%Y %U %u"`): R would take those missing from
 #'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%W` (the week
 #'   from Monday), with which R reads every Sunday a week early, nor `%s`
-#'   (seconds since 1970), which R reads in the time zone of the computer.
+#'   (seconds since 1970), which R does not read correctly in time zones that
+#'   change their clocks.
 #'   R reads `%D`
 #'   and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write `%m/%d/%y` for American
 #'   dates.
@@ -224,9 +225,11 @@ tt_read_data <- function(
   if (!is.null(format_date_time)) {
     # without the literal "%" ("%%")
     conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
-    # %s (seconds since 1970) is for output only (see ?strptime): R reads it
-    # in the time zone of the computer when time_zone is UTC, and reads the
-    # second of two repeated local times as the first
+    # %s (seconds since 1970) is for output only (see ?strptime): in time
+    # zones that change their clocks, R reads the second of two repeated
+    # local times as the first, and fix_local_times() would take the instants
+    # for clock times (in "UTC", rather than "Etc/UTC", R also reads them in
+    # the time zone of the computer)
     if (grepl("%s", conversions, fixed = TRUE)) {
       stop(
         "format_date_time '",
