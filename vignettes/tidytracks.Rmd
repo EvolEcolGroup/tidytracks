@@ -599,7 +599,11 @@ distance with units (e.g. `as_units(500, "m")`; the bandwidth is the standard
 deviation of the kernel, so it has the units of the coordinates), or
 `'h_ref_indiv'` for using the reference bandwidth for each individual, or
 `'h_ref_mean'` for using the mean bandwidth for all individuals (the default).
-The resolution of the grid, `res`, is also a distance with units.
+The resolution of the grid, `res` (the side of its square cells), is also a
+distance with units. By default, the grid has about 1000 cells, which, over the
+extent of these tracks, gives cells of about 2.7 km and blocky home
+ranges; we will use cells of 100 m (`res = as_units(100, "m")`) for smoother
+isopleths.
 
 Note the `levels` parameter: if `NULL`, a tibble with the full utilisation 
 distribution (UD) for each track is returned. Alternatively you can specify 
@@ -623,7 +627,7 @@ column in both the events and the metadata is the track id, `trip_id`):
 ```{r}
 shags_females_kde <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
-  hr_tt_kde(levels = c(0.5, 0.95))
+  hr_tt_kde(levels = c(0.5, 0.95), res = as_units(100, "m"))
 ```
 
 If you get a warning here, it may be because one of the datasets is small, and
@@ -682,7 +686,7 @@ To retain the full utilisation distributions instead, omit `levels`:
 ```{r full_ud}
 shags_females_ud <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
-  hr_tt_kde()
+  hr_tt_kde(res = as_units(100, "m"))
 shags_females_ud
 ```
 
