@@ -790,12 +790,15 @@ split_date_time_zone <- function(x) {
 #' @param x A character vector of date-times, without leading or trailing
 #'   whitespace, nor UTC designators or offsets.
 #' @returns `x`, with the times of the 12-hour clock converted to the 24-hour
-#'   clock, and `NA` for those whose hour is not between 1 and 12.
+#'   clock, and `NA` for those whose hour is not between 1 and 12. Values
+#'   without a time in hours and minutes before `AM` or `PM` (e.g. `"1 PM"`)
+#'   are left as they are, and so match no format.
 #' @keywords internal
 #' @noRd
 to_24_hour <- function(x) {
-  # find AM or PM at the end of the date-times, and any spaces before it
-  pos <- regexpr("[[:space:]]*[AaPp][.]?[Mm][.]?$", x, perl = TRUE)
+  # find AM or PM at the end of the date-times, after a digit and any spaces
+  # (not the end of a word, e.g. of "Europe/Amsterdam")
+  pos <- regexpr("(?<=[0-9])[[:space:]]*[AaPp][.]?[Mm][.]?$", x, perl = TRUE)
   is_12_hour <- !is.na(pos) & pos > 0
   if (!any(is_12_hour)) {
     return(x)
@@ -815,7 +818,8 @@ to_24_hour <- function(x) {
   hours[has_time] <- as.numeric(
     sub(time_regex, "\\2", date_time[has_time], perl = TRUE)
   )
-  # only hours from 1 to 12 are in the 12-hour clock
+  # only hours from 1 to 12 are in the 12-hour clock (values without a time
+  # in hours and minutes are left as they are)
   valid <- has_time & hours >= 1 & hours <= 12
   # 12 AM is 00 and 12 PM is 12; the other PM hours are 12 hours later
   hours_24 <- hours %% 12 + 12 * is_pm
@@ -824,8 +828,9 @@ to_24_hour <- function(x) {
     sprintf("%02d", as.integer(hours_24[valid])),
     sub(time_regex, "\\3", date_time[valid], perl = TRUE)
   )
-  # the other date-times cannot be read
-  date_time[!valid] <- NA
+  # the other date-times with a time cannot be read
+  date_time[has_time & !valid] <- NA
+  date_time[!has_time] <- x[is_12_hour][!has_time]
   x[is_12_hour] <- date_time
   x
 }

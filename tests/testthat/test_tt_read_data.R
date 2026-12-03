@@ -561,6 +561,17 @@ test_that("tt_read_data gives examples of date-times it cannot detect", {
     c(
       "2/1/2024 13:45 PM",
       "AM or PM, but not an hour from 1 to 12: '2/1/2024 13:45 PM'"
+    ),
+    # not AM or PM, and AM or PM without minutes: in no format
+    c(
+      "2024-02-01 13:45 Europe/Amsterdam",
+      "not in any of the formats that are detected automatically: ",
+      "'2024-02-01 13:45 Europe/Amsterdam'"
+    ),
+    c(
+      "2024-02-01 1 PM",
+      "not in any of the formats that are detected automatically: ",
+      "'2024-02-01 1 PM'"
     )
   )) {
     events$date_time <- c("2024-01-15 13:45", case[1], "2024-03-01 13:45")
@@ -571,7 +582,7 @@ test_that("tt_read_data gives examples of date-times it cannot detect", {
         col_coords = c("lon", "lat"),
         col_date_time = "date_time"
       ),
-      regexp = case[2],
+      regexp = paste0(case[-1], collapse = ""),
       fixed = TRUE
     )
   }
