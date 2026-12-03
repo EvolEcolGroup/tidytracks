@@ -174,8 +174,8 @@ zone with `time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see
 
 ## The example dataset
 
-The file `shags_sim.csv` has the tracks of the 9 shags of the main vignette, in
-the state in which they could come from the loggers. Its date-times are in the
+The file `shags_sim.csv` has the tracks of the 9 shags used in the main
+vignette, in the state in which they could come from the loggers. Its date-times are in the
 year-month-day format, which is detected automatically:
 
 ```{r read_raw}
