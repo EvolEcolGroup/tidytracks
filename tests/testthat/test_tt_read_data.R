@@ -586,6 +586,46 @@ test_that("tt_read_data reads offsets from UTC of auto-detected formats", {
   )
 })
 
+test_that("tt_read_data reads auto-detected times of the 12-hour clock", {
+  read_date_times <- function(date_times) {
+    events <- data.frame(
+      track_id = "a",
+      lon = seq_along(date_times),
+      lat = 0,
+      date_time = date_times
+    )
+    event_time(tt_read_data(
+      events,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ))
+  }
+
+  # as written by spreadsheets in the United States; 12 AM is midnight
+  expect_equal(
+    read_date_times(
+      c("1/15/2024 1:45:30 PM", "2/1/2024 12:05:00 AM", "2/1/2024 12:45:00 PM")
+    ),
+    as.POSIXct(
+      c("2024-01-15 13:45:30", "2024-02-01 00:05:00", "2024-02-01 12:45:00"),
+      tz = "UTC"
+    )
+  )
+  # in lower case, with or without dots or a space, without seconds, and with
+  # an offset from UTC
+  expect_equal(
+    read_date_times(c("15/01/2024 1:45pm", "01/02/2024 2:45 p.m. +01:00")),
+    as.POSIXct(c("2024-01-15 13:45:00", "2024-02-01 13:45:00"), tz = "UTC")
+  )
+  # hours above 12 are not in the 12-hour clock
+  expect_error(
+    read_date_times(c("2024-01-15 13:45:30 PM", "2024-02-01 2:45:00 PM")),
+    regexp = "unparsed date-time values: '2024-01-15 13:45:30 PM'",
+    fixed = TRUE
+  )
+})
+
 test_that("tt_read_data does not drop seconds of auto-detected ISO 8601", {
   events <- data.frame(
     track_id = "a",

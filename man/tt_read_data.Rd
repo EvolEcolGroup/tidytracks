@@ -39,7 +39,8 @@ ISO 8601 date-times with a \code{T} between the date and the time
 (\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}), or a date in ISO format
 (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y}, \verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y},
 \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
-\verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}.
+\verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}
+(or in the 12-hour clock, followed by \code{AM} or \code{PM}, e.g. \verb{1:45:30 PM}).
 Any of these can end with \code{Z}, \code{UTC} or \code{GMT} for UTC, or with an offset
 from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
 are read as the instants that they give (e.g.

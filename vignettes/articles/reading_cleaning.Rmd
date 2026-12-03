@@ -53,8 +53,8 @@ Date-times are stored in many different formats. If `format_date_time` is not
 given, `tt_read_data()` tries a set of common formats: ISO 8601 date-times
 (see below), or dates as year-month-day, day/month/year or month/day/year (with
 `/` or `-` as separators), followed by the time as hours:minutes:seconds or
-hours:minutes. To
-see how this works, we use three small files with the first five locations of
+hours:minutes (in the 24-hour clock, or in the 12-hour clock with `AM` or
+`PM`). To see how this works, we use three small files with the first five locations of
 bird `kb_17`, each with its date-times in a different format.
 
 ### Separate date and time columns

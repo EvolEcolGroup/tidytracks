@@ -42,7 +42,8 @@
 #'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`), or a date in ISO format
 #'   (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`, `%d-%m-%Y`, `%d/%m/%y`,
 #'   `%d-%m-%y`), or MDY format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
-#'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`.
+#'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
+#'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`).
 #'   Any of these can end with `Z`, `UTC` or `GMT` for UTC, or with an offset
 #'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
 #'   are read as the instants that they give (e.g.
@@ -533,6 +534,54 @@ split_date_time_zone <- function(x) {
   list(date_time = x, offset = offset)
 }
 
+#' Convert times of the 12-hour clock to the 24-hour clock
+#'
+#' Date-times with `AM` or `PM` after the time (e.g. `"1/15/2024 1:45:30 PM"`,
+#' as written by spreadsheets in the United States) are converted to the
+#' 24-hour clock (`"1/15/2024 13:45:30"`): strptime() would read the hour with
+#' "%H" and ignore the `PM`, and "%p" depends on the locale. 12 AM is midnight
+#' and 12 PM is noon. `AM` and `PM` can be in lower case, with dots (`p.m.`),
+#' and with or without a space before them.
+#'
+#' @param x A character vector of date-times, without leading or trailing
+#'   whitespace, nor UTC designators or offsets.
+#' @returns `x`, with the times of the 12-hour clock converted to the 24-hour
+#'   clock, and `NA` for those whose hour is not between 1 and 12.
+#' @keywords internal
+#' @noRd
+to_24_hour <- function(x) {
+  # find AM or PM at the end of the date-times, and any spaces before it
+  pos <- regexpr("[[:space:]]*[AaPp][.]?[Mm][.]?$", x)
+  is_12_hour <- !is.na(pos) & pos > 0
+  if (!any(is_12_hour)) {
+    return(x)
+  }
+  date_time <- x[is_12_hour]
+  is_pm <- grepl("^[[:space:]]*[Pp]", substring(date_time, pos[is_12_hour]))
+  date_time <- substr(date_time, 1, pos[is_12_hour] - 1)
+  # split each date-time into what comes before the hour, the hour, and the
+  # minutes and seconds that follow it
+  time_regex <- "^(.*?)([0-9]{1,2})(:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?)$"
+  has_time <- grepl(time_regex, date_time, perl = TRUE)
+  hours <- rep(NA_real_, length(date_time))
+  hours[has_time] <- as.numeric(
+    sub(time_regex, "\\2", date_time[has_time], perl = TRUE)
+  )
+  # only hours from 1 to 12 are in the 12-hour clock
+  valid <- has_time & hours >= 1 & hours <= 12
+  # 12 AM is 00 and 12 PM is 12; the other PM hours are 12 hours later
+  hours_24 <- hours %% 12 + 12 * is_pm
+  date_time[valid] <- paste0(
+    sub(time_regex, "\\1", date_time[valid], perl = TRUE),
+    sprintf("%02d", as.integer(hours_24[valid])),
+    sub(time_regex, "\\3", date_time[valid], perl = TRUE)
+  )
+  # the other date-times cannot be read
+  date_time[!valid] <- NA
+  x[is_12_hour] <- date_time
+  x
+}
+
 #' Read date-times in one of the common formats
 #'
 #' Reads date-times with the first of the common formats in
@@ -551,7 +600,8 @@ split_date_time_zone <- function(x) {
 parse_date_time_auto <- function(x, time_zone) {
   # split the UTC designators and offsets off the date-times
   parts <- split_date_time_zone(trimws(x))
-  date_time <- parts$date_time
+  # convert times of the 12-hour clock (with AM or PM) to the 24-hour clock
+  date_time <- to_24_hour(parts$date_time)
   # find the first format that matches all the date-times
   format <- guess_date_time_format(date_time)
   if (is.null(format)) {

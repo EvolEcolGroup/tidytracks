@@ -157,6 +157,8 @@ duplicated track ids in the metadata.
   or interpolate their location (#81)
 * `tt_read_data()`: fix auto-detected date-times ignoring their offset from UTC
   (e.g. `2024-01-15 13:45:30+02:00`, as written by Python)
+* `tt_read_data()`: fix auto-detected times of the 12-hour clock being read
+  without their `PM` (`1/15/2024 1:45:30 PM` was read as 01:45:30)
 
 ## Documentation
 
