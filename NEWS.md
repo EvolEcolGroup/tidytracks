@@ -182,6 +182,8 @@ duplicated track ids in the metadata.
   an error
 * `tt_read_data()`: fix separate date and time columns silently replacing a
   column of the events called `date_time`, which now gives an error
+* `tt_read_data()`: fix `Date` columns being read as midnight UTC rather than
+  midnight in `time_zone`
 
 ## Documentation
 

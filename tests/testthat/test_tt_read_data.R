@@ -625,6 +625,19 @@ test_that("tt_read_data keeps the instants of date-times", {
       expect_equal(attr(read, "tzone"), "UTC")
     }
   }
+  # dates are midnight in time_zone
+  events$date_time <- as.Date(c("2024-07-15", "2024-07-16"))
+  read <- event_time(tt_read_data(
+    events,
+    col_track_id = "track_id",
+    col_coords = c("lon", "lat"),
+    col_date_time = "date_time",
+    time_zone = "Europe/London"
+  ))
+  expect_equal(
+    format(read, "%Y-%m-%d %H:%M:%S %Z"),
+    c("2024-07-15 00:00:00 BST", "2024-07-16 00:00:00 BST")
+  )
   # values that are not text, dates or date-times
   events$date_time <- c(TRUE, FALSE)
   expect_error(

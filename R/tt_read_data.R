@@ -36,9 +36,10 @@
 #'   events must not have another column of that name). Times are in
 #'   `time_zone` (UTC by default), unless
 #'   they give their own offset from UTC (see `format_date_time`). The column
-#'   can have text, factors or date-times (`POSIXct` or `Date`), but not
-#'   numbers, which could be seconds since 1970 or days (e.g. the serial dates
-#'   of Excel): convert them to date-times first.
+#'   can have text, factors, date-times (`POSIXct` or `POSIXlt`, which keep
+#'   their instants) or dates (`Date`, read as midnight in `time_zone`), but
+#'   not numbers, which could be seconds since 1970 or days (e.g. the serial
+#'   dates of Excel): convert them to date-times first.
 #' @param format_date_time optional, a string containing the format of the
 #'   date-time field(s): either the single date-time column, or the date and
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
@@ -299,8 +300,12 @@ tt_read_data <- function(
         attr(date_time, "tzone") <- time_zone
         date_time
       } else if (inherits(date_time_raw, "Date")) {
-        # dates
-        as.POSIXct(date_time_raw, tz = time_zone)
+        # dates: midnight in time_zone, as for text read with the format
+        # "%Y-%m-%d" (as.POSIXct() would give midnight UTC, and no time zone
+        # in R < 4.3.0), with a warning for a midnight that the clocks skip
+        dates <- format(date_time_raw, "%Y-%m-%d")
+        date_time <- read_date_time(dates, "%Y-%m-%d", time_zone)
+        fix_nonexistent_times(date_time, dates, "%Y-%m-%d", time_zone)
       } else {
         stop(
           "its values are of class '",

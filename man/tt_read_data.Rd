@@ -32,9 +32,10 @@ date and time columns, which are combined into a column \code{date_time}; the
 events must not have another column of that name). Times are in
 \code{time_zone} (UTC by default), unless
 they give their own offset from UTC (see \code{format_date_time}). The column
-can have text, factors or date-times (\code{POSIXct} or \code{Date}), but not
-numbers, which could be seconds since 1970 or days (e.g. the serial dates
-of Excel): convert them to date-times first.}
+can have text, factors, date-times (\code{POSIXct} or \code{POSIXlt}, which keep
+their instants) or dates (\code{Date}, read as midnight in \code{time_zone}), but
+not numbers, which could be seconds since 1970 or days (e.g. the serial
+dates of Excel): convert them to date-times first.}
 
 \item{format_date_time}{optional, a string containing the format of the
 date-time field(s): either the single date-time column, or the date and
