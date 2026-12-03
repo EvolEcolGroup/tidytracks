@@ -564,17 +564,21 @@ test_that("tt_read_data keeps the instants of date-times", {
     tz = "Europe/London"
   )
   events <- data.frame(track_id = "a", lon = 1:2, lat = 0)
-  # POSIXlt (kept by $<-) and POSIXct date-times, in another time zone
+  # POSIXlt (kept by $<-) and POSIXct date-times, in another time zone, with
+  # or without a format (which is for text)
   for (date_times in list(date_times, as.POSIXct(date_times))) {
     events$date_time <- date_times
-    read <- event_time(tt_read_data(
-      events,
-      col_track_id = "track_id",
-      col_coords = c("lon", "lat"),
-      col_date_time = "date_time"
-    ))
-    expect_equal(as.numeric(read), as.numeric(as.POSIXct(date_times)))
-    expect_equal(attr(read, "tzone"), "UTC")
+    for (format_date_time in list(NULL, "%Y-%m-%d %H:%M:%S")) {
+      read <- event_time(tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time",
+        format_date_time = format_date_time
+      ))
+      expect_equal(as.numeric(read), as.numeric(as.POSIXct(date_times)))
+      expect_equal(attr(read, "tzone"), "UTC")
+    }
   }
   # values that are not text, dates or date-times
   events$date_time <- c(TRUE, FALSE)

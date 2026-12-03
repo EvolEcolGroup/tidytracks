@@ -243,8 +243,9 @@ tt_read_data <- function(
   }
   events[[col_date_time]] <- tryCatch(
     {
-      if (!is.null(format_date_time)) {
-        # use the provided format
+      if (!is.null(format_date_time) && is.character(date_time_raw)) {
+        # use the provided format (for text: date-times and dates are read
+        # below)
         # NB. if the provided format is wrong, you'll silently get NAs here
         date_time <- as.POSIXct(
           date_time_raw,
@@ -253,10 +254,7 @@ tt_read_data <- function(
         )
         # unless the format reads offsets from UTC, check for local times
         # that do not exist in time_zone
-        if (
-          is.character(date_time_raw) &&
-            !grepl("%z", format_date_time, fixed = TRUE)
-        ) {
+        if (!grepl("%z", format_date_time, fixed = TRUE)) {
           date_time <- fix_nonexistent_times(
             date_time,
             date_time_raw,
