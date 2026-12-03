@@ -176,6 +176,9 @@ duplicated track ids in the metadata.
   was not `time_zone` (their clock times were read in `time_zone`)
 * `tt_read_data()`: an unknown `time_zone` (e.g. a misspelt one) gives an
   error; the date-times were read in UTC
+* `tt_read_data()`: fix `format_date_time = ""` reading every date-time as
+  the current date; a `format_date_time` that is not a single string gives
+  an error
 
 ## Documentation
 

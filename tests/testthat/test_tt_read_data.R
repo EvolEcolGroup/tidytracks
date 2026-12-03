@@ -1106,6 +1106,21 @@ test_that("tt_read_data rejects an incorrect date_time format", {
     ),
     fixed = TRUE
   )
+  # formats that are not a single string (as.POSIXct() reads any value with
+  # "" as the current date)
+  for (format_date_time in list("", NA_character_, NA, 1, c("%Y", "%m"))) {
+    expect_error(
+      tt_read_data(
+        events = read.csv(test_path("testdata/test_tt_read_data_simple.csv")),
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time",
+        format_date_time = format_date_time
+      ),
+      regexp = "format_date_time must be NULL (to detect the format) or a",
+      fixed = TRUE
+    )
+  }
 })
 
 # test how duplicated columns in the event and meta data are handled

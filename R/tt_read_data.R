@@ -180,6 +180,23 @@ tt_read_data <- function(
     )
   }
 
+  # check that format_date_time, if given, is a single format: as.POSIXct()
+  # reads any value with the empty format "" as the current date, and gives
+  # unclear errors for the others
+  if (
+    !is.null(format_date_time) &&
+      (!is.character(format_date_time) ||
+        length(format_date_time) != 1 ||
+        is.na(format_date_time) ||
+        !nzchar(format_date_time))
+  ) {
+    stop(
+      "format_date_time must be NULL (to detect the format) or a single ",
+      "format, e.g. \"%Y-%m-%d %H:%M:%S\" (see ?strptime).",
+      call. = FALSE
+    )
+  }
+
   # make sure there are no pre-existing NAs in any of the required columns
   # i.e. col_track_id, col_coords, col_date_time
   required_cols <- c(col_track_id, col_coords, col_date_time)
