@@ -1335,7 +1335,7 @@ test_that("tt_read_data rejects an incorrect date_time format", {
     )),
     as.POSIXct(c("2019-03-21 13:45", "2019-03-17 13:45"), tz = "UTC")
   )
-  # but with a week from Monday, R reads every Sunday a week early
+  # but with a week from Monday, R reads Sundays a week early
   expect_error(
     tt_read_data(
       events,
@@ -1344,7 +1344,11 @@ test_that("tt_read_data rejects an incorrect date_time format", {
       col_date_time = "date_time",
       format_date_time = "%Y %W %u %H:%M"
     ),
-    regexp = "format_date_time '%Y %W %u %H:%M' has %W (the week of the year",
+    regexp = paste0(
+      "format_date_time '%Y %W %u %H:%M' has %W (the week of the year, from ",
+      "Monday), with which R reads Sundays a week early: convert the dates to ",
+      "the year, the month and the day first."
+    ),
     fixed = TRUE
   )
 })

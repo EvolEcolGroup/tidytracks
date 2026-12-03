@@ -77,7 +77,7 @@
 #'   of the year, as in `"%Y-%j"`, or the year, the week from Sunday and the
 #'   day of the week, as in `"%Y %U %u"`): R would take those missing from
 #'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%W` (the week
-#'   from Monday), with which R reads every Sunday a week early, nor `%s`
+#'   from Monday), with which R reads Sundays a week early, nor `%s`
 #'   (seconds since 1970), which R does not read correctly in time zones that
 #'   change their clocks.
 #'   R reads `%D`
@@ -240,16 +240,17 @@ tt_read_data <- function(
         call. = FALSE
       )
     }
-    # %W (the week of the year, from Monday): R reads every Sunday a week
-    # early (e.g. "2019 11 7" with "%Y %W %u" is 2019-03-17, not 2019-03-24),
-    # or up to a month early with %m or %d
+    # %W (the week of the year, from Monday): R reads Sundays a week early
+    # (e.g. "2019 11 7" with "%Y %W %u" is 2019-03-17, not 2019-03-24), and
+    # with %m or %d, wrong by up to a month. Reading such dates with %U
+    # instead would be wrong too, as the weeks are numbered differently
     if (grepl("%O?W", conversions, perl = TRUE)) {
       stop(
         "format_date_time '",
         format_date_time,
         "' has %W (the week of the year, from Monday), with which R reads ",
-        "every Sunday a week early: convert the dates first, or use %U (the ",
-        "week from Sunday).",
+        "Sundays a week early: convert the dates to the year, the month and ",
+        "the day first.",
         call. = FALSE
       )
     }
