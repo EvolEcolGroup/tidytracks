@@ -80,11 +80,17 @@ the coordinates of \code{x}
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}: the bounding box used for the KDE
 \item \code{res}: the resolution used for the KDE, as a \code{units} object in the units
 of the coordinates of \code{x}
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the full utilisation distribution is returned as a list-column of
 \code{terra::SpatRaster} objects
+}
+
 Else, if \code{levels} is not NULL, there is one row per group and level, and
 the following columns are added:
+\itemize{
 \item \code{level}: the level of the isopleth
 \item \code{area}: the area of the home range at this level (in the units
 of the projection of \code{x}, e.g. m^2 for a projection in metres)

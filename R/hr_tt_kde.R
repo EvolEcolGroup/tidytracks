@@ -133,9 +133,11 @@
 #' - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box used for the KDE
 #' - `res`: the resolution used for the KDE, as a `units` object in the units
 #'   of the coordinates of `x`
+#'
 #' If `levels` is NULL:
 #' - `ud`: the full utilisation distribution is returned as a list-column of
 #'   `terra::SpatRaster` objects
+#'
 #' Else, if `levels` is not NULL, there is one row per group and level, and
 #' the following columns are added:
 #' - `level`: the level of the isopleth

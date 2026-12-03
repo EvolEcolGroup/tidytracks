@@ -74,10 +74,16 @@ home range area
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}, \code{res}: the grid of the population UD
 (the grid of the individual UDs, possibly extended, see Details), with
 \code{res} as a \code{units} object (in metres)
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the population UDs, as a list-column of \code{terra::SpatRaster} objects
 \item \code{ud_ctmm}: the population UDs, as a list-column of \code{ctmm} \code{UD} objects
+}
+
 Else, if \code{levels} is not NULL:
+\itemize{
 \item \code{level}, \code{area}, \code{area_low}, \code{area_high} and \code{geometry}, as returned by
 \code{\link[=hr_tt_akde]{hr_tt_akde()}}
 }

@@ -102,9 +102,11 @@
 #' - `xmin`, `ymin`, `xmax`, `ymax`, `res`: the grid of the population UD
 #'   (the grid of the individual UDs, possibly extended, see Details), with
 #'   `res` as a `units` object (in metres)
+#'
 #' If `levels` is NULL:
 #' - `ud`: the population UDs, as a list-column of `terra::SpatRaster` objects
 #' - `ud_ctmm`: the population UDs, as a list-column of `ctmm` `UD` objects
+#'
 #' Else, if `levels` is not NULL:
 #' - `level`, `area`, `area_low`, `area_high` and `geometry`, as returned by
 #'   [hr_tt_akde()]

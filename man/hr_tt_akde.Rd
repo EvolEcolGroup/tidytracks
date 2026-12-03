@@ -79,11 +79,17 @@ in the order of \code{\link[dplyr:group_keys]{dplyr::group_keys()}}
 area (small values imply very uncertain estimates)
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}: the bounding box of the grid
 \item \code{res}: the resolution of the grid, as a \code{units} object (in metres)
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the UDs, as a list-column of \code{terra::SpatRaster} objects
 \item \code{ud_ctmm}: the UDs, as a list-column of \code{ctmm} \code{UD} objects
+}
+
 Else, if \code{levels} is not NULL, there is one row per group and level, and
 the following columns are added:
+\itemize{
 \item \code{level}: the level of the isopleth
 \item \code{area}: the area of the isopleth (computed from its polygon)
 \item \code{area_low}, \code{area_high}: the confidence interval of the home range area

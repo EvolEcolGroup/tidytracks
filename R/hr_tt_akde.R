@@ -94,9 +94,11 @@
 #'   area (small values imply very uncertain estimates)
 #' - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box of the grid
 #' - `res`: the resolution of the grid, as a `units` object (in metres)
+#'
 #' If `levels` is NULL:
 #' - `ud`: the UDs, as a list-column of `terra::SpatRaster` objects
 #' - `ud_ctmm`: the UDs, as a list-column of `ctmm` `UD` objects
+#'
 #' Else, if `levels` is not NULL, there is one row per group and level, and
 #' the following columns are added:
 #' - `level`: the level of the isopleth
