@@ -735,22 +735,19 @@ describe_unmatched_date_times <- function(x, date_time) {
 #' @noRd
 split_date_time_zone <- function(x) {
   # find the designator or offset at the end of each value, and any spaces
-  # before it
+  # before it, but not the end of a date alone, which can look like an offset
+  # (e.g. the "-15" of "2024-01-15", or the "-2024" of "15-1-2024"): not
+  # after a "-" and one or two digits
   # (PCRE is several times faster than the default regular expressions)
   pos <- regexpr(
-    "[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$",
+    paste0(
+      "(?<!-[0-9]{2})(?<!-[0-9])",
+      "[[:space:]]*([Zz]|UTC|GMT|[+-][0-9]{2}(:?[0-9]{2})?)$"
+    ),
     x,
     perl = TRUE
   )
   has_zone <- !is.na(pos) & pos > 0
-  # a date alone can end like an offset (e.g. the "-15" of "2024-01-15"): a
-  # designator or offset follows a time, with a colon or (in the basic format
-  # of ISO 8601) after a "T"
-  if (any(has_zone)) {
-    before_zone <- substr(x[has_zone], 1, pos[has_zone] - 1)
-    has_zone[has_zone] <- grepl(":", before_zone, fixed = TRUE) |
-      grepl("[Tt]", before_zone, perl = TRUE)
-  }
   offset <- rep(NA_real_, length(x))
   if (any(has_zone)) {
     # split the designators and offsets off the date-times
@@ -920,9 +917,9 @@ parse_date_time_auto <- function(x, time_zone) {
   # split the UTC designators and offsets off the date-times
   parts <- split_date_time_zone(trimws(x))
   # date-times with an offset that is not valid (e.g. "+25:00") cannot be
-  # read: say which
-  bad_offset <- is.na(parts$date_time) & !is.na(x)
-  if (any(bad_offset)) {
+  # read: say which (anyNA() first, as it is faster)
+  if (anyNA(parts$date_time) && any(is.na(parts$date_time) & !is.na(x))) {
+    bad_offset <- is.na(parts$date_time) & !is.na(x)
     stop(
       "these values have an offset from UTC that is not valid: '",
       paste(utils::head(x[bad_offset], 2), collapse = "', '"),
@@ -934,8 +931,8 @@ parse_date_time_auto <- function(x, time_zone) {
   date_time <- to_24_hour(parts$date_time)
   # nor date-times with AM or PM, but not an hour from 1 to 12 (e.g. "13:45
   # PM")
-  bad_hour <- is.na(date_time) & !is.na(parts$date_time)
-  if (any(bad_hour)) {
+  if (anyNA(date_time) && any(is.na(date_time) & !is.na(parts$date_time))) {
+    bad_hour <- is.na(date_time) & !is.na(parts$date_time)
     stop(
       "these values have AM or PM, but not an hour from 1 to 12: '",
       paste(utils::head(x[bad_hour], 2), collapse = "', '"),
@@ -946,23 +943,27 @@ parse_date_time_auto <- function(x, time_zone) {
   # write ISO 8601 date-times with a space instead of the "T", and a dot as
   # the decimal sign of the seconds
   date_time <- normalise_iso_8601(date_time)
-  # R (>= 4.3.0) writes midnight as a date alone among date-times (e.g.
-  # "2024-01-15" after "2024-01-14 23:00:00", with as.character() and
-  # write.csv()): in a column with times, read dates alone as midnight, with
-  # seconds if the first time has them (a column of dates alone is not read)
-  no_time <- !is.na(date_time) & !grepl(":", date_time, fixed = TRUE)
-  if (any(no_time) && !all(no_time | is.na(date_time))) {
-    first_time <- date_time[!no_time & !is.na(date_time)][1]
-    midnight <- if (grepl(":[0-9]{1,2}:", first_time, perl = TRUE)) {
-      "00:00:00"
-    } else {
-      "00:00"
-    }
-    date_time[no_time] <- paste(date_time[no_time], midnight)
-  }
   # find the first format that matches all the date-times, and read them in
   # UTC with it
   guess <- guess_date_time_format(date_time)
+  # R (>= 4.3.0) writes midnight as a date alone among date-times (e.g.
+  # "2024-01-15" after "2024-01-14 23:00:00", with as.character() and
+  # write.csv()), which no format matches: in a column with times, read dates
+  # alone as midnight, with seconds if the first time has them (a column of
+  # dates alone is not read)
+  if (is.null(guess)) {
+    no_time <- !is.na(date_time) & !grepl(":", date_time, fixed = TRUE)
+    if (any(no_time) && !all(no_time | is.na(date_time))) {
+      first_time <- date_time[!no_time & !is.na(date_time)][1]
+      midnight <- if (grepl(":[0-9]{1,2}:", first_time, perl = TRUE)) {
+        "00:00:00"
+      } else {
+        "00:00"
+      }
+      date_time[no_time] <- paste(date_time[no_time], midnight)
+      guess <- guess_date_time_format(date_time)
+    }
+  }
   if (is.null(guess)) {
     stop(describe_unmatched_date_times(x, date_time), call. = FALSE)
   }
