@@ -4,7 +4,9 @@
 #' polygon (MCP) method. Events with an empty geometry (i.e. no location) are
 #' ignored.
 #'
-#' @param x A move2 object; if explicitly grouped, the home range is estimated
+#' @param x A move2 object, in a projected coordinate reference system,
+#'   ideally an equal-area one (not longitude/latitude; see Details); if
+#'   explicitly grouped, the home range is estimated
 #'   for each group, combining all tracks within each group. Otherwise, the
 #'   track id is used as grouping variable. Every group must have events, so
 #'   groupings with empty groups (e.g. from grouping by a factor with unused
@@ -21,7 +23,9 @@
 #'   e.g. a factor, or an `sfc` column of locations from [group_by_meta()])
 #' - `method`: the method used to estimate the home range (`"mcp"`)
 #' - `level`: the level of the contour line
-#' - `area`: the area of the home range (as computed by `sf::st_area()`)
+#' - `area`: the area of the home range (as computed by `sf::st_area()`, in
+#'   the squared units of the projection of `x`, e.g. m^2 for a projection in
+#'   metres)
 #' - `geometry`: the geometry of the home range as sf polygons; the polygon
 #'   is empty, and its area is `NA` (with a warning), if the locations within
 #'   the level are fewer than three, or are on a line (e.g. for small levels
@@ -35,17 +39,36 @@
 #'   `amt::hr_mcp()`; `adehabitatHR::mcp()` uses the quantile of the distances
 #'   rather than of their squares, which can keep a different set of
 #'   locations when the quantile falls between two of them.
+#'
+#'   The distances from the centroid and the hulls are computed on the plane
+#'   of the coordinates, so `x` must be projected, ideally with an equal-area
+#'   projection (e.g. a Lambert azimuthal equal-area projection centred on the
+#'   data, `"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`, or the
+#'   projection suggested by `crstools::suggest_crs()`), so that the areas of
+#'   the home ranges are not distorted. Longitude/latitude data give
+#'   an error: in degrees, the distances from the centroid (and so the
+#'   locations kept at each level) and the hulls would be distorted,
+#'   increasingly so away from the equator (a degree of longitude is half as
+#'   long at 60 degrees of latitude as at the equator).
 #' @references Mohr, C. O. (1947). Table of equivalent populations of North
 #'   American small mammals. *American Midland Naturalist*, 37, 223-249.
 #'   \doi{10.2307/2421652}
 #' @export
 #' @examples
-#' example_mcp <- hr_tt_mcp(example_tt)
+#' # example_tt is in longitude/latitude: project it first, to an equal-area
+#' # projection centred on the data (Lambert azimuthal equal-area)
+#' example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+#' example_mcp <- hr_tt_mcp(example_proj)
 #' example_mcp
 #' library(ggplot2)
 #' ggplot(example_mcp) +
 #'   geom_sf(aes(fill = track_id), alpha = 0.7)
 hr_tt_mcp <- function(x, levels = c(0.5, 0.95)) {
+  # look up the CRS once: sf asks PROJ for its parameters every time
+  crs <- sf::st_crs(x)
+  # the distances from the centroid and the hulls are computed on the plane
+  # of the coordinates, so x must be projected
+  check_projected(x, crs, "hr_tt_mcp()") # nolint: object_usage_linter.
   # if x is not grouped, use the track ID column as grouping variable
   by_track <- !inherits(x, "grouped_df")
   if (by_track) {
@@ -132,7 +155,7 @@ hr_tt_mcp <- function(x, levels = c(0.5, 0.95)) {
   mcp_results <- sf::st_as_sf(
     mcp_results,
     sf_column_name = "geometry",
-    crs = sf::st_crs(x)
+    crs = crs
   )
   mcp_results$area <- sf::st_area(mcp_results)
   # an MCP with no area (see mcp_polygon()) is returned with an empty geometry
@@ -223,15 +246,15 @@ mcp_polygon <- function(xy) {
   vertices <- grDevices::chull(xy)
   # grDevices::chull() can return two vertices at the same place (a location
   # and its duplicate, e.g. with rounded coordinates); keep only the first,
-  # as a repeated vertex makes an edge of length zero, which s2 rejects (for
-  # longitudes and latitudes). The places are compared exactly, as complex
-  # numbers, which duplicated() hashes quickly.
+  # as a repeated vertex makes an edge of length zero, and would make the
+  # hull of two places look like a polygon (with three vertices) below. The
+  # places are compared exactly, as complex numbers, which duplicated()
+  # hashes quickly.
   places <- complex(real = xy[vertices, 1], imaginary = xy[vertices, 2])
   vertices <- vertices[!duplicated(places)]
   # if the locations are all at the same place or on a line, the hull has
   # fewer than 3 vertices: it has no area, and a polygon made from it would
-  # be invalid (and rejected by s2 for unprojected data), so return an empty
-  # polygon instead
+  # be invalid, so return an empty polygon instead
   if (length(vertices) < 3) {
     return(sf::st_polygon())
   }
