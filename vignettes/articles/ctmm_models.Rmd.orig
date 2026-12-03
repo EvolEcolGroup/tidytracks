@@ -55,6 +55,21 @@ workflow:
 In this article, we follow the examples of the `ctmm` vignettes, using the
 same data, to show how this workflow fits with the rest of `tidytracks`.
 
+This article is not a guide to `ctmm` itself. Fitting movement models
+involves many choices that we do not cover here, or cover only briefly: how to
+model location error (and calibrate it), which models to consider, how to
+check their fit, how to deal with irregular sampling, gaps and outliers, and
+how to interpret the parameters and their uncertainty. Before using these
+functions for your own analyses, read the documentation of `ctmm`: its
+[website](https://ctmm-initiative.github.io/ctmm/), with the help pages of
+its functions and its vignettes (e.g. `vignette("variogram", package =
+"ctmm")`, on variograms and model selection, `vignette("error", package =
+"ctmm")`, on location error, and `vignette("akde", package = "ctmm")`, on
+home ranges), and the practical guide to home range estimation of Silva et
+al. (2022). The functions of `tidytracks` take care of converting the data
+and of keeping the results aligned with the tracks; the statistical choices
+remain yours.
+
 ```{r load_packages, message=FALSE, warning=FALSE}
 library(tidytracks)
 library(ctmm)
@@ -611,7 +626,24 @@ cilla_sim_tt <- mt_as_move2(cilla_sim)
 cilla_sim_tt
 ```
 
+`ctmm` offers much more than we have shown here: models of location error
+calibrated with calibration data (`ctmm::uere.fit()`), detection of outliers
+(`ctmm::outlie()`), periodic models, occurrence distributions
+(`ctmm::occurrence()`), encounter rates, resource selection
+(`ctmm::rsf.fit()`) and population-level meta-analyses (`ctmm::meta()`),
+among others. Each comes with its own assumptions and options, which are
+explained in the documentation of `ctmm` (its
+[website](https://ctmm-initiative.github.io/ctmm/), its vignettes and the
+help pages of its functions) and in the papers cited there (e.g. Calabrese
+et al. 2016, Silva et al. 2022). Read them before relying on the results of
+an analysis: this article only shows how to move between `tidytracks` and
+`ctmm`.
+
 ## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
 
 Cross, P.C., Bowers, J.A., Hay, C.T., Wolhuter, J., Buss, P., Hofmeyr, M., du
 Toit, J.T. & Getz, W.M. (2016) Data from: Nonparameteric kernel methods for
@@ -630,6 +662,10 @@ home-range estimation. Ecological Applications, 28, 1003-1010.
 Getz, W.M., Fortmann-Roe, S., Cross, P.C., Lyons, A.J., Ryan, S.J. & Wilmers,
 C.C. (2007) LoCoH: nonparameteric kernel methods for constructing home ranges
 and utilization distributions. PLoS ONE, 2, e207.
+
+Silva, I., Fleming, C.H., Noonan, M.J., Alston, J., Folta, C., Fagan, W.F. &
+Calabrese, J.M. (2022) Autocorrelation-informed home range estimation: a
+review and practical guide. Methods in Ecology and Evolution, 13, 534-544.
 
 Winner, K., Noonan, M.J., Fleming, C.H., Olson, K.A., Mueller, T., Sheldon, D.
 & Calabrese, J.M. (2018) Statistical inference for home range overlap.
