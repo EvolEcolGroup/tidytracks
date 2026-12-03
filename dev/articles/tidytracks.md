@@ -464,7 +464,7 @@ end of a track).
 
 We can remove locations characterised by unlikely speeds using the
 McConnell’s algorithm (the same used by
-[`trip::speedfilter()`](https://rdrr.io/pkg/trip/man/speedfilter.html)).
+[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html)).
 Max speed can be set to an appropriate number for the species we are
 working with. Shags have been observed flying at 58km/h (Yukihisa et
 al. 2016) so we will set the maximum to 60. Note that we can give the
@@ -861,17 +861,19 @@ shags_tt_split %>%
 
 For this analysis, we will use the shags_females data set we just
 created. To estimate home ranges, we need to project the data to an
-equal area projection. We can use the
+equal area projection: utilisation distributions computed in degrees of
+longitude and latitude would be distorted, so the home range functions
+give an error for unprojected data. Here we use a Lambert azimuthal
+equal-area projection centred on the colony, with the
 [`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)
-function to do this:
+function
+([`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)
+can suggest a projection for other data):
 
 ``` r
 
 shags_females_proj <- shags_females %>%
-  st_transform(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
-    "+units=m +datum=WGS84 +no_defs"
-  ))
+  st_transform(crs = "+proj=laea +lon_0=-68 +lat_0=-67")
 ```
 
 ### Kernel UDs
@@ -880,9 +882,12 @@ We can now estimate the home range using **Kernel Density Estimation
 (KDE)**. The default smoothing parameter (*h*) in the
 [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
 function is set to `'h_ref_mean'`. The bandwidth for the kernel density
-estimation can be either a number, or `'h_ref_indiv'` for using the
-reference bandwidth for each individual, or `'h_ref_mean'` for using the
-mean bandwidth for all individuals (the default).
+estimation can be either a distance with units
+(e.g. `as_units(500, "m")`; the bandwidth is the standard deviation of
+the kernel, so it has the units of the coordinates), or `'h_ref_indiv'`
+for using the reference bandwidth for each individual, or `'h_ref_mean'`
+for using the mean bandwidth for all individuals (the default). The
+resolution of the grid, `res`, is also a distance with units.
 
 Note the `levels` parameter: if `NULL`, a tibble with the full
 utilisation distribution (UD) for each track is returned. Alternatively
@@ -933,7 +938,7 @@ shags_females_kde
 #> Simple feature collection with 8 features and 10 fields (with 1 geometry empty)
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -13168.23 ymin: -66382.19 xmax: 17715.83 ymax: -30782.79
+#> Bounding box:  xmin: -13168.44 ymin: -66381.4 xmax: 17715.42 ymax: -30782.28
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -944,8 +949,8 @@ shags_females_kde
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8901]]],
 #>     CONVERSION["unknown",
-#>         METHOD["Azimuthal Equidistant",
-#>             ID["EPSG",1125]],
+#>         METHOD["Lambert Azimuthal Equal Area",
+#>             ID["EPSG",9820]],
 #>         PARAMETER["Latitude of natural origin",-67,
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8801]],
@@ -969,15 +974,15 @@ shags_females_kde
 #>                 ID["EPSG",9001]]]]
 #> # A tibble: 8 × 11
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res level       area
-#> * <fct>   <chr>  <dbl>   <dbl>   <dbl>  <dbl>  <dbl> <dbl> <dbl>      [m^2]
-#> 1 kb_27   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.5    3061168.
-#> 2 kb_27   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.95  81214737.
-#> 3 kb_42   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.5    3127135.
-#> 4 kb_42   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.95  54845334.
-#> 5 kb_43   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.5         NA 
-#> 6 kb_43   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.95  49596057.
-#> 7 kb_45   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.5   11262205.
-#> 8 kb_45   kde    1117. -32968. -90453. 38378. -7215. 2378.  0.95 175160296.
+#> * <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <dbl>      [m^2]
+#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5    3062605.
+#> 2 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  81217389.
+#> 3 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5    3127138.
+#> 4 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  54843962.
+#> 5 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5         NA 
+#> 6 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  49595127.
+#> 7 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5   11258293.
+#> 8 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95 175153449.
 #> # ℹ 1 more variable: geometry <MULTIPOLYGON [m]>
 ```
 
@@ -996,7 +1001,7 @@ shags_females_kde %>%
 #> Simple feature collection with 8 features and 3 fields (with 1 geometry empty)
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -13168.23 ymin: -66382.19 xmax: 17715.83 ymax: -30782.79
+#> Bounding box:  xmin: -13168.44 ymin: -66381.4 xmax: 17715.42 ymax: -30782.28
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -1007,8 +1012,8 @@ shags_females_kde %>%
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8901]]],
 #>     CONVERSION["unknown",
-#>         METHOD["Azimuthal Equidistant",
-#>             ID["EPSG",1125]],
+#>         METHOD["Lambert Azimuthal Equal Area",
+#>             ID["EPSG",9820]],
 #>         PARAMETER["Latitude of natural origin",-67,
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8801]],
@@ -1033,14 +1038,14 @@ shags_females_kde %>%
 #> # A tibble: 8 × 4
 #>   bird_id level   area                                                  geometry
 #>   <fct>   <dbl> [km^2]                                        <MULTIPOLYGON [m]>
-#> 1 kb_27    0.5    3.06 (((8650.566 -62056.02, 7656.484 -60725.04, 8650.566 -597…
-#> 2 kb_27    0.95  81.2  (((3894.128 -64163.58, 1679.644 -63103.26, 3894.128 -612…
-#> 3 kb_42    0.5    3.13 (((-10375.19 -61079.42, -10642.43 -60725.04, -10375.19 -…
-#> 4 kb_42    0.95  54.8  (((-12753.41 -61170.03, -13168.23 -60725.04, -12753.41 -…
+#> 1 kb_27    0.5    3.06 (((8650.256 -62055.55, 7656.027 -60724.31, 8650.256 -597…
+#> 2 kb_27    0.95  81.2  (((3893.839 -64162.96, 1678.973 -63102.52, 3893.839 -612…
+#> 3 kb_42    0.5    3.13 (((-10375.41 -61078.74, -10642.7 -60724.31, -10375.41 -6…
+#> 4 kb_42    0.95  54.8  (((-12753.62 -61169.28, -13168.44 -60724.31, -12753.62 -…
 #> 5 kb_43    0.5   NA                                                        EMPTY
-#> 6 kb_43    0.95  49.6  (((3894.128 -63953.93, 2601.81 -63103.26, 3894.128 -6078…
-#> 7 kb_45    0.5   11.3  (((11028.78 -38461.67, 10203.89 -36942.85, 11028.78 -358…
-#> 8 kb_45    0.95 175.   (((-3240.529 -59910.46, -4264.69 -58346.82, -3249.08 -55…
+#> 6 kb_43    0.95  49.6  (((3893.839 -63953.2, 2601.299 -63102.52, 3893.839 -6078…
+#> 7 kb_45    0.5   11.3  (((11028.46 -38460.33, 10203.92 -36942.23, 11028.46 -358…
+#> 8 kb_45    0.95 175.   (((-3240.786 -59909.55, -4264.701 -58346.11, -3249.544 -…
 ```
 
 We can plot the home ranges:
@@ -1089,11 +1094,11 @@ shags_females_ud <- shags_females_proj %>%
 shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>  <dbl>   <dbl>   <dbl>  <dbl>  <dbl> <dbl> <named list>     
-#> 1 kb_27   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
+#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
 ```
 
 We can visualise the UD with a simple `autoplot`:
@@ -1132,11 +1137,11 @@ shags_females_ud <- readRDS(ud_file)
 shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>  <dbl>   <dbl>   <dbl>  <dbl>  <dbl> <dbl> <PckdSpR_>       
-#> 1 kb_27   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <PckdSpR_>       
+#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
 ```
 
 Functions in `tidytracks` are able to automatically unwrap the column on
@@ -1149,11 +1154,11 @@ shags_females_ud <- hr_tt_ud_unwrap(shags_females_ud)
 shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>  <dbl>   <dbl>   <dbl>  <dbl>  <dbl> <dbl> <named list>     
-#> 1 kb_27   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90453. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
+#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
 ```
 
 Home ranges can also be estimated with dynamic Brownian bridges, using
@@ -1216,19 +1221,19 @@ shags_females_locoh
 #> Simple feature collection with 8 features and 6 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -9895.828 ymin: -62973.02 xmax: 13176.61 ymax: -35977.72
-#> Projected CRS: +proj=aeqd +lon_0=-68 +lat_0=-67 +units=m +datum=WGS84 +no_defs
+#> Bounding box:  xmin: -9895.865 ymin: -62972.5 xmax: 13176.66 ymax: -35977.56
+#> Projected CRS: +proj=laea +lon_0=-68 +lat_0=-67
 #> # A tibble: 8 × 7
 #>   bird_id method type      n level      area                            geometry
 #> * <fct>   <chr>  <chr> <dbl> <dbl>     [m^2]                  <MULTIPOLYGON [m]>
-#> 1 kb_27   locoh  k        10  0.95   916673. (((13176.61 -61034.05, 13158.93 -6…
-#> 2 kb_27   locoh  k        10  0.5      6277. (((13176.61 -61034.05, 13158.93 -6…
-#> 3 kb_42   locoh  k        10  0.95  1100060. (((-9283.633 -61415.72, -9895.828 …
-#> 4 kb_42   locoh  k        10  0.5    484613. (((-7232.287 -62323.76, -7209.91 -…
-#> 5 kb_43   locoh  k        10  0.95   633590. (((8497.862 -60929.16, 8502.387 -6…
-#> 6 kb_43   locoh  k        10  0.5       791. (((8556.487 -61075.78, 8547.958 -6…
-#> 7 kb_45   locoh  k        10  0.95 13975059. (((12567.42 -36131.52, 12599.3 -36…
-#> 8 kb_45   locoh  k        10  0.5      8136. (((12567.42 -36131.52, 12599.3 -36…
+#> 1 kb_27   locoh  k        10  0.95   916658. (((13176.66 -61033.54, 13158.98 -6…
+#> 2 kb_27   locoh  k        10  0.5      6277. (((13176.66 -61033.54, 13158.98 -6…
+#> 3 kb_42   locoh  k        10  0.95  1100043. (((-9283.669 -61415.23, -9895.865 …
+#> 4 kb_42   locoh  k        10  0.5    484605. (((-7232.315 -62323.26, -7209.938 …
+#> 5 kb_43   locoh  k        10  0.95   633580. (((8497.894 -60928.67, 8502.42 -60…
+#> 6 kb_43   locoh  k        10  0.5       791. (((8556.52 -61075.3, 8547.991 -610…
+#> 7 kb_45   locoh  k        10  0.95 13974931. (((12567.46 -36131.36, 12599.34 -3…
+#> 8 kb_45   locoh  k        10  0.5      8136. (((12567.46 -36131.36, 12599.34 -3…
 ```
 
 ``` r

@@ -77,10 +77,10 @@ ctmm_tt_fit(
 
 - uere:
 
-  A User Equivalent Range Error (in metres) used to calibrate the
-  location error (see
-  [`ctmm::uere()`](https://rdrr.io/pkg/ctmm/man/uere.html)), or an
-  object created with
+  A User Equivalent Range Error used to calibrate the location error
+  (see [`ctmm::uere()`](https://rdrr.io/pkg/ctmm/man/uere.html)): either
+  a distance with units (e.g. `as_units(10, "m")`), which is converted
+  to metres for `ctmm`, or an object created with
   [`ctmm::uere.fit()`](https://rdrr.io/pkg/ctmm/man/uere.html) from
   calibration data. If set, the error model is fitted (i.e. `error` is
   set to `TRUE`), also for model templates.
@@ -224,4 +224,7 @@ buffalo_fit
 #> 2 Gabs  <ctmm>       OU anisotropic 2875.     1.68      100 2005-04-05 05:56:00
 #> # ℹ 2 more variables: t_end <dttm>, fit_message <chr>
 # }
+# to fit a model of the location error calibrated with a known UERE, give
+# it as a distance with units (this takes longer to fit):
+# ctmm_tt_fit(buffalo_sub, model = "ou", uere = as_units(10, "m"))
 ```

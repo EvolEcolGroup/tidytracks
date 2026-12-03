@@ -118,8 +118,8 @@ level), and columns:
   population home range area
 
 - `xmin`, `ymin`, `xmax`, `ymax`, `res`: the grid of the population UD
-  (the grid of the individual UDs, possibly extended, see Details) If
-  `levels` is NULL:
+  (the grid of the individual UDs, possibly extended, see Details), with
+  `res` as a `units` object (in metres) If `levels` is NULL:
 
 - `ud`: the population UDs, as a list-column of
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
@@ -228,9 +228,9 @@ buffalo_pop <- hr_tt_akde_pop(
 )
 buffalo_pop
 #> # A tibble: 1 × 10
-#>   method  n_ud dof_area   xmin    ymin   xmax   ymax   res ud                
-#>   <chr>  <int>    <dbl>  <dbl>   <dbl>  <dbl>  <dbl> <dbl> <named list>      
-#> 1 pkde       3     7.48 22353. -12467. 55201. 14023.  118. <SpatRstr[,279,1]>
+#>   method  n_ud dof_area   xmin    ymin   xmax   ymax  res ud                
+#>   <chr>  <int>    <dbl>  <dbl>   <dbl>  <dbl>  <dbl>  [m] <named list>      
+#> 1 pkde       3     7.48 22353. -12467. 55201. 14023. 118. <SpatRstr[,279,1]>
 #> # ℹ 1 more variable: ud_ctmm <named list>
 # or as the average of the individual UDs, with the 95% home range
 set.seed(1)
@@ -238,7 +238,7 @@ hr_tt_akde_pop(buffalo_akde, method = "mean", levels = 0.95)
 #> Simple feature collection with 1 feature and 12 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: 31162.02 ymin: -5835.654 xmax: 47414.98 ymax: 6338.74
+#> Bounding box:  xmin: 31162.02 ymin: -5835.653 xmax: 47414.98 ymax: 6338.741
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -278,9 +278,9 @@ hr_tt_akde_pop(buffalo_akde, method = "mean", levels = 0.95)
 #>             LENGTHUNIT["metre",1,
 #>                 ID["EPSG",9001]]]]
 #> # A tibble: 1 × 13
-#>   method  n_ud dof_area   xmin    ymin   xmax   ymax   res level   area area_low
-#> * <chr>  <int>    <dbl>  <dbl>   <dbl>  <dbl>  <dbl> <dbl> <dbl>  [m^2]    [m^2]
-#> 1 akde_…     3     7.48 22353. -12467. 55201. 14023.  118.  0.95 1.54e8   6.45e7
+#>   method  n_ud dof_area   xmin    ymin   xmax   ymax  res level    area area_low
+#> * <chr>  <int>    <dbl>  <dbl>   <dbl>  <dbl>  <dbl>  [m] <dbl>   [m^2]    [m^2]
+#> 1 akde_…     3     7.48 22353. -12467. 55201. 14023. 118.  0.95  1.54e8   6.45e7
 #> # ℹ 2 more variables: area_high [m^2], geometry <MULTIPOLYGON [m]>
 # }
 ```

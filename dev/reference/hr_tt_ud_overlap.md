@@ -120,10 +120,12 @@ Management, 69, 1346-1359.
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 hr_tt_ud_overlap(example_kde)
 #>           a         b         c
-#> a 1.0000000 0.2336369 0.1684640
-#> b 0.2336369 1.0000000 0.5498266
-#> c 0.1684640 0.5498266 1.0000000
+#> a 1.0000000 0.2311143 0.1655788
+#> b 0.2311143 1.0000000 0.5509592
+#> c 0.1655788 0.5509592 1.0000000
 ```

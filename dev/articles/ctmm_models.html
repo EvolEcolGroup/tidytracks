@@ -188,10 +188,10 @@ an error:</p>
 can suggest an appropriate projection for the area covered by the
 tracks. For home ranges, where we are interested in areas, an equal-area
 projection is a good choice (the default of
-<code><a href="https://rdrr.io/pkg/crstools/man/suggest_crs.html" class="external-link">crstools::suggest_crs()</a></code>):</p>
+<code><a href="https://evolecolgroup.github.io/crstools/reference/suggest_crs.html" class="external-link">crstools::suggest_crs()</a></code>):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">crstools</span><span class="op">)</span></span>
-<span><span class="va">buffalo_crs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/crstools/man/suggest_crs.html" class="external-link">suggest_crs</a></span><span class="op">(</span><span class="va">buffalo_tt</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EvolEcolGroup/crstools" class="external-link">crstools</a></span><span class="op">)</span></span>
+<span><span class="va">buffalo_crs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://evolecolgroup.github.io/crstools/reference/suggest_crs.html" class="external-link">suggest_crs</a></span><span class="op">(</span><span class="va">buffalo_tt</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">buffalo_crs</span><span class="op">$</span><span class="va">description</span></span>
 <span><span class="co">#&gt; [1] "Transverse cylindrical equal-area"</span></span>
 <span><span class="va">buffalo_tt</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">buffalo_tt</span>, <span class="va">buffalo_crs</span><span class="op">$</span><span class="va">wkt</span><span class="op">)</span></span></code></pre></div>
@@ -218,13 +218,13 @@ interval of each track as it reads it.</p>
 <span><span class="co">#&gt; Minimum sampling interval of 3 minutes in Pepper</span></span>
 <span><span class="va">buffalo_fit</span></span>
 <span><span class="co">#&gt; # A tibble: 4 × 9</span></span>
-<span><span class="co">#&gt;   buffalo_id model        model_name         aicc dof_area n_events</span></span>
-<span><span class="co">#&gt;   &lt;fct&gt;      &lt;named list&gt; &lt;chr&gt;             &lt;dbl&gt;    &lt;dbl&gt;    &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 Cilla      &lt;ctmm&gt;       OUF anisotropic 100360.    18.1      3527</span></span>
-<span><span class="co">#&gt; 2 Gabs       &lt;ctmm&gt;       OUF anisotropic  55552.     4.30     1996</span></span>
-<span><span class="co">#&gt; 3 Mvubu      &lt;ctmm&gt;       OUF anisotropic  73064.    13.8      2572</span></span>
-<span><span class="co">#&gt; 4 Pepper     &lt;ctmm&gt;       OUF anisotropic  53671.    15.7      1725</span></span>
-<span><span class="co">#&gt; # ℹ 3 more variables: t_start &lt;dttm&gt;, t_end &lt;dttm&gt;, fit_message &lt;chr&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt;   buffalo_id model       model_name   aicc dof_area n_events t_start            </span></span>
+<span><span class="co">#&gt;   &lt;fct&gt;      &lt;named lis&gt; &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;    &lt;int&gt; &lt;dttm&gt;             </span></span>
+<span><span class="co">#&gt; 1 Cilla      &lt;ctmm&gt;      OUF aniso… 1.00e5    18.1      3527 2005-07-14 05:35:00</span></span>
+<span><span class="co">#&gt; 2 Gabs       &lt;ctmm&gt;      OUF aniso… 5.56e4     4.30     1996 2005-04-05 05:56:00</span></span>
+<span><span class="co">#&gt; 3 Mvubu      &lt;ctmm&gt;      OUF aniso… 7.31e4    13.8      2572 2005-07-15 05:02:00</span></span>
+<span><span class="co">#&gt; 4 Pepper     &lt;ctmm&gt;      OUF aniso… 5.37e4    15.7      1725 2006-04-25 05:09:00</span></span>
+<span><span class="co">#&gt; # ℹ 2 more variables: t_end &lt;dttm&gt;, fit_message &lt;chr&gt;</span></span></code></pre></div>
 <p>The result is a table with one row per track, in the same order as
 the metadata of the tibble of tracks (see <code><a href="../reference/show_meta.html">show_meta()</a></code>).
 Besides the fitted models (column <code>model</code>), the table
@@ -362,12 +362,12 @@ table of models:</p>
 <span><span class="co">#&gt; Default grid size of 3 minutes chosen for bandwidth(...,fast=TRUE).</span></span>
 <span><span class="va">buffalo_akde</span></span>
 <span><span class="co">#&gt; # A tibble: 4 × 11</span></span>
-<span><span class="co">#&gt;   buffalo_id method model_name     dof_area    xmin    ymin   xmax    ymax   res</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;  &lt;chr&gt;             &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 Cilla      akde   OUF anisotrop…    18.1  -27948. -2.82e6 29196. -2.66e6  279.</span></span>
-<span><span class="co">#&gt; 2 Gabs       akde   OUF anisotrop…     4.30 -27948. -2.82e6 29196. -2.66e6  279.</span></span>
-<span><span class="co">#&gt; 3 Mvubu      akde   OUF anisotrop…    13.8  -27948. -2.82e6 29196. -2.66e6  279.</span></span>
-<span><span class="co">#&gt; 4 Pepper     akde   OUF anisotrop…    15.7  -27948. -2.82e6 29196. -2.66e6  279.</span></span>
+<span><span class="co">#&gt;   buffalo_id method model_name     dof_area    xmin    ymin   xmax    ymax  res</span></span>
+<span><span class="co">#&gt;   &lt;fct&gt;      &lt;chr&gt;  &lt;chr&gt;             &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;  [m]</span></span>
+<span><span class="co">#&gt; 1 Cilla      akde   OUF anisotrop…    18.1  -27948. -2.82e6 29196. -2.66e6 279.</span></span>
+<span><span class="co">#&gt; 2 Gabs       akde   OUF anisotrop…     4.30 -27948. -2.82e6 29196. -2.66e6 279.</span></span>
+<span><span class="co">#&gt; 3 Mvubu      akde   OUF anisotrop…    13.8  -27948. -2.82e6 29196. -2.66e6 279.</span></span>
+<span><span class="co">#&gt; 4 Pepper     akde   OUF anisotrop…    15.7  -27948. -2.82e6 29196. -2.66e6 279.</span></span>
 <span><span class="co">#&gt; # ℹ 2 more variables: ud &lt;named list&gt;, ud_ctmm &lt;named list&gt;</span></span></code></pre></div>
 <p>The result is a table of utilisation distributions (UDs) of class
 <code>hr_tt_ud_tbl</code>, as returned by <code><a href="../reference/hr_tt_kde.html">hr_tt_kde()</a></code>,
@@ -407,7 +407,7 @@ we do not need the UDs (we do so below). To display the areas, we use
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 8 × 5</span></span>
 <span><span class="co">#&gt;   buffalo_id level   area area_low area_high</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      &lt;dbl&gt; [km^2]   [km^2]    [km^2]</span></span>
+<span><span class="co">#&gt;   &lt;fct&gt;      &lt;dbl&gt; [km^2]   [km^2]    [km^2]</span></span>
 <span><span class="co">#&gt; 1 Cilla       0.5    89.3     52.9      135.</span></span>
 <span><span class="co">#&gt; 2 Cilla       0.95  375.     223.       568.</span></span>
 <span><span class="co">#&gt; 3 Gabs        0.5   129.      37.6      279.</span></span>
@@ -477,7 +477,7 @@ the method and the area:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="va">area</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 4 × 3</span></span>
 <span><span class="co">#&gt;   buffalo_id   akde    kde</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      [km^2] [km^2]</span></span>
+<span><span class="co">#&gt;   &lt;fct&gt;      [km^2] [km^2]</span></span>
 <span><span class="co">#&gt; 1 Cilla        375.   294.</span></span>
 <span><span class="co">#&gt; 2 Gabs         502.   212.</span></span>
 <span><span class="co">#&gt; 3 Mvubu        365.   243.</span></span>

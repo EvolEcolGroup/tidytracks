@@ -652,7 +652,7 @@ timings):</p>
 <span>    amt <span class="op">=</span> <span class="fu">amt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/amt/man/track.html" class="external-link">make_track</a></span><span class="op">(</span><span class="va">df</span>, <span class="va">lon</span>, <span class="va">lat</span>, <span class="va">time</span>, id <span class="op">=</span> <span class="va">id</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span>,</span>
 <span>    <span class="co"># the tracks are ordered by time, without duplicates, so trip() does not</span></span>
 <span>    <span class="co"># need to correct them (which takes longer than its speed filter)</span></span>
-<span>    trip <span class="op">=</span> <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/trip/man/trip-methods.html" class="external-link">trip</a></span><span class="op">(</span><span class="va">trip_df</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"id"</span><span class="op">)</span>, correct_all <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    trip <span class="op">=</span> <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://trackage.github.io/trip/reference/trip-methods.html" class="external-link">trip</a></span><span class="op">(</span><span class="va">trip_df</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"id"</span><span class="op">)</span>, correct_all <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>    track2KBA <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>      data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>        ID <span class="op">=</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span>,</span>
@@ -692,7 +692,7 @@ data set:</p>
 <span>        <span class="op">)</span></span>
 <span>    <span class="op">}</span>,</span>
 <span>    trip <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/trip/man/trackDistance.html" class="external-link">trackDistance</a></span><span class="op">(</span><span class="va">input</span>, prev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>      <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://trackage.github.io/trip/reference/trackDistance.html" class="external-link">trackDistance</a></span><span class="op">(</span><span class="va">input</span>, prev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="co"># the McConnell speed filter, with a maximum speed of 120 km/h</span></span>
@@ -701,7 +701,7 @@ data set:</p>
 <span>      <span class="fu"><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell</a></span><span class="op">(</span><span class="va">input</span>, max_speed <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">120</span>, <span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">}</span>,</span>
 <span>    trip <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/trip/man/speedfilter.html" class="external-link">speedfilter</a></span><span class="op">(</span><span class="va">input</span>, max.speed <span class="op">=</span> <span class="fl">120</span><span class="op">)</span></span>
+<span>      <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://trackage.github.io/trip/reference/speedfilter.html" class="external-link">speedfilter</a></span><span class="op">(</span><span class="va">input</span>, max.speed <span class="op">=</span> <span class="fl">120</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="co"># trips beyond 5 km of the nest, keeping the locations at the nest</span></span>

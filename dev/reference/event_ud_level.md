@@ -54,15 +54,17 @@ without a matching UD get `NA`.
 ## Examples
 
 ``` r
-ud <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+ud <- hr_tt_kde(example_proj)
 # the level of each event in the UD of its own track
-event_ud_level(example_tt, ud)
-#>  [1] 0.37912908 0.20519589 0.02592777 0.24422211 0.46157643 0.12108702
-#>  [7] 0.04158419 0.54295652 0.52136846 0.22928935 0.52545507 0.07887490
-#> [13] 0.04175892 0.04175892 0.61434549
+event_ud_level(example_proj, ud)
+#>  [1] 0.36620505 0.24500373 0.02611749 0.20587146 0.46259481 0.12042182
+#>  [7] 0.04158761 0.56386364 0.49870044 0.22902179 0.50908283 0.07830208
+#> [13] 0.04173945 0.04173945 0.52448797
 # the level of each event in the UD of track "a"
-event_ud_level(example_tt, ud$ud[["a"]])
-#>  [1] 0.37912908 0.20519589 0.02592777 0.24422211 0.46157643 0.99989931
-#>  [7] 0.99664072 1.00000000 0.78633036 0.98434300 0.93014376 1.00000000
+event_ud_level(example_proj, ud$ud[["a"]])
+#>  [1] 0.36620505 0.24500373 0.02611749 0.20587146 0.46259481 0.99993012
+#>  [7] 0.99755235 1.00000000 0.81920858 0.98640446 0.94044527 1.00000000
 #> [13] 1.00000000 1.00000000 1.00000000
 ```

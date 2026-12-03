@@ -104,7 +104,7 @@ one location), named by track id and in the order of the metadata.</p>
 system (CRS) with units in metres. If <code>x</code> is in longitude/latitude, it
 should first be projected with <code><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">sf::st_transform()</a></code>; an appropriate CRS for
 the area covered by the tracks can be found with
-<code><a href="https://rdrr.io/pkg/crstools/man/suggest_crs.html" class="external-link">crstools::suggest_crs()</a></code>. The <code>telemetry</code> objects use the CRS of <code>x</code>,
+<code><a href="https://evolecolgroup.github.io/crstools/reference/suggest_crs.html" class="external-link">crstools::suggest_crs()</a></code>. The <code>telemetry</code> objects use the CRS of <code>x</code>,
 and their <code>x</code> and <code>y</code> columns are the coordinates of <code>x</code>, so that any
 object estimated by <code>ctmm</code> (e.g. a utilisation distribution) is aligned
 with the original data.</p>

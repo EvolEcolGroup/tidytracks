@@ -52,13 +52,15 @@ Other home_range:
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 # sum the UDs for all tracks in the tibble
 hr_tt_ud_sum(example_kde)
 #> # A tibble: 1 × 8
-#>   method     h  xmin  ymin  xmax  ymax   res ud               
-#>   <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <list>           
-#> 1 kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
+#>   method       h      xmin     ymin     xmax     ymax    res ud               
+#>   <chr>      [m]     <dbl>    <dbl>    <dbl>    <dbl>    [m] <list>           
+#> 1 kde    117935. -1728872. -819905. 2032760. 1060911. 81775. <SpatRstr[,46,1]>
 # add sex info from metadata and use it to group the UDs
 library(dplyr)
 #> 
@@ -76,8 +78,8 @@ example_kde_grouped <- example_kde %>%
 hr_tt_ud_sum(example_kde_grouped)
 #> # A tibble: 2 × 9
 #> # Groups:   sex [2]
-#>   sex    method     h  xmin  ymin  xmax  ymax   res ud               
-#>   <chr>  <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <list>           
-#> 1 female kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
-#> 2 male   kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
+#>   sex    method       h      xmin    ymin   xmax   ymax    res ud               
+#>   <chr>  <chr>      [m]     <dbl>   <dbl>  <dbl>  <dbl>    [m] <list>           
+#> 1 female kde    117935. -1728872. -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
+#> 2 male   kde    117935. -1728872. -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
 ```

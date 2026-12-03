@@ -190,6 +190,36 @@
     events is renamed, e.g. to geometry.meta.
   - Some invalid inputs that were silently accepted now give an error,
     e.g. duplicated track ids in the metadata.
+- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+  takes `h` and `res`, and
+  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
+  takes `res`, as distances with units (e.g. `as_units(50, "m")`),
+  converted to the units of the CRS; plain numbers give an error
+- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
+  and
+  [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md)
+  give an error for longitude/latitude data, which they ask to project
+  to an equal-area projection (the kernels, hulls and distances were
+  computed in degrees)
+- the `h` and `res` columns returned by
+  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md),
+  [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md),
+  [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+  and
+  [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+  have units
+- [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
+  takes `buffer`, and `n` for types `"r"` and `"a"`, as distances with
+  units; `buffer` defaults to `NULL` (no buffer), and the `n` column of
+  types `"r"` and `"a"` has units
+- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  gives an error for buffers without units (they were taken in the units
+  of the CRS, or in metres for longitude/latitude)
+- [`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md)
+  takes `uere` as a distance with units (or a UERE object from
+  [`ctmm::uere.fit()`](https://rdrr.io/pkg/ctmm/man/uere.html))
 - Speed improvements (same results) for
   [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
   [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
@@ -198,9 +228,6 @@
 
 ### Bug fixes
 
-- [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md):
-  fix an error from s2 (“duplicate vertex”) with longitudes and
-  latitudes when locations are duplicated, e.g. with rounded coordinates
 - [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md):
   give a clear error for infinite coordinates
 - fix isopleths that could not be drawn (e.g. a 50% isopleth when one
@@ -276,7 +303,7 @@
 
 - the internal distance helper is rewritten: its argument checks were
   taken from
-  [`trip::trackDistance()`](https://rdrr.io/pkg/trip/man/trackDistance.html)
+  [`trip::trackDistance()`](https://trackage.github.io/trip/reference/trackDistance.html)
   (GPL-3 only), which conflicted with the package licence, GPL (\>= 3)
 - the MCPs of
   [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md)

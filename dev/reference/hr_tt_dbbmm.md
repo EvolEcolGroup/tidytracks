@@ -129,7 +129,7 @@ with columns:
 - `window_size` and `margin`: the values used for the sliding window
 
 - `xmin`, `ymin`, `xmax`, `ymax` and `res`: the extent and resolution of
-  the grid (in metres)
+  the grid (in metres), with `res` as a `units` object
 
 - `ud` (if `levels` is `NULL`): the UDs, as a list of
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
@@ -150,8 +150,11 @@ column only. `x` must be ordered by time within each track (see
 [`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md)),
 and have a projected coordinate reference system in metres (see
 [`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)),
-as the bridges are computed in metres. Events with an empty geometry
-(i.e. no location) are ignored. Tracks with fewer events than
+as the bridges are computed in metres, ideally an equal-area one (e.g. a
+Lambert azimuthal equal-area projection centred on the data,
+`"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`), so that the
+density of the UD is a density per unit of area. Events with an empty
+geometry (i.e. no location) are ignored. Tracks with fewer events than
 `window_size` are skipped by `move2utils` (with a warning), and are not
 included in the output.
 
@@ -208,8 +211,8 @@ models. *Movement Ecology*, 2, 5.
 ## Examples
 
 ``` r
-# project the data to a projection in metres
-x <- sf::st_transform(example_tt, "+proj=eqearth")
+# project the data to an equal-area projection in metres, centred on them
+x <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
 ud_dbbmm <- hr_tt_dbbmm(
   x,
   location_error = as_units(1000, "m"),
@@ -219,17 +222,18 @@ ud_dbbmm <- hr_tt_dbbmm(
 ud_dbbmm
 #> # A tibble: 3 × 10
 #>   track_id method window_size margin      xmin      ymin     xmax    ymax    res
-#>   <fct>    <chr>        <dbl>  <dbl>     <dbl>     <dbl>    <dbl>   <dbl>  <dbl>
-#> 1 a        dbbmm            3      1 -1546354. -1361159. 1626768.  1.81e6 99160.
-#> 2 b        dbbmm            3      1 -1546354. -1361159. 1626768.  1.81e6 99160.
-#> 3 c        dbbmm            3      1 -1546354. -1361159. 1626768.  1.81e6 99160.
+#>   <fct>    <chr>        <dbl>  <dbl>     <dbl>     <dbl>    <dbl>   <dbl>    [m]
+#> 1 a        dbbmm            3      1 -1494743. -1297929. 1717771.  1.72e6 97349.
+#> 2 b        dbbmm            3      1 -1494743. -1297929. 1717771.  1.72e6 97349.
+#> 3 c        dbbmm            3      1 -1494743. -1297929. 1717771.  1.72e6 97349.
 #> # ℹ 1 more variable: ud <named list>
-# estimate kernel UDs on the same grid, to compare them
+# estimate kernel UDs on the same grid, to compare them (the res column is
+# a distance with units, as the res argument of hr_tt_kde() must be)
 ud_kde <- hr_tt_kde(
   x,
   bbox = unlist(ud_dbbmm[1, c("xmin", "ymin", "xmax", "ymax")]),
   res = ud_dbbmm$res[1]
 )
 hr_tt_ud_overlap(ud_dbbmm$ud[[1]], ud_kde$ud[[1]])
-#> [1] 0.7838233
+#> [1] 0.752157
 ```

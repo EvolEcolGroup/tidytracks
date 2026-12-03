@@ -120,10 +120,12 @@ template already has one (e.g. <code>ctmm::ctmm(error = TRUE)</code>); with
 
 
 <dt id="arg-uere">uere<a class="anchor" aria-label="anchor" href="#arg-uere"></a></dt>
-<dd><p>A User Equivalent Range Error (in metres) used to calibrate the
-location error (see <code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere()</a></code>), or an object created with
-<code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere.fit()</a></code> from calibration data. If set, the error model is fitted
-(i.e. <code>error</code> is set to <code>TRUE</code>), also for model templates.</p></dd>
+<dd><p>A User Equivalent Range Error used to calibrate the location
+error (see <code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere()</a></code>): either a distance with units (e.g.
+<code>as_units(10, "m")</code>), which is converted to metres for <code>ctmm</code>, or an
+object created with <code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere.fit()</a></code> from calibration data. If set, the
+error model is fitted (i.e. <code>error</code> is set to <code>TRUE</code>), also for model
+templates.</p></dd>
 
 
 <dt id="arg-ic">ic<a class="anchor" aria-label="anchor" href="#arg-ic"></a></dt>
@@ -231,6 +233,9 @@ raised by <code>ctmm</code> while fitting are reported with the id of the track.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Gabs  <span style="color: #949494;">&lt;ctmm&gt;</span>       OU anisotropic <span style="text-decoration: underline;">2</span>875.     1.68      100 2005-04-05 <span style="color: #949494;">05:56:00</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: t_end &lt;dttm&gt;, fit_message &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># to fit a model of the location error calibrated with a known UERE, give</span></span></span>
+<span class="r-in"><span><span class="co"># it as a distance with units (this takes longer to fit):</span></span></span>
+<span class="r-in"><span><span class="co"># ctmm_tt_fit(buffalo_sub, model = "ou", uere = as_units(10, "m"))</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -54,16 +54,18 @@ tt_split_trips(
 
   the distance from the centre that delimits trips: a trip starts when
   the animal moves further than this distance from the centre, and ends
-  when it comes back within it. Specified as a unit object, e.g
-  `as_units(10000, "m")` or `as_units(10, "km")`.
+  when it comes back within it. A distance with units, e.g.
+  `as_units(10000, "m")` or `as_units(10, "km")` (plain numbers give an
+  error).
 
 - buffer_complete:
 
   a distance from the centre, usually the same as or larger than
   `buffer_trip`, within which a track can start or end during a trip and
   that trip still be classified as complete (see Description). It has no
-  effect if it is the same as, or smaller than, `buffer_trip`. Specified
-  as a unit object, e.g `as_units(10000, "m")` or `as_units(10, "km")`.
+  effect if it is the same as, or smaller than, `buffer_trip`. A
+  distance with units, e.g. `as_units(10000, "m")` or
+  `as_units(10, "km")` (plain numbers give an error).
 
 - complete:
 

@@ -130,8 +130,9 @@ to create this column.</p></dd>
 <dt id="arg-buffer-trip">buffer_trip<a class="anchor" aria-label="anchor" href="#arg-buffer-trip"></a></dt>
 <dd><p>the distance from the centre that delimits trips: a
 trip starts when the animal moves further than this distance from the
-centre, and ends when it comes back within it. Specified as a unit object,
-e.g <code>as_units(10000, "m")</code> or <code>as_units(10, "km")</code>.</p></dd>
+centre, and ends when it comes back within it. A distance with units,
+e.g. <code>as_units(10000, "m")</code> or <code>as_units(10, "km")</code> (plain numbers give
+an error).</p></dd>
 
 
 <dt id="arg-buffer-complete">buffer_complete<a class="anchor" aria-label="anchor" href="#arg-buffer-complete"></a></dt>
@@ -139,7 +140,8 @@ e.g <code>as_units(10000, "m")</code> or <code>as_units(10, "km")</code>.</p></d
 larger than <code>buffer_trip</code>, within which a track can start or end during
 a trip and that trip still be classified as complete (see Description). It
 has no effect if it is the same as, or smaller than, <code>buffer_trip</code>.
-Specified as a unit object, e.g <code>as_units(10000, "m")</code> or <code>as_units(10, "km")</code>.</p></dd>
+A distance with units, e.g. <code>as_units(10000, "m")</code> or
+<code>as_units(10, "km")</code> (plain numbers give an error).</p></dd>
 
 
 <dt id="arg-complete">complete<a class="anchor" aria-label="anchor" href="#arg-complete"></a></dt>

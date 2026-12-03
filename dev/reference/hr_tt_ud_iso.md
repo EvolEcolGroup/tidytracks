@@ -79,24 +79,58 @@ Other home_range:
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 example_iso <- hr_tt_ud_iso(example_kde)
 example_iso
 #> Simple feature collection with 6 features and 10 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -7.665867 ymin: -4.377112 xmax: 7.900379 ymax: 5.851994
-#> Geodetic CRS:  WGS 84
+#> Bounding box:  xmin: -739670.7 ymin: -487172.1 xmax: 985527.3 ymax: 650103.9
+#> Projected CRS: PROJCRS["unknown",
+#>     BASEGEOGCRS["unknown",
+#>         DATUM["World Geodetic System 1984",
+#>             ELLIPSOID["WGS 84",6378137,298.257223563,
+#>                 LENGTHUNIT["metre",1]],
+#>             ID["EPSG",6326]],
+#>         PRIMEM["Greenwich",0,
+#>             ANGLEUNIT["degree",0.0174532925199433],
+#>             ID["EPSG",8901]]],
+#>     CONVERSION["unknown",
+#>         METHOD["Lambert Azimuthal Equal Area",
+#>             ID["EPSG",9820]],
+#>         PARAMETER["Latitude of natural origin",0,
+#>             ANGLEUNIT["degree",0.0174532925199433],
+#>             ID["EPSG",8801]],
+#>         PARAMETER["Longitude of natural origin",-1,
+#>             ANGLEUNIT["degree",0.0174532925199433],
+#>             ID["EPSG",8802]],
+#>         PARAMETER["False easting",0,
+#>             LENGTHUNIT["metre",1],
+#>             ID["EPSG",8806]],
+#>         PARAMETER["False northing",0,
+#>             LENGTHUNIT["metre",1],
+#>             ID["EPSG",8807]]],
+#>     CS[Cartesian,2],
+#>         AXIS["(E)",east,
+#>             ORDER[1],
+#>             LENGTHUNIT["metre",1,
+#>                 ID["EPSG",9001]]],
+#>         AXIS["(N)",north,
+#>             ORDER[2],
+#>             LENGTHUNIT["metre",1,
+#>                 ID["EPSG",9001]]]]
 #> # A tibble: 6 × 11
-#>   track_id method     h  xmin  ymin  xmax  ymax   res level          area
-#> * <fct>    <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>         [m^2]
-#> 1 a        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.5  169367467153.
-#> 2 a        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.95 686843555092.
-#> 3 b        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.5   99573159553.
-#> 4 b        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.95 436476848051.
-#> 5 c        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.5  118862309232.
-#> 6 c        kde     1.06 -16.5 -7.42  16.6  9.54 0.737  0.95 530109135082.
-#> # ℹ 1 more variable: geometry <MULTIPOLYGON [°]>
+#>   track_id method       h      xmin     ymin    xmax   ymax    res level    area
+#> * <fct>    <chr>      [m]     <dbl>    <dbl>   <dbl>  <dbl>    [m] <dbl>   [m^2]
+#> 1 a        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.5  1.70e11
+#> 2 a        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.95 6.83e11
+#> 3 b        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.5  9.92e10
+#> 4 b        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.95 4.35e11
+#> 5 c        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.5  1.19e11
+#> 6 c        kde    117935. -1728872. -819905.  2.03e6 1.06e6 81775.  0.95 5.28e11
+#> # ℹ 1 more variable: geometry <MULTIPOLYGON [m]>
 
 # now plot the isopleths
 library(ggplot2)

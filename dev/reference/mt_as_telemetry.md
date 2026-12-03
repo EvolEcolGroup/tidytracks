@@ -53,7 +53,7 @@ location), named by track id and in the order of the metadata.
 first be projected with
 [`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html);
 an appropriate CRS for the area covered by the tracks can be found with
-[`crstools::suggest_crs()`](https://rdrr.io/pkg/crstools/man/suggest_crs.html).
+[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html).
 The `telemetry` objects use the CRS of `x`, and their `x` and `y`
 columns are the coordinates of `x`, so that any object estimated by
 `ctmm` (e.g. a utilisation distribution) is aligned with the original

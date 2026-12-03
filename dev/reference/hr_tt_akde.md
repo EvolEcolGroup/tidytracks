@@ -51,8 +51,10 @@ hr_tt_akde(
 
 - res:
 
-  The resolution of the grid (in metres). Supply one value for a shared
-  resolution or one value per group. If `NULL` (the default), the
+  The resolution of the grid (the side of its square cells), as a
+  `units` object (e.g. `as_units(50, "m")`), which is converted to
+  metres (the units of the coordinates of `x`). Supply one value for a
+  shared resolution or one value per group. If `NULL` (the default), the
   resolution follows the default of `ctmm` (see Details); with a list of
   `bbox` (one per group), each group has its own default resolution.
 
@@ -122,7 +124,8 @@ with columns:
 
 - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box of the grid
 
-- `res`: the resolution of the grid If `levels` is NULL:
+- `res`: the resolution of the grid, as a `units` object (in metres) If
+  `levels` is NULL:
 
 - `ud`: the UDs, as a list-column of
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
@@ -219,20 +222,26 @@ buffalo_fit <- ctmm_tt_fit(buffalo_sub, model = "ou")
 buffalo_akde <- hr_tt_akde(buffalo_sub, buffalo_fit)
 buffalo_akde
 #> # A tibble: 2 × 11
-#>   track method model_name     dof_area   xmin    ymin   xmax   ymax   res
-#>   <fct> <chr>  <chr>             <dbl>  <dbl>   <dbl>  <dbl>  <dbl> <dbl>
-#> 1 Cilla akde   OU anisotropic     3.29 22253. -12568. 55239. 14083.  218.
-#> 2 Gabs  akde   OU anisotropic     1.68 22253. -12568. 55239. 14083.  218.
+#>   track method model_name     dof_area   xmin    ymin   xmax   ymax  res
+#>   <fct> <chr>  <chr>             <dbl>  <dbl>   <dbl>  <dbl>  <dbl>  [m]
+#> 1 Cilla akde   OU anisotropic     3.29 22253. -12568. 55239. 14083. 218.
+#> 2 Gabs  akde   OU anisotropic     1.68 22253. -12568. 55239. 14083. 218.
 #> # ℹ 2 more variables: ud <named list>, ud_ctmm <named list>
 library(ggplot2)
 autoplot(buffalo_akde)
 
-# the 50% and 95% isopleths, with confidence intervals on their area
-hr_tt_akde(buffalo_sub, buffalo_fit, levels = c(0.5, 0.95))
+# the 50% and 95% isopleths, with confidence intervals on their area, on a
+# grid of cells of 500 m (res is a distance with units)
+hr_tt_akde(
+  buffalo_sub,
+  buffalo_fit,
+  res = as_units(500, "m"),
+  levels = c(0.5, 0.95)
+)
 #> Simple feature collection with 4 features and 13 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: 30598.58 ymin: -6594.997 xmax: 48214.79 ymax: 7132.411
+#> Bounding box:  xmin: 30573.83 ymin: -6609.343 xmax: 48219.35 ymax: 7149.016
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -272,12 +281,12 @@ hr_tt_akde(buffalo_sub, buffalo_fit, levels = c(0.5, 0.95))
 #>             LENGTHUNIT["metre",1,
 #>                 ID["EPSG",9001]]]]
 #> # A tibble: 4 × 14
-#>   track method model_name     dof_area   xmin    ymin   xmax   ymax   res level
-#> * <fct> <chr>  <chr>             <dbl>  <dbl>   <dbl>  <dbl>  <dbl> <dbl> <dbl>
-#> 1 Cilla akde   OU anisotropic     3.29 22253. -12568. 55239. 14083.  218.  0.5 
-#> 2 Cilla akde   OU anisotropic     3.29 22253. -12568. 55239. 14083.  218.  0.95
-#> 3 Gabs  akde   OU anisotropic     1.68 22253. -12568. 55239. 14083.  218.  0.5 
-#> 4 Gabs  akde   OU anisotropic     1.68 22253. -12568. 55239. 14083.  218.  0.95
+#>   track method model_name     dof_area   xmin    ymin   xmax   ymax res level
+#> * <fct> <chr>  <chr>             <dbl>  <dbl>   <dbl>  <dbl>  <dbl> [m] <dbl>
+#> 1 Cilla akde   OU anisotropic     3.29 21971. -12849. 55971. 14651. 500  0.5 
+#> 2 Cilla akde   OU anisotropic     3.29 21971. -12849. 55971. 14651. 500  0.95
+#> 3 Gabs  akde   OU anisotropic     1.68 21971. -12849. 55971. 14651. 500  0.5 
+#> 4 Gabs  akde   OU anisotropic     1.68 21971. -12849. 55971. 14651. 500  0.95
 #> # ℹ 4 more variables: area [m^2], area_low [m^2], area_high [m^2],
 #> #   geometry <MULTIPOLYGON [m]>
 # }

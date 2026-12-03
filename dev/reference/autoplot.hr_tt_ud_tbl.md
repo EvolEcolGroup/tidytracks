@@ -52,7 +52,9 @@ are selected, the result is a multi-panel plot composition.
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 library(ggplot2)
 autoplot(example_kde)
 ```

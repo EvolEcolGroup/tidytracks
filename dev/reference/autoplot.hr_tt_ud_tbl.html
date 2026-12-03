@@ -100,7 +100,9 @@ the result is a multi-panel plot composition.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">example_kde</span> <span class="op">&lt;-</span> <span class="fu"><a href="hr_tt_kde.html">hr_tt_kde</a></span><span class="op">(</span><span class="va">example_tt</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># project example_tt (in longitude/latitude) to an equal-area projection</span></span></span>
+<span class="r-in"><span><span class="va">example_proj</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">example_tt</span>, <span class="st">"+proj=laea +lon_0=-1 +lat_0=0"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">example_kde</span> <span class="op">&lt;-</span> <span class="fu"><a href="hr_tt_kde.html">hr_tt_kde</a></span><span class="op">(</span><span class="va">example_proj</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">example_kde</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.hr_tt_ud_tbl-1.png" alt="" width="700" height="433"></span>

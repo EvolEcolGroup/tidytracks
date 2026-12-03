@@ -117,24 +117,58 @@ without values (e.g. all <code>NA</code>) or with infinite values.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">example_kde</span> <span class="op">&lt;-</span> <span class="fu"><a href="hr_tt_kde.html">hr_tt_kde</a></span><span class="op">(</span><span class="va">example_tt</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># project example_tt (in longitude/latitude) to an equal-area projection</span></span></span>
+<span class="r-in"><span><span class="va">example_proj</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">example_tt</span>, <span class="st">"+proj=laea +lon_0=-1 +lat_0=0"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">example_kde</span> <span class="op">&lt;-</span> <span class="fu"><a href="hr_tt_kde.html">hr_tt_kde</a></span><span class="op">(</span><span class="va">example_proj</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">example_iso</span> <span class="op">&lt;-</span> <span class="fu">hr_tt_ud_iso</span><span class="op">(</span><span class="va">example_kde</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">example_iso</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Simple feature collection with 6 features and 10 fields</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Geometry type: MULTIPOLYGON</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Dimension:     XY</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bounding box:  xmin: -7.665867 ymin: -4.377112 xmax: 7.900379 ymax: 5.851994</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Geodetic CRS:  WGS 84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounding box:  xmin: -739670.7 ymin: -487172.1 xmax: 985527.3 ymax: 650103.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Projected CRS: PROJCRS["unknown",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     BASEGEOGCRS["unknown",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         DATUM["World Geodetic System 1984",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ELLIPSOID["WGS 84",6378137,298.257223563,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 LENGTHUNIT["metre",1]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",6326]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         PRIMEM["Greenwich",0,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ANGLEUNIT["degree",0.0174532925199433],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",8901]]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     CONVERSION["unknown",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         METHOD["Lambert Azimuthal Equal Area",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",9820]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         PARAMETER["Latitude of natural origin",0,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ANGLEUNIT["degree",0.0174532925199433],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",8801]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         PARAMETER["Longitude of natural origin",-1,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ANGLEUNIT["degree",0.0174532925199433],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",8802]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         PARAMETER["False easting",0,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             LENGTHUNIT["metre",1],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",8806]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         PARAMETER["False northing",0,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             LENGTHUNIT["metre",1],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ID["EPSG",8807]]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     CS[Cartesian,2],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         AXIS["(E)",east,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ORDER[1],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             LENGTHUNIT["metre",1,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 ID["EPSG",9001]]],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         AXIS["(N)",north,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             ORDER[2],</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             LENGTHUNIT["metre",1,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 ID["EPSG",9001]]]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 11</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   track_id method     h  xmin  ymin  xmax  ymax   res level          area</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494;">[m^2]</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> a        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.5  <span style="text-decoration: underline;">169</span>367<span style="text-decoration: underline;">467</span>153.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> a        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.95 <span style="text-decoration: underline;">686</span>843<span style="text-decoration: underline;">555</span>092.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> b        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.5   <span style="text-decoration: underline;">99</span>573<span style="text-decoration: underline;">159</span>553.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> b        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.95 <span style="text-decoration: underline;">436</span>476<span style="text-decoration: underline;">848</span>051.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> c        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.5  <span style="text-decoration: underline;">118</span>862<span style="text-decoration: underline;">309</span>232.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> c        kde     1.06 -<span style="color: #BB0000;">16.5</span> -<span style="color: #BB0000;">7.42</span>  16.6  9.54 0.737  0.95 <span style="text-decoration: underline;">530</span>109<span style="text-decoration: underline;">135</span>082.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: geometry &lt;MULTIPOLYGON [°]&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   track_id method       h      xmin     ymin    xmax   ymax    res level    area</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494;">[m]</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494;">[m]</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494;">[m^2]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> a        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.5  1.70<span style="color: #949494;">e</span>11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> a        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.95 6.83<span style="color: #949494;">e</span>11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> b        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.5  9.92<span style="color: #949494;">e</span>10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> b        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.95 4.35<span style="color: #949494;">e</span>11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> c        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.5  1.19<span style="color: #949494;">e</span>11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> c        kde    <span style="text-decoration: underline;">117</span>935. -<span style="color: #BB0000;">1</span><span style="color: #BB0000; text-decoration: underline;">728</span><span style="color: #BB0000;">872.</span> -<span style="color: #BB0000; text-decoration: underline;">819</span><span style="color: #BB0000;">905.</span>  2.03<span style="color: #949494;">e</span>6 1.06<span style="color: #949494;">e</span>6 <span style="text-decoration: underline;">81</span>775.  0.95 5.28<span style="color: #949494;">e</span>11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: geometry &lt;MULTIPOLYGON [m]&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># now plot the isopleths</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>

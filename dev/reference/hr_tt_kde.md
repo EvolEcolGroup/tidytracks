@@ -23,21 +23,26 @@ hr_tt_kde(
 
 - x:
 
-  A move2 object; if explicitly grouped, the home range is estimated for
-  each group, combining all tracks within each group. Otherwise, the
-  track id is used as grouping variable. Every group must have events,
-  so groupings with empty groups (e.g. from grouping by a factor with
-  unused levels with `.drop = FALSE`) give an error.
+  A move2 object, in a projected coordinate reference system, ideally an
+  equal-area one (not longitude/latitude; see Details); if explicitly
+  grouped, the home range is estimated for each group, combining all
+  tracks within each group. Otherwise, the track id is used as grouping
+  variable. Every group must have events, so groupings with empty groups
+  (e.g. from grouping by a factor with unused levels with
+  `.drop = FALSE`) give an error.
 
 - h:
 
-  The bandwidth for the kernel density estimation. Either a number, a
-  vector with one value per group, or "h_ref_indiv" for using the
-  reference bandwidth for each individual, or "h_ref_mean" for using the
-  mean bandwidth for all individuals (the default). The reference
-  bandwidth cannot be computed for groups with fewer than two distinct
-  locations: such groups are left out of the mean for "h_ref_mean", and
-  cause an error with "h_ref_indiv".
+  The bandwidth for the kernel density estimation (the standard
+  deviation of the Gaussian kernel, a distance). Either a `units` object
+  (e.g. `as_units(500, "m")`), with a single value or one value per
+  group, or "h_ref_indiv" for using the reference bandwidth for each
+  individual, or "h_ref_mean" for using the mean bandwidth for all
+  individuals (the default). The reference bandwidth cannot be computed
+  for groups with fewer than two distinct locations: such groups are
+  left out of the mean for "h_ref_mean", and cause an error with
+  "h_ref_indiv". A bandwidth with units is converted to the units of the
+  coordinates of `x` (see Details).
 
 - bbox:
 
@@ -48,10 +53,12 @@ hr_tt_kde(
 
 - res:
 
-  The resolution of the grid (in the units of the projection of x).
-  Supply one value for a shared resolution or one value per group when
-  `bbox` contains one grid per group. If `NULL`, each grid is assigned a
-  resolution that produces approximately 1000 cells.
+  The resolution of the grid (the side of its square cells), as a
+  `units` object (e.g. `as_units(50, "m")`), which is converted to the
+  units of the coordinates of `x` (see Details). Supply one value for a
+  shared resolution or one value per group when `bbox` contains one grid
+  per group. If `NULL`, each grid is assigned a resolution that produces
+  approximately 1000 cells.
 
   Per-group values of `h`, `bbox` and `res` are matched to the groups in
   the order in which they are returned: the order of the tracks in the
@@ -97,11 +104,13 @@ with columns:
 
 - `method`: the method used to estimate the home range (`"kde"`)
 
-- `h`: the bandwidth used for the KDE
+- `h`: the bandwidth used for the KDE, as a `units` object in the units
+  of the coordinates of `x`
 
 - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box used for the KDE
 
-- `res`: the resolution used for the KDE If `levels` is NULL:
+- `res`: the resolution used for the KDE, as a `units` object in the
+  units of the coordinates of `x` If `levels` is NULL:
 
 - `ud`: the full utilisation distribution is returned as a list-column
   of
@@ -112,8 +121,7 @@ with columns:
 - `level`: the level of the isopleth
 
 - `area`: the area of the home range at this level (in the units of the
-  projection of `x`, e.g. m^2 for a UTM projection, or in m^2 for
-  unprojected data)
+  projection of `x`, e.g. m^2 for a projection in metres)
 
 - `geometry`: an `sfc` column containing the multipolygons representing
   the isopleth for the appropriate level
@@ -121,6 +129,18 @@ with columns:
 ## Details
 
 Events with an empty geometry (i.e. no location) are ignored.
+
+The kernel is computed on the plane of the coordinates, so `x` must be
+projected, ideally with an equal-area projection (e.g. a Lambert
+azimuthal equal-area projection centred on the data,
+`"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`, or the projection
+suggested by
+[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)),
+so that the density of the UD is a density per unit of area everywhere
+on the grid. Longitude/latitude data give an error: in degrees, the
+kernel and the UD would be distorted, increasingly so away from the
+equator (a degree of longitude is half as long at 60 degrees of latitude
+as at the equator).
 
 The UD is estimated on a grid of cells, with one of two methods:
 
@@ -154,35 +174,62 @@ the full UD is not returned, which can be useful for some applications
 area of the isopleths is computed using
 [`sf::st_area()`](https://r-spatial.github.io/sf/reference/geos_measures.html),
 which returns the area in the units of the projection of `x` (e.g. m^2
-for a UTM projection), or in m^2 if `x` is unprojected
-(longitude/latitude). Note, however, that for unprojected data the
-kernel is computed in degrees, so the bandwidth and the shape of the UD
-are distorted (increasingly so away from the equator); it is recommended
-to project `x` to an appropriate projection before using this function.
+for a projection in metres).
+
+**Units of `h` and `res`.** The bandwidth `h` is the standard deviation
+of the Gaussian kernel: a location at a distance \\d\\ from the centre
+of a cell adds \\\exp(-d^2 / (2 h^2)) / (2 \pi h^2)\\ to its density, so
+`h`, like \\d\\, is a distance in the units of the coordinates of `x`.
+So are the resolution `res` (the side of the cells) and the reference
+bandwidth (the standard deviation of the coordinates times \\n^{-1/6}\\,
+with \\n\\ the number of locations). A plain number would be read in the
+units of the coordinates (e.g. metres or feet, depending on the
+projection), so that a bandwidth of 5 meant in kilometres would give a
+kernel 1000 times too narrow on data in metres. `h` and `res` must
+therefore be given as `units` objects (e.g. `as_units(500, "m")` or
+`as_units(0.5, "km")`), which are converted to the units of the
+coordinate reference system of `x`; they are returned in those units
+(columns `h` and `res`).
 
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# example_tt is in longitude/latitude: project it first, to an equal-area
+# projection centred on the data (Lambert azimuthal equal-area)
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 example_kde
 #> # A tibble: 3 × 9
-#>   track_id method     h  xmin  ymin  xmax  ymax   res ud               
-#>   <fct>    <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <named list>     
-#> 1 a        kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
-#> 2 b        kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
-#> 3 c        kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
+#>   track_id method       h    xmin    ymin   xmax   ymax    res ud               
+#>   <fct>    <chr>      [m]   <dbl>   <dbl>  <dbl>  <dbl>    [m] <named list>     
+#> 1 a        kde    117935. -1.73e6 -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
+#> 2 b        kde    117935. -1.73e6 -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
+#> 3 c        kde    117935. -1.73e6 -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
 library(ggplot2)
 autoplot(example_kde)
 
 # compute the isopleths for the 50% and 95% home range
-example_iso <- hr_tt_kde(example_tt, levels = c(0.5, 0.95))
+example_iso <- hr_tt_kde(example_proj, levels = c(0.5, 0.95))
 ggplot(example_iso) +
   geom_sf(aes(fill = track_id), alpha = 0.7)
 
 # the same isopleths, evaluating the kernel of every location at every cell
 example_iso_exact <- hr_tt_kde(
-  example_tt,
+  example_proj,
   levels = c(0.5, 0.95),
   method = "exact"
 )
+# h and res are distances with units: in a projection in metres, they can
+# be given in any units of length
+hr_tt_kde(
+  example_proj,
+  h = as_units(50, "km"),
+  res = as_units(10, "km")
+)
+#> # A tibble: 3 × 9
+#>   track_id method     h      xmin    ymin   xmax   ymax   res ud                
+#>   <fct>    <chr>    [m]     <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>      
+#> 1 a        kde    50000 -1728872. -8.20e5 1.96e6 1.00e6 10000 <SpatRstr[,369,1]>
+#> 2 b        kde    50000 -1728872. -8.20e5 1.96e6 1.00e6 10000 <SpatRstr[,369,1]>
+#> 3 c        kde    50000 -1728872. -8.20e5 1.96e6 1.00e6 10000 <SpatRstr[,369,1]>
 ```
