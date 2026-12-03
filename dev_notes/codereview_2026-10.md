@@ -105,3 +105,61 @@ with units) fixed three items (marked below).
   - A `label_format` with quotes or braces breaks the label.
 - shadow_wake_build() ignores `wrap = TRUE`; this is not reachable from
   animate_map().
+
+## Assessment before merging `dev` into `main` (#90, 3 December 2026)
+
+Read against `dev` at `9c3c49f`; no item was rerun. The merge into `main`
+makes a release, after which changing results or arguments is a breaking
+change. So the items that matter now are those that give silently wrong
+results, or that need a decision on behaviour of functions new in `dev`.
+
+**Address before the merge**
+
+1. **LoCoH hull order** (MCP and LoCoH): r- and a-LoCoH sort hulls by area
+   (as amt), not by number of locations (Getz et al. 2007, adehabitatHR),
+   and the 50% area can differ by 40%. `hr_tt_locoh()` is new in `dev`:
+   decide which rule is the default (or add an argument) before it is
+   released, and say it in the documentation and in the home range
+   benchmark article.
+2. **Date-time offsets** (I/O): auto-detection ignores time-zone offsets
+   (e.g. `+02:00`), so times can be shifted silently. At least give an
+   error or a warning when an offset is present.
+3. **McConnell first and last two locations** (Cleaning): outliers there
+   are missed and good neighbours flagged. Already a #90 item (benchmark
+   section, "McConnell filter comparison"); at least document it.
+4. **`tt_split_trips()` overwrites `trip_id`/`trip_type`** (Cleaning): silent
+   loss of a previous split; an error (or a warning) is a one-line fix.
+5. **`event_azimuth()` fails for projected CRS** (Metrics): a basic metric
+   that fails on the data that home ranges now require.
+6. **`tt_regular_time()` stops for one bad track** (Cleaning): tracks with
+   one location are common after cleaning; skip or flag them instead.
+
+**Document now, fix later**
+
+- `cond_level` rescales the masked UDs, unlike adehabitatHR (dBBMM and
+  overlap): a defensible choice, but say it in `hr_tt_ud_overlap()`.
+- `snap_times` snaps to UTC; numeric time stamps are read as seconds
+  (McConnell, move2utils); the 2-cell margin of `hr_tt_dbbmm()` must not be
+  reduced.
+- ctmm: exact duplicates give a degenerate fit (tell users to remove them
+  first, e.g. with the cleaning article); error columns with units are not
+  converted (check, as it may give wrong fits).
+- `hr_tt_ud_sum()` on a list points to `hr_tt_ud_unwrap()`, which only takes
+  tables: a wording fix.
+
+**Resolved or moot**
+
+- Fixed by #103: the three items marked above; and, since `hr_tt_kde()`,
+  `hr_tt_mcp()` and `hr_tt_locoh()` give an error for longitude/latitude
+  data, the KDE grid beyond ±90°/±180° and the MCP in planar degrees.
+- Fixed by #104: `flag_action = "interpolate"` (#81).
+- To check (handover task 11): `event_ud_level()` with a one-row UD table,
+  and `hr_tt_ud_overlap()` with factor ids, after #95.
+
+**Can wait** (edge cases, or no wrong results): the other I/O items
+(write/read round trip with missing locations, units dropped by
+`tt_write_data()` and `tt_drop_units()`, unmatched metadata ids), the
+other KDE items (constant x or y, `NA` levels, no warning for a cut UD),
+areas and EMD without units, `timeout`/`dt.hot`, and all the plotting
+items. The upstream items (move2utils `mt_clean_track()`, the dBGB C code,
+ctmm pkde weights) go to the upstream reports.
