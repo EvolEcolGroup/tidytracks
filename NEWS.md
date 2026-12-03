@@ -168,7 +168,7 @@ duplicated track ids in the metadata.
 ## Documentation
 
 * The main vignette and the article "Reading and cleaning data" now use a
-  simulated shag dataset (`shags_sim.csv`), which replaces the real shag data.
+  simulated shag dataset (`shag_tracks.csv`), which replaces the real shag data.
 * New article, "Benchmark of common track operations", which compares the time
   taken by tidytracks, move2, amt, trip and track2KBA to compute step
   distances, run the McConnell speed filter and split tracks into trips, on up

@@ -3,7 +3,7 @@
 # vignettes/articles/data. Run from the root of the package.
 #
 # All the datasets are derived from the simulated shags of the main vignette
-# (inst/extdata/shags_sim.csv), to which we add problems that are typical of
+# (inst/extdata/shag_tracks.csv), to which we add problems that are typical of
 # raw tracking data:
 # - two birds tracked every 10 minutes rather than every 5;
 # - two long gaps (6 hours), where the logger did not record;
@@ -18,7 +18,7 @@ library(sf)
 set.seed(123)
 out_dir <- "vignettes/articles/data"
 
-shags <- read.csv("inst/extdata/shags_sim.csv")
+shags <- read.csv("inst/extdata/shag_tracks.csv")
 colony <- c(lon = shags$colony_lon[1], lat = shags$colony_lat[1])
 
 # positions in metres, in an azimuthal equidistant projection centred on the
@@ -184,6 +184,6 @@ shags_raw <- shags_raw[order(c(seq_len(nrow(shags)), dup_rows)), ]
 
 write.csv(
   shags_raw,
-  file.path(out_dir, "shags_sim.csv"),
+  file.path(out_dir, "shag_tracks_raw.csv"),
   row.names = FALSE
 )

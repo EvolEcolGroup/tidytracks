@@ -83,7 +83,7 @@ library(sf)
 
 shags_csv <- system.file(
   "extdata",
-  "shags_sim.csv",
+  "shag_tracks.csv",
   package = "tidytracks"
 )
 
