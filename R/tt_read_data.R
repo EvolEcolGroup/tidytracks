@@ -618,9 +618,10 @@ read_date_time <- function(x, format, time_zone) {
 #' Describe why no common format matches date-times
 #'
 #' When guess_date_time_format() finds no format that matches all the
-#' date-times, says which date-times match none of the formats, or, if each
-#' matches one, gives two date-times in different formats (e.g. a DMY date and
-#' an MDY date, or a time with seconds and one without).
+#' date-times, says which date-times match none of the formats (or have the
+#' pattern of one, but are not valid dates or times, e.g. 30 February or
+#' 25:00), or, if each matches one, gives two date-times in different formats
+#' (e.g. a DMY date and an MDY date, or a time with seconds and one without).
 #'
 #' @param x A character vector of date-times, as given.
 #' @param date_time `x` as matched with the formats (without UTC designators
@@ -648,9 +649,24 @@ describe_unmatched_date_times <- function(x, date_time) {
     matches_any[!matches_any] <- matches_format(i, date_time[!matches_any])
   }
   if (!all(matches_any)) {
+    # of those that match no format, find those that do not even have the
+    # pattern of one (the others are in a format, but are not valid dates or
+    # times, e.g. 30 February or 25:00)
+    no_format <- !matches_any
+    for (i in seq_len(nrow(tt_date_time_formats))) {
+      no_format[no_format] <- is.na(date_time[no_format]) |
+        !grepl(tt_date_time_formats$regex[i], date_time[no_format], perl = TRUE)
+    }
+    if (any(no_format)) {
+      return(paste0(
+        "these values are not in any of the formats that are detected ",
+        "automatically: '",
+        paste(utils::head(x[no_format], 2), collapse = "', '"),
+        "'"
+      ))
+    }
     return(paste0(
-      "these values are not in any of the formats that are detected ",
-      "automatically: '",
+      "these values are not valid dates or times: '",
       paste(utils::head(x[!matches_any], 2), collapse = "', '"),
       "'"
     ))
@@ -859,14 +875,38 @@ normalise_iso_8601 <- function(x) {
 #' @param time_zone The time zone of the date-times without a UTC designator
 #'   or offset, and of the result.
 #' @returns A `POSIXct` vector in `time_zone`, with `NA` for the date-times
-#'   that could not be read. An error if no format matches all the date-times.
+#'   that could not be read. An error if no format matches all the date-times,
+#'   or if some have an offset from UTC, or an hour of the 12-hour clock,
+#'   that is not valid.
 #' @keywords internal
 #' @noRd
 parse_date_time_auto <- function(x, time_zone) {
   # split the UTC designators and offsets off the date-times
   parts <- split_date_time_zone(trimws(x))
+  # date-times with an offset that is not valid (e.g. "+25:00") cannot be
+  # read: say which
+  bad_offset <- is.na(parts$date_time) & !is.na(x)
+  if (any(bad_offset)) {
+    stop(
+      "these values have an offset from UTC that is not valid: '",
+      paste(utils::head(x[bad_offset], 2), collapse = "', '"),
+      "'",
+      call. = FALSE
+    )
+  }
   # convert times of the 12-hour clock (with AM or PM) to the 24-hour clock
   date_time <- to_24_hour(parts$date_time)
+  # nor date-times with AM or PM, but not an hour from 1 to 12 (e.g. "13:45
+  # PM")
+  bad_hour <- is.na(date_time) & !is.na(parts$date_time)
+  if (any(bad_hour)) {
+    stop(
+      "these values have AM or PM, but not an hour from 1 to 12: '",
+      paste(utils::head(x[bad_hour], 2), collapse = "', '"),
+      "'",
+      call. = FALSE
+    )
+  }
   # write ISO 8601 date-times with a space instead of the "T", and a dot as
   # the decimal sign of the seconds
   date_time <- normalise_iso_8601(date_time)

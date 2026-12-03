@@ -530,6 +530,32 @@ test_that("tt_read_data gives examples of date-times it cannot detect", {
     ),
     fixed = TRUE
   )
+  # values in a format, but not valid dates or times, and values with an
+  # offset from UTC, or an hour of the 12-hour clock, that is not valid
+  for (case in list(
+    c("2024-02-30 13:45", "not valid dates or times: '2024-02-30 13:45'"),
+    c("2024-02-01 25:45", "not valid dates or times: '2024-02-01 25:45'"),
+    c(
+      "2024-02-01T13:45+25:00",
+      "offset from UTC that is not valid: '2024-02-01T13:45+25:00'"
+    ),
+    c(
+      "2/1/2024 13:45 PM",
+      "AM or PM, but not an hour from 1 to 12: '2/1/2024 13:45 PM'"
+    )
+  )) {
+    events$date_time <- c("2024-01-15 13:45", case[1], "2024-03-01 13:45")
+    expect_error(
+      tt_read_data(
+        events,
+        col_track_id = "track_id",
+        col_coords = c("lon", "lat"),
+        col_date_time = "date_time"
+      ),
+      regexp = case[2],
+      fixed = TRUE
+    )
+  }
 })
 
 test_that("tt_read_data gives an error for numeric date-times", {

@@ -37,7 +37,8 @@
 * `tt_read_data()` auto-detects dates with dots (day.month.year, e.g.
   `15.01.2024 13:45:30`)
 * `tt_read_data()` gives examples of the date-times that it cannot read when
-  no format is detected
+  no format is detected, and why (e.g. no format, a mix of formats, or an
+  impossible date, time or offset)
 * `tt_read_data()` warns about local times that do not exist in `time_zone`
   (skipped when the clocks go forward), a sign that `time_zone` is wrong
 * `as_event_column()` and `as_meta_column()` no longer duplicate a column
