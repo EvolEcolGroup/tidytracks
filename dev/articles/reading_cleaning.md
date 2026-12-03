@@ -8,13 +8,14 @@ article shows how to read tracking data into a tibble of tracks, and how
 to find and fix these problems, one step at a time, inspecting the data
 after each step.
 
-We use the Antarctic shag tracks from the main vignette
-([`vignette("tidytracks")`](https://evolecolgroup.github.io/tidytracks/dev/articles/tidytracks.md)),
-to which we added some of the errors that are typical of raw tracking
-data. Remember that these data were modified to show the functionality
-of `tidytracks`, and should not be used for analyses of shag movement.
-All the files used in this article are in the directory
-`vignettes/articles/data` of the source code of the package.
+We use the simulated Antarctic shag tracks from the main vignette
+([`vignette("tidytracks")`](https://evolecolgroup.github.io/tidytracks/dev/articles/tidytracks.md)
+or see the “Get started” page), to which we have added some of the
+errors that are typical of raw tracking data. Remember that these are
+simulated data, used to show the functionality of `tidytracks`, and
+should not be used for analyses of shag movement. All the files used in
+this article are in the directory `vignettes/articles/data` of the
+source code of the package.
 
 ``` r
 
@@ -53,11 +54,11 @@ separate columns:
 
 read.csv("data/shags_dates_dmy.csv")
 #>   bird_id       date     time       lon       lat
-#> 1   kb_17 04/01/2022 00:09:13 -68.06908 -67.57072
-#> 2   kb_17 04/01/2022 00:19:07 -68.06889 -67.57077
-#> 3   kb_17 04/01/2022 00:29:06 -68.06904 -67.57065
-#> 4   kb_17 04/01/2022 00:39:05 -68.06894 -67.57073
-#> 5   kb_17 04/01/2022 00:49:04 -68.06892 -67.57067
+#> 1   kb_17 04/01/2022 00:09:13 -68.06943 -67.57076
+#> 2   kb_17 04/01/2022 00:19:11 -68.06959 -67.57079
+#> 3   kb_17 04/01/2022 00:29:09 -68.06947 -67.57085
+#> 4   kb_17 04/01/2022 00:39:06 -68.06942 -67.57077
+#> 5   kb_17 04/01/2022 00:49:05 -68.06940 -67.57073
 ```
 
 We give both columns to `col_date_time`, and they are combined into a
@@ -76,9 +77,9 @@ shags_dmy <- tt_read_data(
 ``` r
 
 event_time(shags_dmy)
-#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"
-#> [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"
-#> [5] "2022-01-04 00:49:04 UTC"
+#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
+#> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
+#> [5] "2022-01-04 00:49:05 UTC"
 ```
 
 The format was detected correctly. Note that, by default, date-times are
@@ -93,11 +94,11 @@ In the second file, the dates are given as month/day/year:
 
 read.csv("data/shags_dates_mdy.csv")
 #>   bird_id           date_time       lon       lat
-#> 1   kb_17 01/04/2022 00:09:13 -68.06908 -67.57072
-#> 2   kb_17 01/04/2022 00:19:07 -68.06889 -67.57077
-#> 3   kb_17 01/04/2022 00:29:06 -68.06904 -67.57065
-#> 4   kb_17 01/04/2022 00:39:05 -68.06894 -67.57073
-#> 5   kb_17 01/04/2022 00:49:04 -68.06892 -67.57067
+#> 1   kb_17 01/04/2022 00:09:13 -68.06943 -67.57076
+#> 2   kb_17 01/04/2022 00:19:11 -68.06959 -67.57079
+#> 3   kb_17 01/04/2022 00:29:09 -68.06947 -67.57085
+#> 4   kb_17 01/04/2022 00:39:06 -68.06942 -67.57077
+#> 5   kb_17 01/04/2022 00:49:05 -68.06940 -67.57073
 ```
 
 These dates are ambiguous: `01/04/2022` could be the 4th of January or
@@ -117,9 +118,9 @@ shags_mdy <- tt_read_data(
 ``` r
 
 event_time(shags_mdy)
-#> [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:07 UTC"
-#> [3] "2022-04-01 00:29:06 UTC" "2022-04-01 00:39:05 UTC"
-#> [5] "2022-04-01 00:49:04 UTC"
+#> [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:11 UTC"
+#> [3] "2022-04-01 00:29:09 UTC" "2022-04-01 00:39:06 UTC"
+#> [5] "2022-04-01 00:49:05 UTC"
 ```
 
 Month/day/year would be detected if any of the days was after the 12th
@@ -143,9 +144,9 @@ shags_mdy <- tt_read_data(
 ``` r
 
 event_time(shags_mdy)
-#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"
-#> [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"
-#> [5] "2022-01-04 00:49:04 UTC"
+#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
+#> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
+#> [5] "2022-01-04 00:49:05 UTC"
 ```
 
 #### ISO 8601 date-times
@@ -157,11 +158,11 @@ between the date and the time, and a `Z` at the end for UTC:
 
 read.csv("data/shags_dates_iso.csv")
 #>   bird_id            date_time       lon       lat
-#> 1   kb_17 2022-01-04T00:09:13Z -68.06908 -67.57072
-#> 2   kb_17 2022-01-04T00:19:07Z -68.06889 -67.57077
-#> 3   kb_17 2022-01-04T00:29:06Z -68.06904 -67.57065
-#> 4   kb_17 2022-01-04T00:39:05Z -68.06894 -67.57073
-#> 5   kb_17 2022-01-04T00:49:04Z -68.06892 -67.57067
+#> 1   kb_17 2022-01-04T00:09:13Z -68.06943 -67.57076
+#> 2   kb_17 2022-01-04T00:19:11Z -68.06959 -67.57079
+#> 3   kb_17 2022-01-04T00:29:09Z -68.06947 -67.57085
+#> 4   kb_17 2022-01-04T00:39:06Z -68.06942 -67.57077
+#> 5   kb_17 2022-01-04T00:49:05Z -68.06940 -67.57073
 ```
 
 This format is not among those detected automatically, so
@@ -199,9 +200,9 @@ shags_iso <- tt_read_data(
 ``` r
 
 event_time(shags_iso)
-#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"
-#> [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"
-#> [5] "2022-01-04 00:49:04 UTC"
+#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
+#> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
+#> [5] "2022-01-04 00:49:05 UTC"
 ```
 
 If the date-times were recorded in local time rather than UTC, give
@@ -212,7 +213,7 @@ all time zones).
 
 ### The example dataset
 
-The file `shags_raw.csv` has the tracks of the 9 shags of the main
+The file `shags_sim.csv` has the tracks of the 9 shags of the main
 vignette, in the state in which they could come from the loggers. Its
 date-times are in the year-month-day format, which is detected
 automatically:
@@ -220,7 +221,7 @@ automatically:
 ``` r
 
 shags_tt <- tt_read_data(
-  events = "data/shags_raw.csv",
+  events = "data/shags_sim.csv",
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time",
@@ -241,35 +242,35 @@ shags_tt <- shags_tt %>% tt_order_time()
 
 shags_tt
 #> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
-#> Containing 9 tracks lasting on average 1.26 days in a
-#> Simple feature collection with 3782 features and 2 fields
+#> Containing 9 tracks lasting on average 19.2 hours in a
+#> Simple feature collection with 1671 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -68.26967 ymin: -67.58061 xmax: 0 ymax: 0
+#> Bounding box:  xmin: -69.02297 ymin: -67.75215 xmax: 0 ymax: 0
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
 #>    bird_id           date_time                    geometry
-#> 1    kb_17 2022-01-04 00:09:13 POINT (-68.06908 -67.57072)
-#> 2    kb_17 2022-01-04 00:19:07 POINT (-68.06889 -67.57077)
-#> 3    kb_17 2022-01-04 00:29:06 POINT (-68.06904 -67.57065)
-#> 4    kb_17 2022-01-04 00:39:05 POINT (-68.06894 -67.57073)
-#> 5    kb_17 2022-01-04 00:49:04 POINT (-68.06892 -67.57067)
-#> 6    kb_17 2022-01-04 00:59:03 POINT (-68.06903 -67.57064)
-#> 7    kb_17 2022-01-04 01:09:02 POINT (-68.06888 -67.57059)
-#> 8    kb_17 2022-01-04 01:19:01 POINT (-68.06892 -67.57065)
-#> 9    kb_17 2022-01-04 01:29:01 POINT (-68.06884 -67.57064)
-#> 10   kb_17 2022-01-04 01:39:00 POINT (-68.06892 -67.57069)
+#> 1    kb_17 2022-01-04 00:09:13 POINT (-68.06943 -67.57076)
+#> 2    kb_17 2022-01-04 00:19:11 POINT (-68.06959 -67.57079)
+#> 3    kb_17 2022-01-04 00:29:09 POINT (-68.06947 -67.57085)
+#> 4    kb_17 2022-01-04 00:39:06 POINT (-68.06942 -67.57077)
+#> 5    kb_17 2022-01-04 00:49:05  POINT (-68.0694 -67.57073)
+#> 6    kb_17 2022-01-04 00:59:03 POINT (-68.06951 -67.57077)
+#> 7    kb_17 2022-01-04 01:09:00 POINT (-68.06968 -67.57078)
+#> 8    kb_17 2022-01-04 01:18:59 POINT (-68.06943 -67.57083)
+#> 9    kb_17 2022-01-04 01:28:56 POINT (-68.06958 -67.57077)
+#> 10   kb_17 2022-01-04 01:38:54  POINT (-68.0695 -67.57074)
 #> Track features:
 #>   bird_id    sex colony_lon colony_lat
-#> 1   kb_17   male  -68.06893  -67.57072
-#> 2   kb_19   male  -68.06893  -67.57072
-#> 3   kb_27 female  -68.06893  -67.57072
-#> 4   kb_29   male  -68.06893  -67.57072
-#> 5   kb_38   male  -68.06893  -67.57072
-#> 6   kb_40   male  -68.06893  -67.57072
-#> 7   kb_42 female  -68.06893  -67.57072
-#> 8   kb_43 female  -68.06893  -67.57072
-#> 9   kb_45 female  -68.06893  -67.57072
+#> 1   kb_17   male    -68.069    -67.571
+#> 2   kb_19   male    -68.069    -67.571
+#> 3   kb_27 female    -68.069    -67.571
+#> 4   kb_29   male    -68.069    -67.571
+#> 5   kb_38   male    -68.069    -67.571
+#> 6   kb_40   male    -68.069    -67.571
+#> 7   kb_42 female    -68.069    -67.571
+#> 8   kb_43 female    -68.069    -67.571
+#> 9   kb_45 female    -68.069    -67.571
 ```
 
 ## Inspecting the raw data
@@ -301,39 +302,39 @@ track_summary_health(shags_tt) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        599         134023             225           224
-#> 2 kb_19                        599         134357             227           227
-#> 3 kb_27                        599         134140             225           224
-#> 4 kb_29                        599         171836             288           215
-#> 5 kb_38                        119          70102             590           127
-#> 6 kb_40                        120          23107             194           160
-#> 7 kb_42                        119         120297            1012          1000
-#> 8 kb_43                        119         144529            1216          1201
-#> 9 kb_45                        119          49078             413           404
+#> 1 kb_17                        598          72957             123           123
+#> 2 kb_19                        598          78639             134           134
+#> 3 kb_27                        299          98369             330           330
+#> 4 kb_29                        299          85516             287           218
+#> 5 kb_38                        299          35581             120            46
+#> 6 kb_40                        300          34985             118            96
+#> 7 kb_42                        299          49333             168           168
+#> 8 kb_43                        299         109432             367           367
+#> 9 kb_45                        299          56810             191           189
 #>   proportion_missing
 #>                <dbl>
-#> 1            0.00444
-#> 2            0      
-#> 3            0.00444
-#> 4            0.253  
-#> 5            0.785  
-#> 6            0.175  
-#> 7            0.0119 
-#> 8            0.0123 
-#> 9            0.0218
+#> 1             0     
+#> 2             0     
+#> 3             0     
+#> 4             0.240 
+#> 5             0.617 
+#> 6             0.186 
+#> 7             0     
+#> 8             0     
+#> 9             0.0105
 ```
 
 For each track, we get the median interval between events and the
 duration of the track (both in seconds), the number of events expected
 given that interval and duration, the actual number of events, and the
 proportion of the expected events that are missing. Most birds were
-tracked every 2 minutes, but four of them (`kb_17`, `kb_19`, `kb_27` and
-`kb_29`) were tracked every 10 minutes. Most tracks miss only a few
-events, but `kb_40` misses almost a fifth of them, and `kb_29` and
-`kb_38` have long gaps (of about 12 and 13 hours), so that they miss a
-quarter and more than three quarters of their events. Note that, at this
-stage, the failed fixes and the duplicated records are counted as
-events, so the proportions of missing events are underestimated.
+tracked every 5 minutes, but two of them (`kb_17` and `kb_19`) were
+tracked every 10 minutes. Most tracks miss only a few events or none,
+but `kb_40` misses almost a fifth of them, and `kb_29` and `kb_38` have
+long gaps (of 6 hours each), so that they miss about a quarter and about
+60% of their events. Note that, at this stage, the failed fixes and the
+duplicated records are counted as events, so the proportions of missing
+events are underestimated.
 
 ## Removing locations at null island
 
@@ -346,7 +347,7 @@ coords <- st_coordinates(shags_tt)
 # the events at null island
 at_null_island <- coords[, "X"] == 0 & coords[, "Y"] == 0
 sum(at_null_island)
-#> [1] 60
+#> [1] 38
 ```
 
 and remove them:
@@ -356,13 +357,13 @@ and remove them:
 shags_tt <- shags_tt %>% filter(!at_null_island)
 ```
 
-To plot the locations around the colony, we use the azimuthal
-equidistant projection centred on the colony from the main vignette:
+To plot the locations around the colony, we use the Lambert azimuthal
+equal-area projection centred on the colony from the main vignette:
 
 ``` r
 
 shags_crs <- paste0(
-  "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+  "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
   "+units=m +datum=WGS84 +no_defs"
 )
 ```
@@ -389,40 +390,42 @@ track_summary_health(shags_tt) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        599         134023             225           223
-#> 2 kb_19                        599         134357             226           226
-#> 3 kb_27                        599         134140             225           222
-#> 4 kb_29                        599         171836             288           215
-#> 5 kb_38                        119          70102             590           126
-#> 6 kb_40                        120          23107             194           155
-#> 7 kb_42                        119         120297            1012           994
-#> 8 kb_43                        119         144529            1216          1159
-#> 9 kb_45                        119          49078             413           402
+#> 1 kb_17                        598          72957             123           122
+#> 2 kb_19                        598          78639             133           133
+#> 3 kb_27                        299          98369             330           324
+#> 4 kb_29                        299          85516             287           214
+#> 5 kb_38                        299          35581             120            46
+#> 6 kb_40                        300          34985             118            93
+#> 7 kb_42                        299          49333             166           163
+#> 8 kb_43                        299         109432             367           350
+#> 9 kb_45                        299          56810             191           188
 #>   proportion_missing
 #>                <dbl>
-#> 1            0.00889
+#> 1            0.00813
 #> 2            0      
-#> 3            0.0133 
-#> 4            0.253  
-#> 5            0.786  
-#> 6            0.201  
-#> 7            0.0178 
-#> 8            0.0469 
-#> 9            0.0266
+#> 3            0.0182 
+#> 4            0.254  
+#> 5            0.617  
+#> 6            0.212  
+#> 7            0.0181 
+#> 8            0.0463 
+#> 9            0.0157
 ```
 
 The proportion of missing events has increased for most tracks, in
-particular for `kb_43` (from about 1% to 5%), which now has a gap of
-more than an hour (we will come back to it when resampling the tracks).
+particular for `kb_43` (from 0 to about 5%), which now has a gap of more
+than an hour (we will come back to it when resampling the tracks).
 
 Locations at null island are an extreme case of poor fixes. If the
 loggers report the quality of each fix, poor fixes can be removed too:
+you can apply your own filtering rules using
+[`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html),
+or use pre-existing functions, for example:
 [`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html)
 removes fixes with fewer than 5 satellites, a dilution of precision
 above 10, or an estimated horizontal accuracy above 100 m, from the
 columns named as in Movebank (`gps_satellite_count`, `gps_dop` and
-`eobs_horizontal_accuracy_estimate`). These shag data have no such
-columns.
+`eobs_horizontal_accuracy_estimate`).
 
 ## Removing duplicated records
 
@@ -482,31 +485,31 @@ track_summary_health(shags_tt) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        599         134023             225           222
-#> 2 kb_19                        599         134357             225           225
-#> 3 kb_27                        599         134140             225           221
-#> 4 kb_29                        599         171836             288           215
-#> 5 kb_38                        119          70102             590           126
-#> 6 kb_40                        120          23107             194           155
-#> 7 kb_42                        119         120297            1012           987
-#> 8 kb_43                        119         144529            1216          1154
-#> 9 kb_45                        119          49078             413           402
+#> 1 kb_17                        598          72957             123           121
+#> 2 kb_19                        598          78639             133           130
+#> 3 kb_27                        299          98369             330           323
+#> 4 kb_29                        299          85516             287           211
+#> 5 kb_38                        299          35581             120            46
+#> 6 kb_40                        300          34985             118            92
+#> 7 kb_42                        299          49333             166           160
+#> 8 kb_43                        299         109432             367           347
+#> 9 kb_45                        299          56810             191           188
 #>   proportion_missing
 #>                <dbl>
-#> 1             0.0133
-#> 2             0     
-#> 3             0.0178
-#> 4             0.253 
-#> 5             0.786 
-#> 6             0.201 
-#> 7             0.0247
-#> 8             0.0510
-#> 9             0.0266
+#> 1             0.0163
+#> 2             0.0226
+#> 3             0.0212
+#> 4             0.265 
+#> 5             0.617 
+#> 6             0.220 
+#> 7             0.0361
+#> 8             0.0545
+#> 9             0.0157
 ```
 
-The tracks that had duplicated records now have fewer events, and most
-of them a higher proportion of missing events (e.g. `kb_42`, from about
-1.8% to 2.5%).
+The tracks that had duplicated records now have fewer events, and a
+higher proportion of missing events (e.g. `kb_42`, from about 1.8% to
+3.6%).
 
 ## Removing outliers
 
@@ -524,8 +527,8 @@ shags_tt <- shags_tt %>%
 ``` r
 
 summary(shags_tt$speed)
-#>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max.      NAs 
-#>   0.0000   0.1150   0.2711   3.8030   0.7332 907.6036        9
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs 
+#>   0.00107   0.09107   0.25455   5.88627   0.76603 518.57498         9
 ```
 
 and plot it along the tracks:
@@ -544,8 +547,9 @@ ggplot() +
 
 ![](reading_cleaning_files/figure-html/plot_speed-1.png)
 
-Some steps are far faster than a shag can fly (shags have been observed
-flying at 58 km/h, see the main vignette).
+Some steps are far faster than a shag can fly (the fastest is about 519
+km/h, whereas shags have been observed flying at 58 km/h, see the main
+vignette).
 
 ### Choosing a maximum speed
 
@@ -579,26 +583,20 @@ separates plausible steps from outliers:
 # one suggestion per track (NA if no break is found)
 track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 #> Units: [km/h]
-#>      kb_17      kb_19      kb_27      kb_29      kb_38      kb_40      kb_42 
-#>         NA  34.960159 149.584100         NA   3.411415         NA 232.790679 
-#>      kb_43      kb_45 
-#>         NA         NA
+#>    kb_17    kb_19    kb_27    kb_29    kb_38    kb_40    kb_42    kb_43 
+#>       NA       NA 199.4025       NA       NA       NA 145.4633       NA 
+#>    kb_45 
+#>       NA
 ```
 
 Data-driven suggestions must always be checked against the biology of
-the species: for example, for `kb_38`, which hardly moved, a break is
-more likely to separate resting from moving than plausible steps from
-outliers. Here, we use the maximum speed of 60 km/h from the main
-vignette.
-
-`v_phys_estimate()` is a function of the suggested package `move2utils`,
-which is also needed by
-[`track_suggest_max_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_suggest_max_speed.md),
-and by
-[`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
-and
-[`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
-below (see the article “Using move2utils with tidytracks”).
+the species. Here, a break is only found in two tracks (`kb_27` and
+`kb_42`, the ones with the fastest steps), and the suggested speeds
+(about 199 and 145 km/h) are far higher than the speeds at which shags
+fly. In the other tracks, no break is found (including `kb_38`, which
+hardly moved: where a break exists in such a track, it is more likely to
+separate resting from moving than plausible steps from outliers). We use
+the maximum speed of 60 km/h from the main vignette.
 
 ### Comparing methods to detect outliers
 
@@ -651,7 +649,7 @@ shags_flags %>%
   as.data.frame(drop_geometry = TRUE) %>%
   summarise(across(c(mcconnell, speed_cap, detour, clean_track), ~ sum(!.x)))
 #>   mcconnell speed_cap detour clean_track
-#> 1        24        73     21         224
+#> 1         5        25      3          30
 ```
 
 The methods flag very different numbers of events. Let us look at where
@@ -660,9 +658,12 @@ they are, for three of the birds:
 ``` r
 
 shags_flags_long <- shags_flags %>%
-  filter(bird_id %in% c("kb_19", "kb_27", "kb_42")) %>%
-  # project the locations, so that distances are not distorted
-  st_transform(shags_crs) %>%
+  filter(bird_id %in% c("kb_27", "kb_42", "kb_45")) %>%
+  # project the data (azimuthal equidistant) to avoid distance distortion
+  st_transform(paste0(
+    "+proj=aeqd +lon_0=-68.0 +lat_0=-67.6 ",
+    "+units=m +datum=WGS84 +no_defs"
+  )) %>%
   mutate(
     x = st_coordinates(.)[, 1],
     y = st_coordinates(.)[, 2]
@@ -684,7 +685,7 @@ ggplot(shags_flags_long, aes(x, y)) +
   geom_point(
     data = filter(shags_flags_long, !valid),
     colour = "red",
-    size = 0.8
+    size = 1.5
   ) +
   facet_grid(method ~ bird_id, scales = "free") +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
@@ -694,26 +695,17 @@ ggplot(shags_flags_long, aes(x, y)) +
 
 The speed cap flags the events at both ends of every step faster than 60
 km/h, whilst McConnell’s filter, which uses the speeds to the
-neighbouring events, flags a single event per spike, and keeps steps
-that are only just too fast. Whatever the method, look at the flagged
-events before removing them.
+neighbouring events, flags a single event per spike (the one at the tip,
+in `kb_27` and `kb_42`), and keeps steps that are only just too fast.
+The fast flight of `kb_45` is flagged by the speed cap,
+`mt_clean_track()` and McConnell’s filter, but not by the detour method,
+as it is not an out-and-back spike. Whatever the method, look at the
+flagged events before removing them.
 
-The checks combined by `mt_clean_track()` compare each event with a
-single distribution (e.g. of speeds) for the whole track, so, for
-animals with very different behaviours, the normal events of one
-behaviour can look like outliers. If they are flagged, `move2utils`
-recommends cleaning each behaviour separately, giving the behaviour of
-each event with the `state` argument (e.g.
-`event_flag_outliers(., v_max = as_units(60, "km/h"), state = "behaviour")`,
-for a column `behaviour` of the events; see
-[`vignette("OUTLIER_3_state_conditional", package = "move2utils")`](https://move2universe.github.io/move2utils/articles/OUTLIER_3_state_conditional.html)).
-To check a run of `mt_clean_track()`, call it directly on the tibble of
-tracks, without removing the outliers, e.g.
-`move2utils::mt_clean_track(shags_tt, v_max = 16.7, remove = FALSE)`
-(`move2utils` takes speeds as plain numbers in m/s, here 60 km/h), and
-pass the result to
-[`move2utils::mt_diagnose_clean_track()`](https://move2universe.github.io/move2utils/reference/mt_diagnose_clean_track.html),
-which plots diagnostics of the run and suggests remedies.
+For more details on detecting outliers, including more advanced methods
+such as cleaning different behavioural states within the same track
+separately, see the documentation and vignettes of the `move2utils`
+package.
 
 ### Removing outliers with McConnell’s filter
 
@@ -729,7 +721,7 @@ shags_clean <- shags_tt %>%
 
 # the number of events removed
 nrow(shags_tt) - nrow(shags_clean)
-#> [1] 24
+#> [1] 5
 ```
 
 [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
@@ -747,8 +739,8 @@ shags_clean <- shags_clean %>%
 ``` r
 
 summary(shags_clean$speed)
-#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
-#>  0.0000  0.1137  0.2689  2.7605  0.7035 76.5228       9
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs 
+#>  0.001071  0.090947  0.251546  4.582559  0.755503 79.970152         9
 ```
 
 ``` r
@@ -777,31 +769,31 @@ track_summary_health(shags_clean) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        599         134023             225           222
-#> 2 kb_19                        599         134357             225           225
-#> 3 kb_27                        599         134140             225           220
-#> 4 kb_29                        599         171836             288           215
-#> 5 kb_38                        119          70102             590           126
-#> 6 kb_40                        120          23107             194           153
-#> 7 kb_42                        119         120297            1012           986
-#> 8 kb_43                        119         144529            1216          1144
-#> 9 kb_45                        119          49078             413           392
+#> 1 kb_17                        598          72957             123           121
+#> 2 kb_19                        598          78639             133           130
+#> 3 kb_27                        299          98369             330           322
+#> 4 kb_29                        299          85516             287           211
+#> 5 kb_38                        299          35581             120            46
+#> 6 kb_40                        300          34985             118            92
+#> 7 kb_42                        299          49333             166           159
+#> 8 kb_43                        299         109432             367           347
+#> 9 kb_45                        299          56810             191           185
 #>   proportion_missing
 #>                <dbl>
-#> 1             0.0133
-#> 2             0     
-#> 3             0.0222
-#> 4             0.253 
-#> 5             0.786 
-#> 6             0.211 
-#> 7             0.0257
-#> 8             0.0592
-#> 9             0.0508
+#> 1             0.0163
+#> 2             0.0226
+#> 3             0.0242
+#> 4             0.265 
+#> 5             0.617 
+#> 6             0.220 
+#> 7             0.0422
+#> 8             0.0545
+#> 9             0.0314
 ```
 
 Removing the outliers has increased the proportion of missing events, in
-particular for `kb_45` (from about 2.7% to 5.1%), from which McConnell’s
-filter removed 10 consecutive events (we look at them below).
+particular for `kb_45` (from about 1.6% to 3.1%), from which McConnell’s
+filter removed 3 consecutive events (we look at them below).
 
 ## Interpolating missing locations
 
@@ -827,7 +819,8 @@ shags_interpolated <- shags_flagged %>%
   )
 ```
 
-No event was removed:
+Now we still have the original number of points - instead of removing
+the outliers, we have interpolated their locations:
 
 ``` r
 
@@ -855,10 +848,10 @@ ggplot() +
 
 ![](reading_cleaning_files/figure-html/plot_interpolated-1.png)
 
-Look at `kb_45`: McConnell’s filter flagged 10 consecutive events, and
-interpolation moved them (by up to almost 3 km) onto a straight line.
-Let us compare the speeds along this stretch before and after
-interpolation:
+Look at `kb_45`: McConnell’s filter flagged 3 consecutive events, and
+interpolation moved them only slightly (by less than 200 m, as they were
+already almost on a straight line). Let us compare the speeds along this
+stretch before and after interpolation:
 
 ``` r
 
@@ -867,41 +860,36 @@ shags_interpolated %>%
   mutate(speed_interpolated = event_speed(., units = as_units("km/h"))) %>%
   filter(
     bird_id == "kb_45",
-    date_time >= as.POSIXct("2022-12-31 02:02", tz = "UTC"),
-    date_time <= as.POSIXct("2022-12-31 02:25", tz = "UTC")
+    date_time >= as.POSIXct("2022-12-31 01:44", tz = "UTC"),
+    date_time <= as.POSIXct("2022-12-31 02:05", tz = "UTC")
   ) %>%
   as.data.frame(drop_geometry = TRUE) %>%
   select(date_time, outlier, speed, speed_interpolated)
-#>              date_time outlier           speed speed_interpolated
-#> 1  2022-12-31 02:02:43   FALSE 47.80208 [km/h]    76.52184 [km/h]
-#> 2  2022-12-31 02:04:43    TRUE 87.43392 [km/h]    76.52204 [km/h]
-#> 3  2022-12-31 02:06:45    TRUE 78.42512 [km/h]    76.52222 [km/h]
-#> 4  2022-12-31 02:08:41    TRUE 77.10612 [km/h]    76.52241 [km/h]
-#> 5  2022-12-31 02:10:43    TRUE 82.15329 [km/h]    76.52260 [km/h]
-#> 6  2022-12-31 02:12:42    TRUE 80.23496 [km/h]    76.52279 [km/h]
-#> 7  2022-12-31 02:14:39    TRUE 77.45007 [km/h]    76.52298 [km/h]
-#> 8  2022-12-31 02:16:40    TRUE 80.65996 [km/h]    76.52317 [km/h]
-#> 9  2022-12-31 02:18:39    TRUE 82.61622 [km/h]    76.52335 [km/h]
-#> 10 2022-12-31 02:20:38    TRUE 86.84233 [km/h]    76.52354 [km/h]
-#> 11 2022-12-31 02:22:37    TRUE 85.05119 [km/h]    76.52373 [km/h]
-#> 12 2022-12-31 02:24:36   FALSE 14.25063 [km/h]    14.25063 [km/h]
+#>             date_time outlier           speed speed_interpolated
+#> 1 2022-12-31 01:44:43   FALSE 79.99439 [km/h]    79.96942 [km/h]
+#> 2 2022-12-31 01:49:40    TRUE 79.98423 [km/h]    79.96991 [km/h]
+#> 3 2022-12-31 01:54:39    TRUE 79.99213 [km/h]    79.97040 [km/h]
+#> 4 2022-12-31 01:59:38    TRUE 79.96942 [km/h]    79.97088 [km/h]
+#> 5 2022-12-31 02:04:36   FALSE 17.98189 [km/h]    17.98189 [km/h]
 ```
 
 These events are not spikes: the bird was flying back to the colony at a
-steady 77-87 km/h. Interpolation did not make it any slower, as the
-valid events on either side of the run are about 28 km and 22 minutes
-apart: whatever its path, the bird must have flown faster than our
-maximum speed. These are likely to be good data. GPS loggers measure the
-speed over the ground, which includes the wind, so a shag flying with a
+steady 80 km/h. Interpolation did not make it any slower, as the valid
+events on either side of the run are about 26.5 km and 20 minutes apart:
+whatever its path, the bird must have flown faster than our maximum
+speed. These are likely to be good data. GPS loggers measure the speed
+over the ground, which includes the wind, so a shag flying with a
 tailwind can be much faster than its usual flight speed, and 60 km/h is
-too low a maximum for this flight. The same is probably true of the
-shorter runs flagged in `kb_40` and `kb_43` (at 61-79 km/h); by
-contrast, the detour method, which looks for out-and-back spikes rather
-than fast steps, flagged none of these events. Removing them, as we did
-above, is no better: it leaves a single step across the gap, the fastest
-(76.5 km/h) in `shags_clean`. So, before removing or interpolating
-outliers, check that they are not real movements; if they are, use a
-higher maximum speed, or a method that does not rely on speed alone.
+too low a maximum for this flight. By contrast, the detour method, which
+looks for out-and-back spikes rather than fast steps, flagged none of
+these events. The single events flagged in `kb_27` and `kb_42` (with
+steps of over 400 km/h) are of a different kind: they are out-and-back
+spikes, which are likely to be errors. Removing the events of `kb_45`,
+as we did above, is no better than interpolating: it leaves a single
+step across the gap, the fastest (80 km/h) in `shags_clean`. So, before
+removing or interpolating outliers, check that they are not real
+movements; if they are, use a higher maximum speed, or a method that
+does not rely on speed alone.
 
 [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
 interpolates outliers in the same way:
@@ -931,10 +919,10 @@ After cleaning, the intervals between events are irregular:
 
 summary(event_interval(shags_clean, units = as_units("min")))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
-#>   1.250   1.983   2.000   4.452   3.967 800.683       9
+#>   4.917   4.967   4.983   6.459   5.017 368.783       9
 ```
 
-Most intervals are about 2 or 10 minutes, the two sampling schedules of
+Most intervals are about 5 or 10 minutes, the two sampling schedules of
 the loggers, but the failed fixes and the outliers that we removed left
 longer intervals, and some tracks have gaps of several hours (the `NA`s
 are the last event of each track). Many analyses need regular tracks,
@@ -955,15 +943,15 @@ track_summary_health(shags_regular) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        600         133800             224           224
-#> 2 kb_19                        600         133800             224           224
-#> 3 kb_27                        600         133800             224           224
-#> 4 kb_29                        600         171600             287           287
-#> 5 kb_38                        600          69600             117           117
-#> 6 kb_40                        600          22800              39            39
-#> 7 kb_42                        600         120000             201           201
-#> 8 kb_43                        600         144000             241           241
-#> 9 kb_45                        600          48600              82            82
+#> 1 kb_17                        600          72600             122           122
+#> 2 kb_19                        600          78600             132           132
+#> 3 kb_27                        600          97800             164           164
+#> 4 kb_29                        600          85200             143           143
+#> 5 kb_38                        600          35400              60            60
+#> 6 kb_40                        600          34800              59            59
+#> 7 kb_42                        600          49200              83            83
+#> 8 kb_43                        600         109200             183           183
+#> 9 kb_45                        600          56400              95            95
 #>   proportion_missing
 #>                <dbl>
 #> 1                  0
@@ -1037,32 +1025,32 @@ track_summary_health(shags_regular) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
 #>   <fct>                        [s]            [s]           <int>         <int>
-#> 1 kb_17                        600         133800             224           224
-#> 2 kb_19                        600         133800             224           224
-#> 3 kb_27                        600         133800             224           224
-#> 4 kb_29                        600         171600             287           213
-#> 5 kb_38                        600          63000             106            26
-#> 6 kb_40                        600          22800              39            39
-#> 7 kb_42                        600         120000             201           201
-#> 8 kb_43                        600         144000             241           234
-#> 9 kb_45                        600          48600              82            82
+#> 1 kb_17                        600          72600             122           122
+#> 2 kb_19                        600          78600             132           132
+#> 3 kb_27                        600          97800             164           164
+#> 4 kb_29                        600          85200             143           106
+#> 5 kb_38                        600          35400              60            23
+#> 6 kb_40                        600          34800              59            59
+#> 7 kb_42                        600          49200              83            83
+#> 8 kb_43                        600         109200             183           176
+#> 9 kb_45                        600          56400              95            95
 #>   proportion_missing
 #>                <dbl>
 #> 1             0     
 #> 2             0     
 #> 3             0     
-#> 4             0.258 
-#> 5             0.755 
+#> 4             0.259 
+#> 5             0.617 
 #> 6             0     
 #> 7             0     
-#> 8             0.0290
+#> 8             0.0383
 #> 9             0
 ```
 
 The gaps longer than one hour are now missing events again: about a
-quarter of the events of `kb_29` and three quarters of those of `kb_38`,
-and a few events of `kb_43`. Each track is resampled from its first
-event, so the time stamps of different tracks do not match; with
+quarter of the events of `kb_29` and about 60% of those of `kb_38`, and
+a few events of `kb_43`. Each track is resampled from its first event,
+so the time stamps of different tracks do not match; with
 `snap_times = TRUE`, all tracks are resampled at whole multiples of the
 interval (e.g. at 10:00, 10:10, 10:20…), so that tracks recorded at the
 same time share their time stamps.
@@ -1090,7 +1078,7 @@ shags_10min <- shags_clean %>%
 # the intervals between the events kept
 summary(event_interval(shags_10min, units = as_units("min")))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
-#>   9.000   9.917   9.967  11.468  10.000 800.683       9
+#>   9.883   9.950   9.967  11.524   9.983 373.767       9
 ```
 
 The longer intervals are gaps in the data, which thinning never bridges.

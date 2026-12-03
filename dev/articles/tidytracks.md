@@ -29,12 +29,13 @@ track-level information in the **metadata** of the **track**.
 In `tidytracks`, we start by reading a table of events (e.g., GPS
 locations) from a CSV file or as existing `data.frame` in R.
 
-This table should contain at least the following columns: - one column
-which is the `track_id` (i.e. the variable that groups events into a
-track, e.g. `bird_id`, `logger_id`, or `deployment_id`) - two columns
-representing the `x` and `y` coordinates (e.g. `longitude` and
-`latitude`) - a `date-time` column (or separate `date` and `time`
-columns)
+This table should contain at least the following columns:
+
+- one column which is the `track_id` (i.e. the variable that groups
+  events into a track, e.g. `bird_id`, `logger_id`, or `deployment_id`)
+- two columns representing the `x` and `y` coordinates (e.g. `longitude`
+  and `latitude`)
+- a `date-time` column (or separate `date` and `time` columns)
 
 Additional columns of data will be stored in the **events** table if
 they have information that is specific to each event (i.e. the values
@@ -45,12 +46,12 @@ breeding status, etc.).
 
 ### Example data
 
-This vignette will use an example dataset of GPS tracks from the
-Antarctic shag *Leucocarbo bransfieldensis*, a seabird acting as a
-central-place forager. This dataset contains 9 tracks with nearly 4,000
-locations. Note that these are based on real data, but have been
-modified to show the functionality of `tidytracks`. Please do not use
-them for any real analyses of shag movement!
+The example data used in this vignette are simulated GPS tracks that
+mimic Antarctic shags *Leucocarbo bransfieldensis*, seabirds acting as
+central-place foragers from a colony on the Antarctic Peninsula. The
+dataset contains 9 tracks with just over 2,000 locations. These
+simulated data are for demonstration only and should not be used for any
+real analyses of shag movement!
 
 We have a single CSV. Each row includes information about the locations
 (in this case `lon` and `lat`) and time (in this case, one `date_time`
@@ -72,7 +73,7 @@ library(sf)
 
 shags_csv <- system.file(
   "extdata",
-  "shags_example.csv",
+  "shags_sim.csv",
   package = "tidytracks"
 )
 
@@ -106,24 +107,24 @@ Inspecting the events table, we have:
 
 shags_tt
 #> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
-#> Containing 9 tracks lasting on average 109052 secs in a
-#> Simple feature collection with 3762 features and 3 fields
+#> Containing 9 tracks lasting on average 69102 secs in a
+#> Simple feature collection with 2042 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -68.26967 ymin: -67.58061 xmax: -67.39642 ymax: -67.0557
+#> Bounding box:  xmin: -69.02297 ymin: -67.75215 xmax: -66.83253 ymax: -67.05088
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
-#>    bird_id           date_time      speed                    geometry
-#> 1    kb_17 2022-01-04 00:09:13 0.06112442 POINT (-68.06908 -67.57072)
-#> 2    kb_17 2022-01-04 00:19:07 0.09105526 POINT (-68.06889 -67.57077)
-#> 3    kb_17 2022-01-04 00:29:06 0.06175330 POINT (-68.06904 -67.57065)
-#> 4    kb_17 2022-01-04 00:39:05 0.04324262 POINT (-68.06894 -67.57073)
-#> 5    kb_17 2022-01-04 00:49:04 0.03435565 POINT (-68.06892 -67.57067)
-#> 6    kb_17 2022-01-04 00:59:03 0.04847599 POINT (-68.06903 -67.57064)
-#> 7    kb_17 2022-01-04 01:09:02 0.04014556 POINT (-68.06888 -67.57059)
-#> 8    kb_17 2022-01-04 01:19:01 0.02357237 POINT (-68.06892 -67.57065)
-#> 9    kb_17 2022-01-04 01:29:01 0.04011861 POINT (-68.06884 -67.57064)
-#> 10   kb_17 2022-01-04 01:39:00 0.02165668 POINT (-68.06892 -67.57069)
+#>    bird_id           date_time                    geometry
+#> 1    kb_17 2022-01-04 00:09:13 POINT (-68.06943 -67.57076)
+#> 2    kb_17 2022-01-04 00:14:12 POINT (-68.06946 -67.57083)
+#> 3    kb_17 2022-01-04 00:19:11 POINT (-68.06959 -67.57079)
+#> 4    kb_17 2022-01-04 00:24:10 POINT (-68.06963 -67.57081)
+#> 5    kb_17 2022-01-04 00:29:09 POINT (-68.06947 -67.57085)
+#> 6    kb_17 2022-01-04 00:34:08 POINT (-68.06937 -67.57078)
+#> 7    kb_17 2022-01-04 00:39:06 POINT (-68.06942 -67.57077)
+#> 8    kb_17 2022-01-04 00:44:08 POINT (-68.06934 -67.57072)
+#> 9    kb_17 2022-01-04 00:49:05  POINT (-68.0694 -67.57073)
+#> 10   kb_17 2022-01-04 00:54:04 POINT (-68.06955 -67.57072)
 #> To see track metadata, use `show_meta()`
 ```
 
@@ -139,16 +140,16 @@ inspect the meta data table as follows:
 ``` r
 
 show_meta(shags_tt)
-#>   bird_id colony_lon colony_lat    sex
-#> 1   kb_17  -68.06893  -67.57072   male
-#> 2   kb_19  -68.06893  -67.57072   male
-#> 3   kb_27  -68.06893  -67.57072 female
-#> 4   kb_29  -68.06893  -67.57072   male
-#> 5   kb_38  -68.06893  -67.57072   male
-#> 6   kb_40  -68.06893  -67.57072   male
-#> 7   kb_42  -68.06893  -67.57072 female
-#> 8   kb_43  -68.06893  -67.57072 female
-#> 9   kb_45  -68.06893  -67.57072 female
+#>   bird_id    sex colony_lon colony_lat
+#> 1   kb_17   male    -68.069    -67.571
+#> 2   kb_19   male    -68.069    -67.571
+#> 3   kb_27 female    -68.069    -67.571
+#> 4   kb_29   male    -68.069    -67.571
+#> 5   kb_38   male    -68.069    -67.571
+#> 6   kb_40   male    -68.069    -67.571
+#> 7   kb_42 female    -68.069    -67.571
+#> 8   kb_43 female    -68.069    -67.571
+#> 9   kb_45 female    -68.069    -67.571
 ```
 
 We have a `bird_id` column that links back to the events table, and then
@@ -183,16 +184,16 @@ of `ggplot2` can be used; in this case, we will also adjust the aspect
 ratio within
 [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html).
 
-(This projection string is for an Azimuthal Equidistant projection
-centred on the colony location, which is appropriate for this small
-area.)
+(This projection string is for a Lambert Azimuthal Equal Area projection
+centred approximately on the colony location, which is appropriate for
+this small area.)
 
 ``` r
 
 ggplot() +
   geom_event_point(data = shags_tt, aes(color = bird_id)) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -215,7 +216,7 @@ ggplot() +
   geom_event_path(data = shags_tt, aes(color = bird_id)) +
   facet_wrap(~bird_id) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -279,7 +280,7 @@ shags_tt %>%
 
 ![](tidytracks_files/figure-html/plot_speed-1.png)
 
-Note the message about 9 rows having been dropped; those are the last
+Note the warning about 9 rows having been dropped; those are the last
 events (for which speed is `NA`) of each of the 9 tracks.
 
 When appropriate, functions in `tidytracks` return values with units, to
@@ -288,8 +289,9 @@ usually have a `units` parameter that allows you to change the units
 that are returned (more details about working with units below).
 
 The histogram above suggests that there might be outliers or errors in
-the data, as we seem to have a few events with very high speeds. We will
-see later how we can clean up the data using McConnell’s algorithm.
+the data, as we seem to have a couple of events with very high speeds.
+We will see later how we can clean up the data using McConnell’s
+algorithm.
 
 Finally, there are `track_*` functions, which operate on the whole
 track, and will return a vector of length equal to the number of tracks
@@ -303,9 +305,9 @@ shags_tt %>%
   track_duration()
 #> Units: [d]
 #>     kb_17     kb_19     kb_27     kb_29     kb_38     kb_40     kb_42     kb_43 
-#> 1.5511921 1.5550579 1.5525463 1.9888426 0.8113657 0.2674421 1.3923264 1.6727894 
+#> 0.8478588 0.9101736 1.1385301 0.9897685 0.4118171 0.4049190 0.5709838 1.2665741 
 #>     kb_45 
-#> 0.5680324
+#> 0.6575231
 ```
 
 If we wanted the same estimates in hours rather than days, we would
@@ -317,9 +319,9 @@ shags_tt %>%
   track_duration(units = "hours")
 #> Units: [h]
 #>     kb_17     kb_19     kb_27     kb_29     kb_38     kb_40     kb_42     kb_43 
-#> 37.228611 37.321389 37.261111 47.732222 19.472778  6.418611 33.415833 40.146944 
+#> 20.348611 21.844167 27.324722 23.754444  9.883611  9.718056 13.703611 30.397778 
 #>     kb_45 
-#> 13.632778
+#> 15.780556
 ```
 
 These `track_` functions can be used to add extra columns to the
@@ -334,16 +336,16 @@ show_meta(shags_tt) <- show_meta(shags_tt) %>%
     tot_distance = track_tot_distance(shags_tt, units = "km")
   )
 show_meta(shags_tt)
-#>   bird_id colony_lon colony_lat    sex      duration    tot_distance
-#> 1   kb_17  -68.06893  -67.57072   male 37.228611 [h] 115.461066 [km]
-#> 2   kb_19  -68.06893  -67.57072   male 37.321389 [h]  72.972377 [km]
-#> 3   kb_27  -68.06893  -67.57072 female 37.261111 [h] 183.789976 [km]
-#> 4   kb_29  -68.06893  -67.57072   male 47.732222 [h] 103.902888 [km]
-#> 5   kb_38  -68.06893  -67.57072   male 19.472778 [h]   3.638568 [km]
-#> 6   kb_40  -68.06893  -67.57072   male  6.418611 [h]  76.289621 [km]
-#> 7   kb_42  -68.06893  -67.57072 female 33.415833 [h] 120.043135 [km]
-#> 8   kb_43  -68.06893  -67.57072 female 40.146944 [h] 137.069931 [km]
-#> 9   kb_45  -68.06893  -67.57072 female 13.632778 [h] 108.570848 [km]
+#>   bird_id    sex colony_lon colony_lat      duration    tot_distance
+#> 1   kb_17   male    -68.069    -67.571 20.348611 [h] 113.496199 [km]
+#> 2   kb_19   male    -68.069    -67.571 21.844167 [h]  67.261733 [km]
+#> 3   kb_27 female    -68.069    -67.571 27.324722 [h] 209.107035 [km]
+#> 4   kb_29   male    -68.069    -67.571 23.754444 [h] 152.737491 [km]
+#> 5   kb_38   male    -68.069    -67.571  9.883611 [h]   1.021347 [km]
+#> 6   kb_40   male    -68.069    -67.571  9.718056 [h]  66.903244 [km]
+#> 7   kb_42 female    -68.069    -67.571 13.703611 [h] 108.047495 [km]
+#> 8   kb_43 female    -68.069    -67.571 30.397778 [h] 148.790657 [km]
+#> 9   kb_45 female    -68.069    -67.571 15.780556 [h] 101.986011 [km]
 ```
 
 This naming convention helps clarifying the scope of a given function,
@@ -371,26 +373,26 @@ We can get an overview of the speeds of each step with:
 
 shags_tt %>%
   summary()
-#>     bird_id       date_time                       speed          
-#>  kb_43  :1195   Min.   :2022-01-04 00:07:13   Min.   :    0.000  
-#>  kb_42  : 991   1st Qu.:2022-12-30 17:43:43   1st Qu.:    1.930  
-#>  kb_45  : 404   Median :2022-12-31 03:20:54   Median :    4.596  
-#>  kb_19  : 225   Mean   :2022-10-07 17:21:40   Mean   :   64.689  
-#>  kb_17  : 223   3rd Qu.:2022-12-31 16:53:21   3rd Qu.:   12.422  
-#>  kb_27  : 223   Max.   :2023-01-04 22:18:26   Max.   :15126.727  
-#>  (Other): 501                                 NAs    :9          
-#>           geometry   
-#>  POINT        :3762  
-#>  epsg:4326    :   0  
-#>  +proj=long...:   0  
-#>                      
-#>                      
-#>                      
-#> 
+#>     bird_id      date_time                            geometry   
+#>  kb_43  :363   Min.   :2022-01-04 00:07:12   POINT        :2042  
+#>  kb_27  :327   1st Qu.:2022-01-04 14:29:28   epsg:4326    :   0  
+#>  kb_29  :284   Median :2022-01-05 16:02:46   +proj=long...:   0  
+#>  kb_19  :261   Mean   :2022-06-17 09:43:00                       
+#>  kb_17  :244   3rd Qu.:2022-12-31 02:04:09                       
+#>  kb_45  :189   Max.   :2023-01-05 01:36:24                       
+#>  (Other):374                                                     
+#>      speed          
+#>  Min.   :   0.0237  
+#>  1st Qu.:   1.6937  
+#>  Median :   4.3059  
+#>  Mean   :  93.9581  
+#>  3rd Qu.:  13.3686  
+#>  Max.   :8642.9163  
+#>  NAs    :9
 ```
 
-Some of those speeds (\>15000 m/minute) seem a bit high. We can check
-the units (to make sure we have them right):
+Some of those speeds (\>8000 m/minute) seem a bit high. We can check the
+units (to make sure we have them right):
 
 ``` r
 
@@ -414,25 +416,25 @@ shags_tt <- shags_tt %>%
 
 shags_tt %>%
   summary()
-#>     bird_id       date_time                       speed         
-#>  kb_43  :1195   Min.   :2022-01-04 00:07:13   Min.   :  0.0000  
-#>  kb_42  : 991   1st Qu.:2022-12-30 17:43:43   1st Qu.:  0.1158  
-#>  kb_45  : 404   Median :2022-12-31 03:20:54   Median :  0.2758  
-#>  kb_19  : 225   Mean   :2022-10-07 17:21:40   Mean   :  3.8813  
-#>  kb_17  : 223   3rd Qu.:2022-12-31 16:53:21   3rd Qu.:  0.7453  
-#>  kb_27  : 223   Max.   :2023-01-04 22:18:26   Max.   :907.6036  
-#>  (Other): 501                                 NAs    :9         
-#>           geometry   
-#>  POINT        :3762  
-#>  epsg:4326    :   0  
-#>  +proj=long...:   0  
-#>                      
-#>                      
-#>                      
-#> 
+#>     bird_id      date_time                            geometry   
+#>  kb_43  :363   Min.   :2022-01-04 00:07:12   POINT        :2042  
+#>  kb_27  :327   1st Qu.:2022-01-04 14:29:28   epsg:4326    :   0  
+#>  kb_29  :284   Median :2022-01-05 16:02:46   +proj=long...:   0  
+#>  kb_19  :261   Mean   :2022-06-17 09:43:00                       
+#>  kb_17  :244   3rd Qu.:2022-12-31 02:04:09                       
+#>  kb_45  :189   Max.   :2023-01-05 01:36:24                       
+#>  (Other):374                                                     
+#>      speed          
+#>  Min.   :  0.00142  
+#>  1st Qu.:  0.10162  
+#>  Median :  0.25836  
+#>  Mean   :  5.63749  
+#>  3rd Qu.:  0.80212  
+#>  Max.   :518.57498  
+#>  NAs    :9
 ```
 
-Hmm, 904 km/h is much faster than typical flight speed for a shag
+Hmm, 519 km/h is much faster than typical flight speed for a shag
 (European shags usually fly at speeds around 50–65 km/h; see
 e.g. Wanless et al. 1997).
 
@@ -447,7 +449,7 @@ ggplot() +
   ) +
   facet_wrap(~bird_id) +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -458,9 +460,10 @@ ggplot() +
 
 ![](tidytracks_files/figure-html/plot_speed_new-1.png)
 
-It looks like there are a few GPS location errors here, resulting in
-unrealistic speeds (we can easily see the very fast outlier is at the
-end of a track).
+It looks like there are a couple of GPS location errors here, resulting
+in unrealistic speeds (we can easily see the two very fast outliers, in
+`kb_27` and `kb_42`: single locations that are far from the rest of the
+track).
 
 We can remove locations characterised by unlikely speeds using the
 McConnell’s algorithm (the same used by
@@ -481,7 +484,7 @@ shags_tt <- shags_tt %>%
 n_after <- nrow(shags_tt)
 
 n_before - n_after
-#> [1] 25
+#> [1] 2
 ```
 
 Note that
@@ -492,7 +495,7 @@ There is also a function
 which flags points without removing them; see its help page for more
 details on how to use it.
 
-Here we see that 25 points have been removed. Let us now recompute the
+Here we see that 2 points have been removed. Let us now recompute the
 speeds after running the filter (again, in km/h):
 
 ``` r
@@ -500,18 +503,19 @@ speeds after running the filter (again, in km/h):
 shags_tt <- shags_tt %>%
   mutate(speed = event_speed(., units = as_units("km/h")))
 summary(shags_tt$speed)
-#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
-#>  0.0000  0.1151  0.2724  2.8374  0.7225 76.5228       9
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs 
+#>  0.001423  0.101581  0.258172  4.717082  0.795725 67.023568         9
 ```
 
 Note again the use of ‘.’ to pass the tibble to
 [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md).
 
-We can see that we have removed some locations with unrealistic speeds.
-Note that the McConnell algorithm does not simply remove steps above the
-threshold speed, but uses the root mean square speed for previous/next
-and 2nd previous to next point, thus allowing for individual steps that
-might have a speed just above the threshold if the subsequent point is
+We can see that we have removed the locations with unrealistic speeds
+(the maximum speed is now 67 km/h). Note that the McConnell algorithm
+does not simply remove steps above the threshold speed, but uses the
+root mean square speed for previous/next and 2nd previous to next point,
+thus allowing for individual steps that might have a speed just above
+the threshold (such as the one at 67 km/h) if the subsequent point is
 not too far away.
 
 Note: because of this, sometimes if there are two consecutive points
@@ -520,8 +524,8 @@ be remedied by recalculating speeds and then running the filter again.
 
 `tidytracks` can also use the methods of the suggested package
 `move2utils` to choose a maximum speed, detect outliers with data-driven
-thresholds, and thin tracks (see the article “Using move2utils with
-tidytracks” on the package website).
+thresholds, and thin tracks (see the article “Reading and cleaning
+data”).
 
 ## Splitting trips
 
@@ -573,35 +577,35 @@ If we now inspect the object, we can see that there is a new column,
 
 shags_tt_split
 #> A <move2> with `track_id_column` "trip_id" and `time_column` "date_time"
-#> Containing 12 tracks lasting on average 15410 secs in a
-#> Simple feature collection with 565 features and 3 fields
+#> Containing 12 tracks lasting on average 5.81 hours in a
+#> Simple feature collection with 839 features and 3 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -68.23206 ymin: -67.56682 xmax: -67.60288 ymax: -67.28459
+#> Bounding box:  xmin: -68.27294 ymin: -67.59568 xmax: -67.62606 ymax: -67.28419
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
-#>              date_time             speed      trip_id
-#> 1  2022-01-04 10:26:41  8.9664714 [km/h] kb_17_trip_1
-#> 2  2022-01-04 10:36:39  0.7707836 [km/h] kb_17_trip_1
-#> 3  2022-01-04 10:46:33  5.1435552 [km/h] kb_17_trip_1
-#> 4  2022-01-04 10:56:41 11.5193175 [km/h] kb_17_trip_1
-#> 5  2022-01-04 11:06:32  2.8492170 [km/h] kb_17_trip_1
-#> 6  2022-01-04 11:16:27  1.3453614 [km/h] kb_17_trip_1
-#> 7  2022-01-04 11:27:31 11.7768735 [km/h] kb_17_trip_1
-#> 8  2022-01-04 11:37:30 64.8821529 [km/h] kb_17_trip_1
-#> 9  2022-01-04 11:47:24 68.3477219 [km/h] kb_17_trip_1
-#> 10 2022-01-04 11:57:23 15.6500440 [km/h] kb_17_trip_1
+#>              date_time            speed      trip_id
+#> 1  2022-01-04 03:48:29 56.089306 [km/h] kb_17_trip_1
+#> 2  2022-01-04 03:53:30 40.296293 [km/h] kb_17_trip_1
+#> 3  2022-01-04 03:58:30  7.761692 [km/h] kb_17_trip_1
+#> 4  2022-01-04 04:03:27 11.397291 [km/h] kb_17_trip_1
+#> 5  2022-01-04 04:08:25 47.709901 [km/h] kb_17_trip_1
+#> 6  2022-01-04 04:13:22 24.839414 [km/h] kb_17_trip_1
+#> 7  2022-01-04 04:18:22  9.612429 [km/h] kb_17_trip_1
+#> 8  2022-01-04 04:23:22 45.077518 [km/h] kb_17_trip_1
+#> 9  2022-01-04 04:28:20 52.156799 [km/h] kb_17_trip_1
+#> 10 2022-01-04 04:33:18 60.893377 [km/h] kb_17_trip_1
 #>                       geometry
-#> 1  POINT (-68.05746 -67.54373)
-#> 2  POINT (-68.03354 -67.53401)
-#> 3  POINT (-68.03125 -67.53328)
-#> 4  POINT (-68.03423 -67.52557)
-#> 5  POINT (-68.02001 -67.50951)
-#> 6  POINT (-68.00905 -67.50906)
-#> 7   POINT (-68.00369 -67.5082)
-#> 8  POINT (-67.98762 -67.49174)
-#> 9  POINT (-67.86887 -67.40727)
-#> 10 POINT (-67.81108 -67.30776)
+#> 1  POINT (-68.03338 -67.53381)
+#> 2  POINT (-68.00168 -67.49355)
+#> 3  POINT (-67.97902 -67.46473)
+#> 4  POINT (-67.96969 -67.46024)
+#> 5  POINT (-67.95804 -67.45306)
+#> 6   POINT (-67.9372 -67.41868)
+#> 7   POINT (-67.93281 -67.4002)
+#> 8  POINT (-67.93578 -67.39311)
+#> 9  POINT (-68.01005 -67.37573)
+#> 10 POINT (-67.99196 -67.33765)
 #> To see track metadata, use `show_meta()`
 
 unique(shags_tt_split$trip_id)
@@ -617,12 +621,12 @@ Let’s look at the metadata:
 str(show_meta(shags_tt_split))
 #> 'data.frame':    12 obs. of  9 variables:
 #>  $ bird_id     : Factor w/ 9 levels "kb_17","kb_19",..: 1 2 2 3 3 3 4 7 8 8 ...
+#>  $ sex         : chr  "male" "male" "male" "female" ...
 #>  $ colony_lon  : num  -68.1 -68.1 -68.1 -68.1 -68.1 ...
 #>  $ colony_lat  : num  -67.6 -67.6 -67.6 -67.6 -67.6 ...
-#>  $ sex         : chr  "male" "male" "male" "female" ...
-#>  $ duration    : Units: [h] Named num  37.2 37.3 37.3 37.3 37.3 ...
+#>  $ duration    : Units: [h] Named num  20.3 21.8 21.8 27.3 27.3 ...
 #>   ..- attr(*, "names")= chr [1:12] "kb_17" "kb_19" "kb_19" "kb_27" ...
-#>  $ tot_distance: Units: [km] Named num  115 73 73 184 184 ...
+#>  $ tot_distance: Units: [km] Named num  113.5 67.3 67.3 209.1 209.1 ...
 #>   ..- attr(*, "names")= chr [1:12] "kb_17" "kb_19" "kb_19" "kb_27" ...
 #>  $ colony_coord:sfc_POINT of length 12; first list element:  'XY' num  -68.1 -67.6
 #>  $ trip_id     : chr  "kb_17_trip_1" "kb_19_trip_1" "kb_19_trip_2" "kb_27_trip_1" ...
@@ -632,7 +636,11 @@ str(show_meta(shags_tt_split))
 We can see that all the birds except for `'kb_38'` and `'kb_40'` made
 between 1 and 3 central place foraging trips. `'kb_38'` didn’t move and
 was therefore filtered out. `'kb_40'` migrated away from the colony and
-did not return so was also removed.
+did not return so was also removed. Trips that were not completed within
+the track were also removed, for example the first trip of `'kb_29'`
+(the track starts when the bird is already away from the colony, so only
+`kb_29_trip_2` is kept), or the last trip of `'kb_43'` (the track ends
+when the bird is still away).
 
 **How the trip splitting works:**
 
@@ -657,7 +665,7 @@ ggplot() +
   geom_event_path(data = shags_tt_split, aes(color = trip_id)) +
   geom_sf(data = show_meta(shags_tt_split)$colony_coord, color = "grey20") +
   coord_sf(crs = paste0(
-    "+proj=aeqd +lon_0=-68 +lat_0=-67 ",
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
     "+units=m +datum=WGS84 +no_defs"
   )) +
   theme(
@@ -687,18 +695,18 @@ shags_tt_split %>%
 #> # A tibble: 12 × 10
 #>    trip_id     tot_duration tot_distance max_latitude min_latitude max_longitude
 #>    <chr>                [d]          [m]        <dbl>        <dbl>         <dbl>
-#>  1 kb_17_trip…       0.277        64358.        -67.3        -67.5         -67.8
-#>  2 kb_19_trip…       0.280        13105.        -67.4        -67.5         -67.9
-#>  3 kb_19_trip…       0.280        14695.        -67.4        -67.5         -67.9
-#>  4 kb_27_trip…       0.170         7103.        -67.5        -67.6         -67.8
-#>  5 kb_27_trip…       0.121        15604.        -67.5        -67.6         -67.8
-#>  6 kb_27_trip…       0.273        16946.        -67.5        -67.6         -67.7
-#>  7 kb_29_trip…       0.278        36339.        -67.4        -67.5         -67.6
-#>  8 kb_42_trip…       0.0323        7660.        -67.5        -67.6         -68.2
-#>  9 kb_43_trip…       0.165        14034.        -67.5        -67.6         -67.8
-#> 10 kb_43_trip…       0.0869       10425.        -67.5        -67.6         -67.8
-#> 11 kb_43_trip…       0.0743       10829.        -67.5        -67.6         -67.8
-#> 12 kb_45_trip…       0.104        34458.        -67.3        -67.5         -67.7
+#>  1 kb_17_trip…        0.284       66421.        -67.3        -67.5         -67.9
+#>  2 kb_19_trip…        0.246       29077.        -67.5        -67.6         -67.8
+#>  3 kb_19_trip…        0.239       16183.        -67.5        -67.6         -68.2
+#>  4 kb_27_trip…        0.221       30678.        -67.5        -67.6         -67.7
+#>  5 kb_27_trip…        0.256       29227.        -67.5        -67.6         -67.8
+#>  6 kb_27_trip…        0.232       29009.        -67.5        -67.6         -67.7
+#>  7 kb_29_trip…        0.311       70478.        -67.4        -67.5         -67.9
+#>  8 kb_42_trip…        0.211       28669.        -67.5        -67.6         -68.2
+#>  9 kb_43_trip…        0.208       24049.        -67.5        -67.6         -67.8
+#> 10 kb_43_trip…        0.215       31569.        -67.5        -67.6         -67.7
+#> 11 kb_43_trip…        0.239       16713.        -67.5        -67.6         -67.8
+#> 12 kb_45_trip…        0.242       55510.        -67.3        -67.5         -67.6
 #> # ℹ 4 more variables: min_longitude <dbl>, max_dist_centre [m],
 #> #   lat_at_max_dist_centre <dbl>, lon_at_max_dist_centre <dbl>
 ```
@@ -729,24 +737,24 @@ to filter the dataset:
 shags_females <- shags_tt_split %>%
   filter_by_meta(sex == "female")
 show_meta(shags_females)
-#>   bird_id colony_lon colony_lat    sex     duration  tot_distance
-#> 1   kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.7900 [km]
-#> 2   kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.7900 [km]
-#> 3   kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.7900 [km]
-#> 4   kb_42  -68.06893  -67.57072 female 33.41583 [h] 120.0431 [km]
-#> 5   kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.0699 [km]
-#> 6   kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.0699 [km]
-#> 7   kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.0699 [km]
-#> 8   kb_45  -68.06893  -67.57072 female 13.63278 [h] 108.5708 [km]
-#>                  colony_coord      trip_id trip_type
-#> 1 POINT (-68.06893 -67.57072) kb_27_trip_1  complete
-#> 2 POINT (-68.06893 -67.57072) kb_27_trip_2  complete
-#> 3 POINT (-68.06893 -67.57072) kb_27_trip_3  complete
-#> 4 POINT (-68.06893 -67.57072) kb_42_trip_1  complete
-#> 5 POINT (-68.06893 -67.57072) kb_43_trip_1  complete
-#> 6 POINT (-68.06893 -67.57072) kb_43_trip_2  complete
-#> 7 POINT (-68.06893 -67.57072) kb_43_trip_3  complete
-#> 8 POINT (-68.06893 -67.57072) kb_45_trip_1  complete
+#>   bird_id    sex colony_lon colony_lat     duration  tot_distance
+#> 1   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
+#> 2   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
+#> 3   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
+#> 4   kb_42 female    -68.069    -67.571 13.70361 [h] 108.0475 [km]
+#> 5   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
+#> 6   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
+#> 7   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
+#> 8   kb_45 female    -68.069    -67.571 15.78056 [h] 101.9860 [km]
+#>              colony_coord      trip_id trip_type
+#> 1 POINT (-68.069 -67.571) kb_27_trip_1  complete
+#> 2 POINT (-68.069 -67.571) kb_27_trip_2  complete
+#> 3 POINT (-68.069 -67.571) kb_27_trip_3  complete
+#> 4 POINT (-68.069 -67.571) kb_42_trip_1  complete
+#> 5 POINT (-68.069 -67.571) kb_43_trip_1  complete
+#> 6 POINT (-68.069 -67.571) kb_43_trip_2  complete
+#> 7 POINT (-68.069 -67.571) kb_43_trip_3  complete
+#> 8 POINT (-68.069 -67.571) kb_45_trip_1  complete
 ```
 
 We can now plot the trips:
@@ -755,10 +763,9 @@ We can now plot the trips:
 
 ggplot() +
   geom_event_path(
-    # bird_id is in the metadata, whose columns can be used for mapping and
-    # facets
+    # colour by bird_id from the metadata
     data = shags_females,
-    aes(color = bird_id)
+    aes(colour = bird_id)
   ) +
   facet_wrap(~bird_id) +
   theme(
@@ -783,58 +790,58 @@ show_meta(shags_tt_split) <- show_meta(shags_tt_split) %>%
   )
 
 show_meta(shags_tt_split)
-#>    bird_id colony_lon colony_lat    sex     duration tot_distance.x
-#> 1    kb_17  -68.06893  -67.57072   male 37.22861 [h] 115.46107 [km]
-#> 2    kb_19  -68.06893  -67.57072   male 37.32139 [h]  72.97238 [km]
-#> 3    kb_19  -68.06893  -67.57072   male 37.32139 [h]  72.97238 [km]
-#> 4    kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.78998 [km]
-#> 5    kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.78998 [km]
-#> 6    kb_27  -68.06893  -67.57072 female 37.26111 [h] 183.78998 [km]
-#> 7    kb_29  -68.06893  -67.57072   male 47.73222 [h] 103.90289 [km]
-#> 8    kb_42  -68.06893  -67.57072 female 33.41583 [h] 120.04313 [km]
-#> 9    kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.06993 [km]
-#> 10   kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.06993 [km]
-#> 11   kb_43  -68.06893  -67.57072 female 40.14694 [h] 137.06993 [km]
-#> 12   kb_45  -68.06893  -67.57072 female 13.63278 [h] 108.57085 [km]
-#>                   colony_coord      trip_id trip_type   tot_duration
-#> 1  POINT (-68.06893 -67.57072) kb_17_trip_1  complete 0.27710648 [d]
-#> 2  POINT (-68.06893 -67.57072) kb_19_trip_1  complete 0.27953704 [d]
-#> 3  POINT (-68.06893 -67.57072) kb_19_trip_2  complete 0.27980324 [d]
-#> 4  POINT (-68.06893 -67.57072) kb_27_trip_1  complete 0.17011574 [d]
-#> 5  POINT (-68.06893 -67.57072) kb_27_trip_2  complete 0.12056713 [d]
-#> 6  POINT (-68.06893 -67.57072) kb_27_trip_3  complete 0.27295139 [d]
-#> 7  POINT (-68.06893 -67.57072) kb_29_trip_2  complete 0.27776620 [d]
-#> 8  POINT (-68.06893 -67.57072) kb_42_trip_1  complete 0.03231481 [d]
-#> 9  POINT (-68.06893 -67.57072) kb_43_trip_1  complete 0.16469907 [d]
-#> 10 POINT (-68.06893 -67.57072) kb_43_trip_2  complete 0.08687500 [d]
-#> 11 POINT (-68.06893 -67.57072) kb_43_trip_3  complete 0.07430556 [d]
-#> 12 POINT (-68.06893 -67.57072) kb_45_trip_1  complete 0.10421296 [d]
-#>    tot_distance.y max_latitude min_latitude max_longitude min_longitude
-#> 1   64357.581 [m]    -67.28459    -67.54373     -67.76814     -68.05746
-#> 2   13105.187 [m]    -67.44403    -67.48943     -67.93273     -68.00242
-#> 3   14695.334 [m]    -67.44572    -67.48667     -67.93512     -68.00620
-#> 4    7102.929 [m]    -67.54630    -67.55208     -67.78400     -67.93001
-#> 5   15604.233 [m]    -67.54576    -67.56658     -67.78343     -67.99485
-#> 6   16945.570 [m]    -67.54584    -67.56340     -67.69097     -67.92603
-#> 7   36338.659 [m]    -67.41631    -67.52197     -67.60288     -67.96283
-#> 8    7660.259 [m]    -67.54379    -67.56457     -68.16519     -68.23206
-#> 9   14034.207 [m]    -67.54466    -67.56682     -67.79789     -67.98416
-#> 10  10424.587 [m]    -67.54457    -67.56003     -67.79424     -67.97876
-#> 11  10829.130 [m]    -67.54638    -67.56438     -67.79609     -67.95639
-#> 12  34457.529 [m]    -67.32233    -67.53412     -67.70416     -68.05644
-#>    max_dist_centre lat_at_max_dist_centre lon_at_max_dist_centre
-#> 1    33996.009 [m]              -67.28865              -67.76814
-#> 2    15275.769 [m]              -67.44403              -67.93295
-#> 3    15066.509 [m]              -67.44572              -67.93512
-#> 4    12428.597 [m]              -67.54697              -67.78400
-#> 5    12481.812 [m]              -67.54576              -67.78343
-#> 6    16323.859 [m]              -67.54697              -67.69097
-#> 7    26315.618 [m]              -67.41649              -67.60288
-#> 8     7564.045 [m]              -67.54399              -68.23206
-#> 9    11864.388 [m]              -67.54644              -67.79789
-#> 10   11926.839 [m]              -67.55022              -67.79424
-#> 11   11927.759 [m]              -67.54642              -67.79637
-#> 12   31800.914 [m]              -67.32233              -67.70420
+#>    bird_id    sex colony_lon colony_lat     duration tot_distance.x
+#> 1    kb_17   male    -68.069    -67.571 20.34861 [h] 113.49620 [km]
+#> 2    kb_19   male    -68.069    -67.571 21.84417 [h]  67.26173 [km]
+#> 3    kb_19   male    -68.069    -67.571 21.84417 [h]  67.26173 [km]
+#> 4    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
+#> 5    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
+#> 6    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
+#> 7    kb_29   male    -68.069    -67.571 23.75444 [h] 152.73749 [km]
+#> 8    kb_42 female    -68.069    -67.571 13.70361 [h] 108.04749 [km]
+#> 9    kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
+#> 10   kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
+#> 11   kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
+#> 12   kb_45 female    -68.069    -67.571 15.78056 [h] 101.98601 [km]
+#>               colony_coord      trip_id trip_type  tot_duration tot_distance.y
+#> 1  POINT (-68.069 -67.571) kb_17_trip_1  complete 0.2837847 [d]   66420.67 [m]
+#> 2  POINT (-68.069 -67.571) kb_19_trip_1  complete 0.2456944 [d]   29077.45 [m]
+#> 3  POINT (-68.069 -67.571) kb_19_trip_2  complete 0.2387847 [d]   16182.90 [m]
+#> 4  POINT (-68.069 -67.571) kb_27_trip_1  complete 0.2214699 [d]   30677.83 [m]
+#> 5  POINT (-68.069 -67.571) kb_27_trip_2  complete 0.2560880 [d]   29227.08 [m]
+#> 6  POINT (-68.069 -67.571) kb_27_trip_3  complete 0.2318634 [d]   29008.55 [m]
+#> 7  POINT (-68.069 -67.571) kb_29_trip_2  complete 0.3114699 [d]   70477.52 [m]
+#> 8  POINT (-68.069 -67.571) kb_42_trip_1  complete 0.2110880 [d]   28669.29 [m]
+#> 9  POINT (-68.069 -67.571) kb_43_trip_1  complete 0.2076505 [d]   24049.28 [m]
+#> 10 POINT (-68.069 -67.571) kb_43_trip_2  complete 0.2145602 [d]   31569.09 [m]
+#> 11 POINT (-68.069 -67.571) kb_43_trip_3  complete 0.2388079 [d]   16713.26 [m]
+#> 12 POINT (-68.069 -67.571) kb_45_trip_1  complete 0.2422338 [d]   55509.92 [m]
+#>    max_latitude min_latitude max_longitude min_longitude max_dist_centre
+#> 1     -67.28419    -67.54145     -67.91442     -68.03338   32251.364 [m]
+#> 2     -67.53807    -67.59568     -67.77004     -67.98334   12925.836 [m]
+#> 3     -67.52449    -67.57361     -68.16589     -68.25113    9229.484 [m]
+#> 4     -67.53448    -67.58527     -67.70191     -67.96984   15825.448 [m]
+#> 5     -67.54179    -67.58364     -67.75164     -67.97653   13683.536 [m]
+#> 6     -67.52594    -67.57440     -67.70046     -67.99565   15870.697 [m]
+#> 7     -67.36497    -67.53542     -67.90189     -68.25410   23990.897 [m]
+#> 8     -67.53033    -67.58069     -68.15202     -68.27294    9778.393 [m]
+#> 9     -67.54095    -67.59118     -67.76179     -67.94462   13281.610 [m]
+#> 10    -67.51859    -67.58226     -67.69538     -67.97003   16151.153 [m]
+#> 11    -67.54051    -67.56129     -67.78195     -67.93125   12406.699 [m]
+#> 12    -67.33767    -67.53759     -67.62606     -68.00315   32163.008 [m]
+#>    lat_at_max_dist_centre lon_at_max_dist_centre
+#> 1               -67.28419              -67.97297
+#> 2               -67.55053              -67.77044
+#> 3               -67.52450              -68.24807
+#> 4               -67.54951              -67.70191
+#> 5               -67.55228              -67.75164
+#> 6               -67.55048              -67.70046
+#> 7               -67.36666              -68.24421
+#> 8               -67.53087              -68.27294
+#> 9               -67.55091              -67.76179
+#> 10              -67.54670              -67.69538
+#> 11              -67.55236              -67.78195
+#> 12              -67.33805              -67.62606
 ```
 
 We may wish to move metadata to the events table (using
@@ -854,12 +861,12 @@ shags_tt_split %>%
   table()
 #> .
 #> female   male 
-#>    402    163
+#>    528    311
 ```
 
 ## Home Range estimates
 
-For this analysis, we will use the shags_females data set we just
+For this analysis, we will use the `shags_females` data set we just
 created. To estimate home ranges, we need to project the data to an
 equal area projection: utilisation distributions computed in degrees of
 longitude and latitude would be distorted, so the home range functions
@@ -873,7 +880,10 @@ can suggest a projection for other data):
 ``` r
 
 shags_females_proj <- shags_females %>%
-  st_transform(crs = "+proj=laea +lon_0=-68 +lat_0=-67")
+  st_transform(crs = paste0(
+    "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
+    "+units=m +datum=WGS84 +no_defs"
+  ))
 ```
 
 ### Kernel UDs
@@ -917,8 +927,6 @@ track id, `trip_id`):
 shags_females_kde <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
   hr_tt_kde(levels = c(0.5, 0.95))
-#> Warning: Some isopleths cannot be drawn, so they are returned with an empty geometry and an NA area:
-#> * 'kb_43', 50%: the cells with the highest value of the UD hold more of it than the level (the smallest level that can be drawn is 52%), so no cell is within the isopleth; use a UD estimated on a finer grid (for hr_tt_kde(), a smaller res or a larger h)
 ```
 
 If you get a warning here, it may be because one of the datasets is
@@ -935,10 +943,10 @@ class(shags_females_kde)
 #> [1] "hr_tt_poly_tbl" "sf"             "tbl_df"         "tbl"           
 #> [5] "data.frame"
 shags_females_kde
-#> Simple feature collection with 8 features and 10 fields (with 1 geometry empty)
+#> Simple feature collection with 8 features and 10 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -13168.44 ymin: -66381.4 xmax: 17715.42 ymax: -30782.28
+#> Bounding box:  xmin: -14571.48 ymin: 67.22217 xmax: 20255.08 ymax: 34343.76
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -951,7 +959,7 @@ shags_females_kde
 #>     CONVERSION["unknown",
 #>         METHOD["Lambert Azimuthal Equal Area",
 #>             ID["EPSG",9820]],
-#>         PARAMETER["Latitude of natural origin",-67,
+#>         PARAMETER["Latitude of natural origin",-67.6,
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8801]],
 #>         PARAMETER["Longitude of natural origin",-68,
@@ -975,14 +983,14 @@ shags_females_kde
 #> # A tibble: 8 × 11
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res level       area
 #> * <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <dbl>      [m^2]
-#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5    3062605.
-#> 2 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  81217389.
-#> 3 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5    3127138.
-#> 4 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  54843962.
-#> 5 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5         NA 
-#> 6 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95  49595127.
-#> 7 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.5   11258293.
-#> 8 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378.  0.95 175153449.
+#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.5    7642426.
+#> 2 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.95  93993538.
+#> 3 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.5    5756980.
+#> 4 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.95  67759075.
+#> 5 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.5    4776492.
+#> 6 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.95  87142721.
+#> 7 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.5    7216823.
+#> 8 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654.  0.95 189402178.
 #> # ℹ 1 more variable: geometry <MULTIPOLYGON [m]>
 ```
 
@@ -998,10 +1006,10 @@ We could easily change the units of the area with
 shags_females_kde %>%
   mutate(area = set_units(area, "km^2")) %>%
   select(bird_id, level, area)
-#> Simple feature collection with 8 features and 3 fields (with 1 geometry empty)
+#> Simple feature collection with 8 features and 3 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -13168.44 ymin: -66381.4 xmax: 17715.42 ymax: -30782.28
+#> Bounding box:  xmin: -14571.48 ymin: 67.22217 xmax: 20255.08 ymax: 34343.76
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
@@ -1014,7 +1022,7 @@ shags_females_kde %>%
 #>     CONVERSION["unknown",
 #>         METHOD["Lambert Azimuthal Equal Area",
 #>             ID["EPSG",9820]],
-#>         PARAMETER["Latitude of natural origin",-67,
+#>         PARAMETER["Latitude of natural origin",-67.6,
 #>             ANGLEUNIT["degree",0.0174532925199433],
 #>             ID["EPSG",8801]],
 #>         PARAMETER["Longitude of natural origin",-68,
@@ -1038,14 +1046,14 @@ shags_females_kde %>%
 #> # A tibble: 8 × 4
 #>   bird_id level   area                                                  geometry
 #>   <fct>   <dbl> [km^2]                                        <MULTIPOLYGON [m]>
-#> 1 kb_27    0.5    3.06 (((8650.256 -62055.55, 7656.027 -60724.31, 8650.256 -597…
-#> 2 kb_27    0.95  81.2  (((3893.839 -64162.96, 1678.973 -63102.52, 3893.839 -612…
-#> 3 kb_42    0.5    3.13 (((-10375.41 -61078.74, -10642.7 -60724.31, -10375.41 -6…
-#> 4 kb_42    0.95  54.8  (((-12753.62 -61169.28, -13168.44 -60724.31, -12753.62 -…
-#> 5 kb_43    0.5   NA                                                        EMPTY
-#> 6 kb_43    0.95  49.6  (((3893.839 -63953.2, 2601.299 -63102.52, 3893.839 -6078…
-#> 7 kb_45    0.5   11.3  (((11028.46 -38460.33, 10203.92 -36942.23, 11028.46 -358…
-#> 8 kb_45    0.95 175.   (((-3240.786 -59909.55, -4264.701 -58346.11, -3249.544 -…
+#> 1 kb_27    0.5    7.64 (((7072.878 5059.766, 6564.391 5932.157, 7072.878 6388.3…
+#> 2 kb_27    0.95  94.0  (((4418.728 1645.908, 1923.399 3278.008, 2054.326 5932.1…
+#> 3 kb_42    0.5    5.76 (((-8852.017 4842.416, -10096.29 5932.157, -9620.593 858…
+#> 4 kb_42    0.95  67.8  (((-14160.32 7973.393, -14571.48 8586.306, -14160.32 901…
+#> 5 kb_43    0.5    4.78 (((9727.027 4417.091, 8484.535 5932.157, 9727.027 6865.0…
+#> 6 kb_43    0.95  87.1  (((4418.728 4551.281, 2351.996 5932.157, 4418.728 8529.5…
+#> 7 kb_45    0.5    7.22 (((15035.32 25973.61, 13103.09 27165.35, 14765.66 29819.…
+#> 8 kb_45    0.95 189.   (((-889.5698 7415.69, -1575.76 8586.306, -889.5698 9314.…
 ```
 
 We can plot the home ranges:
@@ -1095,10 +1103,10 @@ shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
 #>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
-#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
 ```
 
 We can visualise the UD with a simple `autoplot`:
@@ -1138,10 +1146,10 @@ shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
 #>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <PckdSpR_>       
-#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
 ```
 
 Functions in `tidytracks` are able to automatically unwrap the column on
@@ -1155,10 +1163,10 @@ shags_females_ud
 #> # A tibble: 4 × 9
 #>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
 #>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
-#> 1 kb_27   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 2 kb_42   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 3 kb_43   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
-#> 4 kb_45   kde    1117. -32968. -90452. 38378. -7215. 2378. <SpatRstr[,30,1]>
+#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
 ```
 
 Home ranges can also be estimated with dynamic Brownian bridges, using
@@ -1221,19 +1229,19 @@ shags_females_locoh
 #> Simple feature collection with 8 features and 6 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: -9895.865 ymin: -62972.5 xmax: 13176.66 ymax: -35977.56
-#> Projected CRS: +proj=laea +lon_0=-68 +lat_0=-67
+#> Bounding box:  xmin: -11645.31 ymin: 2208.374 xmax: 16084.11 ymax: 29209.63
+#> Projected CRS: +proj=laea +lon_0=-68.0 +lat_0=-67.6 +units=m +datum=WGS84 +no_defs
 #> # A tibble: 8 × 7
 #>   bird_id method type      n level      area                            geometry
 #> * <fct>   <chr>  <chr> <dbl> <dbl>     [m^2]                  <MULTIPOLYGON [m]>
-#> 1 kb_27   locoh  k        10  0.95   916658. (((13176.66 -61033.54, 13158.98 -6…
-#> 2 kb_27   locoh  k        10  0.5      6277. (((13176.66 -61033.54, 13158.98 -6…
-#> 3 kb_42   locoh  k        10  0.95  1100043. (((-9283.669 -61415.23, -9895.865 …
-#> 4 kb_42   locoh  k        10  0.5    484605. (((-7232.315 -62323.26, -7209.938 …
-#> 5 kb_43   locoh  k        10  0.95   633580. (((8497.894 -60928.67, 8502.42 -60…
-#> 6 kb_43   locoh  k        10  0.5       791. (((8556.52 -61075.3, 8547.991 -610…
-#> 7 kb_45   locoh  k        10  0.95 13974931. (((12567.46 -36131.36, 12599.34 -3…
-#> 8 kb_45   locoh  k        10  0.5      8136. (((12567.46 -36131.36, 12599.34 -3…
+#> 1 kb_27   locoh  k        10  0.95  4448659. (((7491.701 4906.184, 7313.458 432…
+#> 2 kb_27   locoh  k        10  0.5     55946. (((7491.701 4906.184, 7439.958 498…
+#> 3 kb_42   locoh  k        10  0.95  2546335. (((-9957.505 7633.437, -10063.01 7…
+#> 4 kb_42   locoh  k        10  0.5      4869. (((-10027.9 7721.953, -9965.585 77…
+#> 5 kb_43   locoh  k        10  0.95  1694036. (((9008.668 5296.045, 9433.563 576…
+#> 6 kb_43   locoh  k        10  0.5     35762. (((8731.46 4613.517, 8755.622 4561…
+#> 7 kb_45   locoh  k        10  0.95 44477854. (((16084.11 29166.88, 16024.19 291…
+#> 8 kb_45   locoh  k        10  0.5     16837. (((16084.11 29166.88, 16024.19 291…
 ```
 
 ``` r

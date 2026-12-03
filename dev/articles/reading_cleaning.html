@@ -77,13 +77,14 @@ position of the animal, and the interval between fixes may vary. This
 article shows how to read tracking data into a tibble of tracks, and how
 to find and fix these problems, one step at a time, inspecting the data
 after each step.</p>
-<p>We use the Antarctic shag tracks from the main vignette
-(<code><a href="../articles/tidytracks.html">vignette("tidytracks")</a></code>), to which we added some of the
-errors that are typical of raw tracking data. Remember that these data
-were modified to show the functionality of <code>tidytracks</code>, and
-should not be used for analyses of shag movement. All the files used in
-this article are in the directory <code>vignettes/articles/data</code>
-of the source code of the package.</p>
+<p>We use the simulated Antarctic shag tracks from the main vignette
+(<code><a href="../articles/tidytracks.html">vignette("tidytracks")</a></code> or see the “Get started” page), to
+which we have added some of the errors that are typical of raw tracking
+data. Remember that these are simulated data, used to show the
+functionality of <code>tidytracks</code>, and should not be used for
+analyses of shag movement. All the files used in this article are in the
+directory <code>vignettes/articles/data</code> of the source code of the
+package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EvolEcolGroup/tidytracks" class="external-link">tidytracks</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -117,11 +118,11 @@ separate columns:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_dates_dmy.csv"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   bird_id       date     time       lon       lat</span></span>
-<span><span class="co">#&gt; 1   kb_17 04/01/2022 00:09:13 -68.06908 -67.57072</span></span>
-<span><span class="co">#&gt; 2   kb_17 04/01/2022 00:19:07 -68.06889 -67.57077</span></span>
-<span><span class="co">#&gt; 3   kb_17 04/01/2022 00:29:06 -68.06904 -67.57065</span></span>
-<span><span class="co">#&gt; 4   kb_17 04/01/2022 00:39:05 -68.06894 -67.57073</span></span>
-<span><span class="co">#&gt; 5   kb_17 04/01/2022 00:49:04 -68.06892 -67.57067</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   kb_17 04/01/2022 00:09:13 -68.06943 -67.57076</span></span>
+<span><span class="co">#&gt; 2   kb_17 04/01/2022 00:19:11 -68.06959 -67.57079</span></span>
+<span><span class="co">#&gt; 3   kb_17 04/01/2022 00:29:09 -68.06947 -67.57085</span></span>
+<span><span class="co">#&gt; 4   kb_17 04/01/2022 00:39:06 -68.06942 -67.57077</span></span>
+<span><span class="co">#&gt; 5   kb_17 04/01/2022 00:49:05 -68.06940 -67.57073</span></span></code></pre></div>
 <p>We give both columns to <code>col_date_time</code>, and they are
 combined into a single <code>date_time</code> column:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -133,9 +134,9 @@ combined into a single <code>date_time</code> column:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_dmy</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"</span></span>
-<span><span class="co">#&gt; [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"</span></span>
-<span><span class="co">#&gt; [5] "2022-01-04 00:49:04 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
+<span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"</span></span>
+<span><span class="co">#&gt; [5] "2022-01-04 00:49:05 UTC"</span></span></code></pre></div>
 <p>The format was detected correctly. Note that, by default, date-times
 are assumed to be in UTC (<code>time_zone = "UTC"</code>), and
 coordinates to be longitude and latitude on WGS 84
@@ -148,11 +149,11 @@ coordinates to be longitude and latitude on WGS 84
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_dates_mdy.csv"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   bird_id           date_time       lon       lat</span></span>
-<span><span class="co">#&gt; 1   kb_17 01/04/2022 00:09:13 -68.06908 -67.57072</span></span>
-<span><span class="co">#&gt; 2   kb_17 01/04/2022 00:19:07 -68.06889 -67.57077</span></span>
-<span><span class="co">#&gt; 3   kb_17 01/04/2022 00:29:06 -68.06904 -67.57065</span></span>
-<span><span class="co">#&gt; 4   kb_17 01/04/2022 00:39:05 -68.06894 -67.57073</span></span>
-<span><span class="co">#&gt; 5   kb_17 01/04/2022 00:49:04 -68.06892 -67.57067</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   kb_17 01/04/2022 00:09:13 -68.06943 -67.57076</span></span>
+<span><span class="co">#&gt; 2   kb_17 01/04/2022 00:19:11 -68.06959 -67.57079</span></span>
+<span><span class="co">#&gt; 3   kb_17 01/04/2022 00:29:09 -68.06947 -67.57085</span></span>
+<span><span class="co">#&gt; 4   kb_17 01/04/2022 00:39:06 -68.06942 -67.57077</span></span>
+<span><span class="co">#&gt; 5   kb_17 01/04/2022 00:49:05 -68.06940 -67.57073</span></span></code></pre></div>
 <p>These dates are ambiguous: <code>01/04/2022</code> could be the 4th
 of January or the 1st of April. Day/month/year formats are tried before
 month/day/year formats, so the dates are read as the 1st of April,
@@ -166,9 +167,9 @@ without any warning:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_mdy</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:07 UTC"</span></span>
-<span><span class="co">#&gt; [3] "2022-04-01 00:29:06 UTC" "2022-04-01 00:39:05 UTC"</span></span>
-<span><span class="co">#&gt; [5] "2022-04-01 00:49:04 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:11 UTC"</span></span>
+<span><span class="co">#&gt; [3] "2022-04-01 00:29:09 UTC" "2022-04-01 00:39:06 UTC"</span></span>
+<span><span class="co">#&gt; [5] "2022-04-01 00:49:05 UTC"</span></span></code></pre></div>
 <p>Month/day/year would be detected if any of the days was after the
 12th (e.g. <code>01/13/2022</code>), as that cannot be read as
 day/month/year. To avoid any ambiguity, we give the format with
@@ -187,9 +188,9 @@ and seconds:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_mdy</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"</span></span>
-<span><span class="co">#&gt; [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"</span></span>
-<span><span class="co">#&gt; [5] "2022-01-04 00:49:04 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
+<span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"</span></span>
+<span><span class="co">#&gt; [5] "2022-01-04 00:49:05 UTC"</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="iso-8601-date-times">ISO 8601 date-times<a class="anchor" aria-label="anchor" href="#iso-8601-date-times"></a>
@@ -200,11 +201,11 @@ the end for UTC:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_dates_iso.csv"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   bird_id            date_time       lon       lat</span></span>
-<span><span class="co">#&gt; 1   kb_17 2022-01-04T00:09:13Z -68.06908 -67.57072</span></span>
-<span><span class="co">#&gt; 2   kb_17 2022-01-04T00:19:07Z -68.06889 -67.57077</span></span>
-<span><span class="co">#&gt; 3   kb_17 2022-01-04T00:29:06Z -68.06904 -67.57065</span></span>
-<span><span class="co">#&gt; 4   kb_17 2022-01-04T00:39:05Z -68.06894 -67.57073</span></span>
-<span><span class="co">#&gt; 5   kb_17 2022-01-04T00:49:04Z -68.06892 -67.57067</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   kb_17 2022-01-04T00:09:13Z -68.06943 -67.57076</span></span>
+<span><span class="co">#&gt; 2   kb_17 2022-01-04T00:19:11Z -68.06959 -67.57079</span></span>
+<span><span class="co">#&gt; 3   kb_17 2022-01-04T00:29:09Z -68.06947 -67.57085</span></span>
+<span><span class="co">#&gt; 4   kb_17 2022-01-04T00:39:06Z -68.06942 -67.57077</span></span>
+<span><span class="co">#&gt; 5   kb_17 2022-01-04T00:49:05Z -68.06940 -67.57073</span></span></code></pre></div>
 <p>This format is not among those detected automatically, so
 <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> gives an error:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -230,9 +231,9 @@ the end for UTC:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_iso</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:07 UTC"</span></span>
-<span><span class="co">#&gt; [3] "2022-01-04 00:29:06 UTC" "2022-01-04 00:39:05 UTC"</span></span>
-<span><span class="co">#&gt; [5] "2022-01-04 00:49:04 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
+<span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"</span></span>
+<span><span class="co">#&gt; [5] "2022-01-04 00:49:05 UTC"</span></span></code></pre></div>
 <p>If the date-times were recorded in local time rather than UTC, give
 their time zone with <code>time_zone</code>
 (e.g. <code>time_zone = "Antarctica/Rothera"</code>; see
@@ -242,13 +243,13 @@ their time zone with <code>time_zone</code>
 <div class="section level3">
 <h3 id="the-example-dataset">The example dataset<a class="anchor" aria-label="anchor" href="#the-example-dataset"></a>
 </h3>
-<p>The file <code>shags_raw.csv</code> has the tracks of the 9 shags of
+<p>The file <code>shags_sim.csv</code> has the tracks of the 9 shags of
 the main vignette, in the state in which they could come from the
 loggers. Its date-times are in the year-month-day format, which is
 detected automatically:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
-<span>  events <span class="op">=</span> <span class="st">"data/shags_raw.csv"</span>,</span>
+<span>  events <span class="op">=</span> <span class="st">"data/shags_sim.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
 <span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span>,</span>
 <span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span>,</span>
@@ -262,35 +263,35 @@ time within each track, so we start by ordering them:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span></span>
 <span><span class="co">#&gt; A <span style="color: #0000BB;">&lt;move2&gt;</span> with `track_id_column` <span style="color: #0000BB;">"bird_id"</span> and `time_column` <span style="color: #0000BB;">"date_time"</span></span></span>
-<span><span class="co">#&gt; Containing 9 tracks lasting on average 1.26 days in a</span></span>
-<span><span class="co">#&gt; Simple feature collection with 3782 features and 2 fields</span></span>
+<span><span class="co">#&gt; Containing 9 tracks lasting on average 19.2 hours in a</span></span>
+<span><span class="co">#&gt; Simple feature collection with 1671 features and 2 fields</span></span>
 <span><span class="co">#&gt; Geometry type: POINT</span></span>
 <span><span class="co">#&gt; Dimension:     XY</span></span>
-<span><span class="co">#&gt; Bounding box:  xmin: -68.26967 ymin: -67.58061 xmax: 0 ymax: 0</span></span>
+<span><span class="co">#&gt; Bounding box:  xmin: -69.02297 ymin: -67.75215 xmax: 0 ymax: 0</span></span>
 <span><span class="co">#&gt; Geodetic CRS:  WGS 84</span></span>
 <span><span class="co">#&gt; First 10 features:</span></span>
 <span><span class="co">#&gt;    bird_id           date_time                    geometry</span></span>
-<span><span class="co">#&gt; 1    kb_17 2022-01-04 00:09:13 POINT (-68.06908 -67.57072)</span></span>
-<span><span class="co">#&gt; 2    kb_17 2022-01-04 00:19:07 POINT (-68.06889 -67.57077)</span></span>
-<span><span class="co">#&gt; 3    kb_17 2022-01-04 00:29:06 POINT (-68.06904 -67.57065)</span></span>
-<span><span class="co">#&gt; 4    kb_17 2022-01-04 00:39:05 POINT (-68.06894 -67.57073)</span></span>
-<span><span class="co">#&gt; 5    kb_17 2022-01-04 00:49:04 POINT (-68.06892 -67.57067)</span></span>
-<span><span class="co">#&gt; 6    kb_17 2022-01-04 00:59:03 POINT (-68.06903 -67.57064)</span></span>
-<span><span class="co">#&gt; 7    kb_17 2022-01-04 01:09:02 POINT (-68.06888 -67.57059)</span></span>
-<span><span class="co">#&gt; 8    kb_17 2022-01-04 01:19:01 POINT (-68.06892 -67.57065)</span></span>
-<span><span class="co">#&gt; 9    kb_17 2022-01-04 01:29:01 POINT (-68.06884 -67.57064)</span></span>
-<span><span class="co">#&gt; 10   kb_17 2022-01-04 01:39:00 POINT (-68.06892 -67.57069)</span></span>
+<span><span class="co">#&gt; 1    kb_17 2022-01-04 00:09:13 POINT (-68.06943 -67.57076)</span></span>
+<span><span class="co">#&gt; 2    kb_17 2022-01-04 00:19:11 POINT (-68.06959 -67.57079)</span></span>
+<span><span class="co">#&gt; 3    kb_17 2022-01-04 00:29:09 POINT (-68.06947 -67.57085)</span></span>
+<span><span class="co">#&gt; 4    kb_17 2022-01-04 00:39:06 POINT (-68.06942 -67.57077)</span></span>
+<span><span class="co">#&gt; 5    kb_17 2022-01-04 00:49:05  POINT (-68.0694 -67.57073)</span></span>
+<span><span class="co">#&gt; 6    kb_17 2022-01-04 00:59:03 POINT (-68.06951 -67.57077)</span></span>
+<span><span class="co">#&gt; 7    kb_17 2022-01-04 01:09:00 POINT (-68.06968 -67.57078)</span></span>
+<span><span class="co">#&gt; 8    kb_17 2022-01-04 01:18:59 POINT (-68.06943 -67.57083)</span></span>
+<span><span class="co">#&gt; 9    kb_17 2022-01-04 01:28:56 POINT (-68.06958 -67.57077)</span></span>
+<span><span class="co">#&gt; 10   kb_17 2022-01-04 01:38:54  POINT (-68.0695 -67.57074)</span></span>
 <span><span class="co">#&gt; Track features:</span></span>
 <span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat</span></span>
-<span><span class="co">#&gt; 1   kb_17   male  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 2   kb_19   male  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 3   kb_27 female  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 4   kb_29   male  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 5   kb_38   male  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 6   kb_40   male  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 7   kb_42 female  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 8   kb_43 female  -68.06893  -67.57072</span></span>
-<span><span class="co">#&gt; 9   kb_45 female  -68.06893  -67.57072</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   kb_17   male    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 2   kb_19   male    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 3   kb_27 female    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 4   kb_29   male    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 5   kb_38   male    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 6   kb_40   male    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 7   kb_42 female    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 8   kb_43 female    -68.069    -67.571</span></span>
+<span><span class="co">#&gt; 9   kb_45 female    -68.069    -67.571</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -315,38 +316,37 @@ of each track:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        599         <span style="text-decoration: underline;">134</span>023             225           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        599         <span style="text-decoration: underline;">134</span>357             227           227</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        599         <span style="text-decoration: underline;">134</span>140             225           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        599         <span style="text-decoration: underline;">171</span>836             288           215</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        119          <span style="text-decoration: underline;">70</span>102             590           127</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        120          <span style="text-decoration: underline;">23</span>107             194           160</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        119         <span style="text-decoration: underline;">120</span>297            <span style="text-decoration: underline;">1</span>012          <span style="text-decoration: underline;">1</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        119         <span style="text-decoration: underline;">144</span>529            <span style="text-decoration: underline;">1</span>216          <span style="text-decoration: underline;">1</span>201</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        119          <span style="text-decoration: underline;">49</span>078             413           404</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        598          <span style="text-decoration: underline;">72</span>957             123           123</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        598          <span style="text-decoration: underline;">78</span>639             134           134</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        299          <span style="text-decoration: underline;">98</span>369             330           330</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        299          <span style="text-decoration: underline;">85</span>516             287           218</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        299          <span style="text-decoration: underline;">35</span>581             120            46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        300          <span style="text-decoration: underline;">34</span>985             118            96</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        299          <span style="text-decoration: underline;">49</span>333             168           168</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        299         <span style="text-decoration: underline;">109</span>432             367           367</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        299          <span style="text-decoration: underline;">56</span>810             191           189</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>            0.004<span style="text-decoration: underline;">44</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>            0      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>            0.004<span style="text-decoration: underline;">44</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>            0.253  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>            0.785  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>            0.175  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>            0.011<span style="text-decoration: underline;">9</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>            0.012<span style="text-decoration: underline;">3</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>            0.021<span style="text-decoration: underline;">8</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.240 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.617 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0.186 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0.010<span style="text-decoration: underline;">5</span></span></span></code></pre></div>
 <p>For each track, we get the median interval between events and the
 duration of the track (both in seconds), the number of events expected
 given that interval and duration, the actual number of events, and the
 proportion of the expected events that are missing. Most birds were
-tracked every 2 minutes, but four of them (<code>kb_17</code>,
-<code>kb_19</code>, <code>kb_27</code> and <code>kb_29</code>) were
-tracked every 10 minutes. Most tracks miss only a few events, but
-<code>kb_40</code> misses almost a fifth of them, and <code>kb_29</code>
-and <code>kb_38</code> have long gaps (of about 12 and 13 hours), so
-that they miss a quarter and more than three quarters of their events.
-Note that, at this stage, the failed fixes and the duplicated records
-are counted as events, so the proportions of missing events are
+tracked every 5 minutes, but two of them (<code>kb_17</code> and
+<code>kb_19</code>) were tracked every 10 minutes. Most tracks miss only
+a few events or none, but <code>kb_40</code> misses almost a fifth of
+them, and <code>kb_29</code> and <code>kb_38</code> have long gaps (of 6
+hours each), so that they miss about a quarter and about 60% of their
+events. Note that, at this stage, the failed fixes and the duplicated
+records are counted as events, so the proportions of missing events are
 underestimated.</p>
 </div>
 <div class="section level2">
@@ -359,15 +359,15 @@ underestimated.</p>
 <span><span class="co"># the events at null island</span></span>
 <span><span class="va">at_null_island</span> <span class="op">&lt;-</span> <span class="va">coords</span><span class="op">[</span>, <span class="st">"X"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">coords</span><span class="op">[</span>, <span class="st">"Y"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">at_null_island</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 60</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 38</span></span></code></pre></div>
 <p>and remove them:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="va">at_null_island</span><span class="op">)</span></span></code></pre></div>
-<p>To plot the locations around the colony, we use the azimuthal
-equidistant projection centred on the colony from the main vignette:</p>
+<p>To plot the locations around the colony, we use the Lambert azimuthal
+equal-area projection centred on the colony from the main vignette:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_crs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>  <span class="st">"+proj=aeqd +lon_0=-68 +lat_0=-67 "</span>,</span>
+<span>  <span class="st">"+proj=laea +lon_0=-68.0 +lat_0=-67.6 "</span>,</span>
 <span>  <span class="st">"+units=m +datum=WGS84 +no_defs"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
@@ -386,38 +386,39 @@ gaps in the tracks:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        599         <span style="text-decoration: underline;">134</span>023             225           223</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        599         <span style="text-decoration: underline;">134</span>357             226           226</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        599         <span style="text-decoration: underline;">134</span>140             225           222</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        599         <span style="text-decoration: underline;">171</span>836             288           215</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        119          <span style="text-decoration: underline;">70</span>102             590           126</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        120          <span style="text-decoration: underline;">23</span>107             194           155</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        119         <span style="text-decoration: underline;">120</span>297            <span style="text-decoration: underline;">1</span>012           994</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        119         <span style="text-decoration: underline;">144</span>529            <span style="text-decoration: underline;">1</span>216          <span style="text-decoration: underline;">1</span>159</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        119          <span style="text-decoration: underline;">49</span>078             413           402</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        598          <span style="text-decoration: underline;">72</span>957             123           122</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        598          <span style="text-decoration: underline;">78</span>639             133           133</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        299          <span style="text-decoration: underline;">98</span>369             330           324</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        299          <span style="text-decoration: underline;">85</span>516             287           214</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        299          <span style="text-decoration: underline;">35</span>581             120            46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        300          <span style="text-decoration: underline;">34</span>985             118            93</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        299          <span style="text-decoration: underline;">49</span>333             166           163</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        299         <span style="text-decoration: underline;">109</span>432             367           350</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        299          <span style="text-decoration: underline;">56</span>810             191           188</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>            0.008<span style="text-decoration: underline;">89</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>            0.008<span style="text-decoration: underline;">13</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>            0      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>            0.013<span style="text-decoration: underline;">3</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>            0.253  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>            0.786  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>            0.201  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>            0.017<span style="text-decoration: underline;">8</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>            0.046<span style="text-decoration: underline;">9</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>            0.026<span style="text-decoration: underline;">6</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>            0.018<span style="text-decoration: underline;">2</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>            0.254  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>            0.617  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>            0.212  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>            0.018<span style="text-decoration: underline;">1</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>            0.046<span style="text-decoration: underline;">3</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>            0.015<span style="text-decoration: underline;">7</span></span></span></code></pre></div>
 <p>The proportion of missing events has increased for most tracks, in
-particular for <code>kb_43</code> (from about 1% to 5%), which now has a
+particular for <code>kb_43</code> (from 0 to about 5%), which now has a
 gap of more than an hour (we will come back to it when resampling the
 tracks).</p>
 <p>Locations at null island are an extreme case of poor fixes. If the
 loggers report the quality of each fix, poor fixes can be removed too:
-<code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code> removes fixes with
-fewer than 5 satellites, a dilution of precision above 10, or an
+you can apply your own filtering rules using
+<code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code>, or use pre-existing functions, for
+example: <code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code> removes fixes
+with fewer than 5 satellites, a dilution of precision above 10, or an
 estimated horizontal accuracy above 100 m, from the columns named as in
 Movebank (<code>gps_satellite_count</code>, <code>gps_dop</code> and
-<code>eobs_horizontal_accuracy_estimate</code>). These shag data have no
-such columns.</p>
+<code>eobs_horizontal_accuracy_estimate</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="removing-duplicated-records">Removing duplicated records<a class="anchor" aria-label="anchor" href="#removing-duplicated-records"></a>
@@ -456,29 +457,29 @@ to keep (see the <code>criterion</code> argument of
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        599         <span style="text-decoration: underline;">134</span>023             225           222</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        599         <span style="text-decoration: underline;">134</span>357             225           225</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        599         <span style="text-decoration: underline;">134</span>140             225           221</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        599         <span style="text-decoration: underline;">171</span>836             288           215</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        119          <span style="text-decoration: underline;">70</span>102             590           126</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        120          <span style="text-decoration: underline;">23</span>107             194           155</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        119         <span style="text-decoration: underline;">120</span>297            <span style="text-decoration: underline;">1</span>012           987</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        119         <span style="text-decoration: underline;">144</span>529            <span style="text-decoration: underline;">1</span>216          <span style="text-decoration: underline;">1</span>154</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        119          <span style="text-decoration: underline;">49</span>078             413           402</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        598          <span style="text-decoration: underline;">72</span>957             123           121</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        598          <span style="text-decoration: underline;">78</span>639             133           130</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        299          <span style="text-decoration: underline;">98</span>369             330           323</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        299          <span style="text-decoration: underline;">85</span>516             287           211</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        299          <span style="text-decoration: underline;">35</span>581             120            46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        300          <span style="text-decoration: underline;">34</span>985             118            92</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        299          <span style="text-decoration: underline;">49</span>333             166           160</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        299         <span style="text-decoration: underline;">109</span>432             367           347</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        299          <span style="text-decoration: underline;">56</span>810             191           188</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0.013<span style="text-decoration: underline;">3</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0.017<span style="text-decoration: underline;">8</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.253 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.786 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0.201 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0.024<span style="text-decoration: underline;">7</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.051<span style="text-decoration: underline;">0</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0.026<span style="text-decoration: underline;">6</span></span></span></code></pre></div>
-<p>The tracks that had duplicated records now have fewer events, and
-most of them a higher proportion of missing events
-(e.g. <code>kb_42</code>, from about 1.8% to 2.5%).</p>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0.016<span style="text-decoration: underline;">3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0.022<span style="text-decoration: underline;">6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0.021<span style="text-decoration: underline;">2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.265 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.617 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0.220 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0.036<span style="text-decoration: underline;">1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.054<span style="text-decoration: underline;">5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0.015<span style="text-decoration: underline;">7</span></span></span></code></pre></div>
+<p>The tracks that had duplicated records now have fewer events, and a
+higher proportion of missing events (e.g. <code>kb_42</code>, from about
+1.8% to 3.6%).</p>
 </div>
 <div class="section level2">
 <h2 id="removing-outliers">Removing outliers<a class="anchor" aria-label="anchor" href="#removing-outliers"></a>
@@ -493,8 +494,8 @@ unrealistic speeds. Let us compute the speed of each step (in km/h):</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max.      NAs </span></span>
-<span><span class="co">#&gt;   0.0000   0.1150   0.2711   3.8030   0.7332 907.6036        9</span></span></code></pre></div>
+<span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs </span></span>
+<span><span class="co">#&gt;   0.00107   0.09107   0.25455   5.88627   0.76603 518.57498         9</span></span></code></pre></div>
 <p>and plot it along the tracks:</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -506,8 +507,9 @@ unrealistic speeds. Let us compute the speed of each step (in km/h):</p>
 <span>    axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="reading_cleaning_files/figure-html/plot_speed-1.png" class="r-plt" alt="" width="576"></p>
-<p>Some steps are far faster than a shag can fly (shags have been
-observed flying at 58 km/h, see the main vignette).</p>
+<p>Some steps are far faster than a shag can fly (the fastest is about
+519 km/h, whereas shags have been observed flying at 58 km/h, see the
+main vignette).</p>
 </div>
 <div class="section level3">
 <h3 id="choosing-a-maximum-speed">Choosing a maximum speed<a class="anchor" aria-label="anchor" href="#choosing-a-maximum-speed"></a>
@@ -534,20 +536,19 @@ plausible steps from outliers:</p>
 <code class="sourceCode R"><span><span class="co"># one suggestion per track (NA if no break is found)</span></span>
 <span><span class="fu"><a href="../reference/track_suggest_max_speed.html">track_suggest_max_speed</a></span><span class="op">(</span><span class="va">shags_tt</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Units: [km/h]</span></span>
-<span><span class="co">#&gt;      kb_17      kb_19      kb_27      kb_29      kb_38      kb_40      kb_42 </span></span>
-<span><span class="co">#&gt;         NA  34.960159 149.584100         NA   3.411415         NA 232.790679 </span></span>
-<span><span class="co">#&gt;      kb_43      kb_45 </span></span>
-<span><span class="co">#&gt;         NA         NA</span></span></code></pre></div>
+<span><span class="co">#&gt;    kb_17    kb_19    kb_27    kb_29    kb_38    kb_40    kb_42    kb_43 </span></span>
+<span><span class="co">#&gt;       NA       NA 199.4025       NA       NA       NA 145.4633       NA </span></span>
+<span><span class="co">#&gt;    kb_45 </span></span>
+<span><span class="co">#&gt;       NA</span></span></code></pre></div>
 <p>Data-driven suggestions must always be checked against the biology of
-the species: for example, for <code>kb_38</code>, which hardly moved, a
-break is more likely to separate resting from moving than plausible
-steps from outliers. Here, we use the maximum speed of 60 km/h from the
-main vignette.</p>
-<p><code>v_phys_estimate()</code> is a function of the suggested package
-<code>move2utils</code>, which is also needed by
-<code><a href="../reference/track_suggest_max_speed.html">track_suggest_max_speed()</a></code>, and by
-<code><a href="../reference/event_flag_outliers.html">event_flag_outliers()</a></code> and <code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code>
-below (see the article “Using move2utils with tidytracks”).</p>
+the species. Here, a break is only found in two tracks
+(<code>kb_27</code> and <code>kb_42</code>, the ones with the fastest
+steps), and the suggested speeds (about 199 and 145 km/h) are far higher
+than the speeds at which shags fly. In the other tracks, no break is
+found (including <code>kb_38</code>, which hardly moved: where a break
+exists in such a track, it is more likely to separate resting from
+moving than plausible steps from outliers). We use the maximum speed of
+60 km/h from the main vignette.</p>
 </div>
 <div class="section level3">
 <h3 id="comparing-methods-to-detect-outliers">Comparing methods to detect outliers<a class="anchor" aria-label="anchor" href="#comparing-methods-to-detect-outliers"></a>
@@ -596,14 +597,17 @@ shags resting at the colony and flying at sea.</p>
 <span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span>drop_geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mcconnell</span>, <span class="va">speed_cap</span>, <span class="va">detour</span>, <span class="va">clean_track</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">.x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   mcconnell speed_cap detour clean_track</span></span>
-<span><span class="co">#&gt; 1        24        73     21         224</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         5        25      3          30</span></span></code></pre></div>
 <p>The methods flag very different numbers of events. Let us look at
 where they are, for three of the birds:</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_flags_long</span> <span class="op">&lt;-</span> <span class="va">shags_flags</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">bird_id</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kb_19"</span>, <span class="st">"kb_27"</span>, <span class="st">"kb_42"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="co"># project the locations, so that distances are not distorted</span></span>
-<span>  <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">shags_crs</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">bird_id</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kb_27"</span>, <span class="st">"kb_42"</span>, <span class="st">"kb_45"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># project the data (azimuthal equidistant) to avoid distance distortion</span></span>
+<span>  <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">"+proj=aeqd +lon_0=-68.0 +lat_0=-67.6 "</span>,</span>
+<span>    <span class="st">"+units=m +datum=WGS84 +no_defs"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html" class="external-link">st_coordinates</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
 <span>    y <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html" class="external-link">st_coordinates</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span></span>
@@ -622,33 +626,23 @@ where they are, for three of the birds:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">shags_flags_long</span>, <span class="op">!</span><span class="va">valid</span><span class="op">)</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"red"</span>,</span>
-<span>    size <span class="op">=</span> <span class="fl">0.8</span></span>
+<span>    size <span class="op">=</span> <span class="fl">1.5</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">method</span> <span class="op">~</span> <span class="va">bird_id</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reading_cleaning_files/figure-html/plot_outliers-1.png" class="r-plt" alt="" width="672"></p>
 <p>The speed cap flags the events at both ends of every step faster than
 60 km/h, whilst McConnell’s filter, which uses the speeds to the
-neighbouring events, flags a single event per spike, and keeps steps
-that are only just too fast. Whatever the method, look at the flagged
-events before removing them.</p>
-<p>The checks combined by <code>mt_clean_track()</code> compare each
-event with a single distribution (e.g. of speeds) for the whole track,
-so, for animals with very different behaviours, the normal events of one
-behaviour can look like outliers. If they are flagged,
-<code>move2utils</code> recommends cleaning each behaviour separately,
-giving the behaviour of each event with the <code>state</code> argument
-(e.g.
-<code>event_flag_outliers(., v_max = as_units(60, "km/h"), state = "behaviour")</code>,
-for a column <code>behaviour</code> of the events; see
-<code><a href="https://move2universe.github.io/move2utils/articles/OUTLIER_3_state_conditional.html" class="external-link">vignette("OUTLIER_3_state_conditional", package = "move2utils")</a></code>).
-To check a run of <code>mt_clean_track()</code>, call it directly on the
-tibble of tracks, without removing the outliers, e.g.
-<code>move2utils::mt_clean_track(shags_tt, v_max = 16.7, remove = FALSE)</code>
-(<code>move2utils</code> takes speeds as plain numbers in m/s, here 60
-km/h), and pass the result to
-<code><a href="https://move2universe.github.io/move2utils/reference/mt_diagnose_clean_track.html" class="external-link">move2utils::mt_diagnose_clean_track()</a></code>, which plots
-diagnostics of the run and suggests remedies.</p>
+neighbouring events, flags a single event per spike (the one at the tip,
+in <code>kb_27</code> and <code>kb_42</code>), and keeps steps that are
+only just too fast. The fast flight of <code>kb_45</code> is flagged by
+the speed cap, <code>mt_clean_track()</code> and McConnell’s filter, but
+not by the detour method, as it is not an out-and-back spike. Whatever
+the method, look at the flagged events before removing them.</p>
+<p>For more details on detecting outliers, including more advanced
+methods such as cleaning different behavioural states within the same
+track separately, see the documentation and vignettes of the
+<code>move2utils</code> package.</p>
 </div>
 <div class="section level3">
 <h3 id="removing-outliers-with-mcconnells-filter">Removing outliers with McConnell’s filter<a class="anchor" aria-label="anchor" href="#removing-outliers-with-mcconnells-filter"></a>
@@ -661,7 +655,7 @@ vignette:</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the number of events removed</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_clean</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 24</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 5</span></span></code></pre></div>
 <p><code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> removes outliers in the same way
 with the methods of <code>move2utils</code>,
 e.g. <code>tt_clean_outliers(shags_tt, method = "detour")</code>.</p>
@@ -671,8 +665,8 @@ e.g. <code>tt_clean_outliers(shags_tt, method = "detour")</code>.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">shags_clean</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs </span></span>
-<span><span class="co">#&gt;  0.0000  0.1137  0.2689  2.7605  0.7035 76.5228       9</span></span></code></pre></div>
+<span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs </span></span>
+<span><span class="co">#&gt;  0.001071  0.090947  0.251546  4.582559  0.755503 79.970152         9</span></span></code></pre></div>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_path.html">geom_event_path</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_clean</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">speed</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -693,29 +687,29 @@ again would remove the latter.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        599         <span style="text-decoration: underline;">134</span>023             225           222</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        599         <span style="text-decoration: underline;">134</span>357             225           225</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        599         <span style="text-decoration: underline;">134</span>140             225           220</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        599         <span style="text-decoration: underline;">171</span>836             288           215</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        119          <span style="text-decoration: underline;">70</span>102             590           126</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        120          <span style="text-decoration: underline;">23</span>107             194           153</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        119         <span style="text-decoration: underline;">120</span>297            <span style="text-decoration: underline;">1</span>012           986</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        119         <span style="text-decoration: underline;">144</span>529            <span style="text-decoration: underline;">1</span>216          <span style="text-decoration: underline;">1</span>144</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        119          <span style="text-decoration: underline;">49</span>078             413           392</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        598          <span style="text-decoration: underline;">72</span>957             123           121</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        598          <span style="text-decoration: underline;">78</span>639             133           130</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        299          <span style="text-decoration: underline;">98</span>369             330           322</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        299          <span style="text-decoration: underline;">85</span>516             287           211</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        299          <span style="text-decoration: underline;">35</span>581             120            46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        300          <span style="text-decoration: underline;">34</span>985             118            92</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        299          <span style="text-decoration: underline;">49</span>333             166           159</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        299         <span style="text-decoration: underline;">109</span>432             367           347</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        299          <span style="text-decoration: underline;">56</span>810             191           185</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0.013<span style="text-decoration: underline;">3</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0.022<span style="text-decoration: underline;">2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.253 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.786 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0.211 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0.025<span style="text-decoration: underline;">7</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.059<span style="text-decoration: underline;">2</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0.050<span style="text-decoration: underline;">8</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0.016<span style="text-decoration: underline;">3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0.022<span style="text-decoration: underline;">6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0.024<span style="text-decoration: underline;">2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.265 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.617 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0.220 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0.042<span style="text-decoration: underline;">2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.054<span style="text-decoration: underline;">5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0.031<span style="text-decoration: underline;">4</span></span></span></code></pre></div>
 <p>Removing the outliers has increased the proportion of missing events,
-in particular for <code>kb_45</code> (from about 2.7% to 5.1%), from
-which McConnell’s filter removed 10 consecutive events (we look at them
+in particular for <code>kb_45</code> (from about 1.6% to 3.1%), from
+which McConnell’s filter removed 3 consecutive events (we look at them
 below).</p>
 </div>
 </div>
@@ -737,7 +731,8 @@ which events are moved, we first flag the outliers:</p>
 <span>    max_speed <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">60</span>, <span class="st">"km/h"</span><span class="op">)</span>,</span>
 <span>    flag_action <span class="op">=</span> <span class="st">"interpolate"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<p>No event was removed:</p>
+<p>Now we still have the original number of points - instead of removing
+the outliers, we have interpolated their locations:</p>
 <div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_interpolated</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -756,50 +751,45 @@ which events are moved, we first flag the outliers:</p>
 <span>    axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="reading_cleaning_files/figure-html/plot_interpolated-1.png" class="r-plt" alt="" width="576"></p>
-<p>Look at <code>kb_45</code>: McConnell’s filter flagged 10 consecutive
-events, and interpolation moved them (by up to almost 3 km) onto a
-straight line. Let us compare the speeds along this stretch before and
-after interpolation:</p>
+<p>Look at <code>kb_45</code>: McConnell’s filter flagged 3 consecutive
+events, and interpolation moved them only slightly (by less than 200 m,
+as they were already almost on a straight line). Let us compare the
+speeds along this stretch before and after interpolation:</p>
 <div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_interpolated</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="co"># speed holds the speeds before interpolation</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed_interpolated <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
 <span>    <span class="va">bird_id</span> <span class="op">==</span> <span class="st">"kb_45"</span>,</span>
-<span>    <span class="va">date_time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 02:02"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
-<span>    <span class="va">date_time</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 02:25"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span>
+<span>    <span class="va">date_time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 01:44"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
+<span>    <span class="va">date_time</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 02:05"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span>drop_geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">date_time</span>, <span class="va">outlier</span>, <span class="va">speed</span>, <span class="va">speed_interpolated</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              date_time outlier           speed speed_interpolated</span></span>
-<span><span class="co">#&gt; 1  2022-12-31 02:02:43   FALSE 47.80208 [km/h]    76.52184 [km/h]</span></span>
-<span><span class="co">#&gt; 2  2022-12-31 02:04:43    TRUE 87.43392 [km/h]    76.52204 [km/h]</span></span>
-<span><span class="co">#&gt; 3  2022-12-31 02:06:45    TRUE 78.42512 [km/h]    76.52222 [km/h]</span></span>
-<span><span class="co">#&gt; 4  2022-12-31 02:08:41    TRUE 77.10612 [km/h]    76.52241 [km/h]</span></span>
-<span><span class="co">#&gt; 5  2022-12-31 02:10:43    TRUE 82.15329 [km/h]    76.52260 [km/h]</span></span>
-<span><span class="co">#&gt; 6  2022-12-31 02:12:42    TRUE 80.23496 [km/h]    76.52279 [km/h]</span></span>
-<span><span class="co">#&gt; 7  2022-12-31 02:14:39    TRUE 77.45007 [km/h]    76.52298 [km/h]</span></span>
-<span><span class="co">#&gt; 8  2022-12-31 02:16:40    TRUE 80.65996 [km/h]    76.52317 [km/h]</span></span>
-<span><span class="co">#&gt; 9  2022-12-31 02:18:39    TRUE 82.61622 [km/h]    76.52335 [km/h]</span></span>
-<span><span class="co">#&gt; 10 2022-12-31 02:20:38    TRUE 86.84233 [km/h]    76.52354 [km/h]</span></span>
-<span><span class="co">#&gt; 11 2022-12-31 02:22:37    TRUE 85.05119 [km/h]    76.52373 [km/h]</span></span>
-<span><span class="co">#&gt; 12 2022-12-31 02:24:36   FALSE 14.25063 [km/h]    14.25063 [km/h]</span></span></code></pre></div>
+<span><span class="co">#&gt;             date_time outlier           speed speed_interpolated</span></span>
+<span><span class="co">#&gt; 1 2022-12-31 01:44:43   FALSE 79.99439 [km/h]    79.96942 [km/h]</span></span>
+<span><span class="co">#&gt; 2 2022-12-31 01:49:40    TRUE 79.98423 [km/h]    79.96991 [km/h]</span></span>
+<span><span class="co">#&gt; 3 2022-12-31 01:54:39    TRUE 79.99213 [km/h]    79.97040 [km/h]</span></span>
+<span><span class="co">#&gt; 4 2022-12-31 01:59:38    TRUE 79.96942 [km/h]    79.97088 [km/h]</span></span>
+<span><span class="co">#&gt; 5 2022-12-31 02:04:36   FALSE 17.98189 [km/h]    17.98189 [km/h]</span></span></code></pre></div>
 <p>These events are not spikes: the bird was flying back to the colony
-at a steady 77-87 km/h. Interpolation did not make it any slower, as the
-valid events on either side of the run are about 28 km and 22 minutes
+at a steady 80 km/h. Interpolation did not make it any slower, as the
+valid events on either side of the run are about 26.5 km and 20 minutes
 apart: whatever its path, the bird must have flown faster than our
 maximum speed. These are likely to be good data. GPS loggers measure the
 speed over the ground, which includes the wind, so a shag flying with a
 tailwind can be much faster than its usual flight speed, and 60 km/h is
-too low a maximum for this flight. The same is probably true of the
-shorter runs flagged in <code>kb_40</code> and <code>kb_43</code> (at
-61-79 km/h); by contrast, the detour method, which looks for
-out-and-back spikes rather than fast steps, flagged none of these
-events. Removing them, as we did above, is no better: it leaves a single
-step across the gap, the fastest (76.5 km/h) in
-<code>shags_clean</code>. So, before removing or interpolating outliers,
-check that they are not real movements; if they are, use a higher
-maximum speed, or a method that does not rely on speed alone.</p>
+too low a maximum for this flight. By contrast, the detour method, which
+looks for out-and-back spikes rather than fast steps, flagged none of
+these events. The single events flagged in <code>kb_27</code> and
+<code>kb_42</code> (with steps of over 400 km/h) are of a different
+kind: they are out-and-back spikes, which are likely to be errors.
+Removing the events of <code>kb_45</code>, as we did above, is no better
+than interpolating: it leaves a single step across the gap, the fastest
+(80 km/h) in <code>shags_clean</code>. So, before removing or
+interpolating outliers, check that they are not real movements; if they
+are, use a higher maximum speed, or a method that does not rely on speed
+alone.</p>
 <p><code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> interpolates outliers in the same
 way:</p>
 <div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
@@ -822,8 +812,8 @@ interpolated later with <code><a href="https://bartk.gitlab.io/move2/reference/m
 <div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/event_interval.html">event_interval</a></span><span class="op">(</span><span class="va">shags_clean</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"min"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs </span></span>
-<span><span class="co">#&gt;   1.250   1.983   2.000   4.452   3.967 800.683       9</span></span></code></pre></div>
-<p>Most intervals are about 2 or 10 minutes, the two sampling schedules
+<span><span class="co">#&gt;   4.917   4.967   4.983   6.459   5.017 368.783       9</span></span></code></pre></div>
+<p>Most intervals are about 5 or 10 minutes, the two sampling schedules
 of the loggers, but the failed fixes and the outliers that we removed
 left longer intervals, and some tracks have gaps of several hours (the
 <code>NA</code>s are the last event of each track). Many analyses need
@@ -839,15 +829,15 @@ all the tracks every 10 minutes:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        600         <span style="text-decoration: underline;">171</span>600             287           287</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        600          <span style="text-decoration: underline;">69</span>600             117           117</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        600          <span style="text-decoration: underline;">22</span>800              39            39</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        600         <span style="text-decoration: underline;">120</span>000             201           201</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        600         <span style="text-decoration: underline;">144</span>000             241           241</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        600          <span style="text-decoration: underline;">48</span>600              82            82</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        600          <span style="text-decoration: underline;">72</span>600             122           122</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        600          <span style="text-decoration: underline;">78</span>600             132           132</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        600          <span style="text-decoration: underline;">97</span>800             164           164</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        600          <span style="text-decoration: underline;">85</span>200             143           143</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        600          <span style="text-decoration: underline;">35</span>400              60            60</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        600          <span style="text-decoration: underline;">34</span>800              59            59</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        600          <span style="text-decoration: underline;">49</span>200              83            83</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        600         <span style="text-decoration: underline;">109</span>200             183           183</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        600          <span style="text-decoration: underline;">56</span>400              95            95</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                  0</span></span>
@@ -905,30 +895,30 @@ interpolate over; no events are created in longer gaps:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                        <span style="color: #949494;">[s]</span>            <span style="color: #949494;">[s]</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        600         <span style="text-decoration: underline;">133</span>800             224           224</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        600         <span style="text-decoration: underline;">171</span>600             287           213</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        600          <span style="text-decoration: underline;">63</span>000             106            26</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        600          <span style="text-decoration: underline;">22</span>800              39            39</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        600         <span style="text-decoration: underline;">120</span>000             201           201</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        600         <span style="text-decoration: underline;">144</span>000             241           234</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        600          <span style="text-decoration: underline;">48</span>600              82            82</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> kb_17                        600          <span style="text-decoration: underline;">72</span>600             122           122</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> kb_19                        600          <span style="text-decoration: underline;">78</span>600             132           132</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> kb_27                        600          <span style="text-decoration: underline;">97</span>800             164           164</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_29                        600          <span style="text-decoration: underline;">85</span>200             143           106</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> kb_38                        600          <span style="text-decoration: underline;">35</span>400              60            23</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> kb_40                        600          <span style="text-decoration: underline;">34</span>800              59            59</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> kb_42                        600          <span style="text-decoration: underline;">49</span>200              83            83</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> kb_43                        600         <span style="text-decoration: underline;">109</span>200             183           176</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> kb_45                        600          <span style="text-decoration: underline;">56</span>400              95            95</span></span>
 <span><span class="co">#&gt;   proportion_missing</span></span>
 <span><span class="co">#&gt;                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>             0     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>             0     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>             0     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.258 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.755 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>             0.259 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>             0.617 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>             0     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>             0     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.029<span style="text-decoration: underline;">0</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>             0.038<span style="text-decoration: underline;">3</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>             0</span></span></code></pre></div>
 <p>The gaps longer than one hour are now missing events again: about a
-quarter of the events of <code>kb_29</code> and three quarters of those
-of <code>kb_38</code>, and a few events of <code>kb_43</code>. Each
-track is resampled from its first event, so the time stamps of different
+quarter of the events of <code>kb_29</code> and about 60% of those of
+<code>kb_38</code>, and a few events of <code>kb_43</code>. Each track
+is resampled from its first event, so the time stamps of different
 tracks do not match; with <code>snap_times = TRUE</code>, all tracks are
 resampled at whole multiples of the interval (e.g. at 10:00, 10:10,
 10:20…), so that tracks recorded at the same time share their time
@@ -950,7 +940,7 @@ We thin all the tracks to 10 minutes:</p>
 <code class="sourceCode R"><span><span class="co"># the intervals between the events kept</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/event_interval.html">event_interval</a></span><span class="op">(</span><span class="va">shags_10min</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"min"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs </span></span>
-<span><span class="co">#&gt;   9.000   9.917   9.967  11.468  10.000 800.683       9</span></span></code></pre></div>
+<span><span class="co">#&gt;   9.883   9.950   9.967  11.524   9.983 373.767       9</span></span></code></pre></div>
 <p>The longer intervals are gaps in the data, which thinning never
 bridges. No interval is shorter than 9 minutes. By contrast,
 <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_per_interval.html" class="external-link">mt_filter_per_interval()</a></code> from <code>move2</code> keeps one
