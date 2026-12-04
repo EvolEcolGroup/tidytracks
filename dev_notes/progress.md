@@ -3,6 +3,22 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-04 (manica01): event_flag_duplicates() and tt_remove_duplicates()
+
+- **Done:** new `event_flag_duplicates()` (`TRUE` = duplicate) and
+  `tt_remove_duplicates()`, with the criteria of `move2::mt_unique()`
+  (`subsets`, `first`, `last`, `sample`), hashing with vctrs; events with a
+  location win over those without.
+- **Where:** `duplicates` (from `dev` `9c3c49f`), `6ec55c7` and the docs
+  commit after it; not pushed.
+- **Result:** flags identical to `!mt_unique()` (tests and benchmark); 1M
+  events: 0.04 s instead of 11.5 s (`subsets`), 0.21 s instead of 108 s
+  with 10% duplicated. Full suite passes (emdist skipped); R CMD check
+  0 errors, 0 warnings.
+- **Decisions:** Andrea reversed `9744f53` (no function, use `mt_unique()`),
+  chose the names, `TRUE` = to remove, located events win, four criteria.
+- **Notes changed:** new `duplicates.md` (+ `duplicates/` benchmark).
+
 ## 2026-12-01 (manica01): MCP needs projected data too (PR #103)
 
 - **Done:** `hr_tt_mcp()` gives the error of the other UD functions for
