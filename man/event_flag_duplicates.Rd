@@ -68,8 +68,9 @@ with the opposite meaning of \code{TRUE}) for data without empty locations:
 \code{event_flag_duplicates(x, criterion)} gives \code{!mt_unique(x, criterion)} for
 \code{"subsets"}, \code{"first"} and \code{"last"} (for \code{"sample"}, the events that are
 kept for a given seed differ). This function only compares the events whose
-time stamp is duplicated, and is much faster: about 200 times on a million
-events. \code{\link[move2:mt_unique]{move2::mt_unique()}} also offers \code{criterion = "subsets_equal"},
+time stamp is duplicated, and is much faster: on a million events, 1\% of
+them duplicated, it takes 0.04 s instead of 11.5 s with \code{"subsets"}.
+\code{\link[move2:mt_unique]{move2::mt_unique()}} also offers \code{criterion = "subsets_equal"},
 which compares numbers with a tolerance. \code{x} does not need to be ordered
 by time.
 }

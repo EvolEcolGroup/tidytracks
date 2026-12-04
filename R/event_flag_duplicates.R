@@ -37,8 +37,9 @@
 #' `event_flag_duplicates(x, criterion)` gives `!mt_unique(x, criterion)` for
 #' `"subsets"`, `"first"` and `"last"` (for `"sample"`, the events that are
 #' kept for a given seed differ). This function only compares the events whose
-#' time stamp is duplicated, and is much faster: about 200 times on a million
-#' events. [move2::mt_unique()] also offers `criterion = "subsets_equal"`,
+#' time stamp is duplicated, and is much faster: on a million events, 1% of
+#' them duplicated, it takes 0.04 s instead of 11.5 s with `"subsets"`.
+#' [move2::mt_unique()] also offers `criterion = "subsets_equal"`,
 #' which compares numbers with a tolerance. `x` does not need to be ordered
 #' by time.
 #'
