@@ -70,7 +70,7 @@ directly on \code{x}.
 
 \code{x} must be ordered by time within each track (see \code{\link[=tt_order_time]{tt_order_time()}}).
 Some methods also require events with duplicated times to be removed first
-(e.g. with \code{\link[move2:mt_filter_unique]{move2::mt_filter_unique()}}). Events without a location (e.g.
+(e.g. with \code{\link[=tt_remove_duplicates]{tt_remove_duplicates()}}). Events without a location (e.g.
 failed fixes) are not checked, and are flagged as not valid (\code{FALSE}):
 \code{\link[=tt_clean_outliers]{tt_clean_outliers()}} then removes them, or interpolates their location,
 together with the outliers. Tracks with too few events with a location for

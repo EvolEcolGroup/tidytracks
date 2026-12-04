@@ -41,7 +41,7 @@
 #'
 #' `x` must be ordered by time within each track (see [tt_order_time()]).
 #' Some methods also require events with duplicated times to be removed first
-#' (e.g. with [move2::mt_filter_unique()]). Events without a location (e.g.
+#' (e.g. with [tt_remove_duplicates()]). Events without a location (e.g.
 #' failed fixes) are not checked, and are flagged as not valid (`FALSE`):
 #' [tt_clean_outliers()] then removes them, or interpolates their location,
 #' together with the outliers. Tracks with too few events with a location for
