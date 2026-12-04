@@ -104,9 +104,34 @@ stopifnot(
     ),
   check_total(
     "trip_split", "both", "other locations in a trip in only one package"
+  ) == 0,
+  check_total(
+    "trip_split", "both",
+    "locations on different sides of 5 km with the two distances"
   ) == 0
 )
+# the largest relative difference between the distances to the nest of
+# tidytracks and track2KBA, over the two data sets, in millimetres per km
+nest_diff <- 1e6 * max(checks$value[
+  checks$operation == "trip_split" & checks$package == "track2KBA" &
+    checks$check == "largest relative difference in distance to the nest"
+])
 trip_version <- session$value[session$item == "trip"]
+# the simulated outliers among the first two or last two locations of a
+# track, which the speed filter does not check
+end_check <- "outliers among the first two or last two locations of a track"
+ends_outliers <- if (check_total("speed_filter", "both", end_check) == 0) {
+  paste(
+    "None of the", count("speed_filter", "both", "outliers"),
+    "simulated outliers is among them, so the results do not show this."
+  )
+} else {
+  paste(
+    count("speed_filter", "both", end_check),
+    "of the", count("speed_filter", "both", "outliers"),
+    "simulated outliers are among them."
+  )
+}
 ```
 
 ```{r read_timings, include = FALSE}
@@ -372,8 +397,8 @@ decades <- c(1, 3, 5, 7, 8, 10, 12)
 ## Summary
 
 - Given the same settings, the packages give the same results, except at
-  the ends of some tracks and trips, and up to the differences between
-  geodesic distances and distances on a sphere.
+  the ends of some tracks, and up to the differences between geodesic
+  distances and distances on a sphere.
 - `tidytracks` is the fastest for the three operations. On
   `r size_of("season", what = "total")` locations, in
   `r size_of("season")` tracks of
@@ -451,16 +476,12 @@ tibble::tribble(
   "Speed filter", "trip", speed_filter_diff,
   "Trip split", "track2KBA",
   paste0(
-    "only at the ends of trips (",
-    count_of(
-      "trip_split", "track2KBA", "returns to the nest in a trip", "location"
-    ),
-    ") and of tracks (",
+    "only at the ends of tracks (",
     count_of(
       "trip_split", "tidytracks", "trips of the last location of a track",
       "trip"
     ),
-    ")"
+    " of the ", count("trip_split", "tidytracks", "trips"), ")"
   )
 ) %>%
   knitr::kable(
@@ -479,22 +500,37 @@ tibble::tribble(
 - **Speed filter**: the two packages flag the same locations, except in
   tracks whose second-to-last location is an outlier
   (`r count_of("speed_filter", "trip", "tracks with locations flagged differently", "track")`
-  here). `tidytracks` then flags the locations before the outlier, one at a
-  time, until the speeds to the outlier are low enough, whereas `trip` (in
-  version `r trip_version`) flags only the location just before it, as it
-  computes the speeds between locations two steps apart wrongly for
-  longitudes and latitudes. Neither package can flag the first two and last
-  two locations of a track, whose speeds are not computed by the filter, and
-  an outlier among them can make them flag other locations of the same track
-  instead
-  (`r count("speed_filter", "both", "outliers among the first two or last two locations of a track", zero = "none")`
-  of the `r count("speed_filter", "both", "outliers")` simulated outliers are
-  among them; `check_first_last = TRUE` makes `tidytracks` also check the
-  first and last locations).
-- **Trip split**: `track2KBA` includes in each trip the first location back
-  within 5 km of the nest, and, when the last location of a track is the
-  first one beyond 5 km of the nest, `tidytracks` makes it a trip of its own
-  (an incomplete one), whereas `track2KBA` does not.
+  here). This is because `trip` (in version `r trip_version`) measures the
+  steps between locations two apart wrongly for longitudes and latitudes: it
+  takes the distance of a single step (from the first of the two locations to
+  the next one), except for the last such step of the track. With projected
+  coordinates, the two packages flag the same locations. Neither package
+  checks the first two and last two locations of a track, which do not have
+  two locations on each side, as in the original algorithm. An outlier among
+  them is not flagged, and makes the filter flag good locations next to it
+  instead: the location next to an outlier first or last, and, with an
+  outlier second or second to last, the locations after it (or before it),
+  one at a time, until the speeds to the outlier fall below the maximum
+  speed. `tidytracks` then flags more locations than `trip` before an outlier
+  second to last, as it measures the steps to it correctly.
+  `r ends_outliers` With `check_first_last = TRUE`,
+  `tidytracks` also checks these locations, with the speeds of the steps of
+  the window that they have, so that it flags the outlier rather than the
+  locations next to it.
+- **Trip split**: with `boundary_events = "return"`, `tidytracks` includes
+  in each trip its first location back within 5 km of the nest, as
+  `track2KBA` does, and the two packages find the same trips
+  (`r count("trip_split", "both", "trips with the same locations")` of the
+  `r count("trip_split", "tidytracks", "trips")` trips of `tidytracks`),
+  except at the end of a track: when its last location is the first one
+  beyond 5 km of the nest, `tidytracks` makes it a trip of its own (an
+  incomplete one), whereas `track2KBA` leaves it at the nest
+  (`r count_of("trip_split", "tidytracks", "trips of the last location of a track", "trip")`
+  here). The distances to the nest differ by up to `r fmt(nest_diff)` mm per
+  km, as `track2KBA` computes them with `sp::spDistsN1()`, an approximation
+  of the distance on the ellipsoid, whereas `tidytracks` computes geodesic
+  distances. This could only change a trip with a location within a few
+  centimetres of 5 km from the nest (there is none here).
 
 ## How long do they take?
 
@@ -816,11 +852,14 @@ The settings are matched so that the packages give the same results:
   turn, as in its documentation, and this is included in its time.
 - **Speed filter**: `tidytracks` and `trip` run the same algorithm, with a
   maximum speed of 120 km/h (`trip` takes it in km/h, for longitudes and
-  latitudes). The optional check of the first and last locations of each
-  track of `tidytracks` is off by default.
+  latitudes). The optional check of the first two and last two locations of
+  each track of `tidytracks` (`check_first_last`) is off by default, as in
+  `trip`.
 - **Trip split**: both packages use the nest of each animal, start a trip when
   the animal goes further than 5 km from it, end it when it comes back
-  within 5 km, and keep the locations at the nest. `track2KBA` drops trips
+  within 5 km, include in each trip its first location back within 5 km
+  (`boundary_events = "return"` in `tidytracks`), and keep the locations at
+  the nest. `track2KBA` drops trips
   shorter than a minimum duration, which is set to 0 here, as `tidytracks`
   has none.
 

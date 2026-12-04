@@ -18,9 +18,18 @@ NULL
 #' @importFrom lwgeom st_geod_azimuth
 NULL
 
+# class conversions from move2: mt_as_move2() builds a move2 object from data
+# frames, sf objects and the classes of other tracking packages (ctmm
+# telemetry, amt track_xyt, move Move and MoveStack, and trip, with the method
+# of tidytracks), and to_move() converts a move2 object to a move object (the
+# conversion to ctmm telemetry objects is mt_as_telemetry(), of tidytracks)
 #' @importFrom move2 mt_as_move2
 #' @export
 move2::mt_as_move2
+
+#' @importFrom move2 to_move
+#' @export
+move2::to_move
 
 #' @importFrom units as_units
 #' @export
