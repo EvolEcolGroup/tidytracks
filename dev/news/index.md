@@ -164,8 +164,6 @@
     distribution (e.g. in the UD of its own track).
   - `hr_tt_ud_overlap(method = "earth_mover_sinkhorn")` computes a fast
     approximation of the Earth Mover’s Distance.
-  - The new article “Using move2utils with tidytracks”, on the package
-    website, shows these functions in use.
   - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
     [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
     [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md),

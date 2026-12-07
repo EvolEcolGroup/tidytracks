@@ -24,6 +24,33 @@ as the **ring_number** or **sex** of the animal, or the tracking
 deployment information) for each **event**. Instead, we store this
 track-level information in the **metadata** of the **track**.
 
+## Loading libraries
+
+We start by loading `tidytracks`. This also loads the `move2` package,
+on which `tidytracks` is built, and the `units` package, which handles
+the units of measurements such as distances and speeds. We also load
+`dplyr` for data manipulation functions
+(e.g. [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html),
+[`filter()`](https://dplyr.tidyverse.org/reference/filter.html) and
+[`left_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)),
+`sf` for the spatial objects that we will create (e.g. the location of
+the colony, and the home ranges), and `ggplot2` for plotting figures and
+maps:
+
+``` r
+
+library(tidytracks)
+library(dplyr)
+library(sf)
+library(ggplot2)
+```
+
+The utilisation distributions that we will estimate for home ranges are
+stored as rasters from the `terra` package. `tidytracks` handles them
+for us, so we do not need to load `terra` for this vignette, but you
+will need it ([`library(terra)`](https://rspatial.org/)) to work on the
+rasters directly.
+
 ## Reading data into a tibble of tracks
 
 In `tidytracks`, we start by reading a table of events (e.g., GPS
@@ -65,11 +92,6 @@ These are repeated for each event, so they will be moved to the metadata
 table when we create the `tidytracks` object.
 
 ``` r
-
-library(tidytracks)
-library(dplyr)
-library(ggplot2)
-library(sf)
 
 shags_csv <- system.file(
   "extdata",
@@ -522,10 +544,12 @@ Note: because of this, sometimes if there are two consecutive points
 with unrealistically high speeds, the algorithm may miss one, this can
 be remedied by recalculating speeds and then running the filter again.
 
-`tidytracks` can also use the methods of the suggested package
-`move2utils` to choose a maximum speed, detect outliers with data-driven
-thresholds, and thin tracks (see the article “Reading and cleaning
-data”).
+For more details on cleaning the data, see the article “Reading and
+cleaning data” on the package website. It compares McConnell’s filter
+with other methods to detect outliers (including methods from the
+suggested package `move2utils`), and covers other steps such as removing
+duplicated records, interpolating missing locations, and resampling and
+thinning tracks.
 
 ## Splitting trips
 
@@ -553,6 +577,22 @@ metadata with a full `sf` tibble instead, it is stored as a plain table,
 with its geometry kept as a column; as that column is named `geometry`
 by default, like the locations of the events, it is renamed
 `geometry.meta` (with a message), so that the two are not confused.
+
+The columns `duration` and `tot_distance` that we added to the metadata
+above describe the whole track of each bird. When we split the tracks
+into trips,
+[`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+copies the metadata of each bird to each of its trips, so these columns
+would give the duration and distance of the whole track for each trip,
+which would be misleading. We remove them before splitting (we will
+compute the statistics of each trip later, with
+[`track_summary_stats()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_stats.md)):
+
+``` r
+
+show_meta(shags_tt) <- show_meta(shags_tt) %>%
+  select(-duration, -tot_distance)
+```
 
 When defining the trip and completeness buffers for trip splitting, it
 is important to consider the resolution and accuracy of your locations,
@@ -619,15 +659,11 @@ Let’s look at the metadata:
 ``` r
 
 str(show_meta(shags_tt_split))
-#> 'data.frame':    12 obs. of  9 variables:
+#> 'data.frame':    12 obs. of  7 variables:
 #>  $ bird_id     : Factor w/ 9 levels "kb_17","kb_19",..: 1 2 2 3 3 3 4 7 8 8 ...
 #>  $ sex         : chr  "male" "male" "male" "female" ...
 #>  $ colony_lon  : num  -68.1 -68.1 -68.1 -68.1 -68.1 ...
 #>  $ colony_lat  : num  -67.6 -67.6 -67.6 -67.6 -67.6 ...
-#>  $ duration    : Units: [h] Named num  20.3 21.8 21.8 27.3 27.3 ...
-#>   ..- attr(*, "names")= chr [1:12] "kb_17" "kb_19" "kb_19" "kb_27" ...
-#>  $ tot_distance: Units: [km] Named num  113.5 67.3 67.3 209.1 209.1 ...
-#>   ..- attr(*, "names")= chr [1:12] "kb_17" "kb_19" "kb_19" "kb_27" ...
 #>  $ colony_coord:sfc_POINT of length 12; first list element:  'XY' num  -68.1 -67.6
 #>  $ trip_id     : chr  "kb_17_trip_1" "kb_19_trip_1" "kb_19_trip_2" "kb_27_trip_1" ...
 #>  $ trip_type   : chr  "complete" "complete" "complete" "complete" ...
@@ -737,24 +773,24 @@ to filter the dataset:
 shags_females <- shags_tt_split %>%
   filter_by_meta(sex == "female")
 show_meta(shags_females)
-#>   bird_id    sex colony_lon colony_lat     duration  tot_distance
-#> 1   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
-#> 2   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
-#> 3   kb_27 female    -68.069    -67.571 27.32472 [h] 209.1070 [km]
-#> 4   kb_42 female    -68.069    -67.571 13.70361 [h] 108.0475 [km]
-#> 5   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
-#> 6   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
-#> 7   kb_43 female    -68.069    -67.571 30.39778 [h] 148.7907 [km]
-#> 8   kb_45 female    -68.069    -67.571 15.78056 [h] 101.9860 [km]
-#>              colony_coord      trip_id trip_type
-#> 1 POINT (-68.069 -67.571) kb_27_trip_1  complete
-#> 2 POINT (-68.069 -67.571) kb_27_trip_2  complete
-#> 3 POINT (-68.069 -67.571) kb_27_trip_3  complete
-#> 4 POINT (-68.069 -67.571) kb_42_trip_1  complete
-#> 5 POINT (-68.069 -67.571) kb_43_trip_1  complete
-#> 6 POINT (-68.069 -67.571) kb_43_trip_2  complete
-#> 7 POINT (-68.069 -67.571) kb_43_trip_3  complete
-#> 8 POINT (-68.069 -67.571) kb_45_trip_1  complete
+#>   bird_id    sex colony_lon colony_lat            colony_coord      trip_id
+#> 1   kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_1
+#> 2   kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_2
+#> 3   kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_3
+#> 4   kb_42 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_42_trip_1
+#> 5   kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_1
+#> 6   kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_2
+#> 7   kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_3
+#> 8   kb_45 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_45_trip_1
+#>   trip_type
+#> 1  complete
+#> 2  complete
+#> 3  complete
+#> 4  complete
+#> 5  complete
+#> 6  complete
+#> 7  complete
+#> 8  complete
 ```
 
 We can now plot the trips:
@@ -763,9 +799,8 @@ We can now plot the trips:
 
 ggplot() +
   geom_event_path(
-    # colour by bird_id from the metadata
     data = shags_females,
-    aes(colour = bird_id)
+    aes(colour = bird_id) # bird_id is taken from the metadata
   ) +
   facet_wrap(~bird_id) +
   theme(
@@ -790,58 +825,45 @@ show_meta(shags_tt_split) <- show_meta(shags_tt_split) %>%
   )
 
 show_meta(shags_tt_split)
-#>    bird_id    sex colony_lon colony_lat     duration tot_distance.x
-#> 1    kb_17   male    -68.069    -67.571 20.34861 [h] 113.49620 [km]
-#> 2    kb_19   male    -68.069    -67.571 21.84417 [h]  67.26173 [km]
-#> 3    kb_19   male    -68.069    -67.571 21.84417 [h]  67.26173 [km]
-#> 4    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
-#> 5    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
-#> 6    kb_27 female    -68.069    -67.571 27.32472 [h] 209.10703 [km]
-#> 7    kb_29   male    -68.069    -67.571 23.75444 [h] 152.73749 [km]
-#> 8    kb_42 female    -68.069    -67.571 13.70361 [h] 108.04749 [km]
-#> 9    kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
-#> 10   kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
-#> 11   kb_43 female    -68.069    -67.571 30.39778 [h] 148.79066 [km]
-#> 12   kb_45 female    -68.069    -67.571 15.78056 [h] 101.98601 [km]
-#>               colony_coord      trip_id trip_type  tot_duration tot_distance.y
-#> 1  POINT (-68.069 -67.571) kb_17_trip_1  complete 0.2837847 [d]   66420.67 [m]
-#> 2  POINT (-68.069 -67.571) kb_19_trip_1  complete 0.2456944 [d]   29077.45 [m]
-#> 3  POINT (-68.069 -67.571) kb_19_trip_2  complete 0.2387847 [d]   16182.90 [m]
-#> 4  POINT (-68.069 -67.571) kb_27_trip_1  complete 0.2214699 [d]   30677.83 [m]
-#> 5  POINT (-68.069 -67.571) kb_27_trip_2  complete 0.2560880 [d]   29227.08 [m]
-#> 6  POINT (-68.069 -67.571) kb_27_trip_3  complete 0.2318634 [d]   29008.55 [m]
-#> 7  POINT (-68.069 -67.571) kb_29_trip_2  complete 0.3114699 [d]   70477.52 [m]
-#> 8  POINT (-68.069 -67.571) kb_42_trip_1  complete 0.2110880 [d]   28669.29 [m]
-#> 9  POINT (-68.069 -67.571) kb_43_trip_1  complete 0.2076505 [d]   24049.28 [m]
-#> 10 POINT (-68.069 -67.571) kb_43_trip_2  complete 0.2145602 [d]   31569.09 [m]
-#> 11 POINT (-68.069 -67.571) kb_43_trip_3  complete 0.2388079 [d]   16713.26 [m]
-#> 12 POINT (-68.069 -67.571) kb_45_trip_1  complete 0.2422338 [d]   55509.92 [m]
-#>    max_latitude min_latitude max_longitude min_longitude max_dist_centre
-#> 1     -67.28419    -67.54145     -67.91442     -68.03338   32251.364 [m]
-#> 2     -67.53807    -67.59568     -67.77004     -67.98334   12925.836 [m]
-#> 3     -67.52449    -67.57361     -68.16589     -68.25113    9229.484 [m]
-#> 4     -67.53448    -67.58527     -67.70191     -67.96984   15825.448 [m]
-#> 5     -67.54179    -67.58364     -67.75164     -67.97653   13683.536 [m]
-#> 6     -67.52594    -67.57440     -67.70046     -67.99565   15870.697 [m]
-#> 7     -67.36497    -67.53542     -67.90189     -68.25410   23990.897 [m]
-#> 8     -67.53033    -67.58069     -68.15202     -68.27294    9778.393 [m]
-#> 9     -67.54095    -67.59118     -67.76179     -67.94462   13281.610 [m]
-#> 10    -67.51859    -67.58226     -67.69538     -67.97003   16151.153 [m]
-#> 11    -67.54051    -67.56129     -67.78195     -67.93125   12406.699 [m]
-#> 12    -67.33767    -67.53759     -67.62606     -68.00315   32163.008 [m]
-#>    lat_at_max_dist_centre lon_at_max_dist_centre
-#> 1               -67.28419              -67.97297
-#> 2               -67.55053              -67.77044
-#> 3               -67.52450              -68.24807
-#> 4               -67.54951              -67.70191
-#> 5               -67.55228              -67.75164
-#> 6               -67.55048              -67.70046
-#> 7               -67.36666              -68.24421
-#> 8               -67.53087              -68.27294
-#> 9               -67.55091              -67.76179
-#> 10              -67.54670              -67.69538
-#> 11              -67.55236              -67.78195
-#> 12              -67.33805              -67.62606
+#>    bird_id    sex colony_lon colony_lat            colony_coord      trip_id
+#> 1    kb_17   male    -68.069    -67.571 POINT (-68.069 -67.571) kb_17_trip_1
+#> 2    kb_19   male    -68.069    -67.571 POINT (-68.069 -67.571) kb_19_trip_1
+#> 3    kb_19   male    -68.069    -67.571 POINT (-68.069 -67.571) kb_19_trip_2
+#> 4    kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_1
+#> 5    kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_2
+#> 6    kb_27 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_27_trip_3
+#> 7    kb_29   male    -68.069    -67.571 POINT (-68.069 -67.571) kb_29_trip_2
+#> 8    kb_42 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_42_trip_1
+#> 9    kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_1
+#> 10   kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_2
+#> 11   kb_43 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_43_trip_3
+#> 12   kb_45 female    -68.069    -67.571 POINT (-68.069 -67.571) kb_45_trip_1
+#>    trip_type  tot_duration tot_distance max_latitude min_latitude max_longitude
+#> 1   complete 0.2837847 [d] 66420.67 [m]    -67.28419    -67.54145     -67.91442
+#> 2   complete 0.2456944 [d] 29077.45 [m]    -67.53807    -67.59568     -67.77004
+#> 3   complete 0.2387847 [d] 16182.90 [m]    -67.52449    -67.57361     -68.16589
+#> 4   complete 0.2214699 [d] 30677.83 [m]    -67.53448    -67.58527     -67.70191
+#> 5   complete 0.2560880 [d] 29227.08 [m]    -67.54179    -67.58364     -67.75164
+#> 6   complete 0.2318634 [d] 29008.55 [m]    -67.52594    -67.57440     -67.70046
+#> 7   complete 0.3114699 [d] 70477.52 [m]    -67.36497    -67.53542     -67.90189
+#> 8   complete 0.2110880 [d] 28669.29 [m]    -67.53033    -67.58069     -68.15202
+#> 9   complete 0.2076505 [d] 24049.28 [m]    -67.54095    -67.59118     -67.76179
+#> 10  complete 0.2145602 [d] 31569.09 [m]    -67.51859    -67.58226     -67.69538
+#> 11  complete 0.2388079 [d] 16713.26 [m]    -67.54051    -67.56129     -67.78195
+#> 12  complete 0.2422338 [d] 55509.92 [m]    -67.33767    -67.53759     -67.62606
+#>    min_longitude max_dist_centre lat_at_max_dist_centre lon_at_max_dist_centre
+#> 1      -68.03338   32251.364 [m]              -67.28419              -67.97297
+#> 2      -67.98334   12925.836 [m]              -67.55053              -67.77044
+#> 3      -68.25113    9229.484 [m]              -67.52450              -68.24807
+#> 4      -67.96984   15825.448 [m]              -67.54951              -67.70191
+#> 5      -67.97653   13683.536 [m]              -67.55228              -67.75164
+#> 6      -67.99565   15870.697 [m]              -67.55048              -67.70046
+#> 7      -68.25410   23990.897 [m]              -67.36666              -68.24421
+#> 8      -68.27294    9778.393 [m]              -67.53087              -68.27294
+#> 9      -67.94462   13281.610 [m]              -67.55091              -67.76179
+#> 10     -67.97003   16151.153 [m]              -67.54670              -67.69538
+#> 11     -67.93125   12406.699 [m]              -67.55236              -67.78195
+#> 12     -68.00315   32163.008 [m]              -67.33805              -67.62606
 ```
 
 We may wish to move metadata to the events table (using
@@ -897,7 +919,8 @@ estimation can be either a distance with units
 the kernel, so it has the units of the coordinates), or `'h_ref_indiv'`
 for using the reference bandwidth for each individual, or `'h_ref_mean'`
 for using the mean bandwidth for all individuals (the default). The
-resolution of the grid, `res`, is also a distance with units.
+resolution of the grid, `res` (the side length of each square cell), is
+also a distance with units. By default, the grid has about 1000 cells.
 
 Note the `levels` parameter: if `NULL`, a tibble with the full
 utilisation distribution (UD) for each track is returned. Alternatively
@@ -929,10 +952,20 @@ shags_females_kde <- shags_females_proj %>%
   hr_tt_kde(levels = c(0.5, 0.95))
 ```
 
-If you get a warning here, it may be because one of the datasets is
-small, and so the 0.50 isopleth could not be computed. This is because
-the KDE is based on a grid, and if there are too few points, the grid
-will not be able to capture the distribution of the points.
+Here, all the isopleths can be drawn. With other data, some might not:
+on a grid that is coarse relative to the UD (e.g. for an animal that
+spends most of its time in one place), the cells with the highest values
+of the UD can hold more of it than the level of an isopleth (e.g. 50%),
+so that no cell is within that isopleth.
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+then gives a warning that says which isopleths could not be drawn, and
+what to do about it (use a finer grid, with a smaller `res`, or a larger
+bandwidth `h`). The rows of these isopleths are kept, with an `NA` area
+and an empty geometry, so that each bird still has one row per level.
+Keep this in mind for further operations on the table: for example,
+`sum(shags_females_kde$area)` would then be `NA`, so use
+`sum(shags_females_kde$area, na.rm = TRUE)`, or remove those rows first
+with `filter(!is.na(area))`.
 
 `shags_females_kde` is an `sf` object, with estimates of the area (in
 the units of the projection, in this case m^2) and a geometry column:
@@ -1098,15 +1131,15 @@ To retain the full utilisation distributions instead, omit `levels`:
 
 shags_females_ud <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
-  hr_tt_kde()
+  hr_tt_kde(res = as_units(100, "m"))
 shags_females_ud
 #> # A tibble: 4 × 9
-#>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
-#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#>   bird_id method     h    xmin    ymin   xmax   ymax res ud                
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl> [m] <named list>      
+#> 1 kb_27   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
 ```
 
 We can visualise the UD with a simple `autoplot`:
@@ -1114,6 +1147,10 @@ We can visualise the UD with a simple `autoplot`:
 ``` r
 
 autoplot(shags_females_ud)
+#> <SpatRaster> resampled to 500514 cells.
+#> <SpatRaster> resampled to 500514 cells.
+#> <SpatRaster> resampled to 500514 cells.
+#> <SpatRaster> resampled to 500514 cells.
 ```
 
 ![](tidytracks_files/figure-html/unnamed-chunk-7-1.png)
@@ -1144,12 +1181,12 @@ that it says `<PckSpR>`, indicating that it is a list of Packed Rasters
 shags_females_ud <- readRDS(ud_file)
 shags_females_ud
 #> # A tibble: 4 × 9
-#>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <PckdSpR_>       
-#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#>   bird_id method     h    xmin    ymin   xmax   ymax res ud                
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl> [m] <PckdSpR_>        
+#> 1 kb_27   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
 ```
 
 Functions in `tidytracks` are able to automatically unwrap the column on
@@ -1161,20 +1198,21 @@ unwrap it explicitly before running further analyses:
 shags_females_ud <- hr_tt_ud_unwrap(shags_females_ud)
 shags_females_ud
 #> # A tibble: 4 × 9
-#>   bird_id method     h    xmin    ymin   xmax   ymax   res ud               
-#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl>   [m] <named list>     
-#> 1 kb_27   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 2 kb_42   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 3 kb_43   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
-#> 4 kb_45   kde    1102. -39375. -27245. 45558. 57688. 2654. <SpatRstr[,32,1]>
+#>   bird_id method     h    xmin    ymin   xmax   ymax res ud                
+#>   <fct>   <chr>    [m]   <dbl>   <dbl>  <dbl>  <dbl> [m] <named list>      
+#> 1 kb_27   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 2 kb_42   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 3 kb_43   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
+#> 4 kb_45   kde    1102. -39375. -27245. 43825. 57455. 100 <SpatRstr[,832,1]>
 ```
 
 Home ranges can also be estimated with dynamic Brownian bridges, using
 [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
 or
 [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md),
-which require the suggested package `move2utils` (see the article “Using
-move2utils with tidytracks” on the package website).
+which require the suggested package `move2utils` (see their help pages,
+and the [move2utils
+website](https://move2universe.github.io/move2utils/)).
 
 ### Minimum Convex Polygons
 

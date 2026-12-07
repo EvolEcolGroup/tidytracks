@@ -1557,7 +1557,8 @@ from `move2` keeps one event per window of time (e.g. with
 10:10, …), two events kept in consecutive windows can be much less than
 10 minutes apart.
 [`tt_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.md)
-thins tracks by the distance travelled along them.
+thins tracks by the distance travelled along them (it requires the
+suggested package `move2utils`; see its help page).
 
 ## Summary
 
