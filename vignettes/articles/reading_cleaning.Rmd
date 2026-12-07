@@ -223,8 +223,9 @@ zone with `time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see
 ## The example dataset
 
 The file `shags_sim.csv` has the tracks of the 9 shags used in the main
-vignette, in the state in which they could come from the loggers. Its date-times are in the
-year-month-day format, which is detected automatically:
+vignette, modified and in the state in which they could come from the loggers.
+Its date-times are in the year-month-day format, which is detected
+automatically:
 
 ```{r read_raw}
 shags_tt <- tt_read_data(
@@ -255,16 +256,18 @@ the metadata, with one row per track. By default (`convert_meta = TRUE`),
 `tt_read_data()` moves the columns that have a single value within each track
 (here, the sex of each bird, the location of its colony and the model of its
 logger) to the metadata, which we can see with `show_meta()` (see below).
-Information on the tracks is often kept in a separate table (e.g. one row per
-animal, with its sex, mass or the model of its logger), which can be given to
-`tt_read_data()` with `meta` (a file or a data frame), and is joined to the
-metadata by the track id:
+
+However, researchers often keep this metadata information in a separate table
+(e.g. a deployments spreadsheet with animal details, logger details etc). If you
+save this file as CSV or read it in as a data frame, you can give it to
+`tt_read_data()` as the `meta` argument. It will be joined to the `move2`
+object's metadata by the specified track id column:
 
 ```{r read_meta}
 # the events, without the columns about the birds
 shags_events <- read.csv("data/shags_sim.csv") %>%
   select(bird_id, date_time, lon, lat)
-# a table with one row per bird
+# a metadata table with one row per bird including logger model
 shags_birds <- read.csv("data/shags_sim.csv") %>%
   distinct(bird_id, sex, logger_model)
 shags_birds
@@ -278,12 +281,12 @@ shags_with_meta <- tt_read_data(
 ```
 
 Raw files from loggers often have many more columns than those needed for an
-analysis. Before reading them, think about which columns to keep. Keep those
-on the quality of each fix that you may want to filter by, such as the number
-of GPS satellites, the dilution of precision or the Argos location class, and
-those on the behaviour or environment of the animal that you will analyse;
-drop those that you will not need (e.g. the battery voltage of the logger),
-with `select()`. For example, for a file with the date and time in separate
+analysis. Before reading them into a `move2` object, think about which columns
+to keep. Read your data in as a data frame, and use `dplyr`'s `select()`: keep
+columns that you may want to filter by, such as the quality of each fix (e.g.
+number of GPS satellites or the Argos location class), and those on the
+behaviour or environment of the animal that you will analyse; drop those that
+you will not need. For example, for a file with the date and time in separate
 columns and the number of satellites of each fix:
 
 ```{r select_columns, eval = FALSE}
@@ -329,6 +332,7 @@ shags_files <- list.files(files_dir, pattern = "\\.csv$", full.names = TRUE)
 # read each file, and bind them into a single data frame
 shags_all <- lapply(shags_files, read.csv) %>%
   bind_rows()
+# then give this data frame to tt_read_data()
 shags_from_files <- tt_read_data(
   events = shags_all,
   col_track_id = "bird_id",
@@ -340,10 +344,12 @@ shags_from_files <- tt_read_data(
 If the files do not have a column with the id of the animal, name the list of
 data frames with the file names (e.g.
 `names(shags_files) <- basename(shags_files)`), and give the name of the new
-column to `bind_rows()` with `.id`. The files must all have the same columns,
-with the same names: if they come from different loggers, rename the columns
-(`rename()`) and convert their formats (e.g. the date-times) before binding
-them.
+column to `bind_rows()` with `.id`. 
+
+The files must all have the same columns, with the same names: if they come from
+different loggers, standardise the formats first before binding them together.
+For example, you may need to rename the columns (use `dplyr`'s `rename()`), and
+convert their formats such as date-times (see above).
 
 Keep the raw files as they came from the loggers, in a directory of their own,
 and never edit them by hand: all the changes should be made by code, which
@@ -357,13 +363,13 @@ results), and helps to keep large data files out of git.
 Tracking data are often shared through online repositories, each with its own
 format.
 
-[Movebank](https://www.movebank.org) data can be downloaded directly into R
-with the functions of `move2` (which is loaded with `tidytracks`), which give a
-`move2` object: a tibble of tracks that can be used with the functions of
-`tidytracks` straight away. You need a Movebank account, and to accept the
-licence of each study before downloading it (see the `move2` article
-["Downloading data from movebank"](https://bartk.gitlab.io/move2/articles/movebank.html),
-or `vignette("movebank", package = "move2")`):
+[Movebank](https://www.movebank.org) data can be downloaded directly into R as a
+`move2` object (ready to use with `tidytracks`) using functions from `move2`
+(which is loaded with `tidytracks`). You need a Movebank account, and to accept
+the licence of each study before downloading it (see the `move2` article
+["Downloading data from
+movebank"](https://bartk.gitlab.io/move2/articles/movebank.html), or
+`vignette("movebank", package = "move2")`):
 
 ```{r movebank, eval = FALSE}
 # not run: needs a Movebank account and access to the internet
@@ -383,12 +389,14 @@ and `gps_dop` for the quality of GPS fixes, which
 `move2utils::mt_filter_gps_quality()` uses). As for any other data, order the
 events by time (`tt_order_time()`) and check them before the analyses.
 
-The [Seabird Tracking Database](https://www.seabirdtracking.org) of BirdLife
-International gives its data as CSV files, with one row per location, the date
-and the time in separate columns (`date_gmt` and `time_gmt`, in UTC), and the
-coordinates in `longitude` and `latitude`. A trip of a bird is identified by
-`track_id` (a bird may have several trips, with the same `bird_id`). A file
-downloaded from the database can be read with:
+The BirdLife International [Seabird Tracking
+Database](https://www.seabirdtracking.org) gives datasets as CSV files in a
+standardised format, with one row per location and all metadata included:
+separate date and time columns in GMT, coordinates as longitude and latitude,
+and a `track_id` column which depends on the preprocessing: it may already be
+split into trips (for central-place foragers) or by annual cycle stage (for
+year-round tracks), or may represent one full deployment. A file downloaded from
+the database can be read with:
 
 ```{r stdb, eval = FALSE}
 # not run: the file is only an example
@@ -400,7 +408,7 @@ seabirds <- tt_read_data(
 )
 ```
 
-The columns that have a single value within each trip (e.g. `bird_id`, `sex`,
+The columns that have a single value within each track (e.g. `bird_id`, `sex`,
 `age`, `breed_stage` and the location of the colony) are moved to the
 metadata, while those that change between locations (e.g. `argos_quality`)
 stay with the events. Check that the date-times were parsed correctly, and
@@ -439,9 +447,9 @@ events that are missing. Most birds were tracked every 5 minutes, but two of
 them (`kb_17` and `kb_19`) were tracked every 10 minutes. Most tracks miss only
 a few events or none, but `kb_40` misses almost a fifth of them, and `kb_29` and
 `kb_38` have long gaps (of 6 hours each), so that they miss about a quarter and
-about 60% of their events. Note that, at
-this stage, the failed fixes and the duplicated records are counted as
-events, so the proportions of missing events are underestimated.
+about 60% of their events. Note that, at this stage, the failed fixes and the
+duplicated records are counted as events, so the proportions of missing events
+are underestimated.
 
 ## Your own checks
 
@@ -516,10 +524,9 @@ ggplot(
 
 The loggers of model A recorded every 5 minutes, and those of model B every 10
 minutes. Longer intervals are missing events, and intervals of 0 are records
-with the same time stamp as the previous one, which we deal with below. To
-group the tracks themselves (rather than a data frame) by a column of the
-metadata, e.g. to estimate a home range for each model of logger, use
-`group_by_meta()`.
+with the same time stamp as the previous one, which we deal with below. To group
+the tracks themselves (rather than a separate data frame) by a column of the
+metadata, use `group_by_meta()`.
 
 # Removing locations at null island
 
@@ -536,12 +543,13 @@ sum(at_null_island)
 "Null island" is a specific logger error to look out for, especially if (0, 0)
 is within your study area, where these locations could be mistaken for real
 ones. If you know the expected extent of your tracking data, a simple filter on
-the longitude and latitude with `dplyr::filter()` removes all the locations
+the longitude and latitude with `dplyr`s `filter()` removes all the locations
 outside this extent, including those at null island. Our shags were all tracked
 within about 100 km of their colony, so we could keep only the locations
 between 66° and 70° W, and between 67° and 68° S:
 
 ```{r extent_filter}
+# filter to specific latitude and longitude extents
 shags_extent <- shags_tt %>%
   filter(
     between(st_coordinates(.)[, "X"], -70, -66),
@@ -637,10 +645,11 @@ sum(!mt_unique(shags_tt))
 returns one value per event, `TRUE` for the events to keep, looking for
 duplicates within each track, so it can be used with `mutate()` to add a column
 of flags, or with `filter()`. Its `criterion` argument chooses which of the
-records with the same time stamp to keep (see its documentation), so
-`tidytracks` has no function of its own to flag duplicated time stamps.
+records with the same time stamp to keep (see its documentation).
 
-and `mt_filter_unique()` removes them:
+`mt_filter_unique()` removes the duplicated points, and
+`mt_has_unique_location_time_records()` checks that there are no more
+duplicates:
 
 ```{r remove_duplicates}
 shags_tt <- shags_tt %>% mt_filter_unique()
@@ -699,10 +708,14 @@ whereas shags have been observed flying at 58 km/h, see the main vignette).
 
 ## Choosing a maximum speed
 
-Speed filters need a maximum speed. When no published value is available for a
-species, `move2utils::v_phys_estimate()` predicts the maximum speed of an
-animal from its body mass and mode of locomotion (Hirt et al. 2017). For a
-flying bird of about 2.5 kg:
+Speed filters need a maximum speed which you should choose based on prior
+knowledge of the species and its typical behaviour, such as from published
+literature. 
+
+When no published value is available for a species, consider using
+`move2utils::v_phys_estimate()` to predict the maximum speed of an animal from its
+body mass and mode of locomotion (Hirt et al. 2017). For a flying bird of about
+2.5 kg:
 
 ```{r allometric, eval = has_move2utils}
 # move2utils takes the mass as a plain number in kg; the prediction is
@@ -732,17 +745,18 @@ from outliers). We use the maximum speed of 60 km/h from the main vignette.
 ## Comparing methods to detect outliers
 
 `event_flag_mcconnell()` flags outliers with McConnell's filter (McConnell et
-al. 1992), and `event_flag_outliers()` with one of the methods of `move2utils`
-(described by Safi 2026), both returning `TRUE` for valid events. Let us compare
+al. 1992), and `event_flag_outliers()` uses one of the methods of `move2utils`
+(described by Safi 2026); both return `TRUE` for valid events. Let us compare
 McConnell's filter with three of these methods: a hard speed cap at the same
 maximum speed, the detour method (which flags out-and-back spikes) and
 `mt_clean_track()`, the default, which combines several methods and iterates
-until no more outliers are found. Most of these methods choose their
-thresholds from the data, but `move2utils` suggests giving `mt_clean_track()`
-the top speed of the animal when it is known (with `v_max`, or with the body
-`mass` and `mode` of locomotion, from which it predicts one with
-`v_phys_estimate()`): otherwise, it chooses a maximum speed from the data, which can be too low for animals that alternate between slow and fast
-behaviours, such as shags resting at the colony and flying at sea.
+until no more outliers are found. Most of these methods choose their thresholds
+from the data, but `move2utils` suggests giving `mt_clean_track()` the top speed
+of the animal when it is known (with `v_max`, or with the body `mass` and `mode`
+of locomotion, from which it predicts one with `v_phys_estimate()`): otherwise,
+it chooses a maximum speed from the data, which can be too low for animals that
+alternate between slow and fast behaviours, such as shags resting at the colony
+and flying at sea.
 
 ```{r outliers, eval = has_move2utils}
 shags_flags <- shags_tt %>%
@@ -837,9 +851,6 @@ shags_clean <- shags_tt %>%
 # the number of events removed
 nrow(shags_tt) - nrow(shags_clean)
 ```
-
-`tt_clean_outliers()` removes outliers in the same way with the methods of
-`move2utils`, e.g. `tt_clean_outliers(shags_tt, method = "detour")`.
 
 We recompute the speeds, as removing events changes the steps:
 
@@ -1081,8 +1092,7 @@ interval is shorter than 9 minutes. By contrast, `mt_filter_per_interval()`
 from `move2` keeps one event per window of time (e.g. with
 `unit = "10 min"`), but, as the windows are aligned on the clock (10:00, 10:10,
 ...), two events kept in consecutive windows can be much less than 10 minutes
-apart. `tt_thin_distance()` thins tracks by the distance travelled along them
-(see the article "Using move2utils with tidytracks").
+apart. `tt_thin_distance()` thins tracks by the distance travelled along them.
 
 # Summary
 
@@ -1091,9 +1101,9 @@ A typical workflow to read and clean tracking data is:
 1. read the data with `tt_read_data()`, checking that the date-times have been
    parsed correctly (and giving `format_date_time` if needed);
 2. order the events by time within each track with `tt_order_time()`;
-3. remove the locations at null island (and any other impossible locations),
-   and, if the loggers report the quality of each fix, the poor fixes (e.g.
-   with `move2utils::mt_filter_gps_quality()`);
+3. remove impossible locations (e.g. those at "null island"), and, if the
+  loggers report the quality of each fix, the poor fixes (e.g. with
+  `move2utils::mt_filter_gps_quality()`);
 4. remove duplicated records with `mt_filter_unique()`;
 5. remove, or interpolate, outliers with `tt_clean_mcconnell()` or
    `tt_clean_outliers()`, giving the top speed of the animal when it is
