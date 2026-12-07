@@ -79,7 +79,5 @@ then `TT_LIB=<lib> bash dev_notes/duplicates/bench_dup.sh` (it writes
 
 ## Open questions
 
-- The reading and cleaning article still uses `mt_unique()` /
-  `mt_filter_unique()`, and PR #106 (open) changed the same section: rewrite
-  it with the new functions once #106 is merged (or on `docs90_reading`, if
-  Andrea prefers).
+- None. The reading and cleaning article uses the new functions since
+  `73e6184` (7 Dec, after #106 and #107 were merged into `dev`); PR #115.

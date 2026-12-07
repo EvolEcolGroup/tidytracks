@@ -3,7 +3,7 @@
 # tidytracks: handover
 
 Updated 2026-12-01 (manica01); the branch `duplicates` and task 13 on
-2026-12-04. For the next session: read this and
+2026-12-04; PR #115 on 2026-12-07. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -13,7 +13,7 @@ documents listed in `README.md`.
 |---|---|---|---|---|
 | `kde_units` | distances with units: `h`/`res` of the UD functions, LoCoH `n`/`buffer`, split-trip buffers, `uere`; error for lon/lat data in KDE, LoCoH, MCP and the bridges; decisions in `dev_notes/units.md` | `dev` (`6b3d855`; `dev` at `a433574` merged in) | yes | no (PR #103) |
 | `interpolate_empty` | events without a location are flagged by `event_flag_mcconnell()` and `event_flag_outliers()` (#81) | `dev` | yes | no (PR #104) |
-| `duplicates` | new `event_flag_duplicates()` and `tt_remove_duplicates()` (fast `mt_unique()` criteria, located events win); notes in `dev_notes/duplicates.md` | `dev` (`9c3c49f`) | no | no |
+| `duplicates` | new `event_flag_duplicates()` and `tt_remove_duplicates()` (fast `mt_unique()` criteria, located events win); notes in `dev_notes/duplicates.md` | `dev` (`9c3c49f`; `dev` at `29445f1` merged in) | yes | no (PR #115) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |

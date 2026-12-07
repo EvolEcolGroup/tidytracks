@@ -1,6 +1,6 @@
 # tidytracks: summary
 
-Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04.
+Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and 2026-12-07.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -11,7 +11,8 @@ New `event_flag_duplicates()` and `tt_remove_duplicates()` (4 Dec), which
 reverse the decision of `9744f53` (on PR #106) to point users to
 `move2::mt_unique()`.
 
-**Status.** Branch `duplicates` (3 commits on `dev`, not pushed). `TRUE`
+**Status.** PR #115 (`duplicates` into `dev`, opened 7 Dec, with `dev`
+merged in and the article rewritten). `TRUE`
 marks the duplicates, which `tt_remove_duplicates()` removes; the criteria
 are those of `mt_unique()` (`subsets`, `first`, `last`, `sample`), with the
 same flags on data without empty locations, but events with a location are
@@ -21,8 +22,8 @@ with 10% duplicated). Tests pass, and R CMD check gives 0 errors and 0 warnings.
 Decisions and numbers: `dev_notes/duplicates.md`.
 
 **Next steps**
-- [ ] **P2** [review] Review the branch `duplicates`; then a session pushes it and opens a PR into `dev`.
-- [ ] **P2** [claude] Rewrite the duplicates section of the reading and cleaning article with the new functions: after PR #106 is merged (it changed the same section), or on `docs90_reading` if Andrea prefers.
+- [ ] **P2** [review] Review and merge PR #115 (`duplicates`).
+- [x] **P2** [claude] Rewrite the duplicates section of the reading and cleaning article with the new functions. *Done: `73e6184`, PR #115, 7 Dec*
 
 ## Attribution and licences (PR #102)
 
