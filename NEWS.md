@@ -128,10 +128,11 @@ duplicated track ids in the metadata.
   from `ctmm::uere.fit()`)
 * Speed improvements (same results) for `hr_tt_mcp()`, `hr_tt_kde()` and
   `hr_tt_ud_iso()`.
-* new `event_flag_duplicates()` and `tt_remove_duplicates()` flag and remove
+* New `event_flag_duplicates()` and `tt_remove_duplicates()` flag and remove
   events with duplicated time stamps, with the criteria of
   `move2::mt_unique()` but much faster, keeping events with a location in
-  preference to those without
+  preference to those without. The article on reading and cleaning data uses
+  them instead of `move2::mt_filter_unique()`.
 
 ## Bug fixes
 
