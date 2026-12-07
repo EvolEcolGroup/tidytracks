@@ -1092,7 +1092,8 @@ interval is shorter than 9 minutes. By contrast, `mt_filter_per_interval()`
 from `move2` keeps one event per window of time (e.g. with
 `unit = "10 min"`), but, as the windows are aligned on the clock (10:00, 10:10,
 ...), two events kept in consecutive windows can be much less than 10 minutes
-apart. `tt_thin_distance()` thins tracks by the distance travelled along them.
+apart. `tt_thin_distance()` thins tracks by the distance travelled along them
+(it requires the suggested package `move2utils`; see its help page).
 
 # Summary
 

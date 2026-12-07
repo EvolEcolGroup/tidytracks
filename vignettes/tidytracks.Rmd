@@ -37,6 +37,27 @@ do not have to repeat information (such as the **ring_number** or **sex** of the
 animal, or the tracking deployment information) for each **event**. Instead, we
 store this track-level information in the **metadata** of the **track**.
 
+# Loading libraries
+
+We start by loading `tidytracks`. This also loads the `move2` package, on which
+`tidytracks` is built, and the `units` package, which handles the units of
+measurements such as distances and speeds. We also load `dplyr` for data
+manipulation functions (e.g. `mutate()`, `filter()` and `left_join()`), `sf` for
+the spatial objects that we will create (e.g. the location of the colony, and
+the home ranges), and `ggplot2` for plotting figures and maps:
+
+```{r load_libraries, message=FALSE}
+library(tidytracks)
+library(dplyr)
+library(sf)
+library(ggplot2)
+```
+
+The utilisation distributions that we will estimate for home ranges are stored
+as rasters from the `terra` package. `tidytracks` handles them for us, so we do
+not need to load `terra` for this vignette, but you will need it
+(`library(terra)`) to work on the rasters directly.
+
 # Reading data into a tibble of tracks
 
 In `tidytracks`, we start by reading a table of events (e.g., GPS locations)
@@ -76,11 +97,6 @@ for each event, so they will be moved to the metadata table when we create the
 `tidytracks` object.
 
 ```{r read_events, message=FALSE}
-library(tidytracks)
-library(dplyr)
-library(ggplot2)
-library(sf)
-
 shags_csv <- system.file(
   "extdata",
   "shags_sim.csv",
@@ -375,9 +391,11 @@ Note: because of this, sometimes if there are two consecutive points with
 unrealistically high speeds, the algorithm may miss one, this can be remedied by 
 recalculating speeds and then running the filter again. 
 
-`tidytracks` can also use the methods of the suggested package `move2utils`
-to choose a maximum speed, detect outliers with data-driven thresholds, and thin
-tracks (see the article "Reading and cleaning data").
+For more details on cleaning the data, see the article "Reading and cleaning
+data" on the package website. It compares McConnell's filter with other methods
+to detect outliers (including methods from the suggested package `move2utils`),
+and covers other steps such as removing duplicated records, interpolating
+missing locations, and resampling and thinning tracks.
 
 # Splitting trips
 
@@ -401,6 +419,18 @@ metadata. If you replace the metadata with a full `sf` tibble instead, it is
 stored as a plain table, with its geometry kept as a column; as that column is
 named `geometry` by default, like the locations of the events, it is renamed
 `geometry.meta` (with a message), so that the two are not confused.
+
+The columns `duration` and `tot_distance` that we added to the metadata above
+describe the whole track of each bird. When we split the tracks into trips,
+`tt_split_trips()` copies the metadata of each bird to each of its trips, so
+these columns would give the duration and distance of the whole track for each
+trip, which would be misleading. We remove them before splitting (we will
+compute the statistics of each trip later, with `track_summary_stats()`):
+
+```{r remove_track_stats_from_meta}
+show_meta(shags_tt) <- show_meta(shags_tt) %>%
+  select(-duration, -tot_distance)
+```
 
 When defining the trip and completeness buffers for trip splitting, it is
 important to consider the resolution and accuracy of your locations, and the
@@ -507,9 +537,8 @@ We can now plot the trips:
 ```{r plot_females, fig.width=6, fig.height=4}
 ggplot() +
   geom_event_path(
-    # colour by bird_id from the metadata
     data = shags_females,
-    aes(colour = bird_id)
+    aes(colour = bird_id) # bird_id is taken from the metadata
   ) +
   facet_wrap(~bird_id) +
   theme(
@@ -572,7 +601,8 @@ distance with units (e.g. `as_units(500, "m")`; the bandwidth is the standard
 deviation of the kernel, so it has the units of the coordinates), or
 `'h_ref_indiv'` for using the reference bandwidth for each individual, or
 `'h_ref_mean'` for using the mean bandwidth for all individuals (the default).
-The resolution of the grid, `res`, is also a distance with units.
+The resolution of the grid, `res` (the side length of each square cell), is also
+a distance with units. By default, the grid has about 1000 cells.
 
 Note the `levels` parameter: if `NULL`, a tibble with the full utilisation 
 distribution (UD) for each track is returned. Alternatively you can specify 
@@ -599,10 +629,18 @@ shags_females_kde <- shags_females_proj %>%
   hr_tt_kde(levels = c(0.5, 0.95))
 ```
 
-If you get a warning here, it may be because one of the datasets is small, and
-so the 0.50 isopleth could not be computed. This is because the KDE is based on
-a grid, and if there are too few points, the grid will not be able to capture
-the distribution of the points.
+Here, all the isopleths can be drawn. With other data, some might not: on a grid
+that is coarse relative to the UD (e.g. for an animal that spends most of its
+time in one place), the cells with the highest values of the UD can hold more of
+it than the level of an isopleth (e.g. 50%), so that no cell is within that
+isopleth. `hr_tt_kde()` then gives a warning that says which isopleths could not
+be drawn, and what to do about it (use a finer grid, with a smaller `res`, or a
+larger bandwidth `h`). The rows of these isopleths are kept, with an `NA` area
+and an empty geometry, so that each bird still has one row per level. Keep this
+in mind for further operations on the table: for example,
+`sum(shags_females_kde$area)` would then be `NA`, so use
+`sum(shags_females_kde$area, na.rm = TRUE)`, or remove those rows first with
+`filter(!is.na(area))`.
 
 `shags_females_kde` is an `sf` object, with estimates of the area (in the units
 of the projection, in this case m^2) and a geometry column:
@@ -655,7 +693,7 @@ To retain the full utilisation distributions instead, omit `levels`:
 ```{r full_ud}
 shags_females_ud <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
-  hr_tt_kde()
+  hr_tt_kde(res = as_units(100, "m"))
 shags_females_ud
 ```
 
@@ -693,8 +731,8 @@ shags_females_ud
 
 Home ranges can also be estimated with dynamic Brownian bridges, using
 `hr_tt_dbbmm()` or `hr_tt_dbgb()`, which require the suggested package
-`move2utils` (see the article "Using move2utils with tidytracks" on the package
-website).
+`move2utils` (see their help pages, and the
+[move2utils website](https://move2universe.github.io/move2utils/)).
 
 ## Minimum Convex Polygons
 
