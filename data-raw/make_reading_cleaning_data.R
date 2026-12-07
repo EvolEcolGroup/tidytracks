@@ -12,6 +12,8 @@
 # - failed fixes recorded at null island (0, 0): a run of them, which leaves a
 #   gap of more than an hour, and isolated ones;
 # - duplicated records.
+# We also add a column with the model of logger carried by each bird (a
+# column of metadata, to summarise the sampling intervals by).
 
 library(sf)
 
@@ -48,6 +50,9 @@ dist_colony <- function(rows) {
 odd <- ave(seq_len(nrow(shags)), shags$bird_id, FUN = seq_along) %% 2 == 1
 shags <- shags[!shags$bird_id %in% c("kb_17", "kb_19") | odd, ]
 rownames(shags) <- NULL
+# these two birds carried a different model of logger (B), set to record
+# every 10 minutes; the others carried model A, set to record every 5 minutes
+shags$logger_model <- ifelse(shags$bird_id %in% c("kb_17", "kb_19"), "B", "A")
 
 ################################################################################
 # Two long gaps
