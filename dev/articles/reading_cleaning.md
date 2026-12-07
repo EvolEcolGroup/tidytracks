@@ -86,6 +86,66 @@ The format was detected correctly. Note that, by default, date-times are
 assumed to be in UTC (`time_zone = "UTC"`), and coordinates to be
 longitude and latitude on WGS 84 (`crs = 4326`).
 
+#### Date-times split across several columns
+
+Some loggers write each part of the date-time in its own column (year,
+month, day, hour, minute and second), sometimes with the year in two
+digits:
+
+``` r
+
+shags_split <- data.frame(
+  bird_id = "kb_17",
+  year = 22,
+  month = 1,
+  day = 4,
+  hour = 0,
+  minute = c(9, 19, 29),
+  second = c(13, 11, 9),
+  lon = c(-68.069428, -68.069594, -68.06947),
+  lat = c(-67.570761, -67.570788, -67.57085)
+)
+shags_split
+#>   bird_id year month day hour minute second       lon       lat
+#> 1   kb_17   22     1   4    0      9     13 -68.06943 -67.57076
+#> 2   kb_17   22     1   4    0     19     11 -68.06959 -67.57079
+#> 3   kb_17   22     1   4    0     29      9 -68.06947 -67.57085
+```
+
+[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+takes at most two date-time columns, so we first combine the parts into
+a single date-time column with
+[`ISOdatetime()`](https://rdrr.io/r/base/ISOdatetime.html) (giving the
+time zone in which the date-times were recorded), and then give that
+column to `col_date_time`:
+
+``` r
+
+shags_split <- shags_split %>%
+  mutate(
+    # add the century to the year
+    date_time = ISOdatetime(
+      2000 + year, month, day, hour, minute, second,
+      tz = "UTC"
+    )
+  ) %>%
+  # remove the columns that are no longer needed
+  select(-c(year, month, day, hour, minute, second))
+shags_split <- tt_read_data(
+  events = shags_split,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time"
+)
+```
+
+``` r
+
+event_time(shags_split)
+#> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
+#> [3] "2022-01-04 00:29:09 UTC"
+```
+
 #### Month/day/year dates
 
 In the second file, the dates are given as month/day/year:
@@ -127,8 +187,8 @@ Month/day/year would be detected if any of the days was after the 12th
 (e.g. `01/13/2022`), as that cannot be read as day/month/year. To avoid
 any ambiguity, we give the format with `format_date_time`, using the
 codes of [`strptime()`](https://rdrr.io/r/base/strptime.html): `%m` for
-the month, `%d` for the day, `%Y` for the year (with the century), and
-`%H`, `%M` and `%S` for hours, minutes and seconds:
+the month, `%d` for the day, `%Y` for the year (four digits), and `%H`,
+`%M` and `%S` for hours, minutes and seconds:
 
 ``` r
 
@@ -213,10 +273,10 @@ all time zones).
 
 ### The example dataset
 
-The file `shags_sim.csv` has the tracks of the 9 shags of the main
-vignette, in the state in which they could come from the loggers. Its
-date-times are in the year-month-day format, which is detected
-automatically:
+The file `shags_sim.csv` has the tracks of the 9 shags used in the main
+vignette, modified and in the state in which they could come from the
+loggers. Its date-times are in the year-month-day format, which is
+detected automatically:
 
 ``` r
 
@@ -261,17 +321,225 @@ shags_tt
 #> 9    kb_17 2022-01-04 01:28:56 POINT (-68.06958 -67.57077)
 #> 10   kb_17 2022-01-04 01:38:54  POINT (-68.0695 -67.57074)
 #> Track features:
-#>   bird_id    sex colony_lon colony_lat
-#> 1   kb_17   male    -68.069    -67.571
-#> 2   kb_19   male    -68.069    -67.571
-#> 3   kb_27 female    -68.069    -67.571
-#> 4   kb_29   male    -68.069    -67.571
-#> 5   kb_38   male    -68.069    -67.571
-#> 6   kb_40   male    -68.069    -67.571
-#> 7   kb_42 female    -68.069    -67.571
-#> 8   kb_43 female    -68.069    -67.571
-#> 9   kb_45 female    -68.069    -67.571
+#>   bird_id    sex colony_lon colony_lat logger_model
+#> 1   kb_17   male    -68.069    -67.571            B
+#> 2   kb_19   male    -68.069    -67.571            B
+#> 3   kb_27 female    -68.069    -67.571            A
+#> 4   kb_29   male    -68.069    -67.571            A
+#> 5   kb_38   male    -68.069    -67.571            A
+#> 6   kb_40   male    -68.069    -67.571            A
+#> 7   kb_42 female    -68.069    -67.571            A
+#> 8   kb_43 female    -68.069    -67.571            A
+#> 9   kb_45 female    -68.069    -67.571            A
 ```
+
+### Events and metadata
+
+A tibble of tracks has two tables: the events, with one row per
+location, and the metadata, with one row per track. By default
+(`convert_meta = TRUE`),
+[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+moves the columns that have a single value within each track (here, the
+sex of each bird, the location of its colony and the model of its
+logger) to the metadata, which we can see with
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)
+(see below).
+
+However, researchers often keep this metadata information in a separate
+table (e.g. a deployments spreadsheet with animal details, logger
+details etc). If you save this file as CSV or read it in as a data
+frame, you can give it to
+[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+as the `meta` argument. It will be joined to the `move2` object’s
+metadata by the specified track id column:
+
+``` r
+
+# the events, without the columns about the birds
+shags_events <- read.csv("data/shags_sim.csv") %>%
+  select(bird_id, date_time, lon, lat)
+# a metadata table with one row per bird including logger model
+shags_birds <- read.csv("data/shags_sim.csv") %>%
+  distinct(bird_id, sex, logger_model)
+shags_birds
+#>   bird_id    sex logger_model
+#> 1   kb_17   male            B
+#> 2   kb_19   male            B
+#> 3   kb_27 female            A
+#> 4   kb_29   male            A
+#> 5   kb_38   male            A
+#> 6   kb_40   male            A
+#> 7   kb_42 female            A
+#> 8   kb_43 female            A
+#> 9   kb_45 female            A
+shags_with_meta <- tt_read_data(
+  events = shags_events,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time",
+  meta = shags_birds
+)
+```
+
+Raw files from loggers often have many more columns than those needed
+for an analysis. Before reading them into a `move2` object, think about
+which columns to keep. Read your data in as a data frame, and use
+`dplyr`’s
+[`select()`](https://dplyr.tidyverse.org/reference/select.html): keep
+columns that you may want to filter by, such as the quality of each fix
+(e.g. number of GPS satellites or the Argos location class), and those
+on the behaviour or environment of the animal that you will analyse;
+drop those that you will not need. For example, for a file with the date
+and time in separate columns and the number of satellites of each fix:
+
+``` r
+
+# not run: the file and its columns are only an example
+raw_events <- read.csv("logger_download.csv") %>%
+  # keep the columns needed to build the tracks, and the number of satellites
+  # of each fix, to filter out poor fixes later
+  select(bird_id, date, time, longitude, latitude, satellites)
+tt_read_data(
+  events = raw_events,
+  col_track_id = "bird_id",
+  col_coords = c("longitude", "latitude"),
+  col_date_time = c("date", "time")
+)
+```
+
+### Reading several files
+
+Loggers often give one file per animal, or per download. To read them
+all, list the files with
+[`list.files()`](https://rdrr.io/r/base/list.files.html), read each one,
+and bind them into a single table before giving it to
+[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md).
+To show this, we first write the example data to one file per bird, in a
+temporary directory:
+
+``` r
+
+files_dir <- file.path(tempdir(), "shags_raw")
+dir.create(files_dir, showWarnings = FALSE)
+shags_raw <- read.csv("data/shags_sim.csv")
+for (bird in unique(shags_raw$bird_id)) {
+  write.csv(
+    filter(shags_raw, bird_id == bird),
+    file.path(files_dir, paste0(bird, ".csv")),
+    row.names = FALSE
+  )
+}
+list.files(files_dir)
+#> [1] "kb_17.csv" "kb_19.csv" "kb_27.csv" "kb_29.csv" "kb_38.csv" "kb_40.csv"
+#> [7] "kb_42.csv" "kb_43.csv" "kb_45.csv"
+```
+
+We read all the files, and bind them:
+
+``` r
+
+# the full paths of all the CSV files in the directory
+shags_files <- list.files(files_dir, pattern = "\\.csv$", full.names = TRUE)
+# read each file, and bind them into a single data frame
+shags_all <- lapply(shags_files, read.csv) %>%
+  bind_rows()
+# then give this data frame to tt_read_data()
+shags_from_files <- tt_read_data(
+  events = shags_all,
+  col_track_id = "bird_id",
+  col_coords = c("lon", "lat"),
+  col_date_time = "date_time"
+)
+```
+
+If the files do not have a column with the id of the animal, name the
+list of data frames with the file names (e.g.
+`names(shags_files) <- basename(shags_files)`), and give the name of the
+new column to
+[`bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html)
+with `.id`.
+
+The files must all have the same columns, with the same names: if they
+come from different loggers, standardise the formats first before
+binding them together. For example, you may need to rename the columns
+(use `dplyr`’s
+[`rename()`](https://dplyr.tidyverse.org/reference/rename.html)), and
+convert their formats such as date-times (see above).
+
+Keep the raw files as they came from the loggers, in a directory of
+their own, and never edit them by hand: all the changes should be made
+by code, which reads the raw files and writes the processed data to
+another directory. The package
+[`resrepo`](https://evolecolgroup.github.io/resrepo/) sets up a
+repository with this structure (raw data, intermediate data, code and
+results), and helps to keep large data files out of git.
+
+### Data from online repositories
+
+Tracking data are often shared through online repositories, each with
+its own format.
+
+[Movebank](https://www.movebank.org) data can be downloaded directly
+into R as a `move2` object (ready to use with `tidytracks`) using
+functions from `move2` (which is loaded with `tidytracks`). You need a
+Movebank account, and to accept the licence of each study before
+downloading it (see the `move2` article [“Downloading data from
+movebank”](https://bartk.gitlab.io/move2/articles/movebank.html), or
+[`vignette("movebank", package = "move2")`](https://bartk.gitlab.io/move2/articles/movebank.html)):
+
+``` r
+
+# not run: needs a Movebank account and access to the internet
+# store your credentials (once per computer)
+movebank_store_credentials("your_username")
+# download the GPS locations of a study, by its name or id
+albatrosses <- movebank_download_study(
+  "Galapagos Albatrosses",
+  sensor_type_id = "gps"
+)
+# or read a file downloaded from the Movebank website
+albatrosses <- mt_read("Galapagos Albatrosses.csv")
+```
+
+The columns of Movebank data have standard names
+(e.g. `gps_satellite_count` and `gps_dop` for the quality of GPS fixes,
+which
+[`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html)
+uses). As for any other data, order the events by time
+([`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md))
+and check them before the analyses.
+
+The BirdLife International [Seabird Tracking
+Database](https://www.seabirdtracking.org) gives datasets as CSV files
+in a standardised format, with one row per location and all metadata
+included: separate date and time columns in GMT, coordinates as
+longitude and latitude, and a `track_id` column which depends on the
+preprocessing: it may already be split into trips (for central-place
+foragers) or by annual cycle stage (for year-round tracks), or may
+represent one full deployment. A file downloaded from the database can
+be read with:
+
+``` r
+
+# not run: the file is only an example
+seabirds <- tt_read_data(
+  events = "stdb_download.csv",
+  col_track_id = "track_id",
+  col_coords = c("longitude", "latitude"),
+  col_date_time = c("date_gmt", "time_gmt")
+)
+```
+
+The columns that have a single value within each track (e.g. `bird_id`,
+`sex`, `age`, `breed_stage` and the location of the colony) are moved to
+the metadata, while those that change between locations
+(e.g. `argos_quality`) stay with the events. Check that the date-times
+were parsed correctly, and give `format_date_time` if needed (see
+above).
+
+Data received from colleagues may already have been processed, for
+example filtered, split into trips, or converted to local time. Ask how
+they were processed, and inspect them as shown below before using them.
 
 ## Inspecting the raw data
 
@@ -336,6 +604,126 @@ long gaps (of 6 hours each), so that they miss about a quarter and about
 duplicated records are counted as events, so the proportions of missing
 events are underestimated.
 
+### Your own checks
+
+[`track_summary_health()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_health.md)
+gives a fixed set of summaries, but it is easy to compute your own. A
+tibble of tracks (a `move2` object) is a tibble with one row per event,
+so we can add columns to it with
+[`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html), group
+it by track, or by any other column, with
+[`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html), and
+summarise each group with
+[`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html),
+as with any other tibble. The columns that have a single value per track
+are in the metadata (see “Events and metadata” above):
+
+``` r
+
+show_meta(shags_tt)
+#>   bird_id    sex colony_lon colony_lat logger_model
+#> 1   kb_17   male    -68.069    -67.571            B
+#> 2   kb_19   male    -68.069    -67.571            B
+#> 3   kb_27 female    -68.069    -67.571            A
+#> 4   kb_29   male    -68.069    -67.571            A
+#> 5   kb_38   male    -68.069    -67.571            A
+#> 6   kb_40   male    -68.069    -67.571            A
+#> 7   kb_42 female    -68.069    -67.571            A
+#> 8   kb_43 female    -68.069    -67.571            A
+#> 9   kb_45 female    -68.069    -67.571            A
+```
+
+To summarise the events by a column of the metadata, we can turn the
+tracks into a plain data frame that includes the metadata (dropping the
+geometry, which we do not need here and which would slow down the
+summaries). Let us add the interval between each event and the next one
+in the same track, with
+[`event_interval()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_interval.md):
+
+``` r
+
+shags_intervals <- shags_tt %>%
+  # the interval to the next event of the same track (NA for the last event)
+  mutate(interval = event_interval(., units = "min")) %>%
+  # a plain data frame, with the metadata and without the geometry
+  as.data.frame(include_meta = TRUE, drop_geometry = TRUE)
+```
+
+A first summary tells us how many birds and events there are for each
+model of logger and each sex (a useful first look at any dataset, in
+particular if it was processed by someone else):
+
+``` r
+
+shags_intervals %>%
+  group_by(logger_model, sex) %>%
+  summarise(n_birds = n_distinct(bird_id), n_events = n(), .groups = "drop")
+#> # A tibble: 3 × 4
+#>   logger_model sex    n_birds n_events
+#>   <chr>        <chr>    <int>    <int>
+#> 1 A            female       4     1054
+#> 2 A            male         3      360
+#> 3 B            male         2      257
+```
+
+We can then summarise the intervals of each track, choosing the
+statistics we are interested in:
+
+``` r
+
+shags_intervals %>%
+  group_by(logger_model, bird_id) %>%
+  summarise(
+    median = median(interval, na.rm = TRUE),
+    max = max(interval, na.rm = TRUE),
+    # intervals of 0 are duplicated time stamps
+    n_zero = sum(interval == as_units(0, "min"), na.rm = TRUE),
+    # gaps of more than an hour
+    n_gaps = sum(interval > as_units(1, "h"), na.rm = TRUE),
+    .groups = "drop"
+  )
+#> # A tibble: 9 × 6
+#>   logger_model bird_id median    max n_zero n_gaps
+#>   <chr>        <fct>    [min]  [min]  <int>  <int>
+#> 1 A            kb_27     4.98   9.97      3      0
+#> 2 A            kb_29     4.98 364.        3      1
+#> 3 A            kb_38     4.98 369.        0      1
+#> 4 A            kb_40     5     24.9       2      0
+#> 5 A            kb_42     4.98   9.95      4      0
+#> 6 A            kb_43     4.98   9.98      4      0
+#> 7 A            kb_45     4.98   9.98      0      0
+#> 8 B            kb_17     9.97  15.0       1      0
+#> 9 B            kb_19     9.97  15.0       3      0
+```
+
+and plot the distribution of the intervals for each model of logger
+(zooming in on intervals shorter than half an hour, to leave out the
+long gaps):
+
+``` r
+
+ggplot(
+  filter(shags_intervals, !is.na(interval)),
+  aes(x = as.numeric(interval))
+) +
+  geom_histogram(binwidth = 1) +
+  facet_wrap(
+    ~logger_model,
+    ncol = 1, scales = "free_y", labeller = label_both
+  ) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(x = "Interval to the next event (min)", y = "Number of intervals")
+```
+
+![](reading_cleaning_files/figure-html/intervals_hist-1.png)
+
+The loggers of model A recorded every 5 minutes, and those of model B
+every 10 minutes. Longer intervals are missing events, and intervals of
+0 are records with the same time stamp as the previous one, which we
+deal with below. To group the tracks themselves (rather than a separate
+data frame) by a column of the metadata, use
+[`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md).
+
 ## Removing locations at null island
 
 We find the events at null island from their coordinates:
@@ -350,7 +738,35 @@ sum(at_null_island)
 #> [1] 38
 ```
 
-and remove them:
+“Null island” is a specific logger error to look out for, especially if
+(0, 0) is within your study area, where these locations could be
+mistaken for real ones. If you know the expected extent of your tracking
+data, a simple filter on the longitude and latitude with `dplyr`s
+[`filter()`](https://dplyr.tidyverse.org/reference/filter.html) removes
+all the locations outside this extent, including those at null island.
+Our shags were all tracked within about 100 km of their colony, so we
+could keep only the locations between 66° and 70° W, and between 67° and
+68° S:
+
+``` r
+
+# filter to specific latitude and longitude extents
+shags_extent <- shags_tt %>%
+  filter(
+    between(st_coordinates(.)[, "X"], -70, -66),
+    between(st_coordinates(.)[, "Y"], -68, -67)
+  )
+# the number of events outside the extent
+nrow(shags_tt) - nrow(shags_extent)
+#> [1] 38
+```
+
+Here, the events outside the extent are exactly those at null island,
+but such a filter would also remove any other impossible location.
+Choose the extent generously, so that it does not remove real locations
+of animals that travelled further than expected.
+
+We remove the events at null island:
 
 ``` r
 
@@ -441,7 +857,50 @@ mt_has_unique_location_time_records(shags_tt)
 #> [1] FALSE
 ```
 
-There are duplicated time stamps.
+There are duplicated time stamps. Before removing anything, it is worth
+looking at the records that share their time stamp with another record
+of the same track, to understand why they are duplicated:
+
+``` r
+
+shags_tt %>%
+  # group the records by track and time stamp, and keep the groups with more
+  # than one record
+  group_by(bird_id, date_time) %>%
+  filter(n() > 1) %>%
+  ungroup()
+#> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
+#> Containing 7 tracks lasting on average 7.81 hours in a
+#> Simple feature collection with 30 features and 2 fields
+#> Geometry type: POINT
+#> Dimension:     XY
+#> Bounding box:  xmin: -68.22461 ymin: -67.57567 xmax: -67.69971 ymax: -67.38128
+#> Geodetic CRS:  WGS 84
+#> # A tibble: 30 × 3
+#>    bird_id date_time                        geometry
+#>    <fct>   <dttm>                        <POINT [°]>
+#>  1 kb_17   2022-01-04 12:21:45 (-68.06945 -67.57082)
+#>  2 kb_17   2022-01-04 12:21:45 (-68.06945 -67.57082)
+#>  3 kb_19   2022-01-04 03:51:28 (-67.77999 -67.55789)
+#>  4 kb_19   2022-01-04 03:51:28 (-67.77999 -67.55789)
+#>  5 kb_19   2022-01-04 08:05:39    (-67.85411 -67.55)
+#>  6 kb_19   2022-01-04 08:05:39    (-67.85411 -67.55)
+#>  7 kb_19   2022-01-04 16:48:51 (-68.21336 -67.54956)
+#>  8 kb_19   2022-01-04 16:48:51 (-68.21336 -67.54956)
+#>  9 kb_27   2022-01-04 05:36:36  (-67.71358 -67.5605)
+#> 10 kb_27   2022-01-04 05:36:36  (-67.71358 -67.5605)
+#> # ℹ 20 more rows
+#> Track features:
+#>   bird_id    sex colony_lon colony_lat logger_model
+#> 1   kb_17   male    -68.069    -67.571            B
+#> 2   kb_19   male    -68.069    -67.571            B
+#> 3   kb_27 female    -68.069    -67.571            A
+#> 4   kb_29   male    -68.069    -67.571            A
+#> 5   kb_40   male    -68.069    -67.571            A
+#> 6   kb_42 female    -68.069    -67.571            A
+#> 7   kb_43 female    -68.069    -67.571            A
+```
+
 [`mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
 flags the records that are copies of other records (`FALSE`), so we can
 count them:
@@ -452,9 +911,20 @@ sum(!mt_unique(shags_tt))
 #> [1] 15
 ```
 
-and
+[`mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+works like the `event_flag_*()` functions of `tidytracks`: it returns
+one value per event, `TRUE` for the events to keep, looking for
+duplicates within each track, so it can be used with
+[`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html) to add a
+column of flags, or with
+[`filter()`](https://dplyr.tidyverse.org/reference/filter.html). Its
+`criterion` argument chooses which of the records with the same time
+stamp to keep (see its documentation).
+
 [`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
-removes them:
+removes the duplicated points, and
+[`mt_has_unique_location_time_records()`](https://bartk.gitlab.io/move2/reference/assertions.html)
+checks that there are no more duplicates:
 
 ``` r
 
@@ -553,10 +1023,13 @@ vignette).
 
 ### Choosing a maximum speed
 
-Speed filters need a maximum speed. When no published value is available
-for a species,
+Speed filters need a maximum speed which you should choose based on
+prior knowledge of the species and its typical behaviour, such as from
+published literature.
+
+When no published value is available for a species, consider using
 [`move2utils::v_phys_estimate()`](https://move2universe.github.io/move2utils/reference/v_phys_estimate.html)
-predicts the maximum speed of an animal from its body mass and mode of
+to predict the maximum speed of an animal from its body mass and mode of
 locomotion (Hirt et al. 2017). For a flying bird of about 2.5 kg:
 
 ``` r
@@ -603,19 +1076,18 @@ the maximum speed of 60 km/h from the main vignette.
 [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
 flags outliers with McConnell’s filter (McConnell et al. 1992), and
 [`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
-with one of the methods of `move2utils` (described by Safi 2026), both
-returning `TRUE` for valid events. Let us compare McConnell’s filter
-with three of these methods: a hard speed cap at the same maximum speed,
-the detour method (which flags out-and-back spikes) and
-`mt_clean_track()`, the default, which combines several methods and
-iterates until no more outliers are found. Most of these methods choose
-their thresholds from the data, but `move2utils` suggests giving
-`mt_clean_track()` the top speed of the animal when it is known (with
-`v_max`, or with the body `mass` and `mode` of locomotion, from which it
-predicts one with `v_phys_estimate()`): otherwise, it chooses a maximum
-speed from the data, which can be too low for animals that alternate
-between slow and fast behaviours, such as shags resting at the colony
-and flying at sea.
+uses one of the methods of `move2utils` (described by Safi 2026); both
+return `TRUE` for valid events. Let us compare McConnell’s filter with
+three of these methods: a hard speed cap at the same maximum speed, the
+detour method (which flags out-and-back spikes) and `mt_clean_track()`,
+the default, which combines several methods and iterates until no more
+outliers are found. Most of these methods choose their thresholds from
+the data, but `move2utils` suggests giving `mt_clean_track()` the top
+speed of the animal when it is known (with `v_max`, or with the body
+`mass` and `mode` of locomotion, from which it predicts one with
+`v_phys_estimate()`): otherwise, it chooses a maximum speed from the
+data, which can be too low for animals that alternate between slow and
+fast behaviours, such as shags resting at the colony and flying at sea.
 
 ``` r
 
@@ -723,10 +1195,6 @@ shags_clean <- shags_tt %>%
 nrow(shags_tt) - nrow(shags_clean)
 #> [1] 5
 ```
-
-[`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
-removes outliers in the same way with the methods of `move2utils`,
-e.g. `tt_clean_outliers(shags_tt, method = "detour")`.
 
 We recompute the speeds, as removing events changes the steps:
 
@@ -1089,8 +1557,7 @@ from `move2` keeps one event per window of time (e.g. with
 10:10, …), two events kept in consecutive windows can be much less than
 10 minutes apart.
 [`tt_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.md)
-thins tracks by the distance travelled along them (see the article
-“Using move2utils with tidytracks”).
+thins tracks by the distance travelled along them.
 
 ## Summary
 
@@ -1102,9 +1569,9 @@ A typical workflow to read and clean tracking data is:
     `format_date_time` if needed);
 2.  order the events by time within each track with
     [`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md);
-3.  remove the locations at null island (and any other impossible
-    locations), and, if the loggers report the quality of each fix, the
-    poor fixes (e.g. with
+3.  remove impossible locations (e.g. those at “null island”), and, if
+    the loggers report the quality of each fix, the poor fixes
+    (e.g. with
     [`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html));
 4.  remove duplicated records with
     [`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html);

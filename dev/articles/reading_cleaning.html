@@ -143,10 +143,60 @@ coordinates to be longitude and latitude on WGS 84
 (<code>crs = 4326</code>).</p>
 </div>
 <div class="section level4">
+<h4 id="date-times-split-across-several-columns">Date-times split across several columns<a class="anchor" aria-label="anchor" href="#date-times-split-across-several-columns"></a>
+</h4>
+<p>Some loggers write each part of the date-time in its own column
+(year, month, day, hour, minute and second), sometimes with the year in
+two digits:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  bird_id <span class="op">=</span> <span class="st">"kb_17"</span>,</span>
+<span>  year <span class="op">=</span> <span class="fl">22</span>,</span>
+<span>  month <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  day <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  hour <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  minute <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">19</span>, <span class="fl">29</span><span class="op">)</span>,</span>
+<span>  second <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13</span>, <span class="fl">11</span>, <span class="fl">9</span><span class="op">)</span>,</span>
+<span>  lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">68.069428</span>, <span class="op">-</span><span class="fl">68.069594</span>, <span class="op">-</span><span class="fl">68.06947</span><span class="op">)</span>,</span>
+<span>  lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">67.570761</span>, <span class="op">-</span><span class="fl">67.570788</span>, <span class="op">-</span><span class="fl">67.57085</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">shags_split</span></span>
+<span><span class="co">#&gt;   bird_id year month day hour minute second       lon       lat</span></span>
+<span><span class="co">#&gt; 1   kb_17   22     1   4    0      9     13 -68.06943 -67.57076</span></span>
+<span><span class="co">#&gt; 2   kb_17   22     1   4    0     19     11 -68.06959 -67.57079</span></span>
+<span><span class="co">#&gt; 3   kb_17   22     1   4    0     29      9 -68.06947 -67.57085</span></span></code></pre></div>
+<p><code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> takes at most two date-time columns, so
+we first combine the parts into a single date-time column with
+<code><a href="https://rdrr.io/r/base/ISOdatetime.html" class="external-link">ISOdatetime()</a></code> (giving the time zone in which the date-times
+were recorded), and then give that column to
+<code>col_date_time</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_split</span> <span class="op">&lt;-</span> <span class="va">shags_split</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    <span class="co"># add the century to the year</span></span>
+<span>    date_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ISOdatetime.html" class="external-link">ISOdatetime</a></span><span class="op">(</span></span>
+<span>      <span class="fl">2000</span> <span class="op">+</span> <span class="va">year</span>, <span class="va">month</span>, <span class="va">day</span>, <span class="va">hour</span>, <span class="va">minute</span>, <span class="va">second</span>,</span>
+<span>      tz <span class="op">=</span> <span class="st">"UTC"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># remove the columns that are no longer needed</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">month</span>, <span class="va">day</span>, <span class="va">hour</span>, <span class="va">minute</span>, <span class="va">second</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">shags_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
+<span>  events <span class="op">=</span> <span class="va">shags_split</span>,</span>
+<span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
+<span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span>,</span>
+<span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_split</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
+<span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC"</span></span></code></pre></div>
+</div>
+<div class="section level4">
 <h4 id="monthdayyear-dates">Month/day/year dates<a class="anchor" aria-label="anchor" href="#monthdayyear-dates"></a>
 </h4>
 <p>In the second file, the dates are given as month/day/year:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_dates_mdy.csv"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   bird_id           date_time       lon       lat</span></span>
 <span><span class="co">#&gt; 1   kb_17 01/04/2022 00:09:13 -68.06943 -67.57076</span></span>
@@ -158,14 +208,14 @@ coordinates to be longitude and latitude on WGS 84
 of January or the 1st of April. Day/month/year formats are tried before
 month/day/year formats, so the dates are read as the 1st of April,
 without any warning:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_mdy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
 <span>  events <span class="op">=</span> <span class="st">"data/shags_dates_mdy.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
 <span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span>,</span>
 <span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_mdy</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:11 UTC"</span></span>
 <span><span class="co">#&gt; [3] "2022-04-01 00:29:09 UTC" "2022-04-01 00:39:06 UTC"</span></span>
@@ -175,10 +225,10 @@ without any warning:</p>
 day/month/year. To avoid any ambiguity, we give the format with
 <code>format_date_time</code>, using the codes of
 <code><a href="https://rdrr.io/r/base/strptime.html" class="external-link">strptime()</a></code>: <code>%m</code> for the month, <code>%d</code>
-for the day, <code>%Y</code> for the year (with the century), and
+for the day, <code>%Y</code> for the year (four digits), and
 <code>%H</code>, <code>%M</code> and <code>%S</code> for hours, minutes
 and seconds:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_mdy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
 <span>  events <span class="op">=</span> <span class="st">"data/shags_dates_mdy.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
@@ -186,7 +236,7 @@ and seconds:</p>
 <span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span>,</span>
 <span>  format_date_time <span class="op">=</span> <span class="st">"%m/%d/%Y %H:%M:%S"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_mdy</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
 <span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"</span></span>
@@ -198,7 +248,7 @@ and seconds:</p>
 <p>Many devices and online databases use the ISO 8601 standard, with a
 <code>T</code> between the date and the time, and a <code>Z</code> at
 the end for UTC:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_dates_iso.csv"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   bird_id            date_time       lon       lat</span></span>
 <span><span class="co">#&gt; 1   kb_17 2022-01-04T00:09:13Z -68.06943 -67.57076</span></span>
@@ -208,7 +258,7 @@ the end for UTC:</p>
 <span><span class="co">#&gt; 5   kb_17 2022-01-04T00:49:05Z -68.06940 -67.57073</span></span></code></pre></div>
 <p>This format is not among those detected automatically, so
 <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> gives an error:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_iso</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
 <span>  events <span class="op">=</span> <span class="st">"data/shags_dates_iso.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
@@ -221,7 +271,7 @@ the end for UTC:</p>
 <span><span class="co">#&gt; You can specify a format with the format_date_time parameter.</span></span></code></pre></div>
 <p>We can read it by giving the format, with <code>T</code> and
 <code>Z</code> as literal characters:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_iso</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
 <span>  events <span class="op">=</span> <span class="st">"data/shags_dates_iso.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
@@ -229,7 +279,7 @@ the end for UTC:</p>
 <span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span>,</span>
 <span>  format_date_time <span class="op">=</span> <span class="st">"%Y-%m-%dT%H:%M:%SZ"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/event_time.html">event_time</a></span><span class="op">(</span><span class="va">shags_iso</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"</span></span>
 <span><span class="co">#&gt; [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"</span></span>
@@ -243,11 +293,11 @@ their time zone with <code>time_zone</code>
 <div class="section level3">
 <h3 id="the-example-dataset">The example dataset<a class="anchor" aria-label="anchor" href="#the-example-dataset"></a>
 </h3>
-<p>The file <code>shags_sim.csv</code> has the tracks of the 9 shags of
-the main vignette, in the state in which they could come from the
-loggers. Its date-times are in the year-month-day format, which is
-detected automatically:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>The file <code>shags_sim.csv</code> has the tracks of the 9 shags
+used in the main vignette, modified and in the state in which they could
+come from the loggers. Its date-times are in the year-month-day format,
+which is detected automatically:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
 <span>  events <span class="op">=</span> <span class="st">"data/shags_sim.csv"</span>,</span>
 <span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
@@ -258,9 +308,9 @@ detected automatically:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Many of the functions used below require the events to be ordered by
 time within each track, so we start by ordering them:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="../reference/tt_order_time.html">tt_order_time</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span></span>
 <span><span class="co">#&gt; A <span style="color: #0000BB;">&lt;move2&gt;</span> with `track_id_column` <span style="color: #0000BB;">"bird_id"</span> and `time_column` <span style="color: #0000BB;">"date_time"</span></span></span>
 <span><span class="co">#&gt; Containing 9 tracks lasting on average 19.2 hours in a</span></span>
@@ -282,23 +332,197 @@ time within each track, so we start by ordering them:</p>
 <span><span class="co">#&gt; 9    kb_17 2022-01-04 01:28:56 POINT (-68.06958 -67.57077)</span></span>
 <span><span class="co">#&gt; 10   kb_17 2022-01-04 01:38:54  POINT (-68.0695 -67.57074)</span></span>
 <span><span class="co">#&gt; Track features:</span></span>
-<span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat</span></span>
-<span><span class="co">#&gt; 1   kb_17   male    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 2   kb_19   male    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 3   kb_27 female    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 4   kb_29   male    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 5   kb_38   male    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 6   kb_40   male    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 7   kb_42 female    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 8   kb_43 female    -68.069    -67.571</span></span>
-<span><span class="co">#&gt; 9   kb_45 female    -68.069    -67.571</span></span></code></pre></div>
+<span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat logger_model</span></span>
+<span><span class="co">#&gt; 1   kb_17   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 2   kb_19   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 3   kb_27 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 4   kb_29   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 5   kb_38   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 6   kb_40   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 7   kb_42 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 8   kb_43 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 9   kb_45 female    -68.069    -67.571            A</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="events-and-metadata">Events and metadata<a class="anchor" aria-label="anchor" href="#events-and-metadata"></a>
+</h3>
+<p>A tibble of tracks has two tables: the events, with one row per
+location, and the metadata, with one row per track. By default
+(<code>convert_meta = TRUE</code>), <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> moves
+the columns that have a single value within each track (here, the sex of
+each bird, the location of its colony and the model of its logger) to
+the metadata, which we can see with <code><a href="../reference/show_meta.html">show_meta()</a></code> (see
+below).</p>
+<p>However, researchers often keep this metadata information in a
+separate table (e.g. a deployments spreadsheet with animal details,
+logger details etc). If you save this file as CSV or read it in as a
+data frame, you can give it to <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> as the
+<code>meta</code> argument. It will be joined to the <code>move2</code>
+object’s metadata by the specified track id column:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># the events, without the columns about the birds</span></span>
+<span><span class="va">shags_events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_sim.csv"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">bird_id</span>, <span class="va">date_time</span>, <span class="va">lon</span>, <span class="va">lat</span><span class="op">)</span></span>
+<span><span class="co"># a metadata table with one row per bird including logger model</span></span>
+<span><span class="va">shags_birds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_sim.csv"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">bird_id</span>, <span class="va">sex</span>, <span class="va">logger_model</span><span class="op">)</span></span>
+<span><span class="va">shags_birds</span></span>
+<span><span class="co">#&gt;   bird_id    sex logger_model</span></span>
+<span><span class="co">#&gt; 1   kb_17   male            B</span></span>
+<span><span class="co">#&gt; 2   kb_19   male            B</span></span>
+<span><span class="co">#&gt; 3   kb_27 female            A</span></span>
+<span><span class="co">#&gt; 4   kb_29   male            A</span></span>
+<span><span class="co">#&gt; 5   kb_38   male            A</span></span>
+<span><span class="co">#&gt; 6   kb_40   male            A</span></span>
+<span><span class="co">#&gt; 7   kb_42 female            A</span></span>
+<span><span class="co">#&gt; 8   kb_43 female            A</span></span>
+<span><span class="co">#&gt; 9   kb_45 female            A</span></span>
+<span><span class="va">shags_with_meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
+<span>  events <span class="op">=</span> <span class="va">shags_events</span>,</span>
+<span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
+<span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span>,</span>
+<span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span>,</span>
+<span>  meta <span class="op">=</span> <span class="va">shags_birds</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Raw files from loggers often have many more columns than those needed
+for an analysis. Before reading them into a <code>move2</code> object,
+think about which columns to keep. Read your data in as a data frame,
+and use <code>dplyr</code>’s <code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select()</a></code>: keep columns that
+you may want to filter by, such as the quality of each fix (e.g. number
+of GPS satellites or the Argos location class), and those on the
+behaviour or environment of the animal that you will analyse; drop those
+that you will not need. For example, for a file with the date and time
+in separate columns and the number of satellites of each fix:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># not run: the file and its columns are only an example</span></span>
+<span><span class="va">raw_events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"logger_download.csv"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># keep the columns needed to build the tracks, and the number of satellites</span></span>
+<span>  <span class="co"># of each fix, to filter out poor fixes later</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">bird_id</span>, <span class="va">date</span>, <span class="va">time</span>, <span class="va">longitude</span>, <span class="va">latitude</span>, <span class="va">satellites</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
+<span>  events <span class="op">=</span> <span class="va">raw_events</span>,</span>
+<span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
+<span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span>,</span>
+<span>  col_date_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"time"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="reading-several-files">Reading several files<a class="anchor" aria-label="anchor" href="#reading-several-files"></a>
+</h3>
+<p>Loggers often give one file per animal, or per download. To read them
+all, list the files with <code><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files()</a></code>, read each one, and
+bind them into a single table before giving it to
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>. To show this, we first write the example
+data to one file per bird, in a temporary directory:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">files_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"shags_raw"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">files_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">shags_raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/shags_sim.csv"</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">bird</span> <span class="kw">in</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">shags_raw</span><span class="op">$</span><span class="va">bird_id</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">shags_raw</span>, <span class="va">bird_id</span> <span class="op">==</span> <span class="va">bird</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">files_dir</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">bird</span>, <span class="st">".csv"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    row.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">files_dir</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "kb_17.csv" "kb_19.csv" "kb_27.csv" "kb_29.csv" "kb_38.csv" "kb_40.csv"</span></span>
+<span><span class="co">#&gt; [7] "kb_42.csv" "kb_43.csv" "kb_45.csv"</span></span></code></pre></div>
+<p>We read all the files, and bind them:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># the full paths of all the CSV files in the directory</span></span>
+<span><span class="va">shags_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">files_dir</span>, pattern <span class="op">=</span> <span class="st">"\\.csv$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># read each file, and bind them into a single data frame</span></span>
+<span><span class="va">shags_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">shags_files</span>, <span class="va">read.csv</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co"># then give this data frame to tt_read_data()</span></span>
+<span><span class="va">shags_from_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
+<span>  events <span class="op">=</span> <span class="va">shags_all</span>,</span>
+<span>  col_track_id <span class="op">=</span> <span class="st">"bird_id"</span>,</span>
+<span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span>,</span>
+<span>  col_date_time <span class="op">=</span> <span class="st">"date_time"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>If the files do not have a column with the id of the animal, name the
+list of data frames with the file names (e.g.
+<code>names(shags_files) &lt;- basename(shags_files)</code>), and give
+the name of the new column to <code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows()</a></code> with
+<code>.id</code>.</p>
+<p>The files must all have the same columns, with the same names: if
+they come from different loggers, standardise the formats first before
+binding them together. For example, you may need to rename the columns
+(use <code>dplyr</code>’s <code><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename()</a></code>), and convert their
+formats such as date-times (see above).</p>
+<p>Keep the raw files as they came from the loggers, in a directory of
+their own, and never edit them by hand: all the changes should be made
+by code, which reads the raw files and writes the processed data to
+another directory. The package <a href="https://evolecolgroup.github.io/resrepo/" class="external-link"><code>resrepo</code></a>
+sets up a repository with this structure (raw data, intermediate data,
+code and results), and helps to keep large data files out of git.</p>
+</div>
+<div class="section level3">
+<h3 id="data-from-online-repositories">Data from online repositories<a class="anchor" aria-label="anchor" href="#data-from-online-repositories"></a>
+</h3>
+<p>Tracking data are often shared through online repositories, each with
+its own format.</p>
+<p><a href="https://www.movebank.org" class="external-link">Movebank</a> data can be
+downloaded directly into R as a <code>move2</code> object (ready to use
+with <code>tidytracks</code>) using functions from <code>move2</code>
+(which is loaded with <code>tidytracks</code>). You need a Movebank
+account, and to accept the licence of each study before downloading it
+(see the <code>move2</code> article <a href="https://bartk.gitlab.io/move2/articles/movebank.html" class="external-link">“Downloading
+data from movebank”</a>, or
+<code><a href="https://bartk.gitlab.io/move2/articles/movebank.html" class="external-link">vignette("movebank", package = "move2")</a></code>):</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># not run: needs a Movebank account and access to the internet</span></span>
+<span><span class="co"># store your credentials (once per computer)</span></span>
+<span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/movebank_store_credentials.html" class="external-link">movebank_store_credentials</a></span><span class="op">(</span><span class="st">"your_username"</span><span class="op">)</span></span>
+<span><span class="co"># download the GPS locations of a study, by its name or id</span></span>
+<span><span class="va">albatrosses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/movebank_download_study.html" class="external-link">movebank_download_study</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Galapagos Albatrosses"</span>,</span>
+<span>  sensor_type_id <span class="op">=</span> <span class="st">"gps"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># or read a file downloaded from the Movebank website</span></span>
+<span><span class="va">albatrosses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_read.html" class="external-link">mt_read</a></span><span class="op">(</span><span class="st">"Galapagos Albatrosses.csv"</span><span class="op">)</span></span></code></pre></div>
+<p>The columns of Movebank data have standard names
+(e.g. <code>gps_satellite_count</code> and <code>gps_dop</code> for the
+quality of GPS fixes, which
+<code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code> uses). As for any other
+data, order the events by time (<code><a href="../reference/tt_order_time.html">tt_order_time()</a></code>) and check
+them before the analyses.</p>
+<p>The BirdLife International <a href="https://www.seabirdtracking.org" class="external-link">Seabird Tracking Database</a>
+gives datasets as CSV files in a standardised format, with one row per
+location and all metadata included: separate date and time columns in
+GMT, coordinates as longitude and latitude, and a <code>track_id</code>
+column which depends on the preprocessing: it may already be split into
+trips (for central-place foragers) or by annual cycle stage (for
+year-round tracks), or may represent one full deployment. A file
+downloaded from the database can be read with:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># not run: the file is only an example</span></span>
+<span><span class="va">seabirds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tt_read_data.html">tt_read_data</a></span><span class="op">(</span></span>
+<span>  events <span class="op">=</span> <span class="st">"stdb_download.csv"</span>,</span>
+<span>  col_track_id <span class="op">=</span> <span class="st">"track_id"</span>,</span>
+<span>  col_coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span>,</span>
+<span>  col_date_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date_gmt"</span>, <span class="st">"time_gmt"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The columns that have a single value within each track
+(e.g. <code>bird_id</code>, <code>sex</code>, <code>age</code>,
+<code>breed_stage</code> and the location of the colony) are moved to
+the metadata, while those that change between locations
+(e.g. <code>argos_quality</code>) stay with the events. Check that the
+date-times were parsed correctly, and give <code>format_date_time</code>
+if needed (see above).</p>
+<p>Data received from colleagues may already have been processed, for
+example filtered, split into trips, or converted to local time. Ask how
+they were processed, and inspect them as shown below before using
+them.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="inspecting-the-raw-data">Inspecting the raw data<a class="anchor" aria-label="anchor" href="#inspecting-the-raw-data"></a>
 </h2>
 <p>Let us plot the locations of all the events:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_point.html">geom_event_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_tt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">bird_id</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reading_cleaning_files/figure-html/plot_raw-1.png" class="r-plt" alt="" width="576"></p>
@@ -309,7 +533,7 @@ they fail to get a fix, and missing coordinates can also be turned into
 zeros when data are processed.</p>
 <p><code><a href="../reference/track_summary_health.html">track_summary_health()</a></code> gives an overview of the sampling
 of each track:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># print all the columns (by default, a tibble only shows the columns that fit</span></span>
 <span><span class="co"># the width of the console)</span></span>
 <span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
@@ -348,29 +572,147 @@ hours each), so that they miss about a quarter and about 60% of their
 events. Note that, at this stage, the failed fixes and the duplicated
 records are counted as events, so the proportions of missing events are
 underestimated.</p>
+<div class="section level3">
+<h3 id="your-own-checks">Your own checks<a class="anchor" aria-label="anchor" href="#your-own-checks"></a>
+</h3>
+<p><code><a href="../reference/track_summary_health.html">track_summary_health()</a></code> gives a fixed set of summaries,
+but it is easy to compute your own. A tibble of tracks (a
+<code>move2</code> object) is a tibble with one row per event, so we can
+add columns to it with <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code>, group it by track, or by
+any other column, with <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code>, and summarise each group
+with <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code>, as with any other tibble. The columns
+that have a single value per track are in the metadata (see “Events and
+metadata” above):</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/show_meta.html">show_meta</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat logger_model</span></span>
+<span><span class="co">#&gt; 1   kb_17   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 2   kb_19   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 3   kb_27 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 4   kb_29   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 5   kb_38   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 6   kb_40   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 7   kb_42 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 8   kb_43 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 9   kb_45 female    -68.069    -67.571            A</span></span></code></pre></div>
+<p>To summarise the events by a column of the metadata, we can turn the
+tracks into a plain data frame that includes the metadata (dropping the
+geometry, which we do not need here and which would slow down the
+summaries). Let us add the interval between each event and the next one
+in the same track, with <code><a href="../reference/event_interval.html">event_interval()</a></code>:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_intervals</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># the interval to the next event of the same track (NA for the last event)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>interval <span class="op">=</span> <span class="fu"><a href="../reference/event_interval.html">event_interval</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># a plain data frame, with the metadata and without the geometry</span></span>
+<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span>include_meta <span class="op">=</span> <span class="cn">TRUE</span>, drop_geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>A first summary tells us how many birds and events there are for each
+model of logger and each sex (a useful first look at any dataset, in
+particular if it was processed by someone else):</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_intervals</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">logger_model</span>, <span class="va">sex</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>n_birds <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/n_distinct.html" class="external-link">n_distinct</a></span><span class="op">(</span><span class="va">bird_id</span><span class="op">)</span>, n_events <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
+<span><span class="co">#&gt;   logger_model sex    n_birds n_events</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A            female       4     <span style="text-decoration: underline;">1</span>054</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> A            male         3      360</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> B            male         2      257</span></span></code></pre></div>
+<p>We can then summarise the intervals of each track, choosing the
+statistics we are interested in:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_intervals</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">logger_model</span>, <span class="va">bird_id</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
+<span>    median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">interval</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">interval</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    <span class="co"># intervals of 0 are duplicated time stamps</span></span>
+<span>    n_zero <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">interval</span> <span class="op">==</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">0</span>, <span class="st">"min"</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    <span class="co"># gaps of more than an hour</span></span>
+<span>    n_gaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">interval</span> <span class="op">&gt;</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">1</span>, <span class="st">"h"</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
+<span><span class="co">#&gt;   logger_model bird_id median    max n_zero n_gaps</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494;">[min]</span>  <span style="color: #949494;">[min]</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A            kb_27     4.98   9.97      3      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> A            kb_29     4.98 364.        3      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> A            kb_38     4.98 369.        0      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> A            kb_40     5     24.9       2      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> A            kb_42     4.98   9.95      4      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> A            kb_43     4.98   9.98      4      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> A            kb_45     4.98   9.98      0      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> B            kb_17     9.97  15.0       1      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> B            kb_19     9.97  15.0       3      0</span></span></code></pre></div>
+<p>and plot the distribution of the intervals for each model of logger
+(zooming in on intervals shorter than half an hour, to leave out the
+long gaps):</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">shags_intervals</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">interval</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">interval</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html" class="external-link">geom_histogram</a></span><span class="op">(</span>binwidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span></span>
+<span>    <span class="op">~</span><span class="va">logger_model</span>,</span>
+<span>    ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, labeller <span class="op">=</span> <span class="va">label_both</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Interval to the next event (min)"</span>, y <span class="op">=</span> <span class="st">"Number of intervals"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reading_cleaning_files/figure-html/intervals_hist-1.png" class="r-plt" alt="" width="576"></p>
+<p>The loggers of model A recorded every 5 minutes, and those of model B
+every 10 minutes. Longer intervals are missing events, and intervals of
+0 are records with the same time stamp as the previous one, which we
+deal with below. To group the tracks themselves (rather than a separate
+data frame) by a column of the metadata, use
+<code><a href="../reference/group_by_meta.html">group_by_meta()</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="removing-locations-at-null-island">Removing locations at null island<a class="anchor" aria-label="anchor" href="#removing-locations-at-null-island"></a>
 </h2>
 <p>We find the events at null island from their coordinates:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the coordinates (longitude and latitude) of each event</span></span>
 <span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html" class="external-link">st_coordinates</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co"># the events at null island</span></span>
 <span><span class="va">at_null_island</span> <span class="op">&lt;-</span> <span class="va">coords</span><span class="op">[</span>, <span class="st">"X"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">coords</span><span class="op">[</span>, <span class="st">"Y"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">at_null_island</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 38</span></span></code></pre></div>
-<p>and remove them:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<p>“Null island” is a specific logger error to look out for, especially
+if (0, 0) is within your study area, where these locations could be
+mistaken for real ones. If you know the expected extent of your tracking
+data, a simple filter on the longitude and latitude with
+<code>dplyr</code>s <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> removes all the locations
+outside this extent, including those at null island. Our shags were all
+tracked within about 100 km of their colony, so we could keep only the
+locations between 66° and 70° W, and between 67° and 68° S:</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># filter to specific latitude and longitude extents</span></span>
+<span><span class="va">shags_extent</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">between</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html" class="external-link">st_coordinates</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">[</span>, <span class="st">"X"</span><span class="op">]</span>, <span class="op">-</span><span class="fl">70</span>, <span class="op">-</span><span class="fl">66</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">between</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html" class="external-link">st_coordinates</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">[</span>, <span class="st">"Y"</span><span class="op">]</span>, <span class="op">-</span><span class="fl">68</span>, <span class="op">-</span><span class="fl">67</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co"># the number of events outside the extent</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_extent</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 38</span></span></code></pre></div>
+<p>Here, the events outside the extent are exactly those at null island,
+but such a filter would also remove any other impossible location.
+Choose the extent generously, so that it does not remove real locations
+of animals that travelled further than expected.</p>
+<p>We remove the events at null island:</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="va">at_null_island</span><span class="op">)</span></span></code></pre></div>
 <p>To plot the locations around the colony, we use the Lambert azimuthal
 equal-area projection centred on the colony from the main vignette:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_crs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>  <span class="st">"+proj=laea +lon_0=-68.0 +lat_0=-67.6 "</span>,</span>
 <span>  <span class="st">"+units=m +datum=WGS84 +no_defs"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_point.html">geom_event_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_tt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">bird_id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="va">shags_crs</span><span class="op">)</span> <span class="op">+</span></span>
@@ -381,7 +723,7 @@ equal-area projection centred on the colony from the main vignette:</p>
 <p><img src="reading_cleaning_files/figure-html/plot_no_null_island-1.png" class="r-plt" alt="" width="576"></p>
 <p>All the locations are now around the colony. The failed fixes left
 gaps in the tracks:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
@@ -428,19 +770,67 @@ downloaded twice from a logger. Many methods require each track to have
 at most one location per time stamp, which we can check with
 <code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records()</a></code> from
 <code>move2</code> (which is loaded with <code>tidytracks</code>):</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
-<p>There are duplicated time stamps. <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> flags the
-records that are copies of other records (<code>FALSE</code>), so we can
-count them:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<p>There are duplicated time stamps. Before removing anything, it is
+worth looking at the records that share their time stamp with another
+record of the same track, to understand why they are duplicated:</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="co"># group the records by track and time stamp, and keep the groups with more</span></span>
+<span>  <span class="co"># than one record</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">bird_id</span>, <span class="va">date_time</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; A <span style="color: #0000BB;">&lt;move2&gt;</span> with `track_id_column` <span style="color: #0000BB;">"bird_id"</span> and `time_column` <span style="color: #0000BB;">"date_time"</span></span></span>
+<span><span class="co">#&gt; Containing 7 tracks lasting on average 7.81 hours in a</span></span>
+<span><span class="co">#&gt; Simple feature collection with 30 features and 2 fields</span></span>
+<span><span class="co">#&gt; Geometry type: POINT</span></span>
+<span><span class="co">#&gt; Dimension:     XY</span></span>
+<span><span class="co">#&gt; Bounding box:  xmin: -68.22461 ymin: -67.57567 xmax: -67.69971 ymax: -67.38128</span></span>
+<span><span class="co">#&gt; Geodetic CRS:  WGS 84</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 3</span></span></span>
+<span><span class="co">#&gt;    bird_id date_time                        geometry</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;POINT [°]&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> kb_17   2022-01-04 <span style="color: #949494;">12:21:45</span> (-68.06945 -67.57082)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> kb_17   2022-01-04 <span style="color: #949494;">12:21:45</span> (-68.06945 -67.57082)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> kb_19   2022-01-04 <span style="color: #949494;">03:51:28</span> (-67.77999 -67.55789)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> kb_19   2022-01-04 <span style="color: #949494;">03:51:28</span> (-67.77999 -67.55789)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> kb_19   2022-01-04 <span style="color: #949494;">08:05:39</span>    (-67.85411 -67.55)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> kb_19   2022-01-04 <span style="color: #949494;">08:05:39</span>    (-67.85411 -67.55)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> kb_19   2022-01-04 <span style="color: #949494;">16:48:51</span> (-68.21336 -67.54956)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> kb_19   2022-01-04 <span style="color: #949494;">16:48:51</span> (-68.21336 -67.54956)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> kb_27   2022-01-04 <span style="color: #949494;">05:36:36</span>  (-67.71358 -67.5605)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> kb_27   2022-01-04 <span style="color: #949494;">05:36:36</span>  (-67.71358 -67.5605)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span>
+<span><span class="co">#&gt; Track features:</span></span>
+<span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat logger_model</span></span>
+<span><span class="co">#&gt; 1   kb_17   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 2   kb_19   male    -68.069    -67.571            B</span></span>
+<span><span class="co">#&gt; 3   kb_27 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 4   kb_29   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 5   kb_40   male    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 6   kb_42 female    -68.069    -67.571            A</span></span>
+<span><span class="co">#&gt; 7   kb_43 female    -68.069    -67.571            A</span></span></code></pre></div>
+<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> flags the records that are copies of other
+records (<code>FALSE</code>), so we can count them:</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 15</span></span></code></pre></div>
-<p>and <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> removes them:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> works like the <code>event_flag_*()</code>
+functions of <code>tidytracks</code>: it returns one value per event,
+<code>TRUE</code> for the events to keep, looking for duplicates within
+each track, so it can be used with <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> to add a column
+of flags, or with <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>. Its <code>criterion</code>
+argument chooses which of the records with the same time stamp to keep
+(see its documentation).</p>
+<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> removes the duplicated points, and
+<code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records()</a></code> checks that there are
+no more duplicates:</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>By default, <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> only removes the records
@@ -452,7 +842,7 @@ stamp differ (e.g. in their location), <code><a href="https://bartk.gitlab.io/m
 keeps them all and gives a warning: we then have to decide which record
 to keep (see the <code>criterion</code> argument of
 <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code>).</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
@@ -489,15 +879,15 @@ higher proportion of missing events (e.g. <code>kb_42</code>, from about
 </h3>
 <p>Locations that are far from the true position of the animal result in
 unrealistic speeds. Let us compute the speed of each step (in km/h):</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs </span></span>
 <span><span class="co">#&gt;   0.00107   0.09107   0.25455   5.88627   0.76603 518.57498         9</span></span></code></pre></div>
 <p>and plot it along the tracks:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_path.html">geom_event_path</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_tt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">speed</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">bird_id</span><span class="op">)</span> <span class="op">+</span></span>
@@ -514,11 +904,14 @@ main vignette).</p>
 <div class="section level3">
 <h3 id="choosing-a-maximum-speed">Choosing a maximum speed<a class="anchor" aria-label="anchor" href="#choosing-a-maximum-speed"></a>
 </h3>
-<p>Speed filters need a maximum speed. When no published value is
-available for a species, <code><a href="https://move2universe.github.io/move2utils/reference/v_phys_estimate.html" class="external-link">move2utils::v_phys_estimate()</a></code>
-predicts the maximum speed of an animal from its body mass and mode of
-locomotion (Hirt et al. 2017). For a flying bird of about 2.5 kg:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<p>Speed filters need a maximum speed which you should choose based on
+prior knowledge of the species and its typical behaviour, such as from
+published literature.</p>
+<p>When no published value is available for a species, consider using
+<code><a href="https://move2universe.github.io/move2utils/reference/v_phys_estimate.html" class="external-link">move2utils::v_phys_estimate()</a></code> to predict the maximum speed
+of an animal from its body mass and mode of locomotion (Hirt et
+al. 2017). For a flying bird of about 2.5 kg:</p>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># move2utils takes the mass as a plain number in kg; the prediction is</span></span>
 <span><span class="co"># printed in both m/s and km/h</span></span>
 <span><span class="fu">move2utils</span><span class="fu">::</span><span class="fu"><a href="https://move2universe.github.io/move2utils/reference/v_phys_estimate.html" class="external-link">v_phys_estimate</a></span><span class="op">(</span>mass <span class="op">=</span> <span class="fl">2.5</span>, mode <span class="op">=</span> <span class="st">"flying"</span><span class="op">)</span></span>
@@ -532,7 +925,7 @@ available.</p>
 <p>Alternatively, <code><a href="../reference/track_suggest_max_speed.html">track_suggest_max_speed()</a></code> looks, in each
 track, for a break in the distribution of speeds that separates
 plausible steps from outliers:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># one suggestion per track (NA if no break is found)</span></span>
 <span><span class="fu"><a href="../reference/track_suggest_max_speed.html">track_suggest_max_speed</a></span><span class="op">(</span><span class="va">shags_tt</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Units: [km/h]</span></span>
@@ -555,8 +948,8 @@ moving than plausible steps from outliers). We use the maximum speed of
 </h3>
 <p><code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> flags outliers with McConnell’s
 filter (McConnell et al. 1992), and <code><a href="../reference/event_flag_outliers.html">event_flag_outliers()</a></code>
-with one of the methods of <code>move2utils</code> (described by Safi
-2026), both returning <code>TRUE</code> for valid events. Let us compare
+uses one of the methods of <code>move2utils</code> (described by Safi
+2026); both return <code>TRUE</code> for valid events. Let us compare
 McConnell’s filter with three of these methods: a hard speed cap at the
 same maximum speed, the detour method (which flags out-and-back spikes)
 and <code>mt_clean_track()</code>, the default, which combines several
@@ -569,7 +962,7 @@ from which it predicts one with <code>v_phys_estimate()</code>):
 otherwise, it chooses a maximum speed from the data, which can be too
 low for animals that alternate between slow and fast behaviours, such as
 shags resting at the colony and flying at sea.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_flags</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    <span class="co"># McConnell's filter</span></span>
@@ -591,7 +984,7 @@ shags resting at the colony and flying at sea.</p>
 <span>    <span class="co"># the default method, with the same maximum speed</span></span>
 <span>    clean_track <span class="op">=</span> <span class="fu"><a href="../reference/event_flag_outliers.html">event_flag_outliers</a></span><span class="op">(</span><span class="va">.</span>, v_max <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">60</span>, <span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># count the events flagged (FALSE) by each method</span></span>
 <span><span class="va">shags_flags</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span>drop_geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
@@ -600,7 +993,7 @@ shags resting at the colony and flying at sea.</p>
 <span><span class="co">#&gt; 1         5        25      3          30</span></span></code></pre></div>
 <p>The methods flag very different numbers of events. Let us look at
 where they are, for three of the birds:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_flags_long</span> <span class="op">&lt;-</span> <span class="va">shags_flags</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">bird_id</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kb_27"</span>, <span class="st">"kb_42"</span>, <span class="st">"kb_45"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="co"># project the data (azimuthal equidistant) to avoid distance distortion</span></span>
@@ -619,7 +1012,7 @@ where they are, for three of the birds:</p>
 <span>    names_to <span class="op">=</span> <span class="st">"method"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"valid"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">shags_flags_long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_path</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># flagged events in red</span></span>
@@ -649,25 +1042,22 @@ track separately, see the documentation and vignettes of the
 </h3>
 <p>We remove the outliers with McConnell’s filter, as in the main
 vignette:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_clean</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell</a></span><span class="op">(</span>max_speed <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">60</span>, <span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the number of events removed</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_clean</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 5</span></span></code></pre></div>
-<p><code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> removes outliers in the same way
-with the methods of <code>move2utils</code>,
-e.g. <code>tt_clean_outliers(shags_tt, method = "detour")</code>.</p>
 <p>We recompute the speeds, as removing events changes the steps:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_clean</span> <span class="op">&lt;-</span> <span class="va">shags_clean</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">shags_clean</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs </span></span>
 <span><span class="co">#&gt;  0.001071  0.090947  0.251546  4.582559  0.755503 79.970152         9</span></span></code></pre></div>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_path.html">geom_event_path</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_clean</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">speed</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">bird_id</span><span class="op">)</span> <span class="op">+</span></span>
@@ -682,7 +1072,7 @@ filter uses the speeds to the previous and next events, so it can keep a
 step that is just above the maximum speed, and can miss one of two
 consecutive outliers; recomputing the speeds and running the filter
 again would remove the latter.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_clean</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
@@ -720,12 +1110,12 @@ below).</p>
 keep the time stamps of the outliers, and move them to a location
 interpolated between the previous and the next valid locations. To see
 which events are moved, we first flag the outliers:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_flagged</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>outlier <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell</a></span><span class="op">(</span><span class="va">.</span>, max_speed <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">60</span>, <span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>and then interpolate their locations with
 <code>flag_action = "interpolate"</code>:</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_interpolated</span> <span class="op">&lt;-</span> <span class="va">shags_flagged</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell</a></span><span class="op">(</span></span>
 <span>    max_speed <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">60</span>, <span class="st">"km/h"</span><span class="op">)</span>,</span>
@@ -733,11 +1123,11 @@ which events are moved, we first flag the outliers:</p>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p>Now we still have the original number of points - instead of removing
 the outliers, we have interpolated their locations:</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_interpolated</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>Plotting the interpolated events in red:</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_path.html">geom_event_path</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">shags_interpolated</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_point.html">geom_event_point</a></span><span class="op">(</span></span>
@@ -755,7 +1145,7 @@ the outliers, we have interpolated their locations:</p>
 events, and interpolation moved them only slightly (by less than 200 m,
 as they were already almost on a straight line). Let us compare the
 speeds along this stretch before and after interpolation:</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_interpolated</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="co"># speed holds the speeds before interpolation</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed_interpolated <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
@@ -792,7 +1182,7 @@ are, use a higher maximum speed, or a method that does not rely on speed
 alone.</p>
 <p><code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> interpolates outliers in the same
 way:</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_interpolated_cap</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_clean_outliers.html">tt_clean_outliers</a></span><span class="op">(</span></span>
 <span>    method <span class="op">=</span> <span class="st">"speed_cap"</span>,</span>
@@ -809,7 +1199,7 @@ interpolated later with <code><a href="https://bartk.gitlab.io/move2/reference/m
 <h2 id="resampling-tracks-to-a-regular-interval">Resampling tracks to a regular interval<a class="anchor" aria-label="anchor" href="#resampling-tracks-to-a-regular-interval"></a>
 </h2>
 <p>After cleaning, the intervals between events are irregular:</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/event_interval.html">event_interval</a></span><span class="op">(</span><span class="va">shags_clean</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"min"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs </span></span>
 <span><span class="co">#&gt;   4.917   4.967   4.983   6.459   5.017 368.783       9</span></span></code></pre></div>
@@ -821,10 +1211,10 @@ regular tracks, with the same interval between all events.
 <code><a href="../reference/tt_regular_time.html">tt_regular_time()</a></code> resamples each track at a regular
 interval, interpolating the locations along the track. Let us resample
 all the tracks every 10 minutes:</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_regular</span> <span class="op">&lt;-</span> <span class="va">shags_clean</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_regular_time.html">tt_regular_time</a></span><span class="op">(</span>interval <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">10</span>, <span class="st">"min"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_regular</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
@@ -852,7 +1242,7 @@ all the tracks every 10 minutes:</p>
 <p>All tracks now have an event every 10 minutes (600 seconds), and no
 missing events. Let us compare the original (black) and resampled (red)
 events of <code>kb_43</code>:</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_point.html">geom_event_point</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">shags_clean</span>, <span class="va">bird_id</span> <span class="op">==</span> <span class="st">"kb_43"</span><span class="op">)</span>,</span>
@@ -871,13 +1261,13 @@ straight line, the gap of about 70 minutes left by the failed fixes of
 gaps, but the longer the gap, the less likely it is to be the path that
 the bird took. <code>max_time_lag</code> sets the longest gap to
 interpolate over; no events are created in longer gaps:</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_regular</span> <span class="op">&lt;-</span> <span class="va">shags_clean</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_regular_time.html">tt_regular_time</a></span><span class="op">(</span></span>
 <span>    interval <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">10</span>, <span class="st">"min"</span><span class="op">)</span>,</span>
 <span>    max_time_lag <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">1</span>, <span class="st">"h"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_event_point.html">geom_event_point</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">shags_clean</span>, <span class="va">bird_id</span> <span class="op">==</span> <span class="st">"kb_43"</span><span class="op">)</span>,</span>
@@ -890,7 +1280,7 @@ interpolate over; no events are created in longer gaps:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="va">shags_crs</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reading_cleaning_files/figure-html/plot_regular_max_lag-1.png" class="r-plt" alt="" width="576"></p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_regular</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   bird_id median_sampling_interval track_duration expected_points actual_points</span></span>
@@ -932,11 +1322,11 @@ interpolation. To keep the original locations instead,
 intervals are within a tolerance of the target interval (by default, a
 tenth of it). It requires the suggested package <code>move2utils</code>.
 We thin all the tracks to 10 minutes:</p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># keep events 10 minutes apart (9 to 11 minutes, with the default tolerance)</span></span>
 <span><span class="va">shags_10min</span> <span class="op">&lt;-</span> <span class="va">shags_clean</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/tt_thin_time.html">tt_thin_time</a></span><span class="op">(</span>interval <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">10</span>, <span class="st">"min"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the intervals between the events kept</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/event_interval.html">event_interval</a></span><span class="op">(</span><span class="va">shags_10min</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"min"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs </span></span>
@@ -948,7 +1338,7 @@ event per window of time (e.g. with <code>unit = "10 min"</code>), but,
 as the windows are aligned on the clock (10:00, 10:10, …), two events
 kept in consecutive windows can be much less than 10 minutes apart.
 <code><a href="../reference/tt_thin_distance.html">tt_thin_distance()</a></code> thins tracks by the distance travelled
-along them (see the article “Using move2utils with tidytracks”).</p>
+along them.</p>
 </div>
 </div>
 <div class="section level2">
@@ -961,9 +1351,9 @@ date-times have been parsed correctly (and giving
 <code>format_date_time</code> if needed);</li>
 <li>order the events by time within each track with
 <code><a href="../reference/tt_order_time.html">tt_order_time()</a></code>;</li>
-<li>remove the locations at null island (and any other impossible
-locations), and, if the loggers report the quality of each fix, the poor
-fixes (e.g. with <code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code>);</li>
+<li>remove impossible locations (e.g. those at “null island”), and, if
+the loggers report the quality of each fix, the poor fixes (e.g. with
+<code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code>);</li>
 <li>remove duplicated records with <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code>;</li>
 <li>remove, or interpolate, outliers with
 <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code> or <code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code>,
