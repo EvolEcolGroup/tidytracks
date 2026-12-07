@@ -392,11 +392,10 @@ unrealistically high speeds, the algorithm may miss one, this can be remedied by
 recalculating speeds and then running the filter again. 
 
 For more details on cleaning the data, see the article "Reading and cleaning
-data" on the package website. It shows how to choose a maximum speed, compares
-McConnell's filter with other methods to detect outliers (including methods
-with data-driven thresholds from the suggested package `move2utils`), and
-covers other steps such as removing duplicated records, interpolating missing
-locations, and resampling and thinning tracks.
+data" on the package website. It compares McConnell's filter with other methods
+to detect outliers (including methods from the suggested package `move2utils`),
+and covers other steps such as removing duplicated records, interpolating
+missing locations, and resampling and thinning tracks.
 
 # Splitting trips
 
@@ -602,11 +601,8 @@ distance with units (e.g. `as_units(500, "m")`; the bandwidth is the standard
 deviation of the kernel, so it has the units of the coordinates), or
 `'h_ref_indiv'` for using the reference bandwidth for each individual, or
 `'h_ref_mean'` for using the mean bandwidth for all individuals (the default).
-The resolution of the grid, `res` (the side of its square cells), is also a
-distance with units. By default, the grid has about 1000 cells, which, over the
-extent of these tracks, gives cells of about 2.7 km and blocky home
-ranges; we will use cells of 100 m (`res = as_units(100, "m")`) for smoother
-isopleths.
+The resolution of the grid, `res` (the side length of each square cell), is also
+a distance with units. By default, the grid has about 1000 cells.
 
 Note the `levels` parameter: if `NULL`, a tibble with the full utilisation 
 distribution (UD) for each track is returned. Alternatively you can specify 
@@ -630,21 +626,21 @@ column in both the events and the metadata is the track id, `trip_id`):
 ```{r}
 shags_females_kde <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
-  hr_tt_kde(levels = c(0.5, 0.95), res = as_units(100, "m"))
+  hr_tt_kde(levels = c(0.5, 0.95))
 ```
 
-Here, all the isopleths can be drawn. With other data, some might not: on a
-grid that is coarse relative to the UD (e.g. for an animal that spends most of
-its time in one place), the cells with the highest values of the UD can hold
-more of it than the level of an isopleth (e.g. 50%), so that no cell is within
-that isopleth. `hr_tt_kde()` then gives a
-warning that says which isopleths could not be drawn, and what to do about it
-(use a finer grid, with a smaller `res`, or a larger bandwidth `h`). The rows
-of these isopleths are kept, with an `NA` area and an empty geometry, so that
-each bird still has one row per level. Keep this in mind for further operations
-on the table: for example, `sum(shags_females_kde$area)` would then be `NA`, so
-use `sum(shags_females_kde$area, na.rm = TRUE)`, or remove those rows first
-with `filter(!is.na(area))`.
+Here, all the isopleths can be drawn. With other data, some might not: on a grid
+that is coarse relative to the UD (e.g. for an animal that spends most of its
+time in one place), the cells with the highest values of the UD can hold more of
+it than the level of an isopleth (e.g. 50%), so that no cell is within that
+isopleth. `hr_tt_kde()` then gives a warning that says which isopleths could not
+be drawn, and what to do about it (use a finer grid, with a smaller `res`, or a
+larger bandwidth `h`). The rows of these isopleths are kept, with an `NA` area
+and an empty geometry, so that each bird still has one row per level. Keep this
+in mind for further operations on the table: for example,
+`sum(shags_females_kde$area)` would then be `NA`, so use
+`sum(shags_females_kde$area, na.rm = TRUE)`, or remove those rows first with
+`filter(!is.na(area))`.
 
 `shags_females_kde` is an `sf` object, with estimates of the area (in the units
 of the projection, in this case m^2) and a geometry column:
