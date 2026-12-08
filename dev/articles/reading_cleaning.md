@@ -273,15 +273,15 @@ all time zones).
 
 ### The example dataset
 
-The file `shags_sim.csv` has the tracks of the 9 shags used in the main
-vignette, modified and in the state in which they could come from the
-loggers. Its date-times are in the year-month-day format, which is
+The file `shag_tracks_raw.csv` has the tracks of the 9 shags used in the
+main vignette, modified and in the state in which they could come from
+the loggers. Its date-times are in the year-month-day format, which is
 detected automatically:
 
 ``` r
 
 shags_tt <- tt_read_data(
-  events = "data/shags_sim.csv",
+  events = "data/shag_tracks_raw.csv",
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time",
@@ -356,10 +356,10 @@ metadata by the specified track id column:
 ``` r
 
 # the events, without the columns about the birds
-shags_events <- read.csv("data/shags_sim.csv") %>%
+shags_events <- read.csv("data/shag_tracks_raw.csv") %>%
   select(bird_id, date_time, lon, lat)
 # a metadata table with one row per bird including logger model
-shags_birds <- read.csv("data/shags_sim.csv") %>%
+shags_birds <- read.csv("data/shag_tracks_raw.csv") %>%
   distinct(bird_id, sex, logger_model)
 shags_birds
 #>   bird_id    sex logger_model
@@ -421,7 +421,7 @@ temporary directory:
 
 files_dir <- file.path(tempdir(), "shags_raw")
 dir.create(files_dir, showWarnings = FALSE)
-shags_raw <- read.csv("data/shags_sim.csv")
+shags_raw <- read.csv("data/shag_tracks_raw.csv")
 for (bird in unique(shags_raw$bird_id)) {
   write.csv(
     filter(shags_raw, bird_id == bird),

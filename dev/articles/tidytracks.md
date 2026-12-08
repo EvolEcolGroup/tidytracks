@@ -95,7 +95,7 @@ table when we create the `tidytracks` object.
 
 shags_csv <- system.file(
   "extdata",
-  "shags_sim.csv",
+  "shag_tracks.csv",
   package = "tidytracks"
 )
 

@@ -4,32 +4,58 @@
 
 ### New features
 
-- New interface to the package `ctmm`, to fit continuous-time movement
-  models to tibbles of tracks (see the new article “Movement models with
-  ctmm”). This includes the new functions:
+- new interface to `ctmm`, to fit continuous-time movement models to
+  tibbles of tracks:
   [`mt_as_telemetry()`](https://evolecolgroup.github.io/tidytracks/dev/reference/mt_as_telemetry.md),
   [`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md),
   [`ctmm_tt_summary()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_summary.md),
-  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md),
-  and
-  [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md)
-- [`hr_tt_ud_sum()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_sum.md)
-  now works with tables of UDs from methods other than
-  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
-  such as
   [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
   and
-  [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-  (it previously required the column `h`), and keeps the parameters of
-  the method (e.g. `window_size` and `margin`).
-- [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md),
-  a fast implementation to estimate home ranges with local convex hulls
-  (LoCoH).
+  [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md)
+  (see the article “Movement models with ctmm”)
+- new
+  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
+  estimates home ranges with local convex hulls (LoCoH)
 - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
-  gains a `method` argument. Its new default, `"binned"`, bins the
-  locations onto the grid and then smooths them with the kernel, which
-  is much faster for many locations (see the article “Benchmark of home
-  range estimators”).
+  gains a `method` argument; its new default, `"binned"`, bins the
+  locations onto the grid before smoothing, which is much faster for
+  many locations
+- [`hr_tt_ud_sum()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_sum.md)
+  works with the UDs of all the `hr_tt_*()` methods, not only
+  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+  and keeps their parameters
+- new
+  [`track_tot_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_tot_distance.md)
+  computes the total distance travelled along each track
+- new wrappers for the methods of `move2utils` (a suggested package,
+  installed with `remotes::install_github("move2universe/move2utils")`),
+  which take physical quantities as `units` and allow events without a
+  location (projected coordinates must be in metres):
+  - [`track_suggest_max_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_suggest_max_speed.md)
+    suggests a maximum speed for each track
+  - [`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
+    and
+    [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
+    detect outliers, and remove, null or interpolate them as
+    [`tt_clean_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_mcconnell.md)
+    does
+  - [`event_flag_thin_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_thin_time.md),
+    [`tt_thin_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_time.md),
+    [`event_flag_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_thin_distance.md)
+    and
+    [`tt_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.md)
+    thin tracks by time or by distance
+  - [`event_flag_corridor()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_corridor.md)
+    flags the steps that are part of movement corridors
+  - [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+    and
+    [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+    estimate UDs with dynamic Brownian bridges or bivariate Gaussian
+    bridges
+  - [`event_ud_level()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_ud_level.md)
+    returns the isopleth level of each event in a UD
+  - `hr_tt_ud_overlap(method = "earth_mover_sinkhorn")` approximates the
+    Earth Mover’s Distance
 - new
   [`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md)
   groups the events by variables of the metadata, including `sfc`
@@ -45,154 +71,60 @@
   and
   [`geom_event_path()`](https://evolecolgroup.github.io/tidytracks/dev/reference/geom_event_path.md)
   can use the columns of the metadata in
-  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and to
-  facet the plot (e.g. `aes(color = sex)`); their new `meta_columns`
-  argument restricts which columns are added
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and in
+  facets; the new `meta_columns` argument restricts which are added
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  moves the original track id column to the metadata (group the trips by
-  it with
-  [`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md)),
-  so that the only column in both the events and the metadata is the
-  track id
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
-  no longer leaves a column of the metadata in the events (when the
-  values are the same) or in both tables (when they differ, the version
-  in the metadata is renamed with a `.meta` suffix)
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
-  and
+- the track id is now the only column in both the events and the
+  metadata:
+  [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md),
+  [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md),
   [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
-  no longer duplicate a column that is already in both the events and
-  the metadata
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- `show_meta<-` removes from the events a column of the new metadata
-  with the same values, and renames the metadata version `.meta` (with a
-  warning) when the values differ
+  and `show_meta<-` no longer duplicate columns (a differing metadata
+  column is renamed with a `.meta` suffix), and
+  [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  moves the original track id to the metadata
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
 - `.keep = TRUE` in
   [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
   and
   [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
-  is deprecated, as it leaves the columns in both the events and the
-  metadata
+  is deprecated
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- the `hr_tt_*()` functions return the grouping variables with their own
-  types (e.g. factors, or `sfc` columns of locations), one column each,
-  rather than as text in a single `group_id` column;
+- `sf` metadata is stored as a plain table, with its geometry as an
+  `sfc` column
+- the `hr_tt_*()` functions return each grouping variable as its own
+  column, with its own type, rather than as text in a single `group_id`
+  column;
   [`hr_tt_ud_overlap()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_overlap.md),
   [`event_ud_level()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_ud_level.md)
   and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   identify the UDs by all of them
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- New
-  [`track_tot_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_tot_distance.md)
-  to compute the total distance travelled along each track, with a
-  `units` argument to choose the output units.
+- the `hr_tt_*()` functions return ungrouped tracks in the order of the
+  metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
+  order (before, in the order of the sorted track ids); grouped data are
+  returned in the order of the group keys
 - [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  gains a `boundary_events` argument, to include in each trip its first
-  location back within `buffer_trip` (`"return"`, as the trips of
-  `tripSplit()` in the `track2KBA` package do), its last location within
-  `buffer_trip` before leaving (`"departure"`), or both (`"both"`). The
-  default, `"none"`, keeps the previous behaviour.
+  gains a `boundary_events` argument, to include in each trip the first
+  location back within `buffer_trip` (`"return"`, as
+  [`track2KBA::tripSplit()`](https://rdrr.io/pkg/track2KBA/man/tripSplit.html)
+  does), the last location before leaving (`"departure"`) or both
+  (`"both"`); the default, `"none"`, keeps the previous behaviour
 - [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  classification of complete trips is updated to be more consistent in
-  its use of `buffer_complete`: the first trip of a track is classified
-  as incomplete if the track starts beyond `buffer_complete` (before,
-  beyond `buffer_trip`), as it does for the last trip at the end of the
-  track. This only changes the results when `buffer_complete` is larger
-  than `buffer_trip`.
-- `tt_split_trips` documentation is updated with more details.
+  arguments `buffer_outbound` and `buffer_inbound` are renamed
+  `buffer_trip` and `buffer_complete`; the old names still work, with a
+  warning
 - [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  arguments are renamed to better describe what they do:
-  `buffer_outbound` is now `buffer_trip` (the distance from the centre
-  that delimits trips, both when the animal leaves and when it returns),
-  and `buffer_inbound` is now `buffer_complete` (the distance within
-  which a track can start or end during a trip and that trip still be
-  complete). The old names still work for backwards compatibility, but
-  they issue a warning and will be removed in a future release. Giving
-  both the old and the new name for the same buffer is an error.
-- tidytracks can now use the methods of `move2utils`, a suggested
-  package installed from GitHub with
-  `remotes::install_github("move2universe/move2utils")`, through
-  wrappers that follow the tidytracks conventions: physical quantities
-  are given as `units` objects, and events without a location are
-  allowed. Projected coordinates must be in metres, as `move2utils`
-  assumes.
-  - [`track_suggest_max_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_suggest_max_speed.md)
-    suggests a maximum speed for each track from a break in the
-    distribution of the speeds of its steps.
-  - [`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
-    and
-    [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
-    detect outliers with the methods of `move2utils` (its combined
-    `mt_clean_track()` by default, or its speed cap, detour, Brownian
-    bridge or probability methods), most of which choose their
-    thresholds from the data.
-    [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
-    removes the outliers, or sets or interpolates their location, as
-    [`tt_clean_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_mcconnell.md)
-    does.
-  - [`event_flag_thin_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_thin_time.md)
-    and
-    [`tt_thin_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_time.md)
-    thin tracks to a time interval (within a tolerance), keeping as many
-    of the original events as possible.
-  - [`event_flag_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_thin_distance.md)
-    and
-    [`tt_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.md)
-    thin tracks by the distance travelled along them.
-  - [`event_flag_corridor()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_corridor.md)
-    flags the steps that are part of movement corridors (fast movement
-    in a consistent direction).
-  - [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-    and
-    [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-    estimate the utilisation distribution of each track with a dynamic
-    Brownian bridge movement model or a dynamic bivariate Gaussian
-    bridge, returning an `hr_tt_ud_tbl` that works with the other
-    `hr_tt_ud_*()` functions. They require data in a projected
-    coordinate reference system in metres. By default, the grid is
-    chosen from the extent and width of the bridges (and differs from
-    the grid of
-    [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md));
-    a given grid is checked to contain all the bridges.
-  - [`event_ud_level()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_ud_level.md)
-    returns the isopleth level of each event in a utilisation
-    distribution (e.g. in the UD of its own track).
-  - `hr_tt_ud_overlap(method = "earth_mover_sinkhorn")` computes a fast
-    approximation of the Earth Mover’s Distance.
-  - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
-    [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
-    [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md),
-    [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md),
-    [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-    and
-    [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md):
-    Ungrouped data return the tracks in the order of the metadata.
-    Per-group values (h, bbox, res, n) are matched in that same order.
-    Before, they were matched in the order of the sorted track ids.
-    Grouped data return the groups in the order of their keys.
-  - [`event_azimuth()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_azimuth.md)
-    returns degrees by default, as documented.
-  - [`track_summary_health()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_health.md):
-    It returns the sampling interval and the duration as units, in
-    seconds, and it does not count events without a location.
-  - [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md)
-    gives an error for events not ordered by time, pointing to
-    [`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md).
-  - `sf` metadata: It is stored as a plain table, with its geometry kept
-    as an sfc column. A metadata column called like the geometry of the
-    events is renamed, e.g. to geometry.meta.
-  - Some invalid inputs that were silently accepted now give an error,
-    e.g. duplicated track ids in the metadata.
+  classifies the first trip of a track as incomplete if the track starts
+  beyond `buffer_complete` (before, beyond `buffer_trip`), as for the
+  last trip; results change only when `buffer_complete` is larger than
+  `buffer_trip`
 - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
   takes `h` and `res`, and
   [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
-  takes `res`, as distances with units (e.g. `as_units(50, "m")`),
-  converted to the units of the CRS; plain numbers give an error
+  takes `res`, as distances with units (e.g. `as_units(50, "m")`); plain
+  numbers give an error
 - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
   [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
   and
@@ -218,11 +150,19 @@
 - [`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md)
   takes `uere` as a distance with units (or a UERE object from
   [`ctmm::uere.fit()`](https://rdrr.io/pkg/ctmm/man/uere.html))
-- Speed improvements (same results) for
-  [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
+- [`track_summary_health()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_health.md)
+  returns the sampling interval and the duration in seconds, as units,
+  and does not count events without a location
+- [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md)
+  gives an error for events not ordered by time
+- invalid inputs that were silently accepted now give an error (e.g.
+  duplicated track ids in the metadata)
+- `lwgeom` is now imported rather than suggested
+- [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
   [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
   and
-  [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md).
+  [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md)
+  are faster (same results)
 - [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) is
   re-exported from `move2`, and the reference lists the functions that
   convert tibbles of tracks to and from other classes under “Class
@@ -231,50 +171,25 @@
 
 ### Bug fixes
 
+- [`event_azimuth()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_azimuth.md):
+  fix the units, which are now degrees by default, as documented
 - [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md):
   give a clear error for infinite coordinates
 - fix isopleths that could not be drawn (e.g. a 50% isopleth when one
   cell holds most of the UD) being dropped silently; the `hr_tt_*()`
   functions now return them with an empty geometry and an `NA` area,
-  with a warning that says why and what to do, and skipped
-  [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-  tracks get such rows with `levels`
+  with a warning
   ([\#82](https://github.com/EvolEcolGroup/tidytracks/issues/82))
 - [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md):
   fix levels such as `1/3` being returned rounded
-- `lwgeom` is now imported rather than suggested.
-  [`event_azimuth()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_azimuth.md)
-  always needs it (through
-  [`move2::mt_azimuth()`](https://bartk.gitlab.io/move2/reference/mt_azimuth.html)),
-  and
-  [`event_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_distance.md),
-  [`track_tot_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_tot_distance.md),
-  [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md)
-  and
-  [`track_summary_stats()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_stats.md)
-  need it for coordinates in longitude and latitude when s2 is switched
-  off (through
-  [`sf::st_distance()`](https://r-spatial.github.io/sf/reference/geos_measures.html));
-  without it they failed with “there is no package called ‘lwgeom’”.
-- When `buffer_complete` is smaller than `buffer_trip` (very unlikely):
-  [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  no longer classifies the last trip of a track as incomplete when the
-  track ends after the animal is back within `buffer_trip` but still
-  outside `buffer_complete` (which can only happen when
-  `buffer_complete` is smaller than `buffer_trip`). A trip is now only
-  incomplete if the track starts or ends during it.
-- Cells with exactly the same UD value (as in symmetric UDs, e.g. of a
-  single location at the centre of a cell) are now either all within an
-  isopleth or all outside it, in
-  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
   [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md)
-  and the `cond_level` of
-  [`hr_tt_ud_overlap()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_overlap.md):
-  they share the mean of the cumulative UDs they would have in any
-  order. They were split between the inside and the outside of the
-  isopleth in the order of the cells of the grid, which made the
-  isopleths of a symmetric UD asymmetric. The UDs of real tracks, whose
-  cells hardly ever have the same value, are not affected.
+  and `hr_tt_ud_overlap(cond_level = )`: fix cells with exactly the same
+  UD value being split between the inside and the outside of an
+  isopleth, which made the isopleths of symmetric UDs asymmetric
+- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md):
+  fix the last trip being classified as incomplete when the track ends
+  back within `buffer_trip` but outside a smaller `buffer_complete`
 - [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
   and
   [`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
@@ -295,58 +210,33 @@
 
 ### Documentation
 
-- The main vignette and the article “Reading and cleaning data” now use
-  a simulated shag dataset (`shags_sim.csv`), which replaces the real
-  shag data.
-- New article, “Benchmark of common track operations”, which compares
-  the time taken by tidytracks, move2, amt, trip and track2KBA to
-  compute step distances, run the McConnell speed filter and split
-  tracks into trips, on up to 30 million simulated locations, and checks
-  that they give the same results.
-- New article, “Benchmark of home range estimators”, which compares the
-  time taken by the MCP, KDE and LoCoH estimators of tidytracks, amt and
-  adehabitatHR on tracks simulated with amt (and copies of them), and
-  checks that they give the same home ranges.
-- The new article “Reading and cleaning data”, on the package website,
-  shows how to read tracking data (including date-times in different
-  formats), and how to clean them step by step: removing locations at
-  null island, duplicated records and outliers, interpolating missing
-  locations, and resampling tracks to a regular interval.
+- the main vignette and the article “Reading and cleaning data” use a
+  simulated shag dataset (`shag_tracks.csv`), which replaces the real
+  shag data
+- new article “Reading and cleaning data”: reading tracking data
+  (including date-times in different formats) and cleaning them step by
+  step
+- new article “Benchmark of common track operations”: tidytracks against
+  move2, amt, trip and track2KBA for step distances, the McConnell
+  filter and trip splitting
+- new article “Benchmark of home range estimators”: the MCP, KDE and
+  LoCoH of tidytracks against amt and adehabitatHR
 
 ### Attribution and licences
 
-- the internal distance helper is rewritten: its argument checks were
-  taken from
-  [`trip::trackDistance()`](https://trackage.github.io/trip/reference/trackDistance.html)
-  (GPL-3 only), which conflicted with the package licence, GPL (\>= 3)
-- the MCPs of
-  [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md)
-  are computed by new code (the previous code was taken from
-  [`amt::hr_mcp()`](https://rdrr.io/pkg/amt/man/hrest.html), GPL-3
-  only), 15% faster on many tracks and with the same results; its
-  documentation now describes the rule for the levels, with a reference
-- the code adapted from
-  [`gganimate::shadow_wake()`](https://gganimate.com/reference/shadow_wake.html)
-  (MIT licence) for the animations now keeps the copyright and
-  permission notice of gganimate (in the new file `inst/COPYRIGHTS`),
-  and its author is credited in `DESCRIPTION`
-- the point-in-polygon test used by
-  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
-  (W. R. Franklin’s PNPOLY) now keeps its copyright notice and licence
-- the intersection of two segments in
+- code taken from GPL-3-only packages
+  ([`trip::trackDistance()`](https://trackage.github.io/trip/reference/trackDistance.html),
+  [`amt::hr_mcp()`](https://rdrr.io/pkg/amt/man/hrest.html)), which
+  conflicted with the package licence, GPL (\>= 3), and the convex hulls
+  of
   [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md),
-  adapted from GEOS (and JTS), now gives their copyright notices and
-  licences
-- the authors of `move2`, from which
-  [`filter_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/filter_by_meta.md)
-  and the tidytracks printing of `move2` objects are adapted, are
-  credited in `DESCRIPTION`
-- the convex hulls of
-  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
-  are computed by new code (the previous code was adapted from
-  Wikibooks, under CC BY-SA), which also uses much less memory, e.g. 0.8
-  GB instead of 7.1 GB for a radius LoCoH of 100,000 locations, with the
+  adapted from Wikibooks (CC BY-SA), are replaced by new code with the
   same results
+  ([`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
+  uses much less memory)
+- the copyright notices of gganimate, PNPOLY and GEOS/JTS are kept in
+  the new `inst/COPYRIGHTS`, and the authors of gganimate and move2 are
+  credited in `DESCRIPTION`
 
 ## tidytracks 0.2.1
 
