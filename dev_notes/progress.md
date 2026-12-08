@@ -3,6 +3,22 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-08 (manica01): date-time code split out of `tt_read_data()` (`read_dttm_refactor`)
+
+- **Done:** the date-time code of `tt_read_data()` moved to
+  `R/read_date_times.R` (helpers unchanged; new internal
+  `check_format_date_time()` and `parse_date_time_column()`, called at the
+  same points). `R/tt_read_data.R` went from 1227 to about 380 lines.
+- **Docs:** the `tt_read_data()` docs of `col_date_time`, `format_date_time`
+  and `time_zone` are back to those of `ed1e4f3`, corrected where now wrong;
+  the details are in a new help page `?datetime_formats` (in `_pkgdown.yml`).
+- **Where:** `read_dttm_refactor` (from `iso8601_review` `1822a3e`), PR #116
+  into `iso8601_review`; worktree `~/git/tidytracks_iso8601`.
+- **Checks:** tests unchanged and passing; R CMD check 0 errors, 0 warnings;
+  no lints; `check_pkgdown()` clean; the article renders.
+- **Decisions** (Andrea, 8 Dec): internal function, not exported; old docs
+  with only the false statements fixed; PR stacked on #112.
+
 ## 2026-12-03 (manica01): review of the ISO 8601 date-times (`iso8601_review`)
 
 - **Done:** stress test of Lizzie's `add_iso8601_dttm` (`ed1e4f3`) and of all

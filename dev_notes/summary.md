@@ -180,5 +180,5 @@ the changes in behaviour, the decisions (Andrea, 3 Dec) and the findings
 not fixed.
 
 **Next steps**
-- [ ] **P2** [review] Review PR #112 (`iso8601_review` into `add_iso8601_dttm`: its examples, then the report's "Changes in behaviour" and commits); merge it, then open a PR of `add_iso8601_dttm` into `dev` and tell Lizzie. Expect conflicts with `dev` in `dev_notes/` (keep this branch's versions), and check the article against the PRs of #90.
+- [ ] **P2** [review] Review PR #116 (`read_dttm_refactor`: date-time code split out of `tt_read_data()`, new `?datetime_formats`) into `iso8601_review`, then PR #112 (`iso8601_review` into `add_iso8601_dttm`: its examples, then the report's "Changes in behaviour" and commits); merge it, then open a PR of `add_iso8601_dttm` into `dev` and tell Lizzie. Expect conflicts with `dev` in `dev_notes/` (keep this branch's versions), and check the article against the PRs of #90.
 - [x] **P3** [decide] Check that a `format_date_time` describes the whole value? *Done: Andrea, 3 Dec: leave it documented.*

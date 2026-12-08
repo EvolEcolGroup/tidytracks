@@ -18,6 +18,7 @@ documents listed in `README.md`.
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
 | `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`) | `dev` (`19baa6e`) | yes | no |
 | `iso8601_review` | review of `add_iso8601_dttm`: 31 fixes, 2 speed-ups; report in `dev_notes/code_review_iso8601_2026-12.md`; worktree `~/git/tidytracks_iso8601` | `add_iso8601_dttm` (`ed1e4f3`) | yes | no (PR #112) |
+| `read_dttm_refactor` | date-time code of `tt_read_data()` split into `R/read_date_times.R`; details in new `?datetime_formats`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` (`1822a3e`) | yes | no (PR #116) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
@@ -191,6 +192,9 @@ The next steps of `summary.md`, in the same order and with the same labels.
   - The scripts are outside the repository: the stress test was
     `stress_dates.R` in the session's scratchpad, now deleted. Ask Claude to
     rewrite it into `dev_notes/` if it is needed again.
+- **First:** review and merge PR #116 (`read_dttm_refactor` into
+  `iso8601_review`): a pure refactor plus the new `?datetime_formats` page;
+  the code moved unchanged, one commit per step.
 - **Then (Andrea merges):** merge PR #112 into `add_iso8601_dttm`
   (fast-forward: it starts at `ed1e4f3`), then open a PR of
   `add_iso8601_dttm` into `dev`.
@@ -200,8 +204,8 @@ The next steps of `summary.md`, in the same order and with the same labels.
     cleanly, but the PRs of #90 also change the article.
   - Tell Lizzie: her note on offsets and `time_zone` is answered by reading
     offsets as instants and using `time_zone` for the others.
-- **Done when:** the branch is in `dev`; then delete `add_iso8601_dttm` and
-  `iso8601_review`, and remove the worktree.
+- **Done when:** the branch is in `dev`; then delete `add_iso8601_dttm`,
+  `iso8601_review` and `read_dttm_refactor`, and remove the worktree.
 
 ## Desktop queue
 
