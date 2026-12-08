@@ -115,6 +115,7 @@
 #'   Wilmers, C. C. (2007). LoCoH: nonparameteric kernel methods for
 #'   constructing home ranges and utilization distributions. PLoS ONE, 2(2),
 #'   e207.
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examples
 #' # example_tt is in longitude/latitude: project it first, to an equal-area

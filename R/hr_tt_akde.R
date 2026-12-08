@@ -1,4 +1,5 @@
-#' Quantify the home range using autocorrelated kernel density estimation
+#' Quantify the home range using autocorrelated KDE (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function estimates the home range of each track using autocorrelated
 #' kernel density estimation (AKDE, Fleming et al. 2015), as implemented in
@@ -43,6 +44,15 @@
 #'   Nandintsetseg, D., Noonan, M.J., Olson, K.A., Setyawan, E., Sianipar, A.
 #'   & Calabrese, J.M. (2018) Correcting for missing and irregular data in
 #'   home-range estimation. Ecological Applications, 28, 1003-1010.
+#'
+#'   Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+#'   analyzing animal relocation data as a continuous-time stochastic process.
+#'   Methods in Ecology and Evolution, 7, 1124-1132.
+#'   \doi{10.1111/2041-210X.12559}
+#'
+#'   Fleming, C.H. & Calabrese, J.M. (2017) A new kernel density estimator for
+#'   accurate home-range and species-range area estimation. Methods in Ecology
+#'   and Evolution, 8, 571-579. \doi{10.1111/2041-210X.12673}
 #' @param x A move2 object, in a projected coordinate reference system with
 #'   units in metres (the same used to fit the models). If grouped, each group
 #'   must contain a single track; otherwise, the track id is used as grouping
@@ -94,9 +104,11 @@
 #'   area (small values imply very uncertain estimates)
 #' - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box of the grid
 #' - `res`: the resolution of the grid, as a `units` object (in metres)
+#'
 #' If `levels` is NULL:
 #' - `ud`: the UDs, as a list-column of `terra::SpatRaster` objects
 #' - `ud_ctmm`: the UDs, as a list-column of `ctmm` `UD` objects
+#'
 #' Else, if `levels` is not NULL, there is one row per group and level, and
 #' the following columns are added:
 #' - `level`: the level of the isopleth
@@ -109,6 +121,7 @@
 #' @seealso [ctmm_tt_fit()] to fit the movement models, [hr_tt_akde_pop()]
 #'   to combine the UDs into population UDs, [hr_tt_kde()] for conventional
 #'   kernel density estimation.
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examplesIf rlang::is_installed("ctmm")
 #' data(buffalo, package = "ctmm")

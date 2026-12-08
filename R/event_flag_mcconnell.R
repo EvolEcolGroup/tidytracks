@@ -1,8 +1,9 @@
 #' Clean data based on speed
 #'
 #' This function uses the algorithm by McConnell et al. (1992) to clean data
-#' based on speed. This is a port of the `speedfilter` function from the `trip`
-#' package, with an optional endpoint check.
+#' based on speed. This is a port of [trip::speedfilter()] from the package
+#' [trip][trip::trip-package] (Sumner et al. 2009), with an optional endpoint
+#' check.
 #'
 #' The filter computes, for each location, the root mean square (RMS) of the
 #' speeds of four steps: from the previous location and to the next one, and
@@ -52,6 +53,13 @@
 #' @return A logical vector of the same length as the number of events in `x`,
 #'   indicating which points are valid (`TRUE`), and which are flagged by the
 #'   filter or have no location (`FALSE`).
+#' @references
+#'   McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+#'   southern elephant seals in relation to the bathymetry and productivity of
+#'   the Southern Ocean. Antarctic Science, 4, 393-398.
+#'
+#'   Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+#'   of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 #' @export
 #' @examples
 #' event_flag_mcconnell(example_tt, max_speed = as_units(50, "m/s"))

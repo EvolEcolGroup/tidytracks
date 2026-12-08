@@ -38,7 +38,8 @@
 #'   metadata to the events
 #' @seealso [filter_by_meta()] to filter the tracks by variables of the
 #'   metadata, and [as_event_column()] and [as_meta_column()] to move variables
-#'   between the metadata and the events.
+#'   between the metadata and the events; [tidytracks-grouping] for the order
+#'   of the results of functions applied to grouped tracks.
 #' @export
 #' @examples
 #' # group the events by the sex of each animal

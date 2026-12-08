@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_corridor.R
 \name{event_flag_corridor}
 \alias{event_flag_corridor}
-\title{Flag the steps that are part of movement corridors}
+\title{Flag the steps that are part of movement corridors (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_corridor(
   x,
@@ -75,4 +76,7 @@ Based on the \code{corridor()} function of the \code{move} package, see
 LaPoint, S., Gallery, P., Wikelski, M. & Kays, R. (2013). Animal behavior,
 cost-based corridor models, and real corridors. \emph{Landscape Ecology}, 28,
 1615-1630. \doi{10.1007/s10980-013-9910-0}
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

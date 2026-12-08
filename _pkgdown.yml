@@ -18,6 +18,9 @@ reference:
         - as_event_column
         - filter_by_meta
         - group_by_meta
+        - tidytracks-grouping
+        - mt_as_move2.trip
+        - mt_as_telemetry
         - sf_point_col
         - tidytracks_printing
   - title: "Class conversions"
@@ -33,15 +36,15 @@ reference:
         - mt_as_telemetry
         - as.data.frame.move2
   - title: "Event functions"
-    desc: "Functions operating on events (return an object of length # of events)."
+    desc: "Functions operating on events (return an object of length # of events). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - starts_with("event_")
   - title: "Track functions"
-    desc: "Functions operating on tracks  (return an object of length # of tracks)."
+    desc: "Functions operating on tracks (return an object of length # of tracks). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - starts_with("track_")
   - title: "Tibble functions"
-    desc: "Functions operating on the full tibble (return a full tibble of tracks)."
+    desc: "Functions operating on the full tibble (return a full tibble of tracks). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - tt_split_trips
         - tt_regular_time
@@ -58,11 +61,11 @@ reference:
         - animate_map
         - autoplot.hr_tt_ud_tbl
   - title: "Home range"
-    desc: "Estimate home range and habitat use from movement data."
+    desc: "Estimate home range and habitat use from movement data. Functions marked \"wraps\" call the methods of [ctmm](https://github.com/ctmm-initiative/ctmm) or [move2utils](https://move2universe.github.io/move2utils/) (suggested packages); the others are implemented in tidytracks."
     contents:
         - starts_with("hr_tt_")
   - title: "Continuous-time movement models"
-    desc: "Fit continuous-time movement models to tracks with ctmm."
+    desc: "Fit continuous-time movement models to tracks with [ctmm](https://github.com/ctmm-initiative/ctmm) (a suggested package)."
     contents:
         - starts_with("ctmm_tt_")
         - mt_as_telemetry

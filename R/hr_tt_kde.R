@@ -1,13 +1,27 @@
 #' Quantify the home range using kernel density estimation
 #'
 #' This function estimates the home range of an animal using kernel density
-#' estimation (KDE).
+#' estimation (KDE, Worton 1989).
 #' The home range is estimated for each group in `x`, which can be defined by
 #' grouping `x` by one or more variables. If `x` is not grouped, the track ID
 #' is used as grouping variable, and the home range is estimated for each track
 #' separately.
 #'
 #' @details Events with an empty geometry (i.e. no location) are ignored.
+#'
+#' **Grouping.** If `x` is grouped with [dplyr::group_by()] (or
+#' [group_by_meta()]), the locations of all the tracks in each group are
+#' pooled, and a single kernel density is estimated from them, as if they
+#' came from one track: tracks with more locations weigh more in the UD of
+#' their group, and the reference bandwidth (for `h = "h_ref_indiv"`, and
+#' before averaging for `"h_ref_mean"`) is computed from the pooled locations
+#' of each group. To
+#' estimate instead one UD per track and then combine them per group, so that
+#' each track weighs the same, run `hr_tt_kde()` on the ungrouped `x` (which
+#' estimates one UD per track, grouping by the track id column), then group
+#' the result (e.g. after joining the metadata with [show_meta()]) and sum the
+#' UDs of each group with [hr_tt_ud_sum()] (see its examples). The UDs must
+#' then share a grid, as they do with the default `bbox` and `res`.
 #'
 #' The kernel is computed on the plane of the coordinates, so `x` must be
 #' projected, ideally with an equal-area projection (e.g. a Lambert
@@ -25,11 +39,11 @@
 #'   of locations times the number of cells.
 #' - `"binned"` (the default) first bins the locations onto the grid, i.e.
 #'   splits each location between the four cells whose centres surround it,
-#'   in proportion to how close it is to each of them (linear binning, as in
-#'   [KernSmooth::bkde2D()]), and then smooths the bin counts with the
-#'   kernel. As the Gaussian kernel is separable, the smoothing is computed
-#'   along one axis of the grid and then along the other, over the cells
-#'   within reach of the kernel only, so the time it takes grows with the
+#'   in proportion to how close it is to each of them (linear binning, Wand
+#'   1994, as in [KernSmooth::bkde2D()]), and then smooths the bin counts
+#'   with the kernel. As the Gaussian kernel is separable, the smoothing is
+#'   computed along one axis of the grid and then along the other, over the
+#'   cells within reach of the kernel only, so the time it takes grows with the
 #'   number of cells times the width of the kernel (in cells), whatever the
 #'   number of locations: it is much faster than the exact method, except
 #'   for groups with only a few locations, for which both are fast. Binning
@@ -51,11 +65,12 @@
 #' cell adds \eqn{\exp(-d^2 / (2 h^2)) / (2 \pi h^2)} to its density, so `h`,
 #' like \eqn{d}, is a distance in the units of the coordinates of `x`. So are
 #' the resolution `res` (the side of the cells) and the reference bandwidth
-#' (the standard deviation of the coordinates times \eqn{n^{-1/6}}, with
-#' \eqn{n} the number of locations). A plain number would be read in the
-#' units of the coordinates (e.g. metres or feet, depending on the
-#' projection), so that a bandwidth of 5 meant in kilometres would give a
-#' kernel 1000 times too narrow on data in metres. `h` and `res` must
+#' (Silverman 1986; Worton 1989: the standard deviation of the coordinates
+#' times \eqn{n^{-1/6}}, with \eqn{n} the number of locations). A plain
+#' number would be read in the units of the coordinates (e.g. metres or feet,
+#' depending on the projection), so that a bandwidth of 5 meant in kilometres
+#' would give a kernel 1000 times too narrow on data in metres. `h` and `res`
+#' must
 #' therefore be given as `units` objects (e.g. `as_units(500, "m")` or
 #' `as_units(0.5, "km")`), which are converted to the units of the coordinate
 #' reference system of `x`; they are returned in those units (columns `h` and
@@ -64,7 +79,8 @@
 #' @param x A move2 object, in a projected coordinate reference system,
 #'   ideally an equal-area one (not longitude/latitude; see Details); if
 #'   explicitly grouped, the home range is estimated
-#'   for each group, combining all tracks within each group. Otherwise, the
+#'   for each group, pooling the locations of all the tracks within each group
+#'   into a single kernel density (see Details). Otherwise, the
 #'   track id is used as grouping variable. Every group must have events, so
 #'   groupings with empty groups (e.g. from grouping by a factor with unused
 #'   levels with `.drop = FALSE`) give an error.
@@ -118,9 +134,11 @@
 #' - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box used for the KDE
 #' - `res`: the resolution used for the KDE, as a `units` object in the units
 #'   of the coordinates of `x`
+#'
 #' If `levels` is NULL:
 #' - `ud`: the full utilisation distribution is returned as a list-column of
 #'   `terra::SpatRaster` objects
+#'
 #' Else, if `levels` is not NULL, there is one row per group and level, and
 #' the following columns are added:
 #' - `level`: the level of the isopleth
@@ -129,6 +147,16 @@
 #' - `geometry`:  an `sfc` column containing the multipolygons representing
 #'   the isopleth for the appropriate level
 #'
+#' @references
+#'   Worton, B.J. (1989) Kernel methods for estimating the utilization
+#'   distribution in home-range studies. Ecology, 70, 164-168.
+#'
+#'   Silverman, B.W. (1986) Density Estimation for Statistics and Data Analysis.
+#'   Chapman and Hall, London.
+#'
+#'   Wand, M.P. (1994) Fast computation of multivariate kernel estimators.
+#'   Journal of Computational and Graphical Statistics, 3, 433-445.
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examples
 #' # example_tt is in longitude/latitude: project it first, to an equal-area
