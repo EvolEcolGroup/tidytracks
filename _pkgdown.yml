@@ -11,7 +11,6 @@ reference:
     contents:
         - tt_read_data
         - tt_write_data
-        - as.data.frame.move2
         - show_meta
         - colname_track_id
         - colname_time
@@ -24,6 +23,18 @@ reference:
         - mt_as_telemetry
         - sf_point_col
         - tidytracks_printing
+  - title: "Class conversions"
+    desc: >
+      Convert tibbles of tracks (`move2` objects) to and from the classes of
+      other packages for tracking data: data frames, `sf`, `ctmm`, `amt`,
+      `move` and `trip`. `mt_as_move2()` and `to_move()` come from `move2`,
+      and are re-exported by `tidytracks`.
+    contents:
+        - move2::mt_as_move2
+        - mt_as_move2.trip
+        - move2::to_move
+        - mt_as_telemetry
+        - as.data.frame.move2
   - title: "Event functions"
     desc: "Functions operating on events (return an object of length # of events). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
@@ -57,6 +68,7 @@ reference:
     desc: "Fit continuous-time movement models to tracks with [ctmm](https://github.com/ctmm-initiative/ctmm) (a suggested package)."
     contents:
         - starts_with("ctmm_tt_")
+        - mt_as_telemetry
   - title: "List of PackedRasters"
     desc: "Process lists of rasters (used to represent UDs for home ranges)."
     contents:

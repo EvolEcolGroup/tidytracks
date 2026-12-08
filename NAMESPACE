@@ -78,6 +78,7 @@ export(same_category)
 export(sf_point_col)
 export(show_meta)
 export(tidytracks_printing)
+export(to_move)
 export(track_duration)
 export(track_lines)
 export(track_suggest_max_speed)
@@ -102,7 +103,10 @@ importFrom(ggplot2,
   ggproto
 )
 importFrom(lwgeom,st_geod_azimuth)
-importFrom(move2,mt_as_move2)
+importFrom(move2,
+  mt_as_move2,
+  to_move
+)
 importFrom(rlang,
   "!!!",
   "!!",

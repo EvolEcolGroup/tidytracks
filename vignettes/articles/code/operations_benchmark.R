@@ -31,10 +31,17 @@
 # `Rscript code/operations_benchmark.R quick` runs everything on the first
 # locations of a few tracks, to check the script, and saves its results in a
 # temporary directory.
+#
+# `Rscript code/operations_benchmark.R checks` only compares the results of
+# the packages, on the simulated medium and long tracks (a single copy of
+# each), and saves them in data/operations_benchmark_checks.csv, leaving the
+# timings and the session untouched (it takes about a minute, and the times it
+# measures are discarded, so it does not need an idle machine).
 
 ## ---- script-setup ----
 start_time <- Sys.time()
 quick <- identical(commandArgs(trailingOnly = TRUE), "quick")
+checks_only <- identical(commandArgs(trailingOnly = TRUE), "checks")
 out_dir <- if (quick) tempdir() else "data"
 
 ## ---- packages ----
@@ -97,6 +104,10 @@ recycle_tracks <- function(df, n_copies) {
 ## ---- quick-copies ----
 if (quick) {
   copies <- list(medium = c(1, 2), long = c(1, 2), season = 2, year = 2)
+}
+# the results are compared on a single copy of the medium and long tracks
+if (checks_only) {
+  copies <- list(medium = 1, long = 1)
 }
 
 ## ---- inputs ----
@@ -179,7 +190,9 @@ operations <- list(
       trip::speedfilter(input, max.speed = 120)
     }
   ),
-  # trips beyond 5 km of the nest, keeping the locations at the nest
+  # trips beyond 5 km of the nest, keeping the locations at the nest; each
+  # trip includes its first location back within 5 km of the nest (with
+  # boundary_events set to "return"), as in track2KBA
   trip_split = list(
     tidytracks = function(input) {
       tt_split_trips(
@@ -187,7 +200,8 @@ operations <- list(
         centre_col = "nest",
         buffer_trip = as_units(5, "km"),
         buffer_complete = as_units(5, "km"),
-        complete = FALSE
+        complete = FALSE,
+        boundary_events = "return"
       )
     },
     track2KBA = function(input) {
@@ -211,7 +225,8 @@ operations <- list(
 # data frame of checks: the largest relative difference between the step
 # distances, the number of locations flagged differently by the speed
 # filter, and the number of trips found by each package and of locations in
-# them (and why they differ).
+# them (and why they differ, with the largest relative difference between the
+# distances to the nest).
 compare_distance <- function(results, df) {
   # in km, with NA for the last location of each track
   tidytracks <- as.numeric(results$tidytracks)
@@ -274,6 +289,7 @@ compare_speed_filter <- function(results, df) {
 }
 compare_trip_split <- function(results, df) {
   # tidytracks: the locations at the nest are in the dummy trips *_trip_na
+  # (its results are in the order of the locations, as df)
   tt_trip <- results$tidytracks$trip_id
   tt_in_trip <- !grepl("_trip_na$", tt_trip)
   # track2KBA: the locations at the nest are in the trip "-1" (its results
@@ -281,34 +297,59 @@ compare_trip_split <- function(results, df) {
   stopifnot(identical(as.character(results$track2KBA$ID), df$id))
   kba_trip <- results$track2KBA$tripID
   kba_in_trip <- kba_trip != "-1"
-  # track2KBA also includes in each trip the first location back within the
-  # buffer, i.e. the location after the last one of a trip of tidytracks
+  # the trips of each package, as the locations they include (the first and
+  # the last, as the locations of a trip are consecutive), to count the trips
+  # with the same locations in both packages
   n <- nrow(df)
-  after_trip <- c(FALSE, tt_in_trip[-n] & df$id[-1] == df$id[-n])
-  return_to_nest <- !tt_in_trip & kba_in_trip & after_trip
+  trip_ends <- function(trip, in_trip) {
+    rows <- split(seq_len(n)[in_trip], trip[in_trip])
+    vapply(rows, function(r) paste(range(r), collapse = "-"), character(1))
+  }
+  same_trips <- intersect(
+    trip_ends(tt_trip, tt_in_trip),
+    trip_ends(kba_trip, kba_in_trip)
+  )
   # tidytracks starts a trip at the last location of a track if it is the
   # first one beyond the buffer, but track2KBA does not
   last <- c(df$id[-1] != df$id[-n], TRUE)
-  trip_at_end <- tt_in_trip & !kba_in_trip & last & !after_trip
+  before_in_trip <- c(FALSE, tt_in_trip[-n] & df$id[-1] == df$id[-n])
+  trip_at_end <- tt_in_trip & !kba_in_trip & last & !before_in_trip
+  # the distances to the nest (in m): geodesic on the WGS84 ellipsoid, as in
+  # tidytracks, and those of track2KBA (sp::spDistsN1(), with an
+  # approximation of the distance on the ellipsoid); tidytracks puts in a
+  # trip the locations further than 5 km, and track2KBA those at 5 km or
+  # more, so the locations on different sides of 5 km with the two distances
+  # would be at the nest in one package and in a trip in the other
+  geodesic <- geodist::geodist_vec(
+    df$lon, df$lat, df$nest_lon, df$nest_lat,
+    paired = TRUE,
+    measure = "geodesic"
+  )
+  kba_dist <- results$track2KBA$ColDist
+  sides <- (geodesic > 5000) != (kba_dist >= 5000)
   data.frame(
     package = c(
-      "tidytracks", "track2KBA", "tidytracks", "track2KBA", "track2KBA",
-      "tidytracks", "both"
+      "tidytracks", "track2KBA", "both", "tidytracks", "track2KBA",
+      "tidytracks", "track2KBA", "both", "both"
     ),
     check = c(
-      "trips", "trips", "locations in trips", "locations in trips",
-      "returns to the nest in a trip",
+      "trips", "trips", "trips with the same locations",
+      "locations in trips", "locations in trips",
       "trips of the last location of a track",
+      "largest relative difference in distance to the nest",
+      "locations on different sides of 5 km with the two distances",
       "other locations in a trip in only one package"
     ),
     value = c(
       length(unique(tt_trip[tt_in_trip])),
       length(unique(kba_trip[kba_in_trip])),
+      length(same_trips),
       sum(tt_in_trip),
       sum(kba_in_trip),
-      sum(return_to_nest),
       sum(trip_at_end),
-      sum(tt_in_trip != kba_in_trip & !return_to_nest & !trip_at_end)
+      max(abs(kba_dist / geodesic - 1)[geodesic > 0]),
+      sum(sides),
+      sum(tt_in_trip != kba_in_trip & !trip_at_end)
     )
   )
 }
@@ -452,22 +493,26 @@ session <- rbind(
 )
 # system.time() measures times to the millisecond
 timings$seconds <- round(timings$seconds, 3)
-write.csv(
-  timings,
-  file.path(out_dir, "operations_benchmark_timings.csv"),
-  row.names = FALSE
-)
+# with checks, only the comparison of the results is saved (the timings and
+# the session are those of the last full run)
+if (!checks_only) {
+  write.csv(
+    timings,
+    file.path(out_dir, "operations_benchmark_timings.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    session,
+    file.path(out_dir, "operations_benchmark_session.csv"),
+    row.names = FALSE
+  )
+  print(timings)
+}
 write.csv(
   check_results,
   file.path(out_dir, "operations_benchmark_checks.csv"),
   row.names = FALSE
 )
-write.csv(
-  session,
-  file.path(out_dir, "operations_benchmark_session.csv"),
-  row.names = FALSE
-)
-print(timings)
 print(check_results)
 message(
   "Results saved in ", out_dir, ", after ", round(run_minutes, 1), " minutes"

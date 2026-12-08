@@ -22,10 +22,10 @@ remove the points flagged by the algorithm, keep the time stamp but set
 location to NULL, or replace the location with a linearly interpolated
 location from the events that were not filtered out.}
 
-\item{check_first_last}{Logical. If \code{TRUE}, also evaluate the first and last
-currently valid point of each track using the endpoint RMS described in
-\code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}}. If either endpoint is removed, the McConnell
-filter is rerun on the reduced track until the result is stable.}
+\item{check_first_last}{Logical. If \code{TRUE}, also check the first two and
+last two locations of each track, which the McConnell filter does not
+check (see \code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}}). It defaults to \code{FALSE}, the
+original McConnell algorithm.}
 }
 \value{
 The \code{move2} object \code{x}, with the flagged events removed, or with

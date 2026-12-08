@@ -5,14 +5,34 @@
 #' [trip][trip::trip-package] (Sumner et al. 2009), with an optional endpoint
 #' check.
 #'
-#' When `check_first_last = TRUE`, the function also evaluates the first and
-#' last currently valid point of each track using an endpoint Root Mean Square
-#' (RMS):
-#' - first point: RMS of speed(1,2) and speed(1,3)
-#' - last point:  RMS of speed(n-1,n) and speed(n-2,n)
+#' The filter computes, for each location, the root mean square (RMS) of the
+#' speeds of four steps: from the previous location and to the next one, and
+#' from the location two before and to the location two after it. In each run
+#' of consecutive locations whose RMS exceeds `max_speed`, the location with
+#' the largest RMS is flagged, and the filter is run again on the remaining
+#' locations, as long as a run had more than one such location. As in the
+#' original algorithm, the first two and last two locations of each track,
+#' which do not have two locations on each side, are not checked: an outlier
+#' among them is not flagged, and makes the filter flag good locations next to
+#' it instead (with an outlier second or second to last, possibly many of
+#' them, until the speeds to the outlier fall below `max_speed`).
 #'
-#' If an endpoint is removed, the McConnell filter is rerun on the reduced
-#' track, and the endpoint check is repeated until the result is stable.
+#' When `check_first_last = TRUE`, these four locations are also checked, with
+#' the RMS of the speeds of those of the four steps that they have (at least
+#' two, so tracks with fewer than three locations are not checked):
+#' - first location: steps to the next location and to the one after it;
+#' - second location: steps from the first location, and to the next two;
+#' - second-to-last and last locations: the same, from the end.
+#'
+#' These locations then compete with the others in the same passes of the
+#' filter, so that an outlier among them is flagged rather than the good
+#' locations next to it.
+#'
+#' With projected coordinates, and `check_first_last = FALSE`, the flags are
+#' the same as those of `trip::speedfilter()`. With longitudes and latitudes,
+#' they can differ, as `trip` (version 1.10.0) measures the steps between
+#' locations two apart with the distance of a single step (from the first of
+#' the two locations to the next one).
 #'
 #' Speeds are computed between consecutive events of each track in time order,
 #' whatever the order in which the events are stored in `x`. Events with an
@@ -26,11 +46,10 @@
 #' @param x A move2 object.
 #' @param max_speed Speed, provided as a `units` object, e.g.
 #'   `as_units(50, "m/s")`.
-#' @param check_first_last Logical. If `TRUE`, also evaluate the first and last
-#'   currently valid point of each track using the endpoint RMS described above.
-#'   If either endpoint is removed, the McConnell filter is rerun on the reduced
-#'   track until the result is stable. It defaults to `FALSE` to maintain the
-#'   original behaviour of the McConnell algorithm.
+#' @param check_first_last Logical. If `TRUE`, also check the first two and
+#'   last two locations of each track, with the speeds of the steps that they
+#'   have (see Details). It defaults to `FALSE`, the original McConnell
+#'   algorithm, which does not check them.
 #' @return A logical vector of the same length as the number of events in `x`,
 #'   indicating which points are valid (`TRUE`), and which are flagged by the
 #'   filter or have no location (`FALSE`).
@@ -138,8 +157,8 @@ event_flag_mcconnell <- function(
 
   # As in the original implementation, tracks with fewer than four located
   # events (including tracks without any) are not filtered, with a warning
-  # (unless check_first_last = TRUE, whose endpoint check can still flag their
-  # first and last events).
+  # (unless check_first_last = TRUE, which can still flag the events of tracks
+  # of three located events).
   if (!isTRUE(check_first_last)) {
     too_short <- tabulate(track, nbins = nlevels(id)) < 4
     for (i_track in levels(id)[too_short]) {
@@ -147,21 +166,17 @@ event_flag_mcconnell <- function(
     }
   }
 
-  filter <- if (isTRUE(check_first_last)) {
-    mcconnell_check_first_last
-  } else {
-    mcconnell_filter
-  }
   # Events without a location are not valid, so that tt_clean_mcconnell()
   # removes them, or interpolates their location, like the flagged events;
   # the located events take the flags of the filter.
   valid_all <- rep(FALSE, nrow(coords))
-  valid_all[rows] <- filter(
+  valid_all[rows] <- mcconnell_filter(
     xy = coords[rows, , drop = FALSE],
     time = time[rows],
     track = track,
     max_speed = max_speed,
-    projected = projected
+    projected = projected,
+    ends = isTRUE(check_first_last)
   )
   valid_all
 }
@@ -235,6 +250,11 @@ mcconnell_dist_bound <- function(xy, from, to) {
 #' is above it with an upper bound of the distances (see
 #' `mcconnell_dist_bound()`), which is much faster to compute.
 #'
+#' With `ends = TRUE`, the first two and last two valid locations of each
+#' track, which have no complete window, get the RMS of the speeds of the
+#' steps of their window that they have (if they have at least two), and are
+#' filtered with the other locations.
+#'
 #' @param xy Matrix of the coordinates of the locations, ordered by track and
 #'   by time within each track.
 #' @param time Times of the locations, in seconds.
@@ -244,10 +264,14 @@ mcconnell_dist_bound <- function(xy, from, to) {
 #'   per hour.
 #' @param projected Whether the coordinates are projected (otherwise they are
 #'   longitudes and latitudes).
+#' @param ends Whether to also filter the first two and last two valid
+#'   locations of each track, with partial windows (`check_first_last` of
+#'   `event_flag_mcconnell()`).
 #' @returns A logical vector, `TRUE` for the valid locations.
 #' @keywords internal
 #' @noRd
-mcconnell_filter <- function(xy, time, track, max_speed, projected) {
+mcconnell_filter <- function(xy, time, track, max_speed, projected,
+                             ends = FALSE) {
   n <- length(track)
   valid <- rep(TRUE, n)
   if (n == 0) {
@@ -321,13 +345,41 @@ mcconnell_filter <- function(xy, time, track, max_speed, projected) {
     mcconnell_dist_bound(xy, from, to)
   }
 
+  # RMS of the partial windows of locations without two valid locations on
+  # each side (with ends = TRUE): the RMS of the speeds of the steps that they
+  # have, i.e. of those of the four steps whose other location exists. There
+  # are at most four such windows per track, so their exact distances are
+  # computed directly.
+  partial_rms <- function(centre, p2, p1, n1, n2) {
+    # the speed of each step, or NA if the step does not exist
+    step_speed <- function(from, to) {
+      speed <- rep(NA_real_, length(from))
+      ok <- which(!is.na(from) & !is.na(to))
+      if (length(ok) > 0) {
+        speed[ok] <- mcconnell_speed(
+          exact(from[ok], to[ok]), from[ok], to[ok], time
+        )
+      }
+      speed
+    }
+    speeds <- cbind(
+      step_speed(p1, centre),
+      step_speed(centre, n1),
+      step_speed(p2, centre),
+      step_speed(centre, n2)
+    )
+    sqrt(rowSums(speeds^2, na.rm = TRUE) / rowSums(!is.na(speeds)))
+  }
+
   # RMS of the windows of the locations `centre`. As in the original
   # implementation, a location without two valid locations on each side in its
   # track (one of the first two or last two of the track) has no window, and
-  # gets 0. With longitudes and latitudes, the RMS is first computed with the
-  # upper bounds of the distances: a window that is not above max_speed with
-  # the bounds is not above it with the exact distances either, and also gets
-  # 0 (its exact value is never used), so geodesic distances are only computed
+  # gets 0, unless ends = TRUE and it has at least two of the four steps of a
+  # window (its partial window, see partial_rms()). With longitudes and
+  # latitudes, the RMS of a complete window is first computed with the upper
+  # bounds of the distances: a window that is not above max_speed with the
+  # bounds is not above it with the exact distances either, and also gets 0
+  # (its exact value is never used), so geodesic distances are only computed
   # for the few windows that could exceed max_speed.
   window_rms <- function(centre, first_pass = FALSE) {
     # The neighbours of each location in its window.
@@ -340,6 +392,17 @@ mcconnell_filter <- function(xy, time, track, max_speed, projected) {
     # The locations with a complete window (p2 is NA when p1 is, and n2 when
     # n1 is).
     full <- which(!is.na(p2) & !is.na(n2))
+    # With ends, the others with at least two of the four steps get the RMS
+    # of their partial window.
+    if (ends) {
+      n_steps <- (!is.na(p1)) + (!is.na(p2)) + (!is.na(n1)) + (!is.na(n2))
+      part <- which((is.na(p2) | is.na(n2)) & n_steps >= 2)
+      if (length(part) > 0) {
+        rms[part] <- partial_rms(
+          centre[part], p2[part], p1[part], n1[part], n2[part]
+        )
+      }
+    }
     if (length(full) == 0) {
       return(rms)
     }
@@ -382,10 +445,12 @@ mcconnell_filter <- function(xy, time, track, max_speed, projected) {
   while (length(bad) > 0) {
     # Group the bad windows into runs of consecutive valid locations: a new
     # run starts when the next valid location after a bad window is not the
-    # next bad window. A run never spans two tracks, as the first two
-    # locations of a track have no window.
+    # next bad window. A run never spans two tracks: the last location of a
+    # track has no next one (NA), and without ends, the first two locations of
+    # a track have no window.
     m <- length(bad)
-    run <- cumsum(c(TRUE, nxt[bad[-m]] != bad[-1]))
+    next_bad <- nxt[bad[-m]]
+    run <- cumsum(c(TRUE, is.na(next_bad) | next_bad != bad[-1]))
 
     # In each run, the location with the largest RMS is removed (the first
     # one, if several share it, as order() keeps ties in their order).
@@ -399,14 +464,15 @@ mcconnell_filter <- function(xy, time, track, max_speed, projected) {
     again <- unique(track[bad[tabulate(run)[run] > 1]])
 
     # Remove the flagged locations, and link the locations before and after
-    # each of them. Removed locations are never next to each other (runs are
-    # separated by at least one location that is not bad), so all the links
-    # can be updated at once.
+    # each of them. Removed locations of a track are never next to each other
+    # (runs are separated by at least one location that is not bad), so all
+    # the links can be updated at once. With ends, a removed location can be
+    # the first or last of its track (without a location before or after it).
     valid[flagged] <- FALSE
     before <- prv[flagged]
     after <- nxt[flagged]
-    nxt[before] <- after
-    prv[after] <- before
+    nxt[before[!is.na(before)]] <- after[!is.na(before)]
+    prv[after[!is.na(after)]] <- before[!is.na(after)]
 
     # The only windows that change are those that included a removed
     # location, i.e. the windows of the two valid locations on each side of
@@ -423,94 +489,6 @@ mcconnell_filter <- function(xy, time, track, max_speed, projected) {
     # (in the tracks filtered again), and the changed windows that are bad.
     bad <- bad[!bad %in% c(flagged, changed) & track[bad] %in% again]
     bad <- sort(c(bad, changed[rms[changed] > max_speed]))
-  }
-  valid
-}
-
-#' The McConnell speed filter with a check of the first and last locations
-#'
-#' The first (or last) valid location of a track is removed if the RMS of the
-#' speeds from it to the next two valid locations (or from the previous two)
-#' exceeds `max_speed`, and the McConnell filter is then run again on the
-#' remaining locations of the track, until the valid locations do not change.
-#' All the tracks are filtered together, as in `mcconnell_filter()`, each until
-#' its own locations do not change.
-#'
-#' @inheritParams mcconnell_filter
-#' @returns A logical vector, `TRUE` for the valid locations.
-#' @keywords internal
-#' @noRd
-mcconnell_check_first_last <- function(xy, time, track, max_speed, projected) {
-  valid <- rep(TRUE, length(track))
-
-  # Speeds between pairs of locations, with exact distances.
-  speed <- function(from, to) {
-    if (length(from) == 0) {
-      return(numeric(0))
-    }
-    dist <- dist_fast(
-      xy[from, 1],
-      xy[from, 2],
-      xy[to, 1],
-      xy[to, 2],
-      longlat = !projected
-    )
-    mcconnell_speed(dist, from, to, time)
-  }
-
-  # The tracks that are still being filtered. The original implementation
-  # filtered each track on its own, until its valid locations did not change;
-  # here, all these tracks go through each step together.
-  active <- unique(track)
-  while (length(active) > 0) {
-    previous <- valid
-    in_active <- track %in% active
-
-    # -------------------------------------------------------------------------
-    # Endpoint check
-    # -------------------------------------------------------------------------
-    # The positions, among the valid locations `v` of the active tracks, of
-    # the first (starts) and last (ends) valid location of each track with at
-    # least three of them (from the runs of their track ids).
-    v <- which(valid & in_active)
-    runs <- rle(track[v])
-    ends <- cumsum(runs$lengths)
-    ends <- ends[runs$lengths >= 3]
-    starts <- ends - runs$lengths[runs$lengths >= 3] + 1
-    first <- v[starts]
-    last <- v[ends]
-
-    # RMS of the speeds from the first location to the next two, and from the
-    # previous two to the last location. Both endpoints are checked before
-    # either is removed, as in the original implementation.
-    rms_first <- sqrt(
-      (speed(first, v[starts + 1])^2 + speed(first, v[starts + 2])^2) / 2
-    )
-    rms_last <- sqrt(
-      (speed(v[ends - 1], last)^2 + speed(v[ends - 2], last)^2) / 2
-    )
-    valid[first[!is.na(rms_first) & rms_first > max_speed]] <- FALSE
-    valid[last[!is.na(rms_last) & rms_last > max_speed]] <- FALSE
-
-    # -------------------------------------------------------------------------
-    # McConnell filter on the remaining locations
-    # -------------------------------------------------------------------------
-    # As in the original implementation, the filter starts again from all the
-    # remaining locations of each track (not from its previous result).
-    keep <- which(valid & in_active)
-    filtered <- mcconnell_filter(
-      xy = xy[keep, , drop = FALSE],
-      time = time[keep],
-      track = track[keep],
-      max_speed = max_speed,
-      projected = projected
-    )
-    valid[in_active] <- FALSE
-    valid[keep[filtered]] <- TRUE
-
-    # A track is finished when its valid locations did not change in this
-    # step, or when none is left.
-    active <- intersect(unique(track[valid != previous]), track[keep])
   }
   valid
 }

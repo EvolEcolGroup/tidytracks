@@ -18,10 +18,10 @@
 #' remove the points flagged by the algorithm, keep the time stamp but set
 #' location to NULL, or replace the location with a linearly interpolated
 #' location from the events that were not filtered out.
-#' @param check_first_last Logical. If `TRUE`, also evaluate the first and last
-#'   currently valid point of each track using the endpoint RMS described in
-#'   [event_flag_mcconnell()]. If either endpoint is removed, the McConnell
-#'   filter is rerun on the reduced track until the result is stable.
+#' @param check_first_last Logical. If `TRUE`, also check the first two and
+#'   last two locations of each track, which the McConnell filter does not
+#'   check (see [event_flag_mcconnell()]). It defaults to `FALSE`, the
+#'   original McConnell algorithm.
 #' @return The `move2` object `x`, with the flagged events removed, or with
 #'   their location set to empty or interpolated (see `flag_action`).
 #' @references
