@@ -1,4 +1,5 @@
-#' Flag the steps that are part of movement corridors
+#' Flag the steps that are part of movement corridors (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects corridors: places where animals move fast, in a
 #' consistent direction (either way along the corridor). It is a wrapper
@@ -44,6 +45,9 @@
 #'   LaPoint, S., Gallery, P., Wikelski, M. & Kays, R. (2013). Animal behavior,
 #'   cost-based corridor models, and real corridors. *Landscape Ecology*, 28,
 #'   1615-1630. \doi{10.1007/s10980-013-9910-0}
+#'
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' event_flag_corridor(

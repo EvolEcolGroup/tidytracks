@@ -2,7 +2,8 @@
 % Please edit documentation in R/ctmm_tt_summary.R
 \name{ctmm_tt_summary}
 \alias{ctmm_tt_summary}
-\title{Summarise the parameters of the movement models fitted with \code{ctmm}}
+\title{Summarise the parameters of the fitted movement models (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 ctmm_tt_summary(x, level = 0.95)
 }
@@ -62,6 +63,12 @@ buffalo_sub <- buffalo_tt \%>\%
 buffalo_fit <- ctmm_tt_fit(buffalo_sub, model = "ou")
 ctmm_tt_summary(buffalo_fit)
 \dontshow{\}) # examplesIf}
+}
+\references{
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
+\doi{10.1111/2041-210X.12559}
 }
 \seealso{
 \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} to fit the models.

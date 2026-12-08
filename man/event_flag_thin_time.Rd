@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_thin_time.R
 \name{event_flag_thin_time}
 \alias{event_flag_thin_time}
-\title{Flag events to keep when thinning tracks to a time interval}
+\title{Flag events to keep when thinning tracks to a time interval (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_thin_time(
   x,
@@ -50,4 +51,8 @@ are not kept, use \code{\link[=tt_thin_time]{tt_thin_time()}}.
 # keep events 40 minutes apart (events in example_tt are 20 minutes apart)
 event_flag_thin_time(example_tt, interval = as_units(40, "min"))
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

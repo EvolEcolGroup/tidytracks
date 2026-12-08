@@ -87,6 +87,9 @@
   duplicated track ids in the metadata)
 * `lwgeom` is now imported rather than suggested
 * `hr_tt_mcp()`, `hr_tt_kde()` and `hr_tt_ud_iso()` are faster (same results)
+* `to_move()` is re-exported from `move2`, and the reference lists the
+  functions that convert tibbles of tracks to and from other classes under
+  "Class conversions" (#90)
 
 ## Bug fixes
 
@@ -107,6 +110,11 @@
 * `event_flag_mcconnell()` and `event_flag_outliers()` now flag events without
   a location, so `tt_clean_mcconnell()` and `tt_clean_outliers()` remove them
   or interpolate their location (#81)
+* `event_flag_mcconnell()` and `tt_clean_mcconnell()`: fix
+  `check_first_last = TRUE` flagging good locations, sometimes most of a
+  track, next to an outlier among the first or last three locations; the
+  first two and last two locations are now checked with the other
+  locations, so only the outlier is flagged (#90)
 
 ## Documentation
 

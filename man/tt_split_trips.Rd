@@ -49,8 +49,8 @@ connect to the centre:
 \code{buffer_trip}.
 \item \code{"return"}: each trip that ends back at the centre also includes the
 location that ends it, i.e. its first location back within
-\code{buffer_trip}, as the trips of \code{tripSplit()} in the \code{track2KBA}
-package do.
+\code{buffer_trip}, as the trips of \code{\link[track2KBA:tripSplit]{track2KBA::tripSplit()}} in the
+package \code{track2KBA} (Beal et al. 2021) do.
 \item \code{"departure"}: each trip that does not start the track also includes
 its departure location, i.e. the last location within \code{buffer_trip}
 before it.
@@ -142,4 +142,12 @@ colname_track_id(example_tt_split)
 show_meta(example_tt_split) \%>\%
   dplyr::group_by(track_id, trip_id, trip_type) \%>\%
   dplyr::summarise(.groups = "drop")
+}
+\references{
+Beal, M., Oppel, S., Pearmain, E., Morera-Pujol, V., Carneiro, A., Davies,
+T., Phillips, R., Taylor, P., Miller, M., Franco, A., Catry, I., Patricio,
+A., Regalla, A., Staniland, I., Boyd, C., Catry, P. & Dias, M. (2021)
+track2KBA: an R package for identifying important sites for biodiversity
+from tracking data. Methods in Ecology and Evolution, 12, 2372-2378.
+\doi{10.1111/2041-210X.13713}
 }

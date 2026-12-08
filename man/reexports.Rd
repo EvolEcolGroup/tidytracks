@@ -4,6 +4,7 @@
 \name{reexports}
 \alias{reexports}
 \alias{mt_as_move2}
+\alias{to_move}
 \alias{as_units}
 \title{Objects exported from other packages}
 \keyword{internal}
@@ -12,7 +13,7 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{move2}{\code{\link[move2:mt_as_move2]{mt_as_move2()}}}
+  \item{move2}{\code{\link[move2:mt_as_move2]{mt_as_move2()}}, \code{\link[move2:to_move]{to_move()}}}
 
   \item{units}{\code{\link[units:as_units]{as_units()}}}
 }}

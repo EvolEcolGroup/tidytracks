@@ -32,6 +32,17 @@
 #' @references Fieberg, J. & Kochanny, C.O. (2005) Quantifying home-range
 #'   overlap: the importance of the utilization distribution. Journal of
 #'   Wildlife Management, 69, 1346-1359.
+#'
+#'   Rubner, Y., Tomasi, C. & Guibas, L.J. (2000) The Earth Mover's Distance as
+#'   a metric for image retrieval. International Journal of Computer Vision, 40,
+#'   99-121.
+#'
+#'   Kranstauber, B., Smolla, M. & Safi, K. (2017) Similarity in spatial
+#'   utilization distributions measured by the earth mover's distance. Methods
+#'   in Ecology and Evolution, 8, 155-160.
+#'
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @param x A SpatRaster of the utilisation distribution (with a layer `ud`), or
 #'   a tibble of UDs of class `hr_tt_ud_tbl` (e.g. as created with
 #'   [hr_tt_kde()]), whose rows are identified by the columns before `method`
@@ -40,7 +51,8 @@
 #' @param method A character string specifying the method to use for overlap
 #'   calculation. Options are `"ba"` (Bhattacharyya's Affinity), `"vi"` (Volume
 #'   of Intersection), `"udoi"` (Utilisation Distribution Overlap Index, see
-#'   details), `"earth_mover"` (Earth Mover's Distance) and
+#'   details), `"earth_mover"` (Earth Mover's Distance, Rubner et al. 2000;
+#'   Kranstauber et al. 2017) and
 #'   `"earth_mover_sinkhorn"` (a fast approximation of the Earth Mover's
 #'   Distance). The Earth Mover's Distances are distances, in the units of the
 #'   projection of the UDs, where zero indicates identical UDs. `"earth_mover"`
