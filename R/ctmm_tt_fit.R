@@ -1,4 +1,5 @@
-#' Fit continuous-time movement models to each track with `ctmm`
+#' Fit continuous-time movement models to each track (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function fits a continuous-time movement model, using the package
 #' `ctmm`, to each track of a tibble of tracks. The fitted models are returned
@@ -103,6 +104,16 @@
 #' used are stored as attributes of the table.
 #' @seealso [ctmm_tt_summary()] to summarise the parameters of the models,
 #'   [hr_tt_akde()] to estimate home ranges from the models.
+#' @references
+#'   Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+#'   analyzing animal relocation data as a continuous-time stochastic process.
+#'   Methods in Ecology and Evolution, 7, 1124-1132.
+#'   \doi{10.1111/2041-210X.12559}
+#'
+#'   Fleming, C.H., Calabrese, J.M., Mueller, T., Olson, K.A., Leimgruber, P. &
+#'   Fagan, W.F. (2014) From fine-scale foraging to home ranges: a semivariance
+#'   approach to identifying movement modes across spatiotemporal scales. The
+#'   American Naturalist, 183, E154-E167. \doi{10.1086/675504}
 #' @export
 #' @examplesIf rlang::is_installed("ctmm")
 #' # the buffalo dataset from ctmm, converted to a tibble of tracks

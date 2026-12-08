@@ -2,7 +2,8 @@
 % Please edit documentation in R/hr_tt_akde_pop.R
 \name{hr_tt_akde_pop}
 \alias{hr_tt_akde_pop}
-\title{Combine AKDE home ranges into population home ranges}
+\title{Combine AKDE home ranges into population home ranges (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 hr_tt_akde_pop(
   x,
@@ -74,10 +75,16 @@ home range area
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}, \code{res}: the grid of the population UD
 (the grid of the individual UDs, possibly extended, see Details), with
 \code{res} as a \code{units} object (in metres)
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the population UDs, as a list-column of \code{terra::SpatRaster} objects
 \item \code{ud_ctmm}: the population UDs, as a list-column of \code{ctmm} \code{UD} objects
+}
+
 Else, if \code{levels} is not NULL:
+\itemize{
 \item \code{level}, \code{area}, \code{area_low}, \code{area_high} and \code{geometry}, as returned by
 \code{\link[=hr_tt_akde]{hr_tt_akde()}}
 }
@@ -172,6 +179,17 @@ set.seed(1)
 hr_tt_akde_pop(buffalo_akde, method = "mean", levels = 0.95)
 }
 \dontshow{\}) # examplesIf}
+}
+\references{
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
+\doi{10.1111/2041-210X.12559}
+
+Fleming, C.H., Deznabi, I., Alavi, S., Crofoot, M.C., Hirsch, B.T., Medici,
+E.P., Noonan, M.J., Kays, R., Fagan, W.F., Sheldon, D. & Calabrese, J.M.
+(2022) Population-level inference for home-range areas. Methods in Ecology
+and Evolution, 13, 1027-1041.
 }
 \seealso{
 \code{\link[=hr_tt_akde]{hr_tt_akde()}} to estimate the individual UDs, \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}}

@@ -53,6 +53,7 @@
 #' @references Mohr, C. O. (1947). Table of equivalent populations of North
 #'   American small mammals. *American Midland Naturalist*, 37, 223-249.
 #'   \doi{10.2307/2421652}
+#' @inheritSection tidytracks-grouping Order of the results
 #' @export
 #' @examples
 #' # example_tt is in longitude/latitude: project it first, to an equal-area

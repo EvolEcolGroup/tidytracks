@@ -2,7 +2,8 @@
 % Please edit documentation in R/tt_clean_outliers.R
 \name{tt_clean_outliers}
 \alias{tt_clean_outliers}
-\title{Clean a \code{move2} object using the outlier methods of move2utils}
+\title{Clean a \code{move2} object of outliers (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 tt_clean_outliers(
   x,
@@ -44,4 +45,11 @@ interpolated, together with the outliers.
 \dontshow{if (requireNamespace("move2utils", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 tt_clean_outliers(example_tt, method = "detour")
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+
+Safi, K. (2026) Self-thresholding hierarchical outlier-detection for animal
+movement tracks. bioRxiv preprint. \doi{10.64898/2026.07.11.737894}
 }

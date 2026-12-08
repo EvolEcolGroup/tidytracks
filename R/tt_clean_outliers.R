@@ -1,4 +1,5 @@
-#' Clean a `move2` object using the outlier methods of move2utils
+#' Clean a `move2` object of outliers (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils` (see [event_flag_outliers()] for the methods), and
@@ -16,6 +17,12 @@
 #'   NULL, or replace their location with a linearly interpolated location from
 #'   the events that are not outliers.
 #' @returns The `move2` object `x`, with the outliers acted on.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+#'
+#'   Safi, K. (2026) Self-thresholding hierarchical outlier-detection for animal
+#'   movement tracks. bioRxiv preprint. \doi{10.64898/2026.07.11.737894}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' tt_clean_outliers(example_tt, method = "detour")

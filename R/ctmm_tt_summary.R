@@ -1,4 +1,5 @@
-#' Summarise the parameters of the movement models fitted with `ctmm`
+#' Summarise the parameters of the fitted movement models (wraps
+#' [ctmm][ctmm::ctmm-package])
 #'
 #' This function extracts the estimates of the parameters of the movement
 #' models fitted with [ctmm_tt_fit()], with their confidence intervals (as
@@ -35,6 +36,11 @@
 #'   `diffusion`), three columns with the lower bound of the confidence
 #'   interval (`_low`), the estimate (`_est`) and the upper bound (`_high`)
 #' @seealso [ctmm_tt_fit()] to fit the models.
+#' @references
+#'   Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+#'   analyzing animal relocation data as a continuous-time stochastic process.
+#'   Methods in Ecology and Evolution, 7, 1124-1132.
+#'   \doi{10.1111/2041-210X.12559}
 #' @export
 #' @examplesIf rlang::is_installed("ctmm")
 #' data(buffalo, package = "ctmm")
