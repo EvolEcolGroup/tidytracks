@@ -101,6 +101,22 @@ as estimating home ranges with <code><a href="../reference/hr_tt_akde.html">hr_t
 <p>In this article, we follow the examples of the <code>ctmm</code>
 vignettes, using the same data, to show how this workflow fits with the
 rest of <code>tidytracks</code>.</p>
+<p>This article is not a guide to <code>ctmm</code> itself. Fitting
+movement models involves many choices that we do not cover here, or
+cover only briefly: how to model location error (and calibrate it),
+which models to consider, how to check their fit, how to deal with
+irregular sampling, gaps and outliers, and how to interpret the
+parameters and their uncertainty. Before using these functions for your
+own analyses, read the documentation of <code>ctmm</code>: its <a href="https://ctmm-initiative.github.io/ctmm/" class="external-link">website</a>, with the
+help pages of its functions and its vignettes
+(e.g. <code><a href="https://cran.rstudio.com/web/packages/ctmm/vignettes/variogram.html" class="external-link">vignette("variogram", package = "ctmm")</a></code>, on
+variograms and model selection,
+<code><a href="https://cran.rstudio.com/web/packages/ctmm/vignettes/error.html" class="external-link">vignette("error", package = "ctmm")</a></code>, on location error, and
+<code><a href="https://cran.rstudio.com/web/packages/ctmm/vignettes/akde.html" class="external-link">vignette("akde", package = "ctmm")</a></code>, on home ranges), and
+the practical guide to home range estimation of Silva et al. (2022). The
+functions of <code>tidytracks</code> take care of converting the data
+and of keeping the results aligned with the tracks; the statistical
+choices remain yours.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EvolEcolGroup/tidytracks" class="external-link">tidytracks</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ctmm-initiative/ctmm" class="external-link">ctmm</a></span><span class="op">)</span></span>
@@ -253,6 +269,41 @@ returns all the candidate models of each track, which is useful to
 inspect the model selection. Instead of selecting a model, we can also
 fit a given model to all tracks (e.g. <code>model = "ouf"</code>), or
 provide model templates created with <code><a href="https://rdrr.io/pkg/ctmm/man/ctmm.fit.html" class="external-link">ctmm::ctmm()</a></code>.</p>
+<div class="section level3">
+<h3 id="using-the-models-with-ctmm">Using the models with ctmm<a class="anchor" aria-label="anchor" href="#using-the-models-with-ctmm"></a>
+</h3>
+<p>The column <code>model</code> is a list of standard <code>ctmm</code>
+model objects, named by the id of the track. We can take it out of the
+table with <code><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull()</a></code> and use it with any function of
+<code>ctmm</code>, exactly as if we had fitted the models with
+<code>ctmm</code> ourselves:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">buffalo_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">buffalo_fit</span>, <span class="va">model</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">buffalo_models</span><span class="op">$</span><span class="va">Cilla</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "ctmm"</span></span>
+<span><span class="co">#&gt; attr(,"package")</span></span>
+<span><span class="co">#&gt; [1] "ctmm"</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">buffalo_models</span><span class="op">$</span><span class="va">Cilla</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $name</span></span>
+<span><span class="co">#&gt; [1] "OUF anisotropic"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $DOF</span></span>
+<span><span class="co">#&gt;       mean       area  diffusion      speed </span></span>
+<span><span class="co">#&gt;   10.73342   18.13583  902.25332 3445.10537 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $CI</span></span>
+<span><span class="co">#&gt;                                          low        est       high</span></span>
+<span><span class="co">#&gt; area (square kilometers)          239.645604 403.456722 609.238918</span></span>
+<span><span class="co">#&gt; τ[position] (days)                  4.439002   7.505461  12.690227</span></span>
+<span><span class="co">#&gt; τ[velocity] (minutes)              39.605926  42.067756  44.682610</span></span>
+<span><span class="co">#&gt; speed (kilometers/day)             13.820557  14.055247  14.289883</span></span>
+<span><span class="co">#&gt; diffusion (square kilometers/day)   5.284471   5.646976   6.021336</span></span></code></pre></div>
+<p>Most functions of <code>ctmm</code> that use models also need the
+data, as <code>telemetry</code> objects, which we create with
+<code><a href="../reference/mt_as_telemetry.html">mt_as_telemetry()</a></code> in the next section: with both, the whole
+of <code>ctmm</code> is available, as we show in the rest of this
+article.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="checking-the-fit-of-the-models">Checking the fit of the models<a class="anchor" aria-label="anchor" href="#checking-the-fit-of-the-models"></a>
@@ -265,19 +316,74 @@ function of the time lag between them (see the <code>ctmm</code>
 vignette on variograms). To use <code>ctmm</code> functions on the data,
 we convert the tibble of tracks to a list of <code>telemetry</code>
 objects with <code><a href="../reference/mt_as_telemetry.html">mt_as_telemetry()</a></code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_tel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mt_as_telemetry.html">mt_as_telemetry</a></span><span class="op">(</span><span class="va">buffalo_tt</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">buffalo_tel</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "Cilla"  "Gabs"   "Mvubu"  "Pepper"</span></span></code></pre></div>
+<p>The conversion also works the other way: <code><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2()</a></code>
+(from <code>move2</code>, and also available from
+<code>tidytracks</code>) converts a <code>telemetry</code> object, or a
+list of them, back to a tibble of tracks. So data created or modified
+with <code>ctmm</code> (e.g. tracks simulated from a model, see <a href="#going-further">Going further</a>) can be brought back to
+<code>tidytracks</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2</a></span><span class="op">(</span><span class="va">buffalo_tel</span><span class="op">)</span></span>
+<span><span class="co">#&gt; A &lt;move2&gt; with `track_id_column` "track" and `time_column` "timestamp"</span></span>
+<span><span class="co">#&gt; Containing 4 tracks lasting on average 147 days in a</span></span>
+<span><span class="co">#&gt; Simple feature collection with 9820 features and 5 fields</span></span>
+<span><span class="co">#&gt; Geometry type: POINT</span></span>
+<span><span class="co">#&gt; Dimension:     XY</span></span>
+<span><span class="co">#&gt; Bounding box:  xmin: -13786.5 ymin: -2801271 xmax: 13671.09 ymax: -2678183</span></span>
+<span><span class="co">#&gt; Projected CRS: +proj=tcea +lat_0=0 +lon_0=31.85206 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs</span></span>
+<span><span class="co">#&gt; First 10 features:</span></span>
+<span><span class="co">#&gt;              timestamp longitude  latitude          t track</span></span>
+<span><span class="co">#&gt; 1  2005-07-14 05:35:00  31.88776 -24.96738 1121319300 Cilla</span></span>
+<span><span class="co">#&gt; 2  2005-07-14 07:35:00  31.85942 -24.94288 1121326500 Cilla</span></span>
+<span><span class="co">#&gt; 3  2005-07-14 08:34:00  31.85512 -24.94914 1121330040 Cilla</span></span>
+<span><span class="co">#&gt; 4  2005-07-14 09:35:00  31.85694 -24.95424 1121333700 Cilla</span></span>
+<span><span class="co">#&gt; 5  2005-07-14 10:35:00  31.85977 -24.94735 1121337300 Cilla</span></span>
+<span><span class="co">#&gt; 6  2005-07-14 11:34:00  31.84466 -24.93435 1121340840 Cilla</span></span>
+<span><span class="co">#&gt; 7  2005-07-14 12:35:00  31.84410 -24.93400 1121344500 Cilla</span></span>
+<span><span class="co">#&gt; 8  2005-07-14 13:34:00  31.84463 -24.93442 1121348040 Cilla</span></span>
+<span><span class="co">#&gt; 9  2005-07-14 14:35:00  31.85700 -24.93371 1121351700 Cilla</span></span>
+<span><span class="co">#&gt; 10 2005-07-14 15:35:00  31.86478 -24.93985 1121355300 Cilla</span></span>
+<span><span class="co">#&gt;                      geometry</span></span>
+<span><span class="co">#&gt; 1   POINT (3602.718 -2779357)</span></span>
+<span><span class="co">#&gt; 2   POINT (742.8932 -2776629)</span></span>
+<span><span class="co">#&gt; 3   POINT (308.9511 -2777325)</span></span>
+<span><span class="co">#&gt; 4    POINT (492.525 -2777893)</span></span>
+<span><span class="co">#&gt; 5   POINT (778.1927 -2777126)</span></span>
+<span><span class="co">#&gt; 6  POINT (-747.0833 -2775679)</span></span>
+<span><span class="co">#&gt; 7   POINT (-803.513 -2775640)</span></span>
+<span><span class="co">#&gt; 8  POINT (-749.9093 -2775687)</span></span>
+<span><span class="co">#&gt; 9   POINT (498.7647 -2775608)</span></span>
+<span><span class="co">#&gt; 10  POINT (1284.046 -2776291)</span></span>
+<span><span class="co">#&gt; Track features:</span></span>
+<span><span class="co">#&gt;    track</span></span>
+<span><span class="co">#&gt; 1  Cilla</span></span>
+<span><span class="co">#&gt; 2   Gabs</span></span>
+<span><span class="co">#&gt; 3  Mvubu</span></span>
+<span><span class="co">#&gt; 4 Pepper</span></span></code></pre></div>
+<p>The tibble of tracks keeps the coordinates of <code>ctmm</code>
+(which, for data converted with <code><a href="../reference/mt_as_telemetry.html">mt_as_telemetry()</a></code>, are the
+original ones), but its coordinate reference system is the PROJ4 string
+stored by <code>ctmm</code>, which can lack some of the details of the
+original one (e.g. its datum shifts). If needed, it can be reset with
+<code><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">sf::st_set_crs()</a></code>, or the tracks transformed with
+<code><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">sf::st_transform()</a></code>. Only the data stored in the
+<code>telemetry</code> objects come back: the track id column is called
+<code>track</code>, and the metadata of the tracks (here,
+<code>sex</code> and <code>age</code>) are not included, but can be
+added back from the original tibble of tracks if needed.</p>
 <p>We can now compute the empirical variogram of Cilla, the first
 buffalo, and extract its fitted model:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cilla_svf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ctmm/man/variogram.html" class="external-link">variogram</a></span><span class="op">(</span><span class="va">buffalo_tel</span><span class="op">$</span><span class="va">Cilla</span><span class="op">)</span></span>
 <span><span class="va">cilla_model</span> <span class="op">&lt;-</span> <span class="va">buffalo_fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Cilla</span></span></code></pre></div>
 <p>and plot them together, both at short time lags (where we see the
 autocorrelation of the velocity) and at long time lags (where the
 variogram levels off at the size of the home range):</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/plot.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">cilla_svf</span>,</span>
 <span>  CTMM <span class="op">=</span> <span class="va">cilla_model</span>,</span>
@@ -288,6 +394,26 @@ variogram levels off at the size of the home range):</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cilla_svf</span>, CTMM <span class="op">=</span> <span class="va">cilla_model</span>, fraction <span class="op">=</span> <span class="fl">0.65</span>, level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Cilla: long lags"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figures/ctmm_models/variogram_plot-1.png" alt="" width="48%"><img src="figures/ctmm_models/variogram_plot-2.png" alt="" width="48%"></p>
+<p>Another check is the correlogram of the residuals of the model (see
+<code><a href="https://rdrr.io/pkg/ctmm/man/residuals.html" class="external-link">?ctmm::correlogram</a></code>). If the model describes the
+autocorrelation of the track well, its standardised residuals, computed
+with <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, should be independent, and their
+correlogram (the autocorrelation of the residuals as a function of the
+time lag) should be close to zero at all lags, within the dashed lines
+(with a few chance exceptions). The <code>ctmm</code> functions work
+directly on the <code>telemetry</code> object and on the model from the
+table:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cilla_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">buffalo_tel</span><span class="op">$</span><span class="va">Cilla</span>, <span class="va">cilla_model</span><span class="op">)</span></span>
+<span><span class="co"># res &gt; 1 refines the lag bins for the slightly irregular sampling times</span></span>
+<span><span class="va">cilla_acf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ctmm/man/residuals.html" class="external-link">correlogram</a></span><span class="op">(</span><span class="va">cilla_res</span>, res <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cilla_acf</span>, fraction <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Cilla: correlogram of the residuals"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figures/ctmm_models/correlogram-1.png" alt="" width="672"></p>
+<p>Here, some autocorrelation remains only at the shortest lags, which
+the model does not fully capture. As <code>ctmm</code> notes, the
+correlogram of irregularly sampled tracks can show some structure even
+for a well specified model.</p>
 </div>
 <div class="section level2">
 <h2 id="summarising-the-models">Summarising the models<a class="anchor" aria-label="anchor" href="#summarising-the-models"></a>
@@ -301,7 +427,7 @@ the velocity (<code>tau_velocity</code>), and the root-mean-square speed
 (<code>speed</code>), which is a convenient measure of how fast the
 animal moves, but not its mean speed (see <a href="#going-further">Going
 further</a>):</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ctmm_tt_summary.html">ctmm_tt_summary</a></span><span class="op">(</span><span class="va">buffalo_fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">buffalo_summary</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "buffalo_id"        "model_name"        "dof_area"         </span></span>
@@ -326,7 +452,7 @@ cross them, these numbers are very large or very small, and hard to
 interpret. With <code><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">units::set_units()</a></code>, we can convert each
 column to a more intuitive unit, which is shown under the name of the
 column:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_summary</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">buffalo_id</span>,</span>
@@ -354,7 +480,7 @@ tables in this article.</p>
 which accounts for the autocorrelation of locations.
 <code><a href="../reference/hr_tt_akde.html">hr_tt_akde()</a></code> requires both the tibble of tracks and the
 table of models:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_akde</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hr_tt_akde.html">hr_tt_akde</a></span><span class="op">(</span><span class="va">buffalo_tt</span>, <span class="va">buffalo_fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Default grid size of 3 minutes chosen for bandwidth(...,fast=TRUE).</span></span>
 <span><span class="co">#&gt; Default grid size of 2 minutes chosen for bandwidth(...,fast=TRUE).</span></span>
@@ -377,7 +503,7 @@ follows the default of <code>ctmm</code>, and its extent contains all
 the UDs. The table also includes the UDs as <code>ctmm</code> objects
 (column <code>ud_ctmm</code>), which can be used with the functions of
 <code>ctmm</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">buffalo_akde</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figures/ctmm_models/akde_plot-1.png" alt="" width="672"></p>
 <p>The isopleths (i.e. the home ranges at given levels) can be obtained
@@ -386,7 +512,7 @@ to estimate home ranges. For AKDE, the table of isopleths also includes
 the confidence intervals of the area of each home range
 (<code>area_low</code> and <code>area_high</code>), which
 <code>ctmm</code> estimates from the <code>ctmm</code> UDs:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_iso</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hr_tt_ud_iso.html">hr_tt_ud_iso</a></span><span class="op">(</span><span class="va">buffalo_akde</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The same isopleths can be obtained directly by setting
 <code>levels</code> in <code><a href="../reference/hr_tt_akde.html">hr_tt_akde()</a></code>, which is convenient if
@@ -395,7 +521,7 @@ we do not need the UDs (we do so below). To display the areas, we use
 <code>sf</code> object, whose geometry column is always kept by
 <code><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute()</a></code>, so we first drop it with
 <code><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">sf::st_drop_geometry()</a></code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_iso</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
@@ -416,7 +542,7 @@ we do not need the UDs (we do so below). To display the areas, we use
 <span><span class="co">#&gt; 6 Mvubu       0.95  365.     198.       579.</span></span>
 <span><span class="co">#&gt; 7 Pepper      0.5   158.      90.2      247.</span></span>
 <span><span class="co">#&gt; 8 Pepper      0.95  756.     430.      1176.</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">buffalo_iso</span>, <span class="va">level</span> <span class="op">==</span> <span class="fl">0.95</span><span class="op">)</span>,</span>
@@ -441,7 +567,7 @@ buffalo. So that the two estimates are comparable, we estimate the KDE
 on the same grid as the AKDE, using the bounding box and resolution of
 the grid stored in the table of AKDE UDs (the grid is the same for all
 buffalo, so we take it from the first row):</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_kde_iso</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hr_tt_kde.html">hr_tt_kde</a></span><span class="op">(</span></span>
 <span>  <span class="va">buffalo_tt</span>,</span>
 <span>  h <span class="op">=</span> <span class="st">"h_ref_indiv"</span>,</span>
@@ -458,7 +584,7 @@ from. Columns that are only present in one of the tables (e.g. the
 confidence intervals <code>area_low</code> and <code>area_high</code>,
 which KDE does not provide) are filled with <code>NA</code> for the rows
 of the other table:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_hr_95</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">buffalo_iso</span>, <span class="va">level</span> <span class="op">==</span> <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>  <span class="va">buffalo_kde_iso</span></span>
@@ -470,7 +596,7 @@ identify the rows, and these differ between the two methods
 (e.g. <code>h</code>, the bandwidth, is only defined for KDE), so we
 first use <code><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute()</a></code> to keep only the id of the buffalo,
 the method and the area:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_hr_95</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">buffalo_id</span>, <span class="va">method</span>, area <span class="op">=</span> <span class="fu">units</span><span class="fu">::</span><span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">set_units</a></span><span class="op">(</span><span class="va">area</span>, <span class="st">"km^2"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
@@ -498,7 +624,7 @@ With <code>weights = TRUE</code>, <code><a href="../reference/hr_tt_akde.html">h
 locations to correct for the over-representation of the periods sampled
 more frequently (Fleming et al. 2018). This is slower, so here we only
 use it for Pepper:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pepper_tt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/filter_by_meta.html">filter_by_meta</a></span><span class="op">(</span><span class="va">buffalo_tt</span>, <span class="va">buffalo_id</span> <span class="op">==</span> <span class="st">"Pepper"</span><span class="op">)</span></span>
 <span><span class="va">pepper_iso</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  uniform <span class="op">=</span> <span class="fu"><a href="../reference/hr_tt_akde.html">hr_tt_akde</a></span><span class="op">(</span><span class="va">pepper_tt</span>, <span class="va">buffalo_fit</span>, levels <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span>,</span>
@@ -512,7 +638,7 @@ use it for Pepper:</p>
 <code>weighted</code>), and use <code>.id</code> to add a column
 <code>weights</code> with the name of the table each row comes from. We
 can then compare the areas:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pepper_iso</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
@@ -531,7 +657,7 @@ can then compare the areas:</p>
 Here, weighting changes the estimated area only slightly, but it changes
 the shape of the home range, as we can see by plotting the two isopleths
 over the track of Pepper:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_track_path.html">geom_track_path</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pepper_tt</span>, colour <span class="op">=</span> <span class="st">"grey50"</span>, linewidth <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
@@ -553,7 +679,7 @@ overlap with <code><a href="../reference/hr_tt_ud_overlap.html">hr_tt_ud_overlap
 <code>method = "ba"</code>, the overlap is measured by the Bhattacharyya
 coefficient, which is 1 for identical UDs and 0 for UDs that share no
 area:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_ba</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hr_tt_ud_overlap.html">hr_tt_ud_overlap</a></span><span class="op">(</span><span class="va">buffalo_akde</span>, method <span class="op">=</span> <span class="st">"ba"</span><span class="op">)</span></span>
 <span><span class="va">buffalo_ba</span></span>
 <span><span class="co">#&gt;            Cilla      Gabs     Mvubu Pepper</span></span>
@@ -564,12 +690,12 @@ area:</p>
 <p>Alternatively, we can use <code><a href="https://rdrr.io/pkg/ctmm/man/overlap.html" class="external-link">ctmm::overlap()</a></code> on the
 <code>ctmm</code> UDs, which also estimates the Bhattacharyya
 coefficient, with confidence intervals:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_overlap</span> <span class="op">&lt;-</span> <span class="fu">ctmm</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ctmm/man/overlap.html" class="external-link">overlap</a></span><span class="op">(</span><span class="va">buffalo_akde</span><span class="op">$</span><span class="va">ud_ctmm</span><span class="op">)</span></span></code></pre></div>
 <p>The element <code>CI</code> of the result is an array with the lower
 bound, the estimate and the upper bound of the overlap of each pair of
 buffalo. For Cilla and Gabs, we get:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffalo_overlap</span><span class="op">$</span><span class="va">CI</span><span class="op">[</span><span class="st">"Cilla"</span>, <span class="st">"Gabs"</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;       low       est      high </span></span>
 <span><span class="co">#&gt; 0.8958166 0.9958137 1.0000000</span></span></code></pre></div>
@@ -592,7 +718,7 @@ overlap is at least 0.896.</p>
 <p>The <code>ctmm</code> UDs can also be used for population-level
 analyses, such as estimating the mean home range area of the buffalo
 with <code><a href="https://rdrr.io/pkg/ctmm/man/meta.html" class="external-link">ctmm::meta()</a></code>:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ctmm</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ctmm/man/meta.html" class="external-link">meta</a></span><span class="op">(</span><span class="va">buffalo_akde</span><span class="op">$</span><span class="va">ud_ctmm</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     ΔAICc</span></span>
 <span><span class="co">#&gt; Dirac-δ          0.000000</span></span>
@@ -626,7 +752,7 @@ parameters (e.g. the bandwidth of the population kernels) with a
 stochastic optimiser, so the results can differ between runs; to make
 them reproducible, we set the seed of the random number generator
 first:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">south_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cilla"</span>, <span class="st">"Gabs"</span>, <span class="st">"Mvubu"</span><span class="op">)</span></span>
 <span><span class="va">south_akde</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">buffalo_akde</span>, <span class="va">buffalo_id</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="va">south_ids</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -638,7 +764,7 @@ first:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>As for the individual home ranges, we display the area of the
 population home range, with its confidence interval:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">south_pop</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
@@ -652,7 +778,7 @@ population home range, with its confidence interval:</p>
 <span><span class="co">#&gt;   method  n_ud   area area_low area_high</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;  &lt;int&gt; [km^2]   [km^2]    [km^2]</span></span>
 <span><span class="co">#&gt; 1 pkde       3   377.     261.      516.</span></span></code></pre></div>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">buffalo_iso</span>, <span class="va">level</span> <span class="op">==</span> <span class="fl">0.95</span>, <span class="va">buffalo_id</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="va">south_ids</span><span class="op">)</span>,</span>
@@ -677,7 +803,7 @@ a population home range is estimated for each group.</p>
 <code>ctmm</code>, by combining them with the <code>telemetry</code>
 objects created with <code><a href="../reference/mt_as_telemetry.html">mt_as_telemetry()</a></code>. For example, we can
 estimate the mean speed of Cilla, with its confidence interval:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cilla_speed</span> <span class="op">&lt;-</span> <span class="fu">ctmm</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ctmm/man/speed.html" class="external-link">speed</a></span><span class="op">(</span></span>
 <span>  <span class="va">buffalo_fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Cilla</span>,</span>
 <span>  <span class="va">buffalo_tel</span><span class="op">$</span><span class="va">Cilla</span>,</span>
@@ -700,8 +826,8 @@ root-mean-square speed: the square root of the mean of the squared
 speeds, which gives more weight to fast movements.</p>
 <p>We can also simulate a track from the model of Cilla, conditional on
 the observed locations (e.g. to fill gaps), and convert it back to a
-tibble of tracks with <code><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2()</a></code>:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+tibble of tracks with <code><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2()</a></code> (see above):</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># times every 20 minutes during the first two days of the track</span></span>
 <span><span class="va">cilla_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span></span>
 <span>  from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">buffalo_tel</span><span class="op">$</span><span class="va">Cilla</span><span class="op">$</span><span class="va">t</span><span class="op">)</span>,</span>
@@ -754,10 +880,42 @@ tibble of tracks with <code><a href="https://bartk.gitlab.io/move2/reference/mt_
 <span><span class="co">#&gt; Track features:</span></span>
 <span><span class="co">#&gt;   track</span></span>
 <span><span class="co">#&gt; 1 Cilla</span></span></code></pre></div>
+<p>Note that interpolating and resampling tracks with <code>ctmm</code>
+and with <code>tidytracks</code> are based on different frameworks.
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">ctmm::predict()</a></code> and <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">ctmm::simulate()</a></code> use the
+movement model: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> gives the most likely locations
+at the requested times, with their uncertainty, and
+<code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> gives one of the many tracks compatible with the
+model and the observed locations. The resampling functions of
+<code>tidytracks</code>, such as <code><a href="../reference/tt_regular_time.html">tt_regular_time()</a></code>,
+interpolate geometrically along the observed path, without a model and
+without uncertainty (and <code><a href="../reference/tt_thin_time.html">tt_thin_time()</a></code> only removes
+locations). The two approaches can give quite different tracks,
+especially across long gaps, so decide which one suits your analysis.
+Also, do not fit movement models to tracks that have been interpolated
+or resampled: <code>ctmm</code> would treat the interpolated locations
+as observations. The models handle irregular sampling and gaps
+themselves (with <code>weights = TRUE</code> for AKDE, see above).</p>
+<p><code>ctmm</code> offers much more than we have shown here: models of
+location error calibrated with calibration data
+(<code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere.fit()</a></code>), detection of outliers
+(<code><a href="https://rdrr.io/pkg/ctmm/man/outlie.html" class="external-link">ctmm::outlie()</a></code>), periodic models, occurrence distributions
+(<code><a href="https://rdrr.io/pkg/ctmm/man/occurrence.html" class="external-link">ctmm::occurrence()</a></code>), encounter rates, resource selection
+(<code><a href="https://rdrr.io/pkg/ctmm/man/rsf.html" class="external-link">ctmm::rsf.fit()</a></code>) and population-level meta-analyses
+(<code><a href="https://rdrr.io/pkg/ctmm/man/meta.html" class="external-link">ctmm::meta()</a></code>), among others. Each comes with its own
+assumptions and options, which are explained in the documentation of
+<code>ctmm</code> (its <a href="https://ctmm-initiative.github.io/ctmm/" class="external-link">website</a>, its
+vignettes and the help pages of its functions) and in the papers cited
+there (e.g. Calabrese et al. 2016, Silva et al. 2022). Read them before
+relying on the results of an analysis: this article only shows how to
+move between <code>tidytracks</code> and <code>ctmm</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Calabrese, J.M., Fleming, C.H. &amp; Gurarie, E. (2016) ctmm: an R
+package for analyzing animal relocation data as a continuous-time
+stochastic process. Methods in Ecology and Evolution, 7, 1124-1132.</p>
 <p>Cross, P.C., Bowers, J.A., Hay, C.T., Wolhuter, J., Buss, P.,
 Hofmeyr, M., du Toit, J.T. &amp; Getz, W.M. (2016) Data from:
 Nonparameteric kernel methods for constructing home ranges and
@@ -775,6 +933,10 @@ in home-range estimation. Ecological Applications, 28, 1003-1010.</p>
 &amp; Wilmers, C.C. (2007) LoCoH: nonparameteric kernel methods for
 constructing home ranges and utilization distributions. PLoS ONE, 2,
 e207.</p>
+<p>Silva, I., Fleming, C.H., Noonan, M.J., Alston, J., Folta, C., Fagan,
+W.F. &amp; Calabrese, J.M. (2022) Autocorrelation-informed home range
+estimation: a review and practical guide. Methods in Ecology and
+Evolution, 13, 534-544.</p>
 <p>Winner, K., Noonan, M.J., Fleming, C.H., Olson, K.A., Mueller, T.,
 Sheldon, D. &amp; Calabrese, J.M. (2018) Statistical inference for home
 range overlap. Methods in Ecology and Evolution, 9, 1679-1691.</p>

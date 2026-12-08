@@ -121,7 +121,13 @@ ctmm_tt_fit(
   [`ctmm::ctmm.select()`](https://rdrr.io/pkg/ctmm/man/ctmm.fit.html)
   (if `model = "auto"`) or
   [`ctmm::ctmm.fit()`](https://rdrr.io/pkg/ctmm/man/ctmm.fit.html)
-  (otherwise), e.g. `method` or `control`.
+  (otherwise), e.g. `method` or `control`. As in `ctmm`, `method` (the
+  default is `"pHREML"`) is used to fit every model, including all the
+  candidate models with `model = "auto"`. As with
+  [`ctmm::ctmm.fit()`](https://rdrr.io/pkg/ctmm/man/ctmm.fit.html), a
+  fitted model given as a template is refitted with `method`, not with
+  the method it was fitted with, so give `method` again if it was not
+  the default.
 
 ## Value
 
