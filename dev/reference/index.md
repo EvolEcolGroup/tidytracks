@@ -12,11 +12,6 @@ Functions for loading, saving and displaying tibbles of tracks.
 - [`tt_write_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_write_data.md)
   : Write a tibble of tracks to CSV files
 
-- [`as.data.frame(`*`<move2>`*`)`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_data_frame_move2.md)
-  :
-
-  Convert a `move2` object to a data frame
-
 - [`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)
   [`` `show_meta<-`() ``](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)
   :
@@ -65,6 +60,40 @@ Functions for loading, saving and displaying tibbles of tracks.
 
 - [`tidytracks_printing()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tidytracks_printing.md)
   : Enable or disable custom tidytracks printing
+
+## Class conversions
+
+Convert tibbles of tracks (`move2` objects) to and from the classes of
+other packages for tracking data: data frames, `sf`, `ctmm`, `amt`,
+`move` and `trip`.
+[`mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
+and [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html)
+come from `move2`, and are re-exported by `tidytracks`.
+
+- [`mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
+  : Create a new move2 object (from move2)
+
+- [`mt_as_move2(`*`<trip>`*`)`](https://evolecolgroup.github.io/tidytracks/dev/reference/mt_as_move2.trip.md)
+  :
+
+  Convert
+  [trip](https://trackage.github.io/trip/reference/trip-package.html)
+  objects to `move2` objects
+
+- [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) :
+  Convert a move2 object to a move object (from move2)
+
+- [`mt_as_telemetry()`](https://evolecolgroup.github.io/tidytracks/dev/reference/mt_as_telemetry.md)
+  :
+
+  Convert a `move2` object to a list of
+  [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html) telemetry
+  objects
+
+- [`as.data.frame(`*`<move2>`*`)`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_data_frame_move2.md)
+  :
+
+  Convert a `move2` object to a data frame
 
 ## Event functions
 
@@ -299,6 +328,13 @@ Fit continuous-time movement models to tracks with
 
   Summarise the parameters of the fitted movement models (wraps
   [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html))
+
+- [`mt_as_telemetry()`](https://evolecolgroup.github.io/tidytracks/dev/reference/mt_as_telemetry.md)
+  :
+
+  Convert a `move2` object to a list of
+  [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html) telemetry
+  objects
 
 ## List of PackedRasters
 

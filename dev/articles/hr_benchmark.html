@@ -94,18 +94,18 @@ those of the binned method of <code>tidytracks</code>, are within about
 centres of the cells.</li>
 <li>
 <code>tidytracks</code> is the fastest for LoCoH: on 100 tracks of
-10,000 locations, it takes 4.7 s, against 6.1 min for <code>amt</code>,
-and <code>adehabitatHR</code> takes 4.2 min on 100 tracks of 500
-locations (against 0.23 s). LoCoH in <code>adehabitatHR</code> becomes
+10,000 locations, it takes 4.7 s, against 6.2 min for <code>amt</code>,
+and <code>adehabitatHR</code> takes 4.3 min on 100 tracks of 500
+locations (against 0.25 s). LoCoH in <code>adehabitatHR</code> becomes
 impractical beyond a few thousand locations per track.</li>
 <li>
 <code>tidytracks</code> is also the fastest for MCP
-(<code>amt</code> and <code>adehabitatHR</code> take 3.7 to 11 and 13 to
-35 times as long), and, with its default binned method, for the KDE
-isopleths (<code>amt</code> and <code>adehabitatHR</code> take 3.2 to
-3.9 and 13 to 34 times as long).</li>
+(<code>amt</code> and <code>adehabitatHR</code> take 3.8 to 12 and 15 to
+41 times as long), and, with its default binned method, for the KDE
+isopleths (<code>amt</code> and <code>adehabitatHR</code> take 3 to 3.6
+and 11 to 33 times as long).</li>
 <li>For the UDs of long tracks, the binned methods of
-<code>tidytracks</code> and <code>amt</code> are the fastest, 96 times
+<code>tidytracks</code> and <code>amt</code> are the fastest, 41 times
 faster than the exact method of <code>tidytracks</code>.</li>
 </ul>
 <p>The packages are compared on copies of two sets of tracks simulated
@@ -281,90 +281,90 @@ for its default, binned, method.</caption>
 <tr class="odd">
 <td align="left">100 tracks of 500 locations</td>
 <td align="left">MCP</td>
-<td align="right">0.04 s</td>
+<td align="right">0.039 s</td>
 <td align="right"></td>
-<td align="right">0.31 s</td>
+<td align="right">0.3 s</td>
 <td align="right">0.43 s</td>
 </tr>
 <tr class="even">
 <td align="left">100 tracks of 500 locations</td>
 <td align="left">KDE: UD</td>
 <td align="right">0.42 s</td>
-<td align="right">1.3 s</td>
-<td align="right">0.81 s</td>
+<td align="right">0.77 s</td>
+<td align="right">0.76 s</td>
 <td align="right">3.3 s</td>
 </tr>
 <tr class="odd">
 <td align="left">100 tracks of 500 locations</td>
 <td align="left">KDE: isopleths</td>
-<td align="right">0.63 s</td>
-<td align="right">1.6 s</td>
-<td align="right">2.6 s</td>
-<td align="right">9.4 s</td>
+<td align="right">0.71 s</td>
+<td align="right">1.1 s</td>
+<td align="right">2.7 s</td>
+<td align="right">9.7 s</td>
 </tr>
 <tr class="even">
 <td align="left">100 tracks of 500 locations</td>
 <td align="left">LoCoH</td>
-<td align="right">0.23 s</td>
+<td align="right">0.25 s</td>
 <td align="right"></td>
-<td align="right">18 s</td>
-<td align="right">4.2 min</td>
+<td align="right">19 s</td>
+<td align="right">4.3 min</td>
 </tr>
 <tr class="odd">
 <td align="left">1,000 tracks of 500 locations</td>
 <td align="left">MCP</td>
-<td align="right">0.28 s</td>
+<td align="right">0.24 s</td>
 <td align="right"></td>
 <td align="right">3 s</td>
-<td align="right">3.7 s</td>
+<td align="right">3.6 s</td>
 </tr>
 <tr class="even">
 <td align="left">1,000 tracks of 500 locations</td>
 <td align="left">KDE: UD</td>
-<td align="right">4.1 s</td>
-<td align="right">15 s</td>
+<td align="right">4.2 s</td>
+<td align="right">9.6 s</td>
 <td align="right">7.9 s</td>
-<td align="right">29 s</td>
+<td align="right">28 s</td>
 </tr>
 <tr class="odd">
 <td align="left">1,000 tracks of 500 locations</td>
 <td align="left">KDE: isopleths</td>
-<td align="right">6.9 s</td>
-<td align="right">16 s</td>
-<td align="right">27 s</td>
+<td align="right">7.8 s</td>
+<td align="right">12 s</td>
+<td align="right">28 s</td>
 <td align="right">1.5 min</td>
 </tr>
 <tr class="even">
 <td align="left">1,000 tracks of 500 locations</td>
 <td align="left">LoCoH</td>
-<td align="right">2.2 s</td>
+<td align="right">2.3 s</td>
 <td align="right"></td>
-<td align="right">2.9 min</td>
+<td align="right">3 min</td>
 <td align="right">not run</td>
 </tr>
 <tr class="odd">
 <td align="left">10 tracks of 10,000 locations</td>
 <td align="left">MCP</td>
-<td align="right">0.024 s</td>
+<td align="right">0.025 s</td>
 <td align="right"></td>
-<td align="right">0.06 s</td>
-<td align="right">0.5 s</td>
+<td align="right">0.062 s</td>
+<td align="right">0.51 s</td>
 </tr>
 <tr class="even">
 <td align="left">10 tracks of 10,000 locations</td>
 <td align="left">KDE: UD</td>
-<td align="right">0.044 s</td>
-<td align="right">5.7 s</td>
-<td align="right">0.086 s</td>
+<td align="right">0.048 s</td>
 <td align="right">2.6 s</td>
+<td align="right">0.089 s</td>
+<td align="right">2.4 s</td>
 </tr>
 <tr class="odd">
 <td align="left">10 tracks of 10,000 locations</td>
 <td align="left">KDE: isopleths</td>
-<td align="right">0.087 s</td>
-<td align="right">5.7 s</td>
-<td align="right">0.28 s</td>
-<td align="right">3.2 s</td>
+<td align="right">0.096 s</td>
+<td align="right">2.3 s</td>
+<td align="right">0.29 s</td>
+<td align="right">3 s</td>
 </tr>
 <tr class="even">
 <td align="left">10 tracks of 10,000 locations</td>
@@ -379,40 +379,40 @@ for its default, binned, method.</caption>
 <td align="left">MCP</td>
 <td align="right">0.15 s</td>
 <td align="right"></td>
-<td align="right">0.55 s</td>
-<td align="right">5.2 s</td>
+<td align="right">0.56 s</td>
+<td align="right">6.1 s</td>
 </tr>
 <tr class="even">
 <td align="left">100 tracks of 10,000 locations</td>
 <td align="left">KDE: UD</td>
-<td align="right">0.55 s</td>
-<td align="right">53 s</td>
-<td align="right">1.2 s</td>
-<td align="right">24 s</td>
+<td align="right">0.53 s</td>
+<td align="right">22 s</td>
+<td align="right">0.84 s</td>
+<td align="right">26 s</td>
 </tr>
 <tr class="odd">
 <td align="left">100 tracks of 10,000 locations</td>
 <td align="left">KDE: isopleths</td>
-<td align="right">0.9 s</td>
-<td align="right">53 s</td>
-<td align="right">2.9 s</td>
-<td align="right">30 s</td>
+<td align="right">0.96 s</td>
+<td align="right">23 s</td>
+<td align="right">2.8 s</td>
+<td align="right">32 s</td>
 </tr>
 <tr class="even">
 <td align="left">100 tracks of 10,000 locations</td>
 <td align="left">LoCoH</td>
 <td align="right">4.7 s</td>
 <td align="right"></td>
-<td align="right">6.1 min</td>
+<td align="right">6.2 min</td>
 <td align="right">not run</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>
-<strong>MCP</strong> takes at most 5.2 s in all three packages.
-<code>tidytracks</code> is the fastest: <code>amt</code> takes 11 times
-as long on the medium tracks, and <code>adehabitatHR</code> 13 times (35
+<strong>MCP</strong> takes at most 6.1 s in all three packages.
+<code>tidytracks</code> is the fastest: <code>amt</code> takes 12 times
+as long on the medium tracks, and <code>adehabitatHR</code> 15 times (41
 times on the long tracks).</li>
 <li>
 <strong>KDE</strong>: the exact estimators (<code>tidytracks</code>
@@ -423,33 +423,34 @@ cells, whilst the binned estimators (<code>tidytracks</code> with its
 default, <code>method = "binned"</code>, and <code>amt</code>) first bin
 the locations onto the grid, so that their time hardly depends on the
 number of locations. On the long tracks, the binned estimators are thus
-much faster: the UDs take 0.55 s with <code>tidytracks</code> and 1.2 s
-with <code>amt</code>, against 53 s with the exact method of
-<code>tidytracks</code> (96 times as long) and 24 s with
+much faster: the UDs take 0.53 s with <code>tidytracks</code> and 0.84 s
+with <code>amt</code>, against 22 s with the exact method of
+<code>tidytracks</code> (41 times as long) and 26 s with
 <code>adehabitatHR</code>. On the medium tracks, which have fewer
 locations each, the time is mostly spent on building the UD of each
-track: <code>tidytracks</code> takes 4.1 s (15 s with its exact method),
-<code>amt</code> 7.9 s and <code>adehabitatHR</code> 29 s. Drawing the
-isopleths of the medium tracks adds 2.8 s to the time of
+track: <code>tidytracks</code> takes 4.2 s (9.6 s with its exact
+method), <code>amt</code> 7.9 s and <code>adehabitatHR</code> 28 s.
+Drawing the isopleths of the medium tracks adds 3.6 s to the time of
 <code>tidytracks</code> (with the binned method), which draws them
-straight from the UDs, without building rasters, but 19 s to that of
-<code>amt</code>, and 60 s to that of <code>adehabitatHR</code>. From
+straight from the UDs, without building rasters, but 20 s to that of
+<code>amt</code>, and 1 min to that of <code>adehabitatHR</code>. From
 the locations to the isopleths, the binned method of
 <code>tidytracks</code> is thus the fastest on both data sets:
-<code>amt</code> takes 3.2 to 3.9 times as long, and
-<code>adehabitatHR</code> 13 to 34 times. Most of the time of the exact
+<code>amt</code> takes 3 to 3.6 times as long, and
+<code>adehabitatHR</code> 11 to 33 times. Most of the time of the exact
 method of <code>tidytracks</code> on long tracks is spent in a matrix
 product (in <code><a href="https://rdrr.io/pkg/MASS/man/kde2d.html" class="external-link">MASS::kde2d()</a></code>), which an optimised BLAS (such
 as OpenBLAS) can make several times faster (the binned method does not
-use BLAS); this benchmark used the reference BLAS of R.</li>
+use BLAS); this benchmark used an optimised BLAS
+(openblas-pthread/libblas.so.3).</li>
 <li>
 <strong>LoCoH</strong>: <code>tidytracks</code> is the fastest, by
-far: <code>amt</code> takes 77 to 79 times as long (6.1 min on the 100
-long tracks, against 4.7 s). <code>LoCoH.k()</code> from
+far: <code>amt</code> takes 80 times as long (6.2 min on the 100 long
+tracks, against 4.7 s). <code>LoCoH.k()</code> from
 <code>adehabitatHR</code> was only run on the 100 simulated medium
-tracks, on which it takes 1,100 times as long as <code>tidytracks</code>
-(4.2 min, against 0.23 s): it would take about 42 min on their 10
-copies, and 27 h on the 100 long tracks (see below).</li>
+tracks, on which it takes 1,000 times as long as <code>tidytracks</code>
+(4.3 min, against 0.25 s): it would take about 43 min on their 10
+copies, and 28 h on the 100 long tracks (see below).</li>
 </ul>
 </div>
 <div class="section level3">
@@ -460,11 +461,11 @@ copies, and 27 h on the 100 long tracks (see below).</li>
 about linearly with the number of locations, whilst that of
 <code>adehabitatHR</code>, which computes the distances between all
 pairs of locations (in R), roughly quadruples each time the number of
-locations doubles: it takes 39 s on 2,000 locations (on 5,000 locations,
+locations doubles: it takes 40 s on 2,000 locations (on 5,000 locations,
 it stopped after several minutes, as it ran out of protection stack,
 even with the largest one that R allows). A track of 10,000 locations
-would thus take it about 16 min, and the 100 long tracks of the largest
-data set about 27 h, against 0.055 s per track for
+would thus take it about 17 min, and the 100 long tracks of the largest
+data set about 28 h, against 0.056 s per track for
 <code>tidytracks</code>.</p>
 </div>
 </div>
@@ -944,8 +945,8 @@ run:</p>
 give the same home ranges) are then extracted from the results of each
 package (with the functions in <code>areas</code>, in the script).
 <code>LoCoH.k()</code> from <code>adehabitatHR</code> is only run on the
-simulated medium tracks: it would take about 42 min on their copies, and
-2.7 h on the simulated long tracks alone (see <a href="#locoh-on-a-single-track">LoCoH on a single track</a>).</p>
+simulated medium tracks: it would take about 43 min on their copies, and
+2.8 h on the simulated long tracks alone (see <a href="#locoh-on-a-single-track">LoCoH on a single track</a>).</p>
 </div>
 <div class="section level3">
 <h3 id="from-the-results-to-the-tables-and-plots">From the results to the tables and plots<a class="anchor" aria-label="anchor" href="#from-the-results-to-the-tables-and-plots"></a>
@@ -1145,7 +1146,7 @@ overwrites <code>data/hr_benchmark_tracks.rds</code>.</p>
 <table class="table"><tbody>
 <tr class="odd">
 <td align="left">date</td>
-<td align="left">2026-11-13</td>
+<td align="left">2026-12-03</td>
 </tr>
 <tr class="even">
 <td align="left">R</td>
@@ -1173,7 +1174,7 @@ overwrites <code>data/hr_benchmark_tracks.rds</code>.</p>
 </tr>
 <tr class="even">
 <td align="left">BLAS</td>
-<td align="left">blas/libblas.so.3.12.0</td>
+<td align="left">openblas-pthread/libblas.so.3</td>
 </tr>
 <tr class="odd">
 <td align="left">tidytracks</td>
@@ -1213,11 +1214,11 @@ overwrites <code>data/hr_benchmark_tracks.rds</code>.</p>
 </tr>
 <tr class="even">
 <td align="left">run time (minutes)</td>
-<td align="left">22</td>
+<td align="left">21</td>
 </tr>
 <tr class="odd">
 <td align="left">peak memory (GB)</td>
-<td align="left">3</td>
+<td align="left">2</td>
 </tr>
 </tbody></table>
 </div>

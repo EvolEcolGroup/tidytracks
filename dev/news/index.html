@@ -118,6 +118,8 @@
 <li>
 <code><a href="../reference/ctmm_tt_fit.html">ctmm_tt_fit()</a></code> takes <code>uere</code> as a distance with units (or a UERE object from <code><a href="https://rdrr.io/pkg/ctmm/man/uere.html" class="external-link">ctmm::uere.fit()</a></code>)</li>
 <li>Speed improvements (same results) for <code><a href="../reference/hr_tt_mcp.html">hr_tt_mcp()</a></code>, <code><a href="../reference/hr_tt_kde.html">hr_tt_kde()</a></code> and <code><a href="../reference/hr_tt_ud_iso.html">hr_tt_ud_iso()</a></code>.</li>
+<li>
+<code><a href="https://bartk.gitlab.io/move2/reference/to_move.html" class="external-link">to_move()</a></code> is re-exported from <code>move2</code>, and the reference lists the functions that convert tibbles of tracks to and from other classes under “Class conversions” (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/90" class="external-link">#90</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
@@ -132,6 +134,8 @@
 <li>Cells with exactly the same UD value (as in symmetric UDs, e.g. of a single location at the centre of a cell) are now either all within an isopleth or all outside it, in <code><a href="../reference/hr_tt_kde.html">hr_tt_kde()</a></code>, <code><a href="../reference/hr_tt_ud_iso.html">hr_tt_ud_iso()</a></code> and the <code>cond_level</code> of <code><a href="../reference/hr_tt_ud_overlap.html">hr_tt_ud_overlap()</a></code>: they share the mean of the cumulative UDs they would have in any order. They were split between the inside and the outside of the isopleth in the order of the cells of the grid, which made the isopleths of a symmetric UD asymmetric. The UDs of real tracks, whose cells hardly ever have the same value, are not affected.</li>
 <li>
 <code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> and <code><a href="../reference/event_flag_outliers.html">event_flag_outliers()</a></code> now flag events without a location, so <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code> and <code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> remove them or interpolate their location (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/81" class="external-link">#81</a>)</li>
+<li>
+<code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> and <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code>: fix <code>check_first_last = TRUE</code> flagging good locations, sometimes most of a track, next to an outlier among the first or last three locations; the first two and last two locations are now checked with the other locations, so only the outlier is flagged (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/90" class="external-link">#90</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>

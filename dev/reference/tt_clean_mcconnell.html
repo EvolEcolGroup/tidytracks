@@ -92,10 +92,10 @@ location from the events that were not filtered out.</p></dd>
 
 
 <dt id="arg-check-first-last">check_first_last<a class="anchor" aria-label="anchor" href="#arg-check-first-last"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, also evaluate the first and last
-currently valid point of each track using the endpoint RMS described in
-<code><a href="event_flag_mcconnell.html">event_flag_mcconnell()</a></code>. If either endpoint is removed, the McConnell
-filter is rerun on the reduced track until the result is stable.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, also check the first two and
+last two locations of each track, which the McConnell filter does not
+check (see <code><a href="event_flag_mcconnell.html">event_flag_mcconnell()</a></code>). It defaults to <code>FALSE</code>, the
+original McConnell algorithm.</p></dd>
 
 </dl></div>
     <div class="section level2">

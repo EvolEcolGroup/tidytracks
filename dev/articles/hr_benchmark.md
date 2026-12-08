@@ -21,16 +21,16 @@ the benchmark, with their code, and how to run it again.
   ones of `tidytracks`, and those of `amt` within about 1.1%, as its
   grid points are not at the centres of the cells.
 - `tidytracks` is the fastest for LoCoH: on 100 tracks of 10,000
-  locations, it takes 4.7 s, against 6.1 min for `amt`, and
-  `adehabitatHR` takes 4.2 min on 100 tracks of 500 locations (against
-  0.23 s). LoCoH in `adehabitatHR` becomes impractical beyond a few
+  locations, it takes 4.7 s, against 6.2 min for `amt`, and
+  `adehabitatHR` takes 4.3 min on 100 tracks of 500 locations (against
+  0.25 s). LoCoH in `adehabitatHR` becomes impractical beyond a few
   thousand locations per track.
 - `tidytracks` is also the fastest for MCP (`amt` and `adehabitatHR`
-  take 3.7 to 11 and 13 to 35 times as long), and, with its default
-  binned method, for the KDE isopleths (`amt` and `adehabitatHR` take
-  3.2 to 3.9 and 13 to 34 times as long).
+  take 3.8 to 12 and 15 to 41 times as long), and, with its default
+  binned method, for the KDE isopleths (`amt` and `adehabitatHR` take 3
+  to 3.6 and 11 to 33 times as long).
 - For the UDs of long tracks, the binned methods of `tidytracks` and
-  `amt` are the fastest, 96 times faster than the exact method of
+  `amt` are the fastest, 41 times faster than the exact method of
   `tidytracks`.
 
 The packages are compared on copies of two sets of tracks simulated with
@@ -87,30 +87,30 @@ On the largest data sets (10 copies of the simulated tracks):
 
 | Data set | Method | tidytracks | tidytracks (exact KDE) | amt | adehabitatHR |
 |:---|:---|---:|---:|---:|---:|
-| 100 tracks of 500 locations | MCP | 0.04 s |  | 0.31 s | 0.43 s |
-| 100 tracks of 500 locations | KDE: UD | 0.42 s | 1.3 s | 0.81 s | 3.3 s |
-| 100 tracks of 500 locations | KDE: isopleths | 0.63 s | 1.6 s | 2.6 s | 9.4 s |
-| 100 tracks of 500 locations | LoCoH | 0.23 s |  | 18 s | 4.2 min |
-| 1,000 tracks of 500 locations | MCP | 0.28 s |  | 3 s | 3.7 s |
-| 1,000 tracks of 500 locations | KDE: UD | 4.1 s | 15 s | 7.9 s | 29 s |
-| 1,000 tracks of 500 locations | KDE: isopleths | 6.9 s | 16 s | 27 s | 1.5 min |
-| 1,000 tracks of 500 locations | LoCoH | 2.2 s |  | 2.9 min | not run |
-| 10 tracks of 10,000 locations | MCP | 0.024 s |  | 0.06 s | 0.5 s |
-| 10 tracks of 10,000 locations | KDE: UD | 0.044 s | 5.7 s | 0.086 s | 2.6 s |
-| 10 tracks of 10,000 locations | KDE: isopleths | 0.087 s | 5.7 s | 0.28 s | 3.2 s |
+| 100 tracks of 500 locations | MCP | 0.039 s |  | 0.3 s | 0.43 s |
+| 100 tracks of 500 locations | KDE: UD | 0.42 s | 0.77 s | 0.76 s | 3.3 s |
+| 100 tracks of 500 locations | KDE: isopleths | 0.71 s | 1.1 s | 2.7 s | 9.7 s |
+| 100 tracks of 500 locations | LoCoH | 0.25 s |  | 19 s | 4.3 min |
+| 1,000 tracks of 500 locations | MCP | 0.24 s |  | 3 s | 3.6 s |
+| 1,000 tracks of 500 locations | KDE: UD | 4.2 s | 9.6 s | 7.9 s | 28 s |
+| 1,000 tracks of 500 locations | KDE: isopleths | 7.8 s | 12 s | 28 s | 1.5 min |
+| 1,000 tracks of 500 locations | LoCoH | 2.3 s |  | 3 min | not run |
+| 10 tracks of 10,000 locations | MCP | 0.025 s |  | 0.062 s | 0.51 s |
+| 10 tracks of 10,000 locations | KDE: UD | 0.048 s | 2.6 s | 0.089 s | 2.4 s |
+| 10 tracks of 10,000 locations | KDE: isopleths | 0.096 s | 2.3 s | 0.29 s | 3 s |
 | 10 tracks of 10,000 locations | LoCoH | 0.47 s |  | 34 s | not run |
-| 100 tracks of 10,000 locations | MCP | 0.15 s |  | 0.55 s | 5.2 s |
-| 100 tracks of 10,000 locations | KDE: UD | 0.55 s | 53 s | 1.2 s | 24 s |
-| 100 tracks of 10,000 locations | KDE: isopleths | 0.9 s | 53 s | 2.9 s | 30 s |
-| 100 tracks of 10,000 locations | LoCoH | 4.7 s |  | 6.1 min | not run |
+| 100 tracks of 10,000 locations | MCP | 0.15 s |  | 0.56 s | 6.1 s |
+| 100 tracks of 10,000 locations | KDE: UD | 0.53 s | 22 s | 0.84 s | 26 s |
+| 100 tracks of 10,000 locations | KDE: isopleths | 0.96 s | 23 s | 2.8 s | 32 s |
+| 100 tracks of 10,000 locations | LoCoH | 4.7 s |  | 6.2 min | not run |
 
 Time to estimate the home ranges of all the tracks, on the simulated
 tracks and their copies. For the KDE, the column tidytracks is for its
 default, binned, method. {.table style="width:100%;"}
 
-- **MCP** takes at most 5.2 s in all three packages. `tidytracks` is the
-  fastest: `amt` takes 11 times as long on the medium tracks, and
-  `adehabitatHR` 13 times (35 times on the long tracks).
+- **MCP** takes at most 6.1 s in all three packages. `tidytracks` is the
+  fastest: `amt` takes 12 times as long on the medium tracks, and
+  `adehabitatHR` 15 times (41 times on the long tracks).
 - **KDE**: the exact estimators (`tidytracks` with `method = "exact"`,
   and `adehabitatHR`) evaluate the kernel of every location in every
   cell of the grid, which takes a time proportional to the number of
@@ -118,30 +118,30 @@ default, binned, method. {.table style="width:100%;"}
   (`tidytracks` with its default, `method = "binned"`, and `amt`) first
   bin the locations onto the grid, so that their time hardly depends on
   the number of locations. On the long tracks, the binned estimators are
-  thus much faster: the UDs take 0.55 s with `tidytracks` and 1.2 s with
-  `amt`, against 53 s with the exact method of `tidytracks` (96 times as
-  long) and 24 s with `adehabitatHR`. On the medium tracks, which have
-  fewer locations each, the time is mostly spent on building the UD of
-  each track: `tidytracks` takes 4.1 s (15 s with its exact method),
-  `amt` 7.9 s and `adehabitatHR` 29 s. Drawing the isopleths of the
-  medium tracks adds 2.8 s to the time of `tidytracks` (with the binned
-  method), which draws them straight from the UDs, without building
-  rasters, but 19 s to that of `amt`, and 60 s to that of
+  thus much faster: the UDs take 0.53 s with `tidytracks` and 0.84 s
+  with `amt`, against 22 s with the exact method of `tidytracks` (41
+  times as long) and 26 s with `adehabitatHR`. On the medium tracks,
+  which have fewer locations each, the time is mostly spent on building
+  the UD of each track: `tidytracks` takes 4.2 s (9.6 s with its exact
+  method), `amt` 7.9 s and `adehabitatHR` 28 s. Drawing the isopleths of
+  the medium tracks adds 3.6 s to the time of `tidytracks` (with the
+  binned method), which draws them straight from the UDs, without
+  building rasters, but 20 s to that of `amt`, and 1 min to that of
   `adehabitatHR`. From the locations to the isopleths, the binned method
-  of `tidytracks` is thus the fastest on both data sets: `amt` takes 3.2
-  to 3.9 times as long, and `adehabitatHR` 13 to 34 times. Most of the
+  of `tidytracks` is thus the fastest on both data sets: `amt` takes 3
+  to 3.6 times as long, and `adehabitatHR` 11 to 33 times. Most of the
   time of the exact method of `tidytracks` on long tracks is spent in a
   matrix product (in
   [`MASS::kde2d()`](https://rdrr.io/pkg/MASS/man/kde2d.html)), which an
   optimised BLAS (such as OpenBLAS) can make several times faster (the
-  binned method does not use BLAS); this benchmark used the reference
-  BLAS of R.
-- **LoCoH**: `tidytracks` is the fastest, by far: `amt` takes 77 to 79
-  times as long (6.1 min on the 100 long tracks, against 4.7 s).
-  `LoCoH.k()` from `adehabitatHR` was only run on the 100 simulated
-  medium tracks, on which it takes 1,100 times as long as `tidytracks`
-  (4.2 min, against 0.23 s): it would take about 42 min on their 10
-  copies, and 27 h on the 100 long tracks (see below).
+  binned method does not use BLAS); this benchmark used an optimised
+  BLAS (openblas-pthread/libblas.so.3).
+- **LoCoH**: `tidytracks` is the fastest, by far: `amt` takes 80 times
+  as long (6.2 min on the 100 long tracks, against 4.7 s). `LoCoH.k()`
+  from `adehabitatHR` was only run on the 100 simulated medium tracks,
+  on which it takes 1,000 times as long as `tidytracks` (4.3 min,
+  against 0.25 s): it would take about 43 min on their 10 copies, and 28
+  h on the 100 long tracks (see below).
 
 ### LoCoH on a single track
 
@@ -150,11 +150,11 @@ default, binned, method. {.table style="width:100%;"}
 The time taken by `tidytracks` and `amt` grows about linearly with the
 number of locations, whilst that of `adehabitatHR`, which computes the
 distances between all pairs of locations (in R), roughly quadruples each
-time the number of locations doubles: it takes 39 s on 2,000 locations
+time the number of locations doubles: it takes 40 s on 2,000 locations
 (on 5,000 locations, it stopped after several minutes, as it ran out of
 protection stack, even with the largest one that R allows). A track of
-10,000 locations would thus take it about 16 min, and the 100 long
-tracks of the largest data set about 27 h, against 0.055 s per track for
+10,000 locations would thus take it about 17 min, and the 100 long
+tracks of the largest data set about 28 h, against 0.056 s per track for
 `tidytracks`.
 
 ## How the benchmark was run
@@ -653,7 +653,7 @@ The areas of the home ranges of the simulated tracks (whose copies give
 the same home ranges) are then extracted from the results of each
 package (with the functions in `areas`, in the script). `LoCoH.k()` from
 `adehabitatHR` is only run on the simulated medium tracks: it would take
-about 42 min on their copies, and 2.7 h on the simulated long tracks
+about 43 min on their copies, and 2.8 h on the simulated long tracks
 alone (see [LoCoH on a single track](#locoh-on-a-single-track)).
 
 ### From the results to the tables and plots
@@ -858,14 +858,14 @@ simulates them and overwrites `data/hr_benchmark_tracks.rds`.
 
 |                    |                                     |
 |:-------------------|:------------------------------------|
-| date               | 2026-11-13                          |
+| date               | 2026-12-03                          |
 | R                  | R version 4.5.2 (2025-10-31)        |
 | platform           | x86_64-pc-linux-gnu                 |
 | CPU                | 13th Gen Intel(R) Core(TM) i9-13900 |
 | cores              | 24                                  |
 | cores used         | 4                                   |
 | memory (GB)        | 126                                 |
-| BLAS               | blas/libblas.so.3.12.0              |
+| BLAS               | openblas-pthread/libblas.so.3       |
 | tidytracks         | 0.2.1.9004                          |
 | amt                | 0.3.1.0                             |
 | adehabitatHR       | 0.4.22                              |
@@ -875,8 +875,8 @@ simulates them and overwrites `data/hr_benchmark_tracks.rds`.
 | MASS               | 7.3.66                              |
 | KernSmooth         | 2.23.27                             |
 | GEOS               | 3.12.2                              |
-| run time (minutes) | 22                                  |
-| peak memory (GB)   | 3                                   |
+| run time (minutes) | 21                                  |
+| peak memory (GB)   | 2                                   |
 
 ## References
 

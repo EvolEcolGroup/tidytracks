@@ -39,11 +39,10 @@ tt_clean_mcconnell(
 
 - check_first_last:
 
-  Logical. If `TRUE`, also evaluate the first and last currently valid
-  point of each track using the endpoint RMS described in
-  [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md).
-  If either endpoint is removed, the McConnell filter is rerun on the
-  reduced track until the result is stable.
+  Logical. If `TRUE`, also check the first two and last two locations of
+  each track, which the McConnell filter does not check (see
+  [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)).
+  It defaults to `FALSE`, the original McConnell algorithm.
 
 ## Value
 

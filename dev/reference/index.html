@@ -66,13 +66,6 @@
 
         <dt>
 
-          <code><a href="as_data_frame_move2.html">as.data.frame(<i>&lt;move2&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Convert a <code>move2</code> object to a data frame</dd>
-
-        <dt>
-
           <code><a href="show_meta.html">show_meta()</a></code> <code><a href="show_meta.html">`show_meta&lt;-`()</a></code>
 
         </dt>
@@ -154,6 +147,50 @@
 
         </dt>
         <dd>Enable or disable custom tidytracks printing</dd>
+      </dl></div><div class="section level2">
+      <h2 id="class-conversions">Class conversions<a class="anchor" aria-label="anchor" href="#class-conversions"></a></h2>
+
+      <div class="section-desc"><p>Convert tibbles of tracks (<code>move2</code> objects) to and from the classes of other packages for tracking data: data frames, <code>sf</code>, <code>ctmm</code>, <code>amt</code>, <code>move</code> and <code>trip</code>. <code><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2()</a></code> and <code><a href="https://bartk.gitlab.io/move2/reference/to_move.html" class="external-link">to_move()</a></code> come from <code>move2</code>, and are re-exported by <code>tidytracks</code>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2()</a></code>
+
+        </dt>
+        <dd>Create a new move2 object (from move2)</dd>
+
+        <dt>
+
+          <code><a href="mt_as_move2.trip.html">mt_as_move2(<i>&lt;trip&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert <a href="https://trackage.github.io/trip/reference/trip-package.html" class="external-link">trip</a> objects to <code>move2</code> objects</dd>
+
+        <dt>
+
+          <code><a href="https://bartk.gitlab.io/move2/reference/to_move.html" class="external-link">to_move()</a></code>
+
+        </dt>
+        <dd>Convert a move2 object to a move object (from move2)</dd>
+
+        <dt>
+
+          <code><a href="mt_as_telemetry.html">mt_as_telemetry()</a></code>
+
+        </dt>
+        <dd>Convert a <code>move2</code> object to a list of <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a> telemetry objects</dd>
+
+        <dt>
+
+          <code><a href="as_data_frame_move2.html">as.data.frame(<i>&lt;move2&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert a <code>move2</code> object to a data frame</dd>
       </dl></div><div class="section level2">
       <h2 id="event-functions">Event functions<a class="anchor" aria-label="anchor" href="#event-functions"></a></h2>
 
@@ -523,6 +560,13 @@
 
         </dt>
         <dd>Summarise the parameters of the fitted movement models (wraps <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a>)</dd>
+
+        <dt>
+
+          <code><a href="mt_as_telemetry.html">mt_as_telemetry()</a></code>
+
+        </dt>
+        <dd>Convert a <code>move2</code> object to a list of <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a> telemetry objects</dd>
       </dl></div><div class="section level2">
       <h2 id="list-of-packedrasters">List of PackedRasters<a class="anchor" aria-label="anchor" href="#list-of-packedrasters"></a></h2>
 

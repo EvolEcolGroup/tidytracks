@@ -25,11 +25,10 @@ event_flag_mcconnell(x, max_speed = NULL, check_first_last = FALSE)
 
 - check_first_last:
 
-  Logical. If `TRUE`, also evaluate the first and last currently valid
-  point of each track using the endpoint RMS described above. If either
-  endpoint is removed, the McConnell filter is rerun on the reduced
-  track until the result is stable. It defaults to `FALSE` to maintain
-  the original behaviour of the McConnell algorithm.
+  Logical. If `TRUE`, also check the first two and last two locations of
+  each track, with the speeds of the steps that they have (see Details).
+  It defaults to `FALSE`, the original McConnell algorithm, which does
+  not check them.
 
 ## Value
 
@@ -39,16 +38,39 @@ filter or have no location (`FALSE`).
 
 ## Details
 
-When `check_first_last = TRUE`, the function also evaluates the first
-and last currently valid point of each track using an endpoint Root Mean
-Square (RMS):
+The filter computes, for each location, the root mean square (RMS) of
+the speeds of four steps: from the previous location and to the next
+one, and from the location two before and to the location two after it.
+In each run of consecutive locations whose RMS exceeds `max_speed`, the
+location with the largest RMS is flagged, and the filter is run again on
+the remaining locations, as long as a run had more than one such
+location. As in the original algorithm, the first two and last two
+locations of each track, which do not have two locations on each side,
+are not checked: an outlier among them is not flagged, and makes the
+filter flag good locations next to it instead (with an outlier second or
+second to last, possibly many of them, until the speeds to the outlier
+fall below `max_speed`).
 
-- first point: RMS of speed(1,2) and speed(1,3)
+When `check_first_last = TRUE`, these four locations are also checked,
+with the RMS of the speeds of those of the four steps that they have (at
+least two, so tracks with fewer than three locations are not checked):
 
-- last point: RMS of speed(n-1,n) and speed(n-2,n)
+- first location: steps to the next location and to the one after it;
 
-If an endpoint is removed, the McConnell filter is rerun on the reduced
-track, and the endpoint check is repeated until the result is stable.
+- second location: steps from the first location, and to the next two;
+
+- second-to-last and last locations: the same, from the end.
+
+These locations then compete with the others in the same passes of the
+filter, so that an outlier among them is flagged rather than the good
+locations next to it.
+
+With projected coordinates, and `check_first_last = FALSE`, the flags
+are the same as those of
+[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html).
+With longitudes and latitudes, they can differ, as `trip` (version
+1.10.0) measures the steps between locations two apart with the distance
+of a single step (from the first of the two locations to the next one).
 
 Speeds are computed between consecutive events of each track in time
 order, whatever the order in which the events are stored in `x`. Events

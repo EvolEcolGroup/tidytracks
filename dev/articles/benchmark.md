@@ -26,22 +26,22 @@ the benchmark, with their code, and how to run it again.
 ### Summary
 
 - Given the same settings, the packages give the same results, except at
-  the ends of some tracks and trips, and up to the differences between
-  geodesic distances and distances on a sphere.
+  the ends of some tracks, and up to the differences between geodesic
+  distances and distances on a sphere.
 - `tidytracks` is the fastest for the three operations. On 30,000,000
   locations, in 1,000 tracks of 30,000 locations or 300 tracks of
-  100,000 locations, it computes the step distances in 13 s, whereas the
-  other packages take 8.8 to 28 times as long (up to 6.1 min with
+  100,000 locations, it computes the step distances in 14 s, whereas the
+  other packages take 8.8 to 25 times as long (up to 5.7 min with
   `move2`). Its speed filter runs the same algorithm as that of `trip`,
-  which takes 14 to 16 times as long, and more on more tracks (40 min
+  which takes 13 to 15 times as long, and more on more tracks (42 min
   for 30,000 tracks of 1,000 locations, against 13 s). `track2KBA` takes
-  99 to 400 times as long to split the tracks into trips, on 1,000,000
-  locations (4.4 min for 1,000 tracks, against 0.67 s for `tidytracks`),
-  and would take more than 26 min on 30,000,000 locations.
+  100 to 360 times as long to split the tracks into trips, on 1,000,000
+  locations (4.4 min for 1,000 tracks, against 0.74 s for `tidytracks`),
+  and would take more than 27 min on 30,000,000 locations.
 - The time of `tidytracks` grows in proportion to the number of
   locations, and hardly depends on the number of tracks: it handles all
   the tracks at once, and adds less than a millisecond per track,
-  whereas `amt` adds 4.4 ms per track to the step distances. The speed
+  whereas `amt` adds 3.6 ms per track to the step distances. The speed
   filter of `trip` and `track2KBA` select the locations of each track
   from all the locations, so their times grow with the square of the
   number of tracks.
@@ -58,13 +58,13 @@ and 10 tracks) to 300 copies (30,000,000 locations).
 
 ### Do the packages give the same results?
 
-| Operation | Package | Difference from tidytracks |
-|:---|:---|:---|
-| Step distances | move2 | up to 0.35% (on a sphere) |
-| Step distances | amt | up to 0.35% (on a sphere) |
-| Step distances | trip | none (up to rounding errors) |
-| Speed filter | trip | none (of the 201 flagged locations) |
-| Trip split | track2KBA | only at the ends of trips (798 locations) and of tracks (1 trip) |
+| Operation      | Package   | Difference from tidytracks                     |
+|:---------------|:----------|:-----------------------------------------------|
+| Step distances | move2     | up to 0.35% (on a sphere)                      |
+| Step distances | amt       | up to 0.35% (on a sphere)                      |
+| Step distances | trip      | none (up to rounding errors)                   |
+| Speed filter   | trip      | none (of the 201 flagged locations)            |
+| Trip split     | track2KBA | only at the ends of tracks (1 trip of the 867) |
 
 Differences between the results, on the simulated medium and long tracks
 (their copies give the same results). {.table}
@@ -74,20 +74,37 @@ Differences between the results, on the simulated medium and long tracks
   the same distances as `tidytracks`).
 - **Speed filter**: the two packages flag the same locations, except in
   tracks whose second-to-last location is an outlier (no tracks here).
-  `tidytracks` then flags the locations before the outlier, one at a
-  time, until the speeds to the outlier are low enough, whereas `trip`
-  (in version 1.10.0) flags only the location just before it, as it
-  computes the speeds between locations two steps apart wrongly for
-  longitudes and latitudes. Neither package can flag the first two and
-  last two locations of a track, whose speeds are not computed by the
-  filter, and an outlier among them can make them flag other locations
-  of the same track instead (none of the 201 simulated outliers are
-  among them; `check_first_last = TRUE` makes `tidytracks` also check
-  the first and last locations).
-- **Trip split**: `track2KBA` includes in each trip the first location
-  back within 5 km of the nest, and, when the last location of a track
-  is the first one beyond 5 km of the nest, `tidytracks` makes it a trip
-  of its own (an incomplete one), whereas `track2KBA` does not.
+  This is because `trip` (in version 1.10.0) measures the steps between
+  locations two apart wrongly for longitudes and latitudes: it takes the
+  distance of a single step (from the first of the two locations to the
+  next one), except for the last such step of the track. With projected
+  coordinates, the two packages flag the same locations. Neither package
+  checks the first two and last two locations of a track, which do not
+  have two locations on each side, as in the original algorithm. An
+  outlier among them is not flagged, and makes the filter flag good
+  locations next to it instead: the location next to an outlier first or
+  last, and, with an outlier second or second to last, the locations
+  after it (or before it), one at a time, until the speeds to the
+  outlier fall below the maximum speed. `tidytracks` then flags more
+  locations than `trip` before an outlier second to last, as it measures
+  the steps to it correctly. None of the 201 simulated outliers is among
+  them, so the results do not show this. With `check_first_last = TRUE`,
+  `tidytracks` also checks these locations, with the speeds of the steps
+  of the window that they have, so that it flags the outlier rather than
+  the locations next to it.
+- **Trip split**: with `boundary_events = "return"`, `tidytracks`
+  includes in each trip its first location back within 5 km of the nest,
+  as `track2KBA` does, and the two packages find the same trips (866 of
+  the 867 trips of `tidytracks`), except at the end of a track: when its
+  last location is the first one beyond 5 km of the nest, `tidytracks`
+  makes it a trip of its own (an incomplete one), whereas `track2KBA`
+  leaves it at the nest (1 trip here). The distances to the nest differ
+  by up to 7.4 mm per km, as `track2KBA` computes them with
+  [`sp::spDistsN1()`](https://edzer.github.io/sp/reference/spDistsN1.html),
+  an approximation of the distance on the ellipsoid, whereas
+  `tidytracks` computes geodesic distances. This could only change a
+  trip with a location within a few centimetres of 5 km from the nest
+  (there is none here).
 
 ### How long do they take?
 
@@ -98,18 +115,18 @@ and of a year):
 
 | Data set | Operation | tidytracks | move2 | amt | trip | track2KBA |
 |:---|:---|---:|---:|---:|---:|---:|
-| 1,000 tracks of 30,000 locations | Step distances | 13 s | 5.7 min | 2.4 min | 1.9 min |  |
-| 1,000 tracks of 30,000 locations | Speed filter | 10 s |  |  | 2.6 min |  |
-| 1,000 tracks of 30,000 locations | Trip split | 16 s |  |  |  | not run |
-| 300 tracks of 100,000 locations | Step distances | 13 s | 6.1 min | 2.3 min | 1.9 min |  |
-| 300 tracks of 100,000 locations | Speed filter | 11 s |  |  | 2.7 min |  |
-| 300 tracks of 100,000 locations | Trip split | 16 s |  |  |  | not run |
+| 1,000 tracks of 30,000 locations | Step distances | 14 s | 5.7 min | 2.4 min | 2 min |  |
+| 1,000 tracks of 30,000 locations | Speed filter | 13 s |  |  | 2.6 min |  |
+| 1,000 tracks of 30,000 locations | Trip split | 17 s |  |  |  | not run |
+| 300 tracks of 100,000 locations | Step distances | 14 s | 5.6 min | 2.4 min | 2 min |  |
+| 300 tracks of 100,000 locations | Speed filter | 9.5 s |  |  | 2.3 min |  |
+| 300 tracks of 100,000 locations | Trip split | 17 s |  |  |  | not run |
 
 Time of each operation on all the tracks of the data sets of copies of
 the tracks of a season and of a year. {.table}
 
-- **Step distances**: `tidytracks` is the fastest: `move2` takes 27 to
-  28 times as long, `amt` 11 times and `trip` 8.8 to 9 times.
+- **Step distances**: `tidytracks` is the fastest: `move2` takes 25
+  times as long, `amt` 10 to 11 times and `trip` 8.8 to 8.9 times.
   `tidytracks` computes the distances of all the tracks at once (with
   `geodist`), whereas `amt` and `trip` measure each track in turn.
 - **Speed filter**: `tidytracks` and `trip` run the same algorithm, in
@@ -119,18 +136,18 @@ the tracks of a season and of a year. {.table}
   filters all the tracks at once, only computes again the speeds around
   the locations removed in the previous pass, and only computes geodesic
   distances where the speeds could exceed the maximum (which it finds
-  with a fast upper bound of the distances): `trip` takes 14 to 16 times
+  with a fast upper bound of the distances): `trip` takes 13 to 15 times
   as long. Its time also grows with the square of the number of tracks
   (see [How the times grow](#how-the-times-grow)): on the same number of
-  locations in 30,000 medium tracks, it takes 40 min, against 13 s for
+  locations in 30,000 medium tracks, it takes 42 min, against 13 s for
   `tidytracks`.
 - **Trip split**: `track2KBA` was not run on these data sets, as it
-  would take more than 26 min on them (30 times its time on the
+  would take more than 27 min on them (30 times its time on the
   1,000,000 locations of 100 long tracks, if its time only grew in
   proportion to the number of locations, whereas it also grows with the
   number of tracks). On 10 copies of the medium and long tracks, it
-  takes 99 to 400 times as long as `tidytracks` (4.4 min on the 1,000
-  medium tracks, and 53 s on the 100 long tracks), as it goes through
+  takes 100 to 360 times as long as `tidytracks` (4.4 min on the 1,000
+  medium tracks, and 56 s on the 100 long tracks), as it goes through
   the locations of each track one at a time, in R (see below).
 
 ### How the times grow
@@ -142,8 +159,8 @@ long tracks (100,000 locations) to 30,000 medium tracks or 3,000 long
 tracks (30,000,000 locations). The times of `tidytracks`, `move2` and
 `amt`, and the step distances of `trip`, grow about in proportion to the
 number of locations: on the most copies of the medium tracks,
-`tidytracks` takes about 0.42 µs per location for the step distances,
-0.44 µs for the speed filter, and 0.78 µs for the trips, against 10 µs
+`tidytracks` takes about 0.43 µs per location for the step distances,
+0.42 µs for the speed filter, and 0.82 µs for the trips, against 12 µs
 for the step distances of `move2`.
 
 The medium and long tracks have the same number of locations, but the
@@ -152,18 +169,18 @@ times gives the overhead of each track (e.g. to select its locations, or
 to build its results). `tidytracks` and `move2` compute the step
 distances of all the tracks at once, so their times hardly depend on the
 number of tracks (13 s with `tidytracks` for 30,000 tracks, against 13 s
-for 3,000 tracks), whereas `amt` and `trip` add about 4.4 ms and 1.4 ms
+for 3,000 tracks), whereas `amt` and `trip` add about 3.6 ms and 1.5 ms
 per track. Likewise, the speed filter of `tidytracks` runs on all the
-tracks at once (13 s for 30,000 tracks, against 12 s for 3,000 tracks).
+tracks at once (13 s for 30,000 tracks, against 9.8 s for 3,000 tracks).
 
 The speed filter of `trip` and `track2KBA` select the locations of each
 track from all the locations, which takes longer the more locations
 there are, so the overhead of each track grows with the size of the
-data: `trip` adds about 7.5 ms per track to the speed filter on 30
-copies of the tracks, and 79 ms on 300 copies. Their times thus grow
+data: `trip` adds about 6.7 ms per track to the speed filter on 30
+copies of the tracks, and 81 ms on 300 copies. Their times thus grow
 with the square of the number of tracks: ten times as many copies of the
-medium tracks take `trip` 83 times as long to filter them (from 3,000 to
-30,000 tracks), and `track2KBA` 41 times as long to split them into
+medium tracks take `trip` 93 times as long to filter them (from 3,000 to
+30,000 tracks), and `track2KBA` 42 times as long to split them into
 trips (from 100 to 1,000 tracks), as it also adds the trips of each
 track to those of the previous tracks with
 [`rbind()`](https://rdrr.io/r/base/cbind.html), which copies them all
@@ -488,7 +505,9 @@ operations <- list(
       trip::speedfilter(input, max.speed = 120)
     }
   ),
-  # trips beyond 5 km of the nest, keeping the locations at the nest
+  # trips beyond 5 km of the nest, keeping the locations at the nest; each
+  # trip includes its first location back within 5 km of the nest (with
+  # boundary_events set to "return"), as in track2KBA
   trip_split = list(
     tidytracks = function(input) {
       tt_split_trips(
@@ -496,7 +515,8 @@ operations <- list(
         centre_col = "nest",
         buffer_trip = as_units(5, "km"),
         buffer_complete = as_units(5, "km"),
-        complete = FALSE
+        complete = FALSE,
+        boundary_events = "return"
       )
     },
     track2KBA = function(input) {
@@ -528,13 +548,15 @@ The settings are matched so that the packages give the same results:
   turn, as in its documentation, and this is included in its time.
 - **Speed filter**: `tidytracks` and `trip` run the same algorithm, with
   a maximum speed of 120 km/h (`trip` takes it in km/h, for longitudes
-  and latitudes). The optional check of the first and last locations of
-  each track of `tidytracks` is off by default.
+  and latitudes). The optional check of the first two and last two
+  locations of each track of `tidytracks` (`check_first_last`) is off by
+  default, as in `trip`.
 - **Trip split**: both packages use the nest of each animal, start a
   trip when the animal goes further than 5 km from it, end it when it
-  comes back within 5 km, and keep the locations at the nest.
-  `track2KBA` drops trips shorter than a minimum duration, which is set
-  to 0 here, as `tidytracks` has none.
+  comes back within 5 km, include in each trip its first location back
+  within 5 km (`boundary_events = "return"` in `tidytracks`), and keep
+  the locations at the nest. `track2KBA` drops trips shorter than a
+  minimum duration, which is set to 0 here, as `tidytracks` has none.
 
 Each operation is run once, on an otherwise idle machine, and on a
 single performance core of its CPU (see [Running the benchmark
@@ -628,7 +650,8 @@ The results of each package are then compared with those of
 # data frame of checks: the largest relative difference between the step
 # distances, the number of locations flagged differently by the speed
 # filter, and the number of trips found by each package and of locations in
-# them (and why they differ).
+# them (and why they differ, with the largest relative difference between the
+# distances to the nest).
 compare_distance <- function(results, df) {
   # in km, with NA for the last location of each track
   tidytracks <- as.numeric(results$tidytracks)
@@ -691,6 +714,7 @@ compare_speed_filter <- function(results, df) {
 }
 compare_trip_split <- function(results, df) {
   # tidytracks: the locations at the nest are in the dummy trips *_trip_na
+  # (its results are in the order of the locations, as df)
   tt_trip <- results$tidytracks$trip_id
   tt_in_trip <- !grepl("_trip_na$", tt_trip)
   # track2KBA: the locations at the nest are in the trip "-1" (its results
@@ -698,34 +722,59 @@ compare_trip_split <- function(results, df) {
   stopifnot(identical(as.character(results$track2KBA$ID), df$id))
   kba_trip <- results$track2KBA$tripID
   kba_in_trip <- kba_trip != "-1"
-  # track2KBA also includes in each trip the first location back within the
-  # buffer, i.e. the location after the last one of a trip of tidytracks
+  # the trips of each package, as the locations they include (the first and
+  # the last, as the locations of a trip are consecutive), to count the trips
+  # with the same locations in both packages
   n <- nrow(df)
-  after_trip <- c(FALSE, tt_in_trip[-n] & df$id[-1] == df$id[-n])
-  return_to_nest <- !tt_in_trip & kba_in_trip & after_trip
+  trip_ends <- function(trip, in_trip) {
+    rows <- split(seq_len(n)[in_trip], trip[in_trip])
+    vapply(rows, function(r) paste(range(r), collapse = "-"), character(1))
+  }
+  same_trips <- intersect(
+    trip_ends(tt_trip, tt_in_trip),
+    trip_ends(kba_trip, kba_in_trip)
+  )
   # tidytracks starts a trip at the last location of a track if it is the
   # first one beyond the buffer, but track2KBA does not
   last <- c(df$id[-1] != df$id[-n], TRUE)
-  trip_at_end <- tt_in_trip & !kba_in_trip & last & !after_trip
+  before_in_trip <- c(FALSE, tt_in_trip[-n] & df$id[-1] == df$id[-n])
+  trip_at_end <- tt_in_trip & !kba_in_trip & last & !before_in_trip
+  # the distances to the nest (in m): geodesic on the WGS84 ellipsoid, as in
+  # tidytracks, and those of track2KBA (sp::spDistsN1(), with an
+  # approximation of the distance on the ellipsoid); tidytracks puts in a
+  # trip the locations further than 5 km, and track2KBA those at 5 km or
+  # more, so the locations on different sides of 5 km with the two distances
+  # would be at the nest in one package and in a trip in the other
+  geodesic <- geodist::geodist_vec(
+    df$lon, df$lat, df$nest_lon, df$nest_lat,
+    paired = TRUE,
+    measure = "geodesic"
+  )
+  kba_dist <- results$track2KBA$ColDist
+  sides <- (geodesic > 5000) != (kba_dist >= 5000)
   data.frame(
     package = c(
-      "tidytracks", "track2KBA", "tidytracks", "track2KBA", "track2KBA",
-      "tidytracks", "both"
+      "tidytracks", "track2KBA", "both", "tidytracks", "track2KBA",
+      "tidytracks", "track2KBA", "both", "both"
     ),
     check = c(
-      "trips", "trips", "locations in trips", "locations in trips",
-      "returns to the nest in a trip",
+      "trips", "trips", "trips with the same locations",
+      "locations in trips", "locations in trips",
       "trips of the last location of a track",
+      "largest relative difference in distance to the nest",
+      "locations on different sides of 5 km with the two distances",
       "other locations in a trip in only one package"
     ),
     value = c(
       length(unique(tt_trip[tt_in_trip])),
       length(unique(kba_trip[kba_in_trip])),
+      length(same_trips),
       sum(tt_in_trip),
       sum(kba_in_trip),
-      sum(return_to_nest),
       sum(trip_at_end),
-      sum(tt_in_trip != kba_in_trip & !return_to_nest & !trip_at_end)
+      max(abs(kba_dist / geodesic - 1)[geodesic > 0]),
+      sum(sides),
+      sum(tt_in_trip != kba_in_trip & !trip_at_end)
     )
   )
 }
@@ -886,7 +935,7 @@ To run the benchmark again (e.g. after changing `tidytracks`, or on
 another machine), install `tidytracks` (with `R CMD INSTALL`, rather
 than loading it with `devtools::load_all()`, which compiles its C++ code
 without optimisation) and the other packages, and run, on an otherwise
-idle machine with more than 66 GB of memory (the most that the benchmark
+idle machine with more than 62 GB of memory (the most that the benchmark
 used, on the largest data sets):
 
 ``` sh
@@ -915,14 +964,14 @@ overwrites `data/operations_benchmark_tracks.rds`.
 
 |                    |                                     |
 |:-------------------|:------------------------------------|
-| date               | 2026-10-30                          |
+| date               | 2026-12-03                          |
 | R                  | R version 4.5.2 (2025-10-31)        |
 | platform           | x86_64-pc-linux-gnu                 |
 | CPU                | 13th Gen Intel(R) Core(TM) i9-13900 |
 | cores              | 24                                  |
 | cores used         | 4                                   |
 | memory (GB)        | 126                                 |
-| BLAS               | blas/libblas.so.3.12.0              |
+| BLAS               | openblas-pthread/libblas.so.3       |
 | tidytracks         | 0.2.1.9004                          |
 | move2              | 0.5.0                               |
 | amt                | 0.3.1.0                             |
@@ -930,11 +979,11 @@ overwrites `data/operations_benchmark_tracks.rds`.
 | track2KBA          | 1.1.3                               |
 | sf                 | 1.1.3                               |
 | sp                 | 2.2.3                               |
-| s2                 | 1.1.12                              |
+| s2                 | 1.1.13                              |
 | geodist            | 0.1.1                               |
 | units              | 1.0.1                               |
-| run time (minutes) | 139                                 |
-| peak memory (GB)   | 66                                  |
+| run time (minutes) | 141                                 |
+| peak memory (GB)   | 62                                  |
 
 ## References
 

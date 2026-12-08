@@ -223,6 +223,11 @@
   [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
   and
   [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md).
+- [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) is
+  re-exported from `move2`, and the reference lists the functions that
+  convert tibbles of tracks to and from other classes under “Class
+  conversions”
+  ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
 
 ### Bug fixes
 
@@ -279,6 +284,14 @@
   [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)
   remove them or interpolate their location
   ([\#81](https://github.com/EvolEcolGroup/tidytracks/issues/81))
+- [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
+  and
+  [`tt_clean_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_mcconnell.md):
+  fix `check_first_last = TRUE` flagging good locations, sometimes most
+  of a track, next to an outlier among the first or last three
+  locations; the first two and last two locations are now checked with
+  the other locations, so only the outlier is flagged
+  ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
 
 ### Documentation
 

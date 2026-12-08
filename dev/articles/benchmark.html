@@ -98,24 +98,24 @@ how to run it again.</p>
 </h3>
 <ul>
 <li>Given the same settings, the packages give the same results, except
-at the ends of some tracks and trips, and up to the differences between
-geodesic distances and distances on a sphere.</li>
+at the ends of some tracks, and up to the differences between geodesic
+distances and distances on a sphere.</li>
 <li>
 <code>tidytracks</code> is the fastest for the three operations. On
 30,000,000 locations, in 1,000 tracks of 30,000 locations or 300 tracks
-of 100,000 locations, it computes the step distances in 13 s, whereas
-the other packages take 8.8 to 28 times as long (up to 6.1 min with
+of 100,000 locations, it computes the step distances in 14 s, whereas
+the other packages take 8.8 to 25 times as long (up to 5.7 min with
 <code>move2</code>). Its speed filter runs the same algorithm as that of
-<code>trip</code>, which takes 14 to 16 times as long, and more on more
-tracks (40 min for 30,000 tracks of 1,000 locations, against 13 s).
-<code>track2KBA</code> takes 99 to 400 times as long to split the tracks
-into trips, on 1,000,000 locations (4.4 min for 1,000 tracks, against
-0.67 s for <code>tidytracks</code>), and would take more than 26 min on
-30,000,000 locations.</li>
+<code>trip</code>, which takes 13 to 15 times as long, and more on more
+tracks (42 min for 30,000 tracks of 1,000 locations, against 13 s).
+<code>track2KBA</code> takes 100 to 360 times as long to split the
+tracks into trips, on 1,000,000 locations (4.4 min for 1,000 tracks,
+against 0.74 s for <code>tidytracks</code>), and would take more than 27
+min on 30,000,000 locations.</li>
 <li>The time of <code>tidytracks</code> grows in proportion to the
 number of locations, and hardly depends on the number of tracks: it
 handles all the tracks at once, and adds less than a millisecond per
-track, whereas <code>amt</code> adds 4.4 ms per track to the step
+track, whereas <code>amt</code> adds 3.6 ms per track to the step
 distances. The speed filter of <code>trip</code> and
 <code>track2KBA</code> select the locations of each track from all the
 locations, so their times grow with the square of the number of
@@ -138,9 +138,9 @@ locations).</p>
 <caption>Differences between the results, on the simulated medium and
 long tracks (their copies give the same results).</caption>
 <colgroup>
-<col width="16%">
-<col width="11%">
-<col width="72%">
+<col width="20%">
+<col width="13%">
+<col width="65%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Operation</th>
@@ -171,8 +171,7 @@ long tracks (their copies give the same results).</caption>
 <tr class="odd">
 <td align="left">Trip split</td>
 <td align="left">track2KBA</td>
-<td align="left">only at the ends of trips (798 locations) and of tracks
-(1 trip)</td>
+<td align="left">only at the ends of tracks (1 trip of the 867)</td>
 </tr>
 </tbody>
 </table>
@@ -185,22 +184,40 @@ distances as <code>tidytracks</code>).</li>
 <li>
 <strong>Speed filter</strong>: the two packages flag the same
 locations, except in tracks whose second-to-last location is an outlier
-(no tracks here). <code>tidytracks</code> then flags the locations
-before the outlier, one at a time, until the speeds to the outlier are
-low enough, whereas <code>trip</code> (in version 1.10.0) flags only the
-location just before it, as it computes the speeds between locations two
-steps apart wrongly for longitudes and latitudes. Neither package can
-flag the first two and last two locations of a track, whose speeds are
-not computed by the filter, and an outlier among them can make them flag
-other locations of the same track instead (none of the 201 simulated
-outliers are among them; <code>check_first_last = TRUE</code> makes
-<code>tidytracks</code> also check the first and last locations).</li>
+(no tracks here). This is because <code>trip</code> (in version 1.10.0)
+measures the steps between locations two apart wrongly for longitudes
+and latitudes: it takes the distance of a single step (from the first of
+the two locations to the next one), except for the last such step of the
+track. With projected coordinates, the two packages flag the same
+locations. Neither package checks the first two and last two locations
+of a track, which do not have two locations on each side, as in the
+original algorithm. An outlier among them is not flagged, and makes the
+filter flag good locations next to it instead: the location next to an
+outlier first or last, and, with an outlier second or second to last,
+the locations after it (or before it), one at a time, until the speeds
+to the outlier fall below the maximum speed. <code>tidytracks</code>
+then flags more locations than <code>trip</code> before an outlier
+second to last, as it measures the steps to it correctly. None of the
+201 simulated outliers is among them, so the results do not show this.
+With <code>check_first_last = TRUE</code>, <code>tidytracks</code> also
+checks these locations, with the speeds of the steps of the window that
+they have, so that it flags the outlier rather than the locations next
+to it.</li>
 <li>
-<strong>Trip split</strong>: <code>track2KBA</code> includes in each
-trip the first location back within 5 km of the nest, and, when the last
-location of a track is the first one beyond 5 km of the nest,
-<code>tidytracks</code> makes it a trip of its own (an incomplete one),
-whereas <code>track2KBA</code> does not.</li>
+<strong>Trip split</strong>: with
+<code>boundary_events = "return"</code>, <code>tidytracks</code>
+includes in each trip its first location back within 5 km of the nest,
+as <code>track2KBA</code> does, and the two packages find the same trips
+(866 of the 867 trips of <code>tidytracks</code>), except at the end of
+a track: when its last location is the first one beyond 5 km of the
+nest, <code>tidytracks</code> makes it a trip of its own (an incomplete
+one), whereas <code>track2KBA</code> leaves it at the nest (1 trip
+here). The distances to the nest differ by up to 7.4 mm per km, as
+<code>track2KBA</code> computes them with <code><a href="https://edzer.github.io/sp/reference/spDistsN1.html" class="external-link">sp::spDistsN1()</a></code>,
+an approximation of the distance on the ellipsoid, whereas
+<code>tidytracks</code> computes geodesic distances. This could only
+change a trip with a location within a few centimetres of 5 km from the
+nest (there is none here).</li>
 </ul>
 </div>
 <div class="section level3">
@@ -234,16 +251,16 @@ copies of the tracks of a season and of a year.</caption>
 <tr class="odd">
 <td align="left">1,000 tracks of 30,000 locations</td>
 <td align="left">Step distances</td>
-<td align="right">13 s</td>
+<td align="right">14 s</td>
 <td align="right">5.7 min</td>
 <td align="right">2.4 min</td>
-<td align="right">1.9 min</td>
+<td align="right">2 min</td>
 <td align="right"></td>
 </tr>
 <tr class="even">
 <td align="left">1,000 tracks of 30,000 locations</td>
 <td align="left">Speed filter</td>
-<td align="right">10 s</td>
+<td align="right">13 s</td>
 <td align="right"></td>
 <td align="right"></td>
 <td align="right">2.6 min</td>
@@ -252,7 +269,7 @@ copies of the tracks of a season and of a year.</caption>
 <tr class="odd">
 <td align="left">1,000 tracks of 30,000 locations</td>
 <td align="left">Trip split</td>
-<td align="right">16 s</td>
+<td align="right">17 s</td>
 <td align="right"></td>
 <td align="right"></td>
 <td align="right"></td>
@@ -261,25 +278,25 @@ copies of the tracks of a season and of a year.</caption>
 <tr class="even">
 <td align="left">300 tracks of 100,000 locations</td>
 <td align="left">Step distances</td>
-<td align="right">13 s</td>
-<td align="right">6.1 min</td>
-<td align="right">2.3 min</td>
-<td align="right">1.9 min</td>
+<td align="right">14 s</td>
+<td align="right">5.6 min</td>
+<td align="right">2.4 min</td>
+<td align="right">2 min</td>
 <td align="right"></td>
 </tr>
 <tr class="odd">
 <td align="left">300 tracks of 100,000 locations</td>
 <td align="left">Speed filter</td>
-<td align="right">11 s</td>
+<td align="right">9.5 s</td>
 <td align="right"></td>
 <td align="right"></td>
-<td align="right">2.7 min</td>
+<td align="right">2.3 min</td>
 <td align="right"></td>
 </tr>
 <tr class="even">
 <td align="left">300 tracks of 100,000 locations</td>
 <td align="left">Trip split</td>
-<td align="right">16 s</td>
+<td align="right">17 s</td>
 <td align="right"></td>
 <td align="right"></td>
 <td align="right"></td>
@@ -290,8 +307,8 @@ copies of the tracks of a season and of a year.</caption>
 <ul>
 <li>
 <strong>Step distances</strong>: <code>tidytracks</code> is the
-fastest: <code>move2</code> takes 27 to 28 times as long,
-<code>amt</code> 11 times and <code>trip</code> 8.8 to 9 times.
+fastest: <code>move2</code> takes 25 times as long, <code>amt</code> 10
+to 11 times and <code>trip</code> 8.8 to 8.9 times.
 <code>tidytracks</code> computes the distances of all the tracks at once
 (with <code>geodist</code>), whereas <code>amt</code> and
 <code>trip</code> measure each track in turn.</li>
@@ -304,19 +321,19 @@ again in each pass of the filter, whereas <code>tidytracks</code>
 filters all the tracks at once, only computes again the speeds around
 the locations removed in the previous pass, and only computes geodesic
 distances where the speeds could exceed the maximum (which it finds with
-a fast upper bound of the distances): <code>trip</code> takes 14 to 16
+a fast upper bound of the distances): <code>trip</code> takes 13 to 15
 times as long. Its time also grows with the square of the number of
 tracks (see <a href="#how-the-times-grow">How the times grow</a>): on
-the same number of locations in 30,000 medium tracks, it takes 40 min,
+the same number of locations in 30,000 medium tracks, it takes 42 min,
 against 13 s for <code>tidytracks</code>.</li>
 <li>
 <strong>Trip split</strong>: <code>track2KBA</code> was not run on
-these data sets, as it would take more than 26 min on them (30 times its
+these data sets, as it would take more than 27 min on them (30 times its
 time on the 1,000,000 locations of 100 long tracks, if its time only
 grew in proportion to the number of locations, whereas it also grows
 with the number of tracks). On 10 copies of the medium and long tracks,
-it takes 99 to 400 times as long as <code>tidytracks</code> (4.4 min on
-the 1,000 medium tracks, and 53 s on the 100 long tracks), as it goes
+it takes 100 to 360 times as long as <code>tidytracks</code> (4.4 min on
+the 1,000 medium tracks, and 56 s on the 100 long tracks), as it goes
 through the locations of each track one at a time, in R (see
 below).</li>
 </ul>
@@ -331,8 +348,8 @@ tracks (30,000,000 locations). The times of <code>tidytracks</code>,
 <code>move2</code> and <code>amt</code>, and the step distances of
 <code>trip</code>, grow about in proportion to the number of locations:
 on the most copies of the medium tracks, <code>tidytracks</code> takes
-about 0.42 µs per location for the step distances, 0.44 µs for the speed
-filter, and 0.78 µs for the trips, against 10 µs for the step distances
+about 0.43 µs per location for the step distances, 0.42 µs for the speed
+filter, and 0.82 µs for the trips, against 12 µs for the step distances
 of <code>move2</code>.</p>
 <p>The medium and long tracks have the same number of locations, but the
 medium tracks are 10 times as many, so the difference between their
@@ -341,19 +358,19 @@ to build its results). <code>tidytracks</code> and <code>move2</code>
 compute the step distances of all the tracks at once, so their times
 hardly depend on the number of tracks (13 s with <code>tidytracks</code>
 for 30,000 tracks, against 13 s for 3,000 tracks), whereas
-<code>amt</code> and <code>trip</code> add about 4.4 ms and 1.4 ms per
+<code>amt</code> and <code>trip</code> add about 3.6 ms and 1.5 ms per
 track. Likewise, the speed filter of <code>tidytracks</code> runs on all
-the tracks at once (13 s for 30,000 tracks, against 12 s for 3,000
+the tracks at once (13 s for 30,000 tracks, against 9.8 s for 3,000
 tracks).</p>
 <p>The speed filter of <code>trip</code> and <code>track2KBA</code>
 select the locations of each track from all the locations, which takes
 longer the more locations there are, so the overhead of each track grows
-with the size of the data: <code>trip</code> adds about 7.5 ms per track
-to the speed filter on 30 copies of the tracks, and 79 ms on 300 copies.
+with the size of the data: <code>trip</code> adds about 6.7 ms per track
+to the speed filter on 30 copies of the tracks, and 81 ms on 300 copies.
 Their times thus grow with the square of the number of tracks: ten times
-as many copies of the medium tracks take <code>trip</code> 83 times as
+as many copies of the medium tracks take <code>trip</code> 93 times as
 long to filter them (from 3,000 to 30,000 tracks), and
-<code>track2KBA</code> 41 times as long to split them into trips (from
+<code>track2KBA</code> 42 times as long to split them into trips (from
 100 to 1,000 tracks), as it also adds the trips of each track to those
 of the previous tracks with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>, which copies them all
 each time.</p>
@@ -704,7 +721,9 @@ data set:</p>
 <span>      <span class="fu">trip</span><span class="fu">::</span><span class="fu"><a href="https://trackage.github.io/trip/reference/speedfilter.html" class="external-link">speedfilter</a></span><span class="op">(</span><span class="va">input</span>, max.speed <span class="op">=</span> <span class="fl">120</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  <span class="co"># trips beyond 5 km of the nest, keeping the locations at the nest</span></span>
+<span>  <span class="co"># trips beyond 5 km of the nest, keeping the locations at the nest; each</span></span>
+<span>  <span class="co"># trip includes its first location back within 5 km of the nest (with</span></span>
+<span>  <span class="co"># boundary_events set to "return"), as in track2KBA</span></span>
 <span>  trip_split <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    tidytracks <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span><span class="op">)</span> <span class="op">{</span></span>
 <span>      <span class="fu"><a href="../reference/tt_split_trips.html">tt_split_trips</a></span><span class="op">(</span></span>
@@ -712,7 +731,8 @@ data set:</p>
 <span>        centre_col <span class="op">=</span> <span class="st">"nest"</span>,</span>
 <span>        buffer_trip <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">5</span>, <span class="st">"km"</span><span class="op">)</span>,</span>
 <span>        buffer_complete <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="fl">5</span>, <span class="st">"km"</span><span class="op">)</span>,</span>
-<span>        complete <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>        complete <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>        boundary_events <span class="op">=</span> <span class="st">"return"</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">}</span>,</span>
 <span>    track2KBA <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span><span class="op">)</span> <span class="op">{</span></span>
@@ -747,12 +767,15 @@ as in its documentation, and this is included in its time.</li>
 <strong>Speed filter</strong>: <code>tidytracks</code> and
 <code>trip</code> run the same algorithm, with a maximum speed of 120
 km/h (<code>trip</code> takes it in km/h, for longitudes and latitudes).
-The optional check of the first and last locations of each track of
-<code>tidytracks</code> is off by default.</li>
+The optional check of the first two and last two locations of each track
+of <code>tidytracks</code> (<code>check_first_last</code>) is off by
+default, as in <code>trip</code>.</li>
 <li>
 <strong>Trip split</strong>: both packages use the nest of each
 animal, start a trip when the animal goes further than 5 km from it, end
-it when it comes back within 5 km, and keep the locations at the nest.
+it when it comes back within 5 km, include in each trip its first
+location back within 5 km (<code>boundary_events = "return"</code> in
+<code>tidytracks</code>), and keep the locations at the nest.
 <code>track2KBA</code> drops trips shorter than a minimum duration,
 which is set to 0 here, as <code>tidytracks</code> has none.</li>
 </ul>
@@ -839,7 +862,8 @@ run:</p>
 <span><span class="co"># data frame of checks: the largest relative difference between the step</span></span>
 <span><span class="co"># distances, the number of locations flagged differently by the speed</span></span>
 <span><span class="co"># filter, and the number of trips found by each package and of locations in</span></span>
-<span><span class="co"># them (and why they differ).</span></span>
+<span><span class="co"># them (and why they differ, with the largest relative difference between the</span></span>
+<span><span class="co"># distances to the nest).</span></span>
 <span><span class="va">compare_distance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">results</span>, <span class="va">df</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># in km, with NA for the last location of each track</span></span>
 <span>  <span class="va">tidytracks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">tidytracks</span><span class="op">)</span></span>
@@ -902,6 +926,7 @@ run:</p>
 <span><span class="op">}</span></span>
 <span><span class="va">compare_trip_split</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">results</span>, <span class="va">df</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># tidytracks: the locations at the nest are in the dummy trips *_trip_na</span></span>
+<span>  <span class="co"># (its results are in the order of the locations, as df)</span></span>
 <span>  <span class="va">tt_trip</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">tidytracks</span><span class="op">$</span><span class="va">trip_id</span></span>
 <span>  <span class="va">tt_in_trip</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"_trip_na$"</span>, <span class="va">tt_trip</span><span class="op">)</span></span>
 <span>  <span class="co"># track2KBA: the locations at the nest are in the trip "-1" (its results</span></span>
@@ -909,34 +934,59 @@ run:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">track2KBA</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span>, <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">kba_trip</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">track2KBA</span><span class="op">$</span><span class="va">tripID</span></span>
 <span>  <span class="va">kba_in_trip</span> <span class="op">&lt;-</span> <span class="va">kba_trip</span> <span class="op">!=</span> <span class="st">"-1"</span></span>
-<span>  <span class="co"># track2KBA also includes in each trip the first location back within the</span></span>
-<span>  <span class="co"># buffer, i.e. the location after the last one of a trip of tidytracks</span></span>
+<span>  <span class="co"># the trips of each package, as the locations they include (the first and</span></span>
+<span>  <span class="co"># the last, as the locations of a trip are consecutive), to count the trips</span></span>
+<span>  <span class="co"># with the same locations in both packages</span></span>
 <span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span>
-<span>  <span class="va">after_trip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="va">tt_in_trip</span><span class="op">[</span><span class="op">-</span><span class="va">n</span><span class="op">]</span> <span class="op">&amp;</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="va">n</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">return_to_nest</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="va">tt_in_trip</span> <span class="op">&amp;</span> <span class="va">kba_in_trip</span> <span class="op">&amp;</span> <span class="va">after_trip</span></span>
+<span>  <span class="va">trip_ends</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">trip</span>, <span class="va">in_trip</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">[</span><span class="va">in_trip</span><span class="op">]</span>, <span class="va">trip</span><span class="op">[</span><span class="va">in_trip</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">rows</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"-"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">same_trips</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/intersect.html" class="external-link">intersect</a></span><span class="op">(</span></span>
+<span>    <span class="fu">trip_ends</span><span class="op">(</span><span class="va">tt_trip</span>, <span class="va">tt_in_trip</span><span class="op">)</span>,</span>
+<span>    <span class="fu">trip_ends</span><span class="op">(</span><span class="va">kba_trip</span>, <span class="va">kba_in_trip</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span>  <span class="co"># tidytracks starts a trip at the last location of a track if it is the</span></span>
 <span>  <span class="co"># first one beyond the buffer, but track2KBA does not</span></span>
 <span>  <span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">!=</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="va">n</span><span class="op">]</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="va">trip_at_end</span> <span class="op">&lt;-</span> <span class="va">tt_in_trip</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">kba_in_trip</span> <span class="op">&amp;</span> <span class="va">last</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">after_trip</span></span>
+<span>  <span class="va">before_in_trip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="va">tt_in_trip</span><span class="op">[</span><span class="op">-</span><span class="va">n</span><span class="op">]</span> <span class="op">&amp;</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="va">df</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="va">n</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">trip_at_end</span> <span class="op">&lt;-</span> <span class="va">tt_in_trip</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">kba_in_trip</span> <span class="op">&amp;</span> <span class="va">last</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">before_in_trip</span></span>
+<span>  <span class="co"># the distances to the nest (in m): geodesic on the WGS84 ellipsoid, as in</span></span>
+<span>  <span class="co"># tidytracks, and those of track2KBA (sp::spDistsN1(), with an</span></span>
+<span>  <span class="co"># approximation of the distance on the ellipsoid); tidytracks puts in a</span></span>
+<span>  <span class="co"># trip the locations further than 5 km, and track2KBA those at 5 km or</span></span>
+<span>  <span class="co"># more, so the locations on different sides of 5 km with the two distances</span></span>
+<span>  <span class="co"># would be at the nest in one package and in a trip in the other</span></span>
+<span>  <span class="va">geodesic</span> <span class="op">&lt;-</span> <span class="fu">geodist</span><span class="fu">::</span><span class="fu"><a href="https://hypertidy.github.io/geodist/reference/geodist_vec.html" class="external-link">geodist_vec</a></span><span class="op">(</span></span>
+<span>    <span class="va">df</span><span class="op">$</span><span class="va">lon</span>, <span class="va">df</span><span class="op">$</span><span class="va">lat</span>, <span class="va">df</span><span class="op">$</span><span class="va">nest_lon</span>, <span class="va">df</span><span class="op">$</span><span class="va">nest_lat</span>,</span>
+<span>    paired <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    measure <span class="op">=</span> <span class="st">"geodesic"</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">kba_dist</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">track2KBA</span><span class="op">$</span><span class="va">ColDist</span></span>
+<span>  <span class="va">sides</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">geodesic</span> <span class="op">&gt;</span> <span class="fl">5000</span><span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="va">kba_dist</span> <span class="op">&gt;=</span> <span class="fl">5000</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    package <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"tidytracks"</span>, <span class="st">"track2KBA"</span>, <span class="st">"tidytracks"</span>, <span class="st">"track2KBA"</span>, <span class="st">"track2KBA"</span>,</span>
-<span>      <span class="st">"tidytracks"</span>, <span class="st">"both"</span></span>
+<span>      <span class="st">"tidytracks"</span>, <span class="st">"track2KBA"</span>, <span class="st">"both"</span>, <span class="st">"tidytracks"</span>, <span class="st">"track2KBA"</span>,</span>
+<span>      <span class="st">"tidytracks"</span>, <span class="st">"track2KBA"</span>, <span class="st">"both"</span>, <span class="st">"both"</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"trips"</span>, <span class="st">"trips"</span>, <span class="st">"locations in trips"</span>, <span class="st">"locations in trips"</span>,</span>
-<span>      <span class="st">"returns to the nest in a trip"</span>,</span>
+<span>      <span class="st">"trips"</span>, <span class="st">"trips"</span>, <span class="st">"trips with the same locations"</span>,</span>
+<span>      <span class="st">"locations in trips"</span>, <span class="st">"locations in trips"</span>,</span>
 <span>      <span class="st">"trips of the last location of a track"</span>,</span>
+<span>      <span class="st">"largest relative difference in distance to the nest"</span>,</span>
+<span>      <span class="st">"locations on different sides of 5 km with the two distances"</span>,</span>
 <span>      <span class="st">"other locations in a trip in only one package"</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">tt_trip</span><span class="op">[</span><span class="va">tt_in_trip</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">kba_trip</span><span class="op">[</span><span class="va">kba_in_trip</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">same_trips</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">tt_in_trip</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">kba_in_trip</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">return_to_nest</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">trip_at_end</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">tt_in_trip</span> <span class="op">!=</span> <span class="va">kba_in_trip</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">return_to_nest</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">trip_at_end</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">kba_dist</span> <span class="op">/</span> <span class="va">geodesic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="va">geodesic</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sides</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">tt_in_trip</span> <span class="op">!=</span> <span class="va">kba_in_trip</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">trip_at_end</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1093,7 +1143,7 @@ code:</p>
 <code>tidytracks</code> (with <code>R CMD INSTALL</code>, rather than
 loading it with <code>devtools::load_all()</code>, which compiles its
 C++ code without optimisation) and the other packages, and run, on an
-otherwise idle machine with more than 66 GB of memory (the most that the
+otherwise idle machine with more than 62 GB of memory (the most that the
 benchmark used, on the largest data sets):</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="bu">cd</span> vignettes/articles</span>
 <span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="ex">taskset</span> <span class="at">-c</span> 4 Rscript code/operations_benchmark.R</span></code></pre></div>
@@ -1120,7 +1170,7 @@ and overwrites <code>data/operations_benchmark_tracks.rds</code>.</p>
 <table class="table"><tbody>
 <tr class="odd">
 <td align="left">date</td>
-<td align="left">2026-10-30</td>
+<td align="left">2026-12-03</td>
 </tr>
 <tr class="even">
 <td align="left">R</td>
@@ -1148,7 +1198,7 @@ and overwrites <code>data/operations_benchmark_tracks.rds</code>.</p>
 </tr>
 <tr class="even">
 <td align="left">BLAS</td>
-<td align="left">blas/libblas.so.3.12.0</td>
+<td align="left">openblas-pthread/libblas.so.3</td>
 </tr>
 <tr class="odd">
 <td align="left">tidytracks</td>
@@ -1180,7 +1230,7 @@ and overwrites <code>data/operations_benchmark_tracks.rds</code>.</p>
 </tr>
 <tr class="even">
 <td align="left">s2</td>
-<td align="left">1.1.12</td>
+<td align="left">1.1.13</td>
 </tr>
 <tr class="odd">
 <td align="left">geodist</td>
@@ -1192,11 +1242,11 @@ and overwrites <code>data/operations_benchmark_tracks.rds</code>.</p>
 </tr>
 <tr class="odd">
 <td align="left">run time (minutes)</td>
-<td align="left">139</td>
+<td align="left">141</td>
 </tr>
 <tr class="even">
 <td align="left">peak memory (GB)</td>
-<td align="left">66</td>
+<td align="left">62</td>
 </tr>
 </tbody></table>
 </div>
