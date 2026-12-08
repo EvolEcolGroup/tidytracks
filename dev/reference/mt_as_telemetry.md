@@ -1,4 +1,4 @@
-# Convert a `move2` object to a list of `ctmm` telemetry objects
+# Convert a `move2` object to a list of [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html) telemetry objects
 
 This function converts a tibble of tracks (a `move2` object) into the
 `telemetry` objects used by the package `ctmm` to fit continuous-time
@@ -68,6 +68,13 @@ GPS dilution of precision or Argos location classes) that `ctmm` can use
 in an error model (see `error_cols`). Other columns are not passed as
 `ctmm` identifies columns by name, so that a column such as
 `tag_local_identifier` could be mistaken for the id of the track.
+
+## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package
+for analyzing animal relocation data as a continuous-time stochastic
+process. Methods in Ecology and Evolution, 7, 1124-1132.
+[doi:10.1111/2041-210X.12559](https://doi.org/10.1111/2041-210X.12559)
 
 ## Examples
 

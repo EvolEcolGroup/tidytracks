@@ -113,7 +113,8 @@ column.</p></dd>
 <dd><p>A character string specifying the method to use for overlap
 calculation. Options are <code>"ba"</code> (Bhattacharyya's Affinity), <code>"vi"</code> (Volume
 of Intersection), <code>"udoi"</code> (Utilisation Distribution Overlap Index, see
-details), <code>"earth_mover"</code> (Earth Mover's Distance) and
+details), <code>"earth_mover"</code> (Earth Mover's Distance, Rubner et al. 2000;
+Kranstauber et al. 2017) and
 <code>"earth_mover_sinkhorn"</code> (a fast approximation of the Earth Mover's
 Distance). The Earth Mover's Distances are distances, in the units of the
 projection of the UDs, where zero indicates identical UDs. <code>"earth_mover"</code>
@@ -170,6 +171,14 @@ UD, as can happen on a grid that is coarse relative to the UD.</p>
     <p>Fieberg, J. &amp; Kochanny, C.O. (2005) Quantifying home-range
 overlap: the importance of the utilization distribution. Journal of
 Wildlife Management, 69, 1346-1359.</p>
+<p>Rubner, Y., Tomasi, C. &amp; Guibas, L.J. (2000) The Earth Mover's Distance as
+a metric for image retrieval. International Journal of Computer Vision, 40,
+99-121.</p>
+<p>Kranstauber, B., Smolla, M. &amp; Safi, K. (2017) Similarity in spatial
+utilization distributions measured by the earth mover's distance. Methods
+in Ecology and Evolution, 8, 155-160.</p>
+<p>Kranstauber, B., Safi, K. &amp; Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. <a href="https://doi.org/10.64898/2026.07.07.736908" class="external-link">doi:10.64898/2026.07.07.736908</a></p>
     </div>
 
     <div class="section level2">

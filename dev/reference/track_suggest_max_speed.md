@@ -1,4 +1,4 @@
-# Suggest a maximum speed for each track from the data
+# Suggest a maximum speed for each track (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function suggests, for each track, a maximum speed that separates
 the speeds of plausible steps from those of outliers, by looking for a
@@ -72,6 +72,16 @@ To inspect the distribution of speeds of a track, or to obtain a single
 suggestion pooling all tracks, use
 [`move2utils::mt_suggest_speed_cap()`](https://move2universe.github.io/move2utils/reference/mt_suggest_speed_cap.html)
 directly.
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
+
+Safi, K. (2026) Self-thresholding hierarchical outlier-detection for
+animal movement tracks. bioRxiv preprint.
+[doi:10.64898/2026.07.11.737894](https://doi.org/10.64898/2026.07.11.737894)
 
 ## Examples
 

@@ -1,4 +1,4 @@
-# Quantify the home range using autocorrelated kernel density estimation
+# Quantify the home range using autocorrelated KDE (wraps [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html))
 
 This function estimates the home range of each track using
 autocorrelated kernel density estimation (AKDE, Fleming et al. 2015), as
@@ -124,16 +124,18 @@ with columns:
 
 - `xmin`, `ymin`, `xmax`, `ymax`: the bounding box of the grid
 
-- `res`: the resolution of the grid, as a `units` object (in metres) If
-  `levels` is NULL:
+- `res`: the resolution of the grid, as a `units` object (in metres)
+
+If `levels` is NULL:
 
 - `ud`: the UDs, as a list-column of
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   objects
 
-- `ud_ctmm`: the UDs, as a list-column of `ctmm` `UD` objects Else, if
-  `levels` is not NULL, there is one row per group and level, and the
-  following columns are added:
+- `ud_ctmm`: the UDs, as a list-column of `ctmm` `UD` objects
+
+Else, if `levels` is not NULL, there is one row per group and level, and
+the following columns are added:
 
 - `level`: the level of the isopleth
 
@@ -182,6 +184,40 @@ since the models were fitted (i.e. they must have the same events with a
 location). Models without a home range (e.g. Brownian motion) cannot be
 used.
 
+## Order of the results
+
+If `x` is not grouped, the results are in the order of the tracks in the
+metadata (see
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)).
+If `x` is grouped by the user (with
+[`dplyr::group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)
+or
+[`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md)),
+they are in the order of the groups, as given by
+[`dplyr::group_keys()`](https://dplyr.tidyverse.org/reference/group_data.html):
+sorted by the grouping variables, i.e. alphabetically for characters, by
+level for factors, and in increasing order for numbers. This applies
+even when `x` is grouped by its track id column, which gives the same
+groups as no grouping: the tracks are then sorted by track id, rather
+than in the order of the metadata. To keep the order of the metadata, do
+not group by track id, or reorder the results afterwards (e.g. with
+[`dplyr::arrange()`](https://dplyr.tidyverse.org/reference/arrange.html)
+or by joining them to the metadata). Per-group arguments (e.g. a
+bandwidth per group) are matched to the groups in the same order.
+
+The `track_*` functions ignore any grouping: they always return one
+value per track, in the order of the metadata.
+[`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md)
+accepts `x` grouped by its track id column only, and drops that
+grouping, so it also returns the tracks in the order of the metadata. A
+tibble of UDs grouped by the user (e.g. for
+[`hr_tt_ud_sum()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_sum.md)
+or
+[`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md))
+gives one result per group, in the order of its groups, as
+[`dplyr::group_modify()`](https://dplyr.tidyverse.org/reference/group_map.html)
+does.
+
 ## References
 
 Fleming, C.H., Fagan, W.F., Mueller, T., Olson, K.A., Leimgruber, P. &
@@ -193,6 +229,16 @@ Fleming, C.H., Sheldon, D., Fagan, W.F., Leimgruber, P., Mueller, T.,
 Nandintsetseg, D., Noonan, M.J., Olson, K.A., Setyawan, E., Sianipar, A.
 & Calabrese, J.M. (2018) Correcting for missing and irregular data in
 home-range estimation. Ecological Applications, 28, 1003-1010.
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package
+for analyzing animal relocation data as a continuous-time stochastic
+process. Methods in Ecology and Evolution, 7, 1124-1132.
+[doi:10.1111/2041-210X.12559](https://doi.org/10.1111/2041-210X.12559)
+
+Fleming, C.H. & Calabrese, J.M. (2017) A new kernel density estimator
+for accurate home-range and species-range area estimation. Methods in
+Ecology and Evolution, 8, 571-579.
+[doi:10.1111/2041-210X.12673](https://doi.org/10.1111/2041-210X.12673)
 
 ## See also
 
@@ -241,7 +287,7 @@ hr_tt_akde(
 #> Simple feature collection with 4 features and 13 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: 30573.83 ymin: -6609.344 xmax: 48219.35 ymax: 7149.015
+#> Bounding box:  xmin: 30573.83 ymin: -6609.343 xmax: 48219.35 ymax: 7149.016
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",

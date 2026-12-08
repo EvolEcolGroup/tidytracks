@@ -57,6 +57,16 @@ Events without a location (e.g. failed fixes) are flagged too (see
 so they are removed, or their location is interpolated, together with
 the events flagged by the algorithm.
 
+## References
+
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity
+of the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian
+estimation of animal movement from archival and satellite tags. PLoS
+ONE, 4, e7324.
+
 ## Examples
 
 ``` r

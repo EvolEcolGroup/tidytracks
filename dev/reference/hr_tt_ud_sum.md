@@ -38,6 +38,24 @@ the same grid; the parameters of the method (e.g. `h` for
 are kept if they are the same for all the summed UDs, and are `NA`
 otherwise.
 
+## Details
+
+Summing the UDs of the tracks of a group gives each track the same
+weight in the UD of the group, whatever its number of locations. This
+differs from estimating the UD of a grouped `move2` object directly
+(e.g.
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+on `x` grouped with
+[`dplyr::group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)),
+which pools the locations of all the tracks of each group into a single
+kernel density, so that tracks with more locations weigh more. To sum
+per group, estimate one UD per track (the default of
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+on an ungrouped `x`), add the grouping variables (e.g. from the metadata
+with
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)),
+group the tibble of UDs, and sum it (see the examples).
+
 ## See also
 
 [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md)

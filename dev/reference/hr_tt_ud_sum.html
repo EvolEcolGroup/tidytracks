@@ -90,6 +90,18 @@ same grid; the parameters of the method (e.g. <code>h</code> for <code><a href="
 kept if they are the same for all the summed UDs, and are <code>NA</code> otherwise.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Summing the UDs of the tracks of a group gives each track the same
+weight in the UD of the group, whatever its number of locations. This
+differs from estimating the UD of a grouped <code>move2</code> object directly (e.g.
+<code><a href="hr_tt_kde.html">hr_tt_kde()</a></code> on <code>x</code> grouped with <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::group_by()</a></code>), which pools the
+locations of all the tracks of each group into a single kernel density, so
+that tracks with more locations weigh more. To sum per group, estimate one
+UD per track (the default of <code><a href="hr_tt_kde.html">hr_tt_kde()</a></code> on an ungrouped <code>x</code>), add the
+grouping variables (e.g. from the metadata with <code><a href="show_meta.html">show_meta()</a></code>), group the
+tibble of UDs, and sum it (see the examples).</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="hr_tt_akde_pop.html">hr_tt_akde_pop()</a></code> to combine UDs estimated with <code><a href="hr_tt_akde.html">hr_tt_akde()</a></code>
 into population UDs with the methods of <code>ctmm</code> (with confidence

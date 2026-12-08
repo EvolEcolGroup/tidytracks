@@ -1,4 +1,4 @@
-# Find the isopleth level of each event in a utilisation distribution
+# Find the isopleth level of each event in a UD (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function returns, for each event, the level of the smallest
 isopleth of a utilisation distribution (UD) that contains its location,
@@ -50,6 +50,12 @@ the same names; a tibble with a single row is used for all events.
 Events are reprojected to the coordinate reference system of the UD if
 needed. Events without a location, outside the grid of the UD, or
 without a matching UD get `NA`.
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
 
 ## Examples
 

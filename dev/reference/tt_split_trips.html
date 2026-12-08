@@ -157,8 +157,8 @@ connect to the centre:</p><ul><li><p><code>"none"</code> (the default): none, tr
 <code>buffer_trip</code>.</p></li>
 <li><p><code>"return"</code>: each trip that ends back at the centre also includes the
 location that ends it, i.e. its first location back within
-<code>buffer_trip</code>, as the trips of <code>tripSplit()</code> in the <code>track2KBA</code>
-package do.</p></li>
+<code>buffer_trip</code>, as the trips of <code><a href="https://rdrr.io/pkg/track2KBA/man/tripSplit.html" class="external-link">track2KBA::tripSplit()</a></code> in the
+package <code>track2KBA</code> (Beal et al. 2021) do.</p></li>
 <li><p><code>"departure"</code>: each trip that does not start the track also includes
 its departure location, i.e. the last location within <code>buffer_trip</code>
 before it.</p></li>
@@ -206,6 +206,15 @@ trip of the preceding event with a location (or of the following one, at
 the start of a track), so they only join a trip when they fall between two
 of its events. In particular, events without a location after a return
 location added by <code>boundary_events</code> stay at the centre.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Beal, M., Oppel, S., Pearmain, E., Morera-Pujol, V., Carneiro, A., Davies,
+T., Phillips, R., Taylor, P., Miller, M., Franco, A., Catry, I., Patricio,
+A., Regalla, A., Staniland, I., Boyd, C., Catry, P. &amp; Dias, M. (2021)
+track2KBA: an R package for identifying important sites for biodiversity
+from tracking data. Methods in Ecology and Evolution, 12, 2372-2378.
+<a href="https://doi.org/10.1111/2041-210X.13713" class="external-link">doi:10.1111/2041-210X.13713</a></p>
     </div>
 
     <div class="section level2">

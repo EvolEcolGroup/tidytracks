@@ -1,4 +1,4 @@
-# Flag outliers using the methods of move2utils
+# Flag outliers (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function detects outlying locations with one of the methods of the
 package `move2utils`, which requires the suggested package `move2utils`
@@ -101,6 +101,16 @@ outliers. Tracks with too few events with a location for the method (10
 for "clean_track", 5 for "probability", and 2 for the other methods) are
 not checked, with a warning, and their events with a location are
 returned as valid.
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
+
+Safi, K. (2026) Self-thresholding hierarchical outlier-detection for
+animal movement tracks. bioRxiv preprint.
+[doi:10.64898/2026.07.11.737894](https://doi.org/10.64898/2026.07.11.737894)
 
 ## See also
 

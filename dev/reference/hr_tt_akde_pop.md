@@ -1,4 +1,4 @@
-# Combine AKDE home ranges into population home ranges
+# Combine AKDE home ranges into population home ranges (wraps [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html))
 
 This function combines the utilisation distributions (UDs) of individual
 tracks estimated with
@@ -119,14 +119,17 @@ level), and columns:
 
 - `xmin`, `ymin`, `xmax`, `ymax`, `res`: the grid of the population UD
   (the grid of the individual UDs, possibly extended, see Details), with
-  `res` as a `units` object (in metres) If `levels` is NULL:
+  `res` as a `units` object (in metres)
+
+If `levels` is NULL:
 
 - `ud`: the population UDs, as a list-column of
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   objects
 
 - `ud_ctmm`: the population UDs, as a list-column of `ctmm` `UD` objects
-  Else, if `levels` is not NULL:
+
+Else, if `levels` is not NULL:
 
 - `level`, `area`, `area_low`, `area_high` and `geometry`, as returned
   by
@@ -193,6 +196,18 @@ extended (by whole cells, so that it stays aligned with the original
 grid, and in the same way for all groups that shared it) to contain the
 population UD.
 
+## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package
+for analyzing animal relocation data as a continuous-time stochastic
+process. Methods in Ecology and Evolution, 7, 1124-1132.
+[doi:10.1111/2041-210X.12559](https://doi.org/10.1111/2041-210X.12559)
+
+Fleming, C.H., Deznabi, I., Alavi, S., Crofoot, M.C., Hirsch, B.T.,
+Medici, E.P., Noonan, M.J., Kays, R., Fagan, W.F., Sheldon, D. &
+Calabrese, J.M. (2022) Population-level inference for home-range areas.
+Methods in Ecology and Evolution, 13, 1027-1041.
+
 ## See also
 
 [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
@@ -238,7 +253,7 @@ hr_tt_akde_pop(buffalo_akde, method = "mean", levels = 0.95)
 #> Simple feature collection with 1 feature and 12 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: 31162.02 ymin: -5835.654 xmax: 47414.98 ymax: 6338.74
+#> Bounding box:  xmin: 31162.02 ymin: -5835.653 xmax: 47414.98 ymax: 6338.741
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",

@@ -1,8 +1,9 @@
-# Animate a user-built map with track paths or points
+# Animate a user-built map of tracks with [gganimate](https://gganimate.com/reference/gganimate-package.html)
 
 Takes a `ggplot` object built by the user, and the `tidytracks` tracking
-layer plotted, and adds `gganimate` animation so that track data moves
-through time.
+layer plotted, and adds an animation with the package
+[gganimate](https://gganimate.com/reference/gganimate-package.html), so
+that track data moves through time.
 
 ## Usage
 

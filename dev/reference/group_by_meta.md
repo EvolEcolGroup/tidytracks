@@ -92,7 +92,9 @@ to filter the tracks by variables of the metadata, and
 [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
 and
 [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
-to move variables between the metadata and the events.
+to move variables between the metadata and the events;
+[tidytracks-grouping](https://evolecolgroup.github.io/tidytracks/dev/reference/tidytracks-grouping.md)
+for the order of the results of functions applied to grouped tracks.
 
 ## Examples
 

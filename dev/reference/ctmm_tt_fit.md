@@ -1,4 +1,4 @@
-# Fit continuous-time movement models to each track with `ctmm`
+# Fit continuous-time movement models to each track (wraps [ctmm](https://rdrr.io/pkg/ctmm/man/ctmm-package.html))
 
 This function fits a continuous-time movement model, using the package
 `ctmm`, to each track of a tibble of tracks. The fitted models are
@@ -191,6 +191,19 @@ table with a `NULL` model, and the error message in column
 `fit_message`, so that the table always has one row per track in the
 metadata. Warnings raised by `ctmm` while fitting are reported with the
 id of the track.
+
+## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package
+for analyzing animal relocation data as a continuous-time stochastic
+process. Methods in Ecology and Evolution, 7, 1124-1132.
+[doi:10.1111/2041-210X.12559](https://doi.org/10.1111/2041-210X.12559)
+
+Fleming, C.H., Calabrese, J.M., Mueller, T., Olson, K.A., Leimgruber, P.
+& Fagan, W.F. (2014) From fine-scale foraging to home ranges: a
+semivariance approach to identifying movement modes across
+spatiotemporal scales. The American Naturalist, 183, E154-E167.
+[doi:10.1086/675504](https://doi.org/10.1086/675504)
 
 ## See also
 

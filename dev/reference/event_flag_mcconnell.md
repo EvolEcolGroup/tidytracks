@@ -1,8 +1,11 @@
 # Clean data based on speed
 
 This function uses the algorithm by McConnell et al. (1992) to clean
-data based on speed. This is a port of the `speedfilter` function from
-the `trip` package, with an optional endpoint check.
+data based on speed. This is a port of
+[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html)
+from the package
+[trip](https://trackage.github.io/trip/reference/trip-package.html)
+(Sumner et al. 2009), with an optional endpoint check.
 
 ## Usage
 
@@ -56,6 +59,16 @@ then removes them, or interpolates their location, together with the
 events flagged by the filter. Consecutive events at the same location
 are treated as having zero speed, even when they share the same
 timestamp (e.g. duplicated records).
+
+## References
+
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity
+of the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian
+estimation of animal movement from archival and satellite tags. PLoS
+ONE, 4, e7324.
 
 ## Examples
 

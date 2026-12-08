@@ -1,4 +1,4 @@
-# Thin tracks by distance travelled
+# Thin tracks by distance travelled (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function keeps, within each track, events spaced by the distance
 travelled along the track, and removes the other events. It is a wrapper
@@ -54,6 +54,12 @@ tt_thin_distance(
 ## Value
 
 The `move2` object `x` with only the kept events.
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
 
 ## Examples
 

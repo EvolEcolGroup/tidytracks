@@ -169,6 +169,40 @@ the equator). Areas are computed with
 in the units of the projection of `x` (e.g. m^2 for a projection in
 metres).
 
+## Order of the results
+
+If `x` is not grouped, the results are in the order of the tracks in the
+metadata (see
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)).
+If `x` is grouped by the user (with
+[`dplyr::group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)
+or
+[`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md)),
+they are in the order of the groups, as given by
+[`dplyr::group_keys()`](https://dplyr.tidyverse.org/reference/group_data.html):
+sorted by the grouping variables, i.e. alphabetically for characters, by
+level for factors, and in increasing order for numbers. This applies
+even when `x` is grouped by its track id column, which gives the same
+groups as no grouping: the tracks are then sorted by track id, rather
+than in the order of the metadata. To keep the order of the metadata, do
+not group by track id, or reorder the results afterwards (e.g. with
+[`dplyr::arrange()`](https://dplyr.tidyverse.org/reference/arrange.html)
+or by joining them to the metadata). Per-group arguments (e.g. a
+bandwidth per group) are matched to the groups in the same order.
+
+The `track_*` functions ignore any grouping: they always return one
+value per track, in the order of the metadata.
+[`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md)
+accepts `x` grouped by its track id column only, and drops that
+grouping, so it also returns the tracks in the order of the metadata. A
+tibble of UDs grouped by the user (e.g. for
+[`hr_tt_ud_sum()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_sum.md)
+or
+[`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md))
+gives one result per group, in the order of its groups, as
+[`dplyr::group_modify()`](https://dplyr.tidyverse.org/reference/group_map.html)
+does.
+
 ## References
 
 Getz, W. M., & Wilmers, C. C. (2004). A local nearest-neighbor

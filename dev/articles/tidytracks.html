@@ -852,14 +852,21 @@ tracking, as given by the <code>track_id_column</code> in the
 <code>move2</code> object. In this case, that is <code>trip_id</code>,
 as we can see when we print the object:</p>
 <pre><code>A &lt;move2&gt; with `track_id_column` "trip_id" and `time_column` "date_time"</code></pre>
-<p>To override this behaviour, group the events by a different variable:
-with <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::group_by()</a></code> for a column of the events, or with
-<code><a href="../reference/group_by_meta.html">group_by_meta()</a></code> for a column of the metadata. Here, we want
-to estimate the home range for each bird (rather than each central-place
-foraging trip), so we will group by <code>bird_id</code>, which is in
-the metadata (after splitting the tracks into trips, the only column in
-both the events and the metadata is the track id,
-<code>trip_id</code>):</p>
+<p>The results have one row per track, in the order of the tracks in the
+metadata (see <code><a href="../reference/show_meta.html">show_meta()</a></code>). If you group the events
+yourself, as below, they have one row per group, sorted by the grouping
+variables (alphabetically, or by the levels of a factor). This is also
+the case if you group by the track id, which gives the same groups as no
+grouping, but sorts them by track id rather than keeping the order of
+the metadata (see <code>?tidytracks-grouping</code>).</p>
+<p>To estimate the UD for another unit, group the events by a different
+variable: with <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::group_by()</a></code> for a column of the
+events, or with <code><a href="../reference/group_by_meta.html">group_by_meta()</a></code> for a column of the
+metadata. Here, we want to estimate the home range for each bird (rather
+than each central-place foraging trip), so we will group by
+<code>bird_id</code>, which is in the metadata (after splitting the
+tracks into trips, the only column in both the events and the metadata
+is the track id, <code>trip_id</code>):</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shags_females_kde</span> <span class="op">&lt;-</span> <span class="va">shags_females_proj</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/group_by_meta.html">group_by_meta</a></span><span class="op">(</span><span class="va">bird_id</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>

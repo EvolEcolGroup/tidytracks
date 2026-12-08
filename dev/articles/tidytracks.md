@@ -934,8 +934,17 @@ that is `trip_id`, as we can see when we print the object:
 
     A <move2> with `track_id_column` "trip_id" and `time_column` "date_time"
 
-To override this behaviour, group the events by a different variable:
-with
+The results have one row per track, in the order of the tracks in the
+metadata (see
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/show_meta.md)).
+If you group the events yourself, as below, they have one row per group,
+sorted by the grouping variables (alphabetically, or by the levels of a
+factor). This is also the case if you group by the track id, which gives
+the same groups as no grouping, but sorts them by track id rather than
+keeping the order of the metadata (see `?tidytracks-grouping`).
+
+To estimate the UD for another unit, group the events by a different
+variable: with
 [`dplyr::group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)
 for a column of the events, or with
 [`group_by_meta()`](https://evolecolgroup.github.io/tidytracks/dev/reference/group_by_meta.md)

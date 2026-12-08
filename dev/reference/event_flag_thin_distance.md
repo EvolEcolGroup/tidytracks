@@ -1,4 +1,4 @@
-# Flag events to keep when thinning tracks by distance travelled
+# Flag events to keep when thinning tracks by distance (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function selects, within each track, events spaced by the distance
 travelled along the track. It is a wrapper around
@@ -76,6 +76,12 @@ must be ordered by time within each track (see
 [`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md)).
 To remove the events that are not kept, use
 [`tt_thin_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.md).
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
 
 ## Examples
 

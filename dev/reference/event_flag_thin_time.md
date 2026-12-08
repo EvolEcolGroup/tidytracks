@@ -1,4 +1,4 @@
-# Flag events to keep when thinning tracks to a time interval
+# Flag events to keep when thinning tracks to a time interval (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function selects, within each track, the largest subset of events
 such that consecutive selected events are separated by `interval` (plus
@@ -56,6 +56,12 @@ never bridges such a gap. When several subsets of the same size exist,
 never kept. `x` does not need to be ordered by time. To remove the
 events that are not kept, use
 [`tt_thin_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_time.md).
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
 
 ## Examples
 

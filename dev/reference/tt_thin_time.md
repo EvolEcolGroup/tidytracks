@@ -1,4 +1,4 @@
-# Thin tracks to a time interval
+# Thin tracks to a time interval (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
 This function keeps, within each track, the largest subset of events
 such that consecutive kept events are separated by `interval` (plus or
@@ -43,6 +43,12 @@ tt_thin_time(x, interval, tolerance = NULL, criterion = c("closest", "first"))
 ## Value
 
 The `move2` object `x` with only the kept events.
+
+## References
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
 
 ## Examples
 

@@ -122,17 +122,24 @@
 
         <dt>
 
+          <code><a href="tidytracks-grouping.html">tidytracks-grouping</a></code>
+
+        </dt>
+        <dd>Grouping tracks, and the order of the results</dd>
+
+        <dt>
+
           <code><a href="mt_as_move2.trip.html">mt_as_move2(<i>&lt;trip&gt;</i>)</a></code>
 
         </dt>
-        <dd>Method to convert <code>trip</code> objects to <code>move2</code> objects</dd>
+        <dd>Convert <a href="https://trackage.github.io/trip/reference/trip-package.html" class="external-link">trip</a> objects to <code>move2</code> objects</dd>
 
         <dt>
 
           <code><a href="mt_as_telemetry.html">mt_as_telemetry()</a></code>
 
         </dt>
-        <dd>Convert a <code>move2</code> object to a list of <code>ctmm</code> telemetry objects</dd>
+        <dd>Convert a <code>move2</code> object to a list of <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a> telemetry objects</dd>
 
         <dt>
 
@@ -150,7 +157,7 @@
       </dl></div><div class="section level2">
       <h2 id="event-functions">Event functions<a class="anchor" aria-label="anchor" href="#event-functions"></a></h2>
 
-      <div class="section-desc"><p>Functions operating on events (return an object of length # of events).</p></div>
+      <div class="section-desc"><p>Functions operating on events (return an object of length # of events). Functions marked “wraps move2utils” call the methods of <a href="https://move2universe.github.io/move2utils/" class="external-link">move2utils</a> (a suggested package).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -176,7 +183,7 @@
           <code><a href="event_flag_corridor.html">event_flag_corridor()</a></code>
 
         </dt>
-        <dd>Flag the steps that are part of movement corridors</dd>
+        <dd>Flag the steps that are part of movement corridors (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
@@ -190,21 +197,21 @@
           <code><a href="event_flag_outliers.html">event_flag_outliers()</a></code>
 
         </dt>
-        <dd>Flag outliers using the methods of move2utils</dd>
+        <dd>Flag outliers (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
           <code><a href="event_flag_thin_distance.html">event_flag_thin_distance()</a></code>
 
         </dt>
-        <dd>Flag events to keep when thinning tracks by distance travelled</dd>
+        <dd>Flag events to keep when thinning tracks by distance (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
           <code><a href="event_flag_thin_time.html">event_flag_thin_time()</a></code>
 
         </dt>
-        <dd>Flag events to keep when thinning tracks to a time interval</dd>
+        <dd>Flag events to keep when thinning tracks to a time interval (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
@@ -239,11 +246,11 @@
           <code><a href="event_ud_level.html">event_ud_level()</a></code>
 
         </dt>
-        <dd>Find the isopleth level of each event in a utilisation distribution</dd>
+        <dd>Find the isopleth level of each event in a UD (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
       </dl></div><div class="section level2">
       <h2 id="track-functions">Track functions<a class="anchor" aria-label="anchor" href="#track-functions"></a></h2>
 
-      <div class="section-desc"><p>Functions operating on tracks (return an object of length # of tracks).</p></div>
+      <div class="section-desc"><p>Functions operating on tracks (return an object of length # of tracks). Functions marked “wraps move2utils” call the methods of <a href="https://move2universe.github.io/move2utils/" class="external-link">move2utils</a> (a suggested package).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -269,7 +276,7 @@
           <code><a href="track_suggest_max_speed.html">track_suggest_max_speed()</a></code>
 
         </dt>
-        <dd>Suggest a maximum speed for each track from the data</dd>
+        <dd>Suggest a maximum speed for each track (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
@@ -294,7 +301,7 @@
       </dl></div><div class="section level2">
       <h2 id="tibble-functions">Tibble functions<a class="anchor" aria-label="anchor" href="#tibble-functions"></a></h2>
 
-      <div class="section-desc"><p>Functions operating on the full tibble (return a full tibble of tracks).</p></div>
+      <div class="section-desc"><p>Functions operating on the full tibble (return a full tibble of tracks). Functions marked “wraps move2utils” call the methods of <a href="https://move2universe.github.io/move2utils/" class="external-link">move2utils</a> (a suggested package).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -334,21 +341,21 @@
           <code><a href="tt_clean_outliers.html">tt_clean_outliers()</a></code>
 
         </dt>
-        <dd>Clean a <code>move2</code> object using the outlier methods of move2utils</dd>
+        <dd>Clean a <code>move2</code> object of outliers (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
           <code><a href="tt_thin_time.html">tt_thin_time()</a></code>
 
         </dt>
-        <dd>Thin tracks to a time interval</dd>
+        <dd>Thin tracks to a time interval (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
           <code><a href="tt_thin_distance.html">tt_thin_distance()</a></code>
 
         </dt>
-        <dd>Thin tracks by distance travelled</dd>
+        <dd>Thin tracks by distance travelled (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
@@ -392,7 +399,7 @@
           <code><a href="animate_map.html">animate_map()</a></code>
 
         </dt>
-        <dd>Animate a user-built map with track paths or points</dd>
+        <dd>Animate a user-built map of tracks with <a href="https://gganimate.com/reference/gganimate-package.html" class="external-link">gganimate</a></dd>
 
         <dt>
 
@@ -403,7 +410,7 @@
       </dl></div><div class="section level2">
       <h2 id="home-range">Home range<a class="anchor" aria-label="anchor" href="#home-range"></a></h2>
 
-      <div class="section-desc"><p>Estimate home range and habitat use from movement data.</p></div>
+      <div class="section-desc"><p>Estimate home range and habitat use from movement data. Functions marked “wraps” call the methods of <a href="https://github.com/ctmm-initiative/ctmm" class="external-link">ctmm</a> or <a href="https://move2universe.github.io/move2utils/" class="external-link">move2utils</a> (suggested packages); the others are implemented in tidytracks.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -415,21 +422,21 @@
           <code><a href="hr_tt_akde.html">hr_tt_akde()</a></code>
 
         </dt>
-        <dd>Quantify the home range using autocorrelated kernel density estimation</dd>
+        <dd>Quantify the home range using autocorrelated KDE (wraps <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a>)</dd>
 
         <dt>
 
           <code><a href="hr_tt_akde_pop.html">hr_tt_akde_pop()</a></code>
 
         </dt>
-        <dd>Combine AKDE home ranges into population home ranges</dd>
+        <dd>Combine AKDE home ranges into population home ranges (wraps <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a>)</dd>
 
         <dt>
 
           <code><a href="hr_tt_dbbmm.html">hr_tt_dbbmm()</a></code> <code><a href="hr_tt_dbbmm.html">hr_tt_dbgb()</a></code>
 
         </dt>
-        <dd>Quantify the home range using dynamic Brownian bridges</dd>
+        <dd>Quantify the home range using dynamic Brownian bridges (wraps <a href="https://move2universe.github.io/move2utils/reference/move2utils-package.html" class="external-link">move2utils</a>)</dd>
 
         <dt>
 
@@ -496,7 +503,7 @@
       </dl></div><div class="section level2">
       <h2 id="continuous-time-movement-models">Continuous-time movement models<a class="anchor" aria-label="anchor" href="#continuous-time-movement-models"></a></h2>
 
-      <div class="section-desc"><p>Fit continuous-time movement models to tracks with ctmm.</p></div>
+      <div class="section-desc"><p>Fit continuous-time movement models to tracks with <a href="https://github.com/ctmm-initiative/ctmm" class="external-link">ctmm</a> (a suggested package).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -508,14 +515,14 @@
           <code><a href="ctmm_tt_fit.html">ctmm_tt_fit()</a></code>
 
         </dt>
-        <dd>Fit continuous-time movement models to each track with <code>ctmm</code></dd>
+        <dd>Fit continuous-time movement models to each track (wraps <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a>)</dd>
 
         <dt>
 
           <code><a href="ctmm_tt_summary.html">ctmm_tt_summary()</a></code>
 
         </dt>
-        <dd>Summarise the parameters of the movement models fitted with <code>ctmm</code></dd>
+        <dd>Summarise the parameters of the fitted movement models (wraps <a href="https://rdrr.io/pkg/ctmm/man/ctmm-package.html" class="external-link">ctmm</a>)</dd>
       </dl></div><div class="section level2">
       <h2 id="list-of-packedrasters">List of PackedRasters<a class="anchor" aria-label="anchor" href="#list-of-packedrasters"></a></h2>
 
