@@ -241,7 +241,7 @@ hr_tt_akde(
 #> Simple feature collection with 4 features and 13 fields
 #> Geometry type: MULTIPOLYGON
 #> Dimension:     XY
-#> Bounding box:  xmin: 30573.83 ymin: -6609.343 xmax: 48219.35 ymax: 7149.016
+#> Bounding box:  xmin: 30573.83 ymin: -6609.344 xmax: 48219.35 ymax: 7149.015
 #> Projected CRS: PROJCRS["unknown",
 #>     BASEGEOGCRS["unknown",
 #>         DATUM["World Geodetic System 1984",
