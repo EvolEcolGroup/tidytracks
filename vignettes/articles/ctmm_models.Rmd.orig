@@ -55,6 +55,21 @@ workflow:
 In this article, we follow the examples of the `ctmm` vignettes, using the
 same data, to show how this workflow fits with the rest of `tidytracks`.
 
+This article is not a guide to `ctmm` itself. Fitting movement models
+involves many choices that we do not cover here, or cover only briefly: how to
+model location error (and calibrate it), which models to consider, how to
+check their fit, how to deal with irregular sampling, gaps and outliers, and
+how to interpret the parameters and their uncertainty. Before using these
+functions for your own analyses, read the documentation of `ctmm`: its
+[website](https://ctmm-initiative.github.io/ctmm/), with the help pages of
+its functions and its vignettes (e.g. `vignette("variogram", package =
+"ctmm")`, on variograms and model selection, `vignette("error", package =
+"ctmm")`, on location error, and `vignette("akde", package = "ctmm")`, on
+home ranges), and the practical guide to home range estimation of Silva et
+al. (2022). The functions of `tidytracks` take care of converting the data
+and of keeping the results aligned with the tracks; the statistical choices
+remain yours.
+
 ```{r load_packages, message=FALSE, warning=FALSE}
 library(tidytracks)
 library(ctmm)
@@ -166,6 +181,24 @@ models of each track, which is useful to inspect the model selection. Instead
 of selecting a model, we can also fit a given model to all tracks (e.g.
 `model = "ouf"`), or provide model templates created with `ctmm::ctmm()`.
 
+### Using the models with ctmm
+
+The column `model` is a list of standard `ctmm` model objects, named by the
+id of the track. We can take it out of the table with `pull()` and use it
+with any function of `ctmm`, exactly as if we had fitted the models with
+`ctmm` ourselves:
+
+```{r pull_models}
+buffalo_models <- pull(buffalo_fit, model)
+class(buffalo_models$Cilla)
+summary(buffalo_models$Cilla)
+```
+
+Most functions of `ctmm` that use models also need the data, as `telemetry`
+objects, which we create with `mt_as_telemetry()` in the next section: with
+both, the whole of `ctmm` is available, as we show in the rest of this
+article.
+
 ## Checking the fit of the models
 
 The models are standard `ctmm` objects, so we can use all the functions of
@@ -180,6 +213,26 @@ we convert the tibble of tracks to a list of `telemetry` objects with
 buffalo_tel <- mt_as_telemetry(buffalo_tt)
 names(buffalo_tel)
 ```
+
+The conversion also works the other way: `mt_as_move2()` (from `move2`, and
+also available from `tidytracks`) converts a `telemetry` object, or a list of
+them, back to a tibble of tracks. So data created or modified with `ctmm`
+(e.g. tracks simulated from a model, see [Going further](#going-further))
+can be brought back to `tidytracks`:
+
+```{r telemetry_back}
+mt_as_move2(buffalo_tel)
+```
+
+The tibble of tracks keeps the coordinates of `ctmm` (which, for data
+converted with `mt_as_telemetry()`, are the original ones), but its
+coordinate reference system is the PROJ4 string stored by `ctmm`, which can
+lack some of the details of the original one (e.g. its datum shifts). If
+needed, it can be reset with `sf::st_set_crs()`, or the tracks transformed
+with `sf::st_transform()`. Only the data stored in the `telemetry` objects
+come back: the track id column is called `track`, and the metadata of the
+tracks (here, `sex` and `age`) are not included, but can be added back from
+the original tibble of tracks if needed.
 
 We can now compute the empirical variogram of Cilla, the first buffalo, and
 extract its fitted model:
@@ -204,6 +257,26 @@ title("Cilla: short lags")
 plot(cilla_svf, CTMM = cilla_model, fraction = 0.65, level = c(0.5, 0.95))
 title("Cilla: long lags")
 ```
+
+Another check is the correlogram of the residuals of the model (see
+`?ctmm::correlogram`). If the model describes the autocorrelation of the
+track well, its standardised residuals, computed with `residuals()`, should
+be independent, and their correlogram (the autocorrelation of the residuals
+as a function of the time lag) should be close to zero at all lags, within
+the dashed lines (with a few chance exceptions). The `ctmm` functions work
+directly on the `telemetry` object and on the model from the table:
+
+```{r correlogram}
+cilla_res <- residuals(buffalo_tel$Cilla, cilla_model)
+# res > 1 refines the lag bins for the slightly irregular sampling times
+cilla_acf <- correlogram(cilla_res, res = 10)
+plot(cilla_acf, fraction = 0.1)
+title("Cilla: correlogram of the residuals")
+```
+
+Here, some autocorrelation remains only at the shortest lags, which the
+model does not fully capture. As `ctmm` notes, the correlogram of irregularly
+sampled tracks can show some structure even for a well specified model.
 
 ## Summarising the models
 
@@ -567,7 +640,7 @@ the mean of the squared speeds, which gives more weight to fast movements.
 
 We can also simulate a track from the model of Cilla, conditional on the observed
 locations (e.g. to fill gaps), and convert it back to a tibble of tracks with
-`mt_as_move2()`:
+`mt_as_move2()` (see above):
 
 ```{r simulate}
 # times every 20 minutes during the first two days of the track
@@ -591,7 +664,39 @@ cilla_sim_tt <- mt_as_move2(cilla_sim)
 cilla_sim_tt
 ```
 
+Note that interpolating and resampling tracks with `ctmm` and with
+`tidytracks` are based on different frameworks. `ctmm::predict()` and
+`ctmm::simulate()` use the movement model: `predict()` gives the most likely
+locations at the requested times, with their uncertainty, and `simulate()`
+gives one of the many tracks compatible with the model and the observed
+locations. The resampling functions of `tidytracks`, such as
+`tt_regular_time()`, interpolate geometrically along the observed path,
+without a model and without uncertainty (and `tt_thin_time()` only removes
+locations). The two approaches can give quite different tracks, especially
+across long gaps, so decide which one suits your analysis. Also, do not fit
+movement models to tracks that have been interpolated or resampled: `ctmm`
+would treat the interpolated locations as observations. The models handle
+irregular sampling and gaps themselves (with `weights = TRUE` for AKDE, see
+above).
+
+`ctmm` offers much more than we have shown here: models of location error
+calibrated with calibration data (`ctmm::uere.fit()`), detection of outliers
+(`ctmm::outlie()`), periodic models, occurrence distributions
+(`ctmm::occurrence()`), encounter rates, resource selection
+(`ctmm::rsf.fit()`) and population-level meta-analyses (`ctmm::meta()`),
+among others. Each comes with its own assumptions and options, which are
+explained in the documentation of `ctmm` (its
+[website](https://ctmm-initiative.github.io/ctmm/), its vignettes and the
+help pages of its functions) and in the papers cited there (e.g. Calabrese
+et al. 2016, Silva et al. 2022). Read them before relying on the results of
+an analysis: this article only shows how to move between `tidytracks` and
+`ctmm`.
+
 ## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
 
 Cross, P.C., Bowers, J.A., Hay, C.T., Wolhuter, J., Buss, P., Hofmeyr, M., du
 Toit, J.T. & Getz, W.M. (2016) Data from: Nonparameteric kernel methods for
@@ -610,6 +715,10 @@ home-range estimation. Ecological Applications, 28, 1003-1010.
 Getz, W.M., Fortmann-Roe, S., Cross, P.C., Lyons, A.J., Ryan, S.J. & Wilmers,
 C.C. (2007) LoCoH: nonparameteric kernel methods for constructing home ranges
 and utilization distributions. PLoS ONE, 2, e207.
+
+Silva, I., Fleming, C.H., Noonan, M.J., Alston, J., Folta, C., Fagan, W.F. &
+Calabrese, J.M. (2022) Autocorrelation-informed home range estimation: a
+review and practical guide. Methods in Ecology and Evolution, 13, 534-544.
 
 Winner, K., Noonan, M.J., Fleming, C.H., Olson, K.A., Mueller, T., Sheldon, D.
 & Calabrese, J.M. (2018) Statistical inference for home range overlap.
