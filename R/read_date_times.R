@@ -2,6 +2,236 @@
 # tried, UTC designators and offsets, the 12-hour clock, ISO 8601, and the
 # local times that the clocks skip or repeat).
 
+#' Check the format of the date-times given to tt_read_data()
+#'
+#' Checks that `format_date_time` is `NULL` or a single format, that it does
+#' not use the conversions that R misreads (`%s`, `%W`), and that it gives the
+#' year, the month and the day (or their equivalents). See `?datetime_formats`.
+#'
+#' @param format_date_time The `format_date_time` given to tt_read_data().
+#' @returns `NULL`, invisibly, or an error.
+#' @keywords internal
+#' @noRd
+check_format_date_time <- function(format_date_time) {
+  # check that format_date_time, if given, is a single format: as.POSIXct()
+  # reads any value with the empty format "" as the current date, and gives
+  # unclear errors for the others
+  is_one_format <- is.character(format_date_time) &&
+    length(format_date_time) == 1 &&
+    !is.na(format_date_time) &&
+    nzchar(format_date_time)
+  if (!is.null(format_date_time) && !is_one_format) {
+    stop(
+      "format_date_time must be NULL (to detect the format) or a single ",
+      "format, e.g. \"%Y-%m-%d %H:%M:%S\" (see ?strptime).",
+      call. = FALSE
+    )
+  }
+  # and that it gives the year, the month and the day, which strptime() would
+  # otherwise take from the current date (e.g. "%H:%M:%S" gives today's date,
+  # and "%d/%m %H:%M" the current year): directly, through a conversion that
+  # gives them all (%F, %D, %x, %c), as a year and the day of the year (%j),
+  # or as a year, a week from Sunday (%U) and a day of the week (%u, %w, %a,
+  # %A)
+  if (!is.null(format_date_time)) {
+    # without the literal "%" ("%%")
+    conversions <- gsub("%%", "", format_date_time, fixed = TRUE)
+    # %s (seconds since 1970) is for output only (see ?strptime): in time
+    # zones other than UTC, fix_local_times() can take the instants for clock
+    # times (moving them by the offset from UTC, with false warnings), and R
+    # can read one of two repeated local times as the other, depending on
+    # the value read before (in "UTC", rather than "Etc/UTC", R also reads
+    # them in the time zone of the computer)
+    if (grepl("%s", conversions, fixed = TRUE)) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' has %s (seconds since 1970), which can be misread in time ",
+        "zones other than UTC: ",
+        "convert them to date-times first, e.g. with ",
+        "as.POSIXct(as.numeric(x), origin = \"1970-01-01\", tz = \"UTC\").",
+        call. = FALSE
+      )
+    }
+    # %W (the week of the year, from Monday): R reads Sundays a week early
+    # (e.g. "2019 11 7" with "%Y %W %u" is 2019-03-17, not 2019-03-24), and
+    # with %m or %d, wrong by up to a month. Reading such dates with %U
+    # instead would be wrong too, as the weeks are numbered differently, and
+    # so would converting them with as.Date(), strptime() or lubridate
+    if (grepl("%O?W", conversions, perl = TRUE)) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' has %W (the week of the year, from Monday), with which R reads ",
+        "Sundays a week early: convert the dates to the year, the month and ",
+        "the day first, without %W (R's own conversions with %W have the same ",
+        "problem).",
+        call. = FALSE
+      )
+    }
+    has_date <- grepl("%[EO]?[FDxc]", conversions, perl = TRUE)
+    has_year <- grepl("%[EO]?[Yy]", conversions, perl = TRUE)
+    has_month_day <- grepl("%[EO]?[mbBh]", conversions, perl = TRUE) &&
+      grepl("%[EO]?[de]", conversions, perl = TRUE)
+    has_day_of_year <- grepl("%j", conversions, fixed = TRUE)
+    has_week_day <- grepl("%O?U", conversions, perl = TRUE) &&
+      grepl("%(O?w|[uaA])", conversions, perl = TRUE)
+    has_year_day <- has_month_day || has_day_of_year || has_week_day
+    if (!(has_date || (has_year && has_year_day))) {
+      stop(
+        "format_date_time '",
+        format_date_time,
+        "' must give the year, the month and the day (e.g. \"%d/%m/%Y ",
+        "%H:%M\"): R takes those missing from the current date.",
+        call. = FALSE
+      )
+    }
+  }
+
+  invisible(NULL)
+}
+
+#' Read the date-times of tt_read_data()
+#'
+#' Reads a column of date-times (text, factors, `POSIXct` or `POSIXlt`
+#' date-times, or `Date` dates) as `POSIXct` date-times in `time_zone`: text
+#' with `format_date_time` if given (checking for local times that the clocks
+#' skip or repeat), or else with the first of the common formats that reads
+#' all the values (see parse_date_time_auto()). Numbers, values of other
+#' classes, and values that cannot be read give an error, with examples. See
+#' `?datetime_formats`.
+#'
+#' @param date_time_raw The date-times, as given (two columns combined into
+#'   one, separated by a space).
+#' @param format_date_time `NULL`, or the format of the date-times (already
+#'   checked by check_format_date_time()).
+#' @param time_zone The time zone of the date-times that do not give their own
+#'   offset from UTC, and of the result.
+#' @param col_names The name(s) of the date-time column(s), for the error
+#'   messages.
+#' @returns A `POSIXct` vector in `time_zone`, without `NA`.
+#' @keywords internal
+#' @noRd
+parse_date_time_column <- function(
+  date_time_raw,
+  format_date_time,
+  time_zone,
+  col_names
+) {
+  # factors are read as their labels
+  if (is.factor(date_time_raw)) {
+    date_time_raw <- as.character(date_time_raw)
+  }
+  # numbers are not read as date-times: they could be seconds (or
+  # milliseconds) since 1970, or days (e.g. the serial dates of Excel), and
+  # as.POSIXct() would read them as seconds since 1970 (in R >= 4.3.0) or give
+  # an error (in older versions)
+  if (is.numeric(date_time_raw)) {
+    stop(
+      "Column '",
+      col_names,
+      "' has numbers rather than date-times, which could be seconds since ",
+      "1970 or days (e.g. Excel dates).\nConvert them to date-times first, ",
+      "e.g. with as.POSIXct(x, origin = \"1970-01-01\", tz = \"UTC\") for ",
+      "seconds since 1970, or as.POSIXct(x * 86400, origin = ",
+      "\"1899-12-30\", tz = \"UTC\") for Excel dates.",
+      call. = FALSE
+    )
+  }
+  parsed <- tryCatch(
+    {
+      if (!is.null(format_date_time) && is.character(date_time_raw)) {
+        # use the provided format (for text: date-times and dates are read
+        # below)
+        # NB. if the provided format is wrong, you'll silently get NAs here
+        date_time <- read_date_time(date_time_raw, format_date_time, time_zone)
+        # unless the format reads offsets from UTC, check for local times
+        # that do not exist, or happen twice, in time_zone
+        if (!grepl("%z", format_date_time, fixed = TRUE)) {
+          date_time <- fix_local_times(
+            date_time,
+            date_time_raw,
+            format_date_time,
+            time_zone
+          )
+        }
+        date_time
+      } else if (is.character(date_time_raw)) {
+        # try a set of common formats, reading the UTC designators and
+        # offsets at the end of the date-times
+        parse_date_time_auto(date_time_raw, time_zone)
+      } else if (inherits(date_time_raw, "POSIXt")) {
+        # already date-times: keep their instants, and show them in
+        # time_zone (as.POSIXct(tz = time_zone) would read the clock times of
+        # POSIXlt date-times in time_zone, moving them)
+        date_time <- as.POSIXct(date_time_raw)
+        attr(date_time, "tzone") <- time_zone
+        date_time
+      } else if (inherits(date_time_raw, "Date")) {
+        # dates: midnight in time_zone, as for text read with the format
+        # "%Y-%m-%d" (as.POSIXct() would give midnight UTC, and no time zone
+        # in R < 4.3.0), with a warning for a midnight that the clocks skip
+        # or repeat
+        dates <- format(date_time_raw, "%Y-%m-%d")
+        date_time <- read_date_time(dates, "%Y-%m-%d", time_zone)
+        fix_local_times(date_time, dates, "%Y-%m-%d", time_zone)
+      } else {
+        stop(
+          "its values are of class '",
+          class(date_time_raw)[1],
+          "', not text, dates or date-times"
+        )
+      }
+    },
+    error = function(e) {
+      stop(
+        "Failed to parse date-time field(s) '",
+        paste(col_names, collapse = "', '"),
+        # say why (e.g. which values match no format)
+        "': ",
+        conditionMessage(e),
+        ".\nPlease check that the format is consistent and uses a ",
+        "standard format (e.g. YYYY-mm-dd hh:mm:ss).\n",
+        "You can specify a format with the format_date_time parameter.",
+        call. = FALSE
+      )
+    }
+  )
+
+  # Check parsed date-time values for NAs, which indicate parsing failures.
+  # Get the first two failing original character strings for the error message.
+  idx_na <- which(is.na(parsed))
+  if (length(idx_na) > 0) {
+    examples <- date_time_raw[utils::head(idx_na, 2)]
+    # Adjust error message based on whether format_date_time was supplied or not
+    if (!is.null(format_date_time)) {
+      stop(
+        "Some date-time values could not be parsed using ",
+        "the provided format_date_time '",
+        format_date_time,
+        "'.\n",
+        "Examples of unparsed date-time values: '",
+        paste(examples, collapse = "', '"),
+        "'.\nPlease check that the format_date_time parameter is correct ",
+        "and the data are consistently formatted.",
+        call. = FALSE
+      )
+    } else {
+      stop(
+        "Some date-time values could not be parsed using auto-detected ",
+        "format.\n",
+        "Examples of unparsed date-time values: '",
+        paste(examples, collapse = "', '"),
+        "'.\nPlease check that the date-time columns are consistently ",
+        "formatted, or specify format_date_time.",
+        call. = FALSE
+      )
+    }
+  }
+
+  parsed
+}
+
 # Date-time formats tried by tt_read_data() when no format is given, in order,
 # each with a regular expression that the whole value has to match (`regex`,
 # made of the pattern of the date, `date_regex`, and of the time), as
