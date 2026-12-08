@@ -99,7 +99,7 @@ for each event, so they will be moved to the metadata table when we create the
 ```{r read_events, message=FALSE}
 shags_csv <- system.file(
   "extdata",
-  "shags_sim.csv",
+  "shag_tracks.csv",
   package = "tidytracks"
 )
 
