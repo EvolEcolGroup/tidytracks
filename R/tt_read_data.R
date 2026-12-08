@@ -22,7 +22,8 @@
 #'   using this function, or create a `move2` object manually using the
 #'   `move2::mt_as_move2()` function. See the article "Reading and cleaning
 #'   data" on the package website for more details, including how to read
-#'   date-times in different formats.
+#'   date-times in different formats, and [datetime_formats] for how
+#'   date-times are read.
 #'
 #' @param events A path to a CSV file containing the event data, OR a dataframe
 #'   in R containing the event data.
@@ -32,70 +33,32 @@
 #'   file.
 #' @param col_date_time The name of the column in the CSV file that contains the
 #'   date-time information (or a vector of two elements, the names of separate
-#'   date and time columns, which are combined into a column `date_time`; the
-#'   events must not have another column of that name). Times are in
-#'   `time_zone` (UTC by default), unless
-#'   they give their own offset from UTC (see `format_date_time`). The column
-#'   can have text, factors, date-times (`POSIXct` or `POSIXlt`, which keep
-#'   their instants) or dates (`Date`, read as midnight in `time_zone`), but
-#'   not numbers, which could be seconds since 1970 or days (e.g. the serial
-#'   dates of Excel): convert them to date-times first.
+#'   date and time columns). Times are in `time_zone`, unless they give their
+#'   own offset from UTC.
 #' @param format_date_time optional, a string containing the format of the
 #'   date-time field(s): either the single date-time column, or the date and
 #'   time columns separated by a space, for `as.POSIXct()` to parse the
 #'   date-time. If `NULL` (default), a set of common formats will be tried:
 #'   ISO 8601 date-times with a `T` between the date and the time
-#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`, also with a lower-case `t`, or
-#'   in the basic format without separators, e.g. `20240115T134530Z`), or a
-#'   date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-#'   `%d-%m-%Y`, `%d.%m.%Y`, `%d/%m/%y`, `%d-%m-%y`, `%d.%m.%y`), or MDY
-#'   format (`%m/%d/%Y`, `%m-%d-%Y`, `%m/%d/%y`,
-#'   `%m-%d-%y`), followed by a space and a time in `%H:%M:%OS` or `%H:%M`
-#'   (or in the 12-hour clock, followed by `AM` or `PM`, e.g. `1:45:30 PM`);
-#'   the fractions of a second can follow a dot or a comma (`13:45:30,5`).
-#'   A date alone among date-times is read as midnight (R >= 4.3.0 writes
-#'   midnight as a date alone, e.g. with `write.csv()`), but a column of
-#'   dates alone needs a format (e.g. `"%Y-%m-%d"`).
-#'   Any of these can end with `Z` (or `z`), `UTC` or `GMT` for UTC, or with
-#'   an offset
-#'   from UTC (`+02:00`, `+0200` or `+02`, as in ISO 8601): such date-times
-#'   are read as the instants that they give (e.g.
-#'   `"2024-01-15T13:45:30+02:00"` is 11:45:30 UTC), whatever `time_zone`.
-#'   Anything else after the time, such as a time zone name (e.g. `CEST`,
-#'   which can be ambiguous), gives an error: remove it, and give the time
-#'   zone with `time_zone`.
-#'   DMY formats are tried before MDY formats, so a date that is ambiguous
-#'   between the two (e.g. `"03/04/2024"`, where both day and month are valid
-#'   as either) will be silently parsed as DMY (3 April 2024), not MDY (4
-#'   March 2024). If your dates are in MDY format and could be
-#'   ambiguous, specify `format_date_time` explicitly rather than relying on
+#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`), or
+#'   a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
+#'   `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
+#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a space and a time in
+#'   `%H:%M:%OS` or `%H:%M`, optionally ending in `Z` for UTC or in an offset
+#'   from UTC, such as `+02:00`. DMY formats are tried before MDY formats, so a
+#'   date that is ambiguous between the two (e.g. `"03/04/2024"`, where both
+#'   day and month are valid as either) will be silently parsed as DMY (3 April
+#'   2024), not MDY (4 March 2024). If your dates are in MDY format and could
+#'   be ambiguous, specify `format_date_time` explicitly rather than relying on
 #'   auto-detection. For help with specifying date-time formats, see
-#'   `?strptime`. A format given with `format_date_time` must describe the
-#'   whole date-time, as `as.POSIXct()` ignores anything after it (e.g.
-#'   `"%Y-%m-%d %H:%M"` would drop the seconds of `"2024-01-15 13:45:30"`).
-#'   It must give the year, the month and the day (or the year and the day
-#'   of the year, as in `"%Y-%j"`, or the year, the week from Sunday and the
-#'   day of the week, as in `"%Y %U %u"`): R would take those missing from
-#'   the current date (e.g. with `"%H:%M:%S"`). It cannot use `%W` (the week
-#'   from Monday), with which R reads Sundays a week early, nor `%s`
-#'   (seconds since 1970), which can be misread in time zones other than
-#'   UTC. R reads `%D` and `%x` as `%y/%m/%d`, not as `%m/%d/%y`: write
-#'   `%m/%d/%y` for American dates.
-#'   `%z` reads offsets from UTC without a colon (`+0200`), and a `Z` in the
-#'   format (e.g. `"%Y-%m-%dT%H:%M:%SZ"`) is only text, so the date-times are
-#'   read in `time_zone`: leave `format_date_time` as `NULL` to read the `Z`
-#'   as UTC.
+#'   `?strptime`, and [datetime_formats] for all the formats tried, offsets
+#'   from UTC, the 12-hour clock, and what a format must give.
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
-#' @param time_zone a character string with the time zone of the date-times
-#'   (one of [OlsonNames()]), used to read those that do not give their own
-#'   offset from UTC, and to show them all. Defaults to `"UTC"`. Local times
-#'   that do not exist in `time_zone`, as the clocks skip them when they go
-#'   forward, give a warning (`time_zone` is probably wrong), and are read with
-#'   the offset from UTC in use before the clocks went forward. Local times
-#'   that happen twice, as the clocks go back, give a warning, and are read as
-#'   the first of the two (with the offset from UTC in use before the clocks
-#'   went back).
+#' @param time_zone a character string specifying the time zone of the
+#'   date-times that do not give their own offset from UTC (one of
+#'   [OlsonNames()]). Defaults to `"UTC"`. Local times that the clocks skip or
+#'   repeat when they change give a warning (see [datetime_formats]).
 #' @param convert_meta a boolean on whether to attempt to transfer information
 #'   in the events table that is track specific (e.g. bird id or colony
 #'   coordinates) to the meta data table. Defaults to `TRUE`.
@@ -108,6 +71,7 @@
 #'   removed; when values conflict, both versions are retained with a '.meta'
 #'   suffix added to the metadata version.
 #' @return A `move2` object containing the event data.
+#' @seealso [datetime_formats] for how the date-times are read.
 #' @examples
 #' small_example_csv <- system.file("extdata", "small_example.csv",
 #'   package = "tidytracks"

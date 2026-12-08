@@ -36,6 +36,9 @@
   `+02:00`) as the instants they give, whatever `time_zone`
 * `tt_read_data()` auto-detects dates with dots (day.month.year, e.g.
   `15.01.2024 13:45:30`)
+* new help page `?datetime_formats` describes how `tt_read_data()` reads
+  date-times: the formats detected, offsets from UTC, clock changes, and
+  what a `format_date_time` must give
 * `tt_read_data()` reads a date alone among auto-detected date-times as
   midnight, as R (>= 4.3.0) writes midnight with `write.csv()`
 * `tt_read_data()` gives examples of the date-times that it cannot read when

@@ -28,73 +28,35 @@ file.}
 
 \item{col_date_time}{The name of the column in the CSV file that contains the
 date-time information (or a vector of two elements, the names of separate
-date and time columns, which are combined into a column \code{date_time}; the
-events must not have another column of that name). Times are in
-\code{time_zone} (UTC by default), unless
-they give their own offset from UTC (see \code{format_date_time}). The column
-can have text, factors, date-times (\code{POSIXct} or \code{POSIXlt}, which keep
-their instants) or dates (\code{Date}, read as midnight in \code{time_zone}), but
-not numbers, which could be seconds since 1970 or days (e.g. the serial
-dates of Excel): convert them to date-times first.}
+date and time columns). Times are in \code{time_zone}, unless they give their
+own offset from UTC.}
 
 \item{format_date_time}{optional, a string containing the format of the
 date-time field(s): either the single date-time column, or the date and
 time columns separated by a space, for \code{as.POSIXct()} to parse the
 date-time. If \code{NULL} (default), a set of common formats will be tried:
 ISO 8601 date-times with a \code{T} between the date and the time
-(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}, also with a lower-case \code{t}, or
-in the basic format without separators, e.g. \verb{20240115T134530Z}), or a
-date in ISO format (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y},
-\verb{\%d-\%m-\%Y}, \verb{\%d.\%m.\%Y}, \verb{\%d/\%m/\%y}, \verb{\%d-\%m-\%y}, \verb{\%d.\%m.\%y}), or MDY
-format (\verb{\%m/\%d/\%Y}, \verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y},
-\verb{\%m-\%d-\%y}), followed by a space and a time in \verb{\%H:\%M:\%OS} or \verb{\%H:\%M}
-(or in the 12-hour clock, followed by \code{AM} or \code{PM}, e.g. \verb{1:45:30 PM});
-the fractions of a second can follow a dot or a comma (\verb{13:45:30,5}).
-A date alone among date-times is read as midnight (R >= 4.3.0 writes
-midnight as a date alone, e.g. with \code{write.csv()}), but a column of
-dates alone needs a format (e.g. \code{"\%Y-\%m-\%d"}).
-Any of these can end with \code{Z} (or \code{z}), \code{UTC} or \code{GMT} for UTC, or with
-an offset
-from UTC (\code{+02:00}, \code{+0200} or \code{+02}, as in ISO 8601): such date-times
-are read as the instants that they give (e.g.
-\code{"2024-01-15T13:45:30+02:00"} is 11:45:30 UTC), whatever \code{time_zone}.
-Anything else after the time, such as a time zone name (e.g. \code{CEST},
-which can be ambiguous), gives an error: remove it, and give the time
-zone with \code{time_zone}.
-DMY formats are tried before MDY formats, so a date that is ambiguous
-between the two (e.g. \code{"03/04/2024"}, where both day and month are valid
-as either) will be silently parsed as DMY (3 April 2024), not MDY (4
-March 2024). If your dates are in MDY format and could be
-ambiguous, specify \code{format_date_time} explicitly rather than relying on
+(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}), or
+a date in ISO format (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y},
+\verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y}, \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y},
+\verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y}, \verb{\%m-\%d-\%y}), followed by a space and a time in
+\verb{\%H:\%M:\%OS} or \verb{\%H:\%M}, optionally ending in \code{Z} for UTC or in an offset
+from UTC, such as \code{+02:00}. DMY formats are tried before MDY formats, so a
+date that is ambiguous between the two (e.g. \code{"03/04/2024"}, where both
+day and month are valid as either) will be silently parsed as DMY (3 April
+2024), not MDY (4 March 2024). If your dates are in MDY format and could
+be ambiguous, specify \code{format_date_time} explicitly rather than relying on
 auto-detection. For help with specifying date-time formats, see
-\code{?strptime}. A format given with \code{format_date_time} must describe the
-whole date-time, as \code{as.POSIXct()} ignores anything after it (e.g.
-\code{"\%Y-\%m-\%d \%H:\%M"} would drop the seconds of \code{"2024-01-15 13:45:30"}).
-It must give the year, the month and the day (or the year and the day
-of the year, as in \code{"\%Y-\%j"}, or the year, the week from Sunday and the
-day of the week, as in \code{"\%Y \%U \%u"}): R would take those missing from
-the current date (e.g. with \code{"\%H:\%M:\%S"}). It cannot use \verb{\%W} (the week
-from Monday), with which R reads Sundays a week early, nor \verb{\%s}
-(seconds since 1970), which can be misread in time zones other than
-UTC. R reads \verb{\%D} and \verb{\%x} as \verb{\%y/\%m/\%d}, not as \verb{\%m/\%d/\%y}: write
-\verb{\%m/\%d/\%y} for American dates.
-\verb{\%z} reads offsets from UTC without a colon (\code{+0200}), and a \code{Z} in the
-format (e.g. \code{"\%Y-\%m-\%dT\%H:\%M:\%SZ"}) is only text, so the date-times are
-read in \code{time_zone}: leave \code{format_date_time} as \code{NULL} to read the \code{Z}
-as UTC.}
+\code{?strptime}, and \link{datetime_formats} for all the formats tried, offsets
+from UTC, the 12-hour clock, and what a format must give.}
 
 \item{crs}{a proj4 string or EPSG code defining the coordinate reference
 system of the data. Defaults to \code{4326} (WGS 84).}
 
-\item{time_zone}{a character string with the time zone of the date-times
-(one of \code{\link[=OlsonNames]{OlsonNames()}}), used to read those that do not give their own
-offset from UTC, and to show them all. Defaults to \code{"UTC"}. Local times
-that do not exist in \code{time_zone}, as the clocks skip them when they go
-forward, give a warning (\code{time_zone} is probably wrong), and are read with
-the offset from UTC in use before the clocks went forward. Local times
-that happen twice, as the clocks go back, give a warning, and are read as
-the first of the two (with the offset from UTC in use before the clocks
-went back).}
+\item{time_zone}{a character string specifying the time zone of the
+date-times that do not give their own offset from UTC (one of
+\code{\link[=OlsonNames]{OlsonNames()}}). Defaults to \code{"UTC"}. Local times that the clocks skip or
+repeat when they change give a warning (see \link{datetime_formats}).}
 
 \item{convert_meta}{a boolean on whether to attempt to transfer information
 in the events table that is track specific (e.g. bird id or colony
@@ -137,7 +99,8 @@ data does not meet these assumptions, you may need to preprocess it before
 using this function, or create a \code{move2} object manually using the
 \code{move2::mt_as_move2()} function. See the article "Reading and cleaning
 data" on the package website for more details, including how to read
-date-times in different formats.
+date-times in different formats, and \link{datetime_formats} for how
+date-times are read.
 }
 \examples{
 small_example_csv <- system.file("extdata", "small_example.csv",
@@ -149,4 +112,7 @@ small_example_read <- tt_read_data(small_example_csv,
   col_date_time = "date_time"
 )
 small_example_read
+}
+\seealso{
+\link{datetime_formats} for how the date-times are read.
 }
