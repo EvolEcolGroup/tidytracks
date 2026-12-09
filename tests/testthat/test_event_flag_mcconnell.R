@@ -172,18 +172,18 @@ test_that("endpoint checks flag the last point deterministically", {
 })
 
 
-test_that("check_first_last = TRUE reruns the algorithm deterministically", {
-  # Deterministic rerun example for the endpoint-first implementation.
-  #
-  # The full track has x coordinates 200, 40, 170, 60, and 20.
+test_that("check_first_last = TRUE filters the ends with the other locations", {
+  # The full track has x coordinates 200, 40, 170, 60, and 20, at hourly
+  # intervals, so the speeds (m/h) of the steps are 160, 130, 110 and 40, and
+  # of the steps between locations two apart 15, 10 and 75.
   #
   # Expected behaviour:
-  # - check_first_last = FALSE (McConnell core only): point 3 is removed
-  # - check_first_last = TRUE:
-  #     * point 1 is removed by the endpoint RMS check,
-  #     * after re-evaluating the new endpoints, point 2 is removed,
-  #     * after re-evaluating again, point 3 is removed,
-  #   leaving only points 4 and 5 as valid.
+  # - check_first_last = FALSE (McConnell core only): point 3, the only one
+  #   with a complete window, is removed (RMS 93 m/h)
+  # - check_first_last = TRUE: the partial windows of points 1 and 2 (RMS 114
+  #   and 119 m/h) are also above 90 m/h, in the same run as point 3, so only
+  #   point 2, with the largest RMS, is removed; without it, no RMS is above
+  #   90 m/h
   x <- make_test_move2(
     x = c(200, 40, 170, 60, 20),
     y = c(0, 0, 0, 0, 0),
@@ -211,8 +211,52 @@ test_that("check_first_last = TRUE reruns the algorithm deterministically", {
 
   expect_identical(
     out_with_endpoints,
-    c(FALSE, FALSE, FALSE, TRUE, TRUE)
+    c(TRUE, FALSE, TRUE, TRUE, TRUE)
   )
+})
+
+
+test_that("check_first_last = TRUE flags only an outlier near the ends", {
+  # a track at 0.6 km/h, with a spike 50 km away at different positions: the
+  # spike was flagged together with most of the track when it was third, or
+  # third to last, and good locations next to it were flagged when it was
+  # second or second to last
+  n <- 20
+  for (spike in c(1, 2, 3, 10, 18, 19, 20)) {
+    x_coord <- (seq_len(n) - 1) * 100
+    x_coord[spike] <- x_coord[spike] + 50000
+    x <- make_test_move2(
+      x = x_coord,
+      y = rep(0, n),
+      time = as.POSIXct("2020-01-01 00:00:00", tz = "UTC") +
+        (seq_len(n) - 1) * 600,
+      track_id = rep("a", n)
+    )
+    out <- event_flag_mcconnell(
+      x,
+      max_speed = units::as_units(10, "km/h"),
+      check_first_last = TRUE
+    )
+    expect_identical(out, seq_len(n) != spike, info = paste("spike", spike))
+  }
+
+  # spikes at the end of a track and at the start of the next one, which are
+  # next to each other in the events, are both flagged
+  x_coord <- rep((seq_len(10) - 1) * 100, 2)
+  x_coord[c(10, 11)] <- x_coord[c(10, 11)] + 50000
+  x <- make_test_move2(
+    x = x_coord,
+    y = rep(0, 20),
+    time = as.POSIXct("2020-01-01 00:00:00", tz = "UTC") +
+      rep((seq_len(10) - 1) * 600, 2),
+    track_id = rep(c("a", "b"), each = 10)
+  )
+  out <- event_flag_mcconnell(
+    x,
+    max_speed = units::as_units(10, "km/h"),
+    check_first_last = TRUE
+  )
+  expect_identical(out, !seq_len(20) %in% c(10, 11))
 })
 
 

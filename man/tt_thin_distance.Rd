@@ -2,7 +2,8 @@
 % Please edit documentation in R/tt_thin_distance.R
 \name{tt_thin_distance}
 \alias{tt_thin_distance}
-\title{Thin tracks by distance travelled}
+\title{Thin tracks by distance travelled (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 tt_thin_distance(
   x,
@@ -47,4 +48,8 @@ events to keep without removing the others.
 # keep events at least 200 km apart along each track
 tt_thin_distance(example_tt, distance = as_units(200, "km"))
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

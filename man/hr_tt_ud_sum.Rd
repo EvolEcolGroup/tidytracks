@@ -33,6 +33,17 @@ the number of UDs so that the resulting UD integrates (sums) to 1 (since each
 input UD sums to 1). This is equivalent to dividing by the sum of values in
 the combined UDs.
 }
+\details{
+Summing the UDs of the tracks of a group gives each track the same
+weight in the UD of the group, whatever its number of locations. This
+differs from estimating the UD of a grouped \code{move2} object directly (e.g.
+\code{hr_tt_kde()} on \code{x} grouped with \code{\link[dplyr:group_by]{dplyr::group_by()}}), which pools the
+locations of all the tracks of each group into a single kernel density, so
+that tracks with more locations weigh more. To sum per group, estimate one
+UD per track (the default of \code{\link[=hr_tt_kde]{hr_tt_kde()}} on an ungrouped \code{x}), add the
+grouping variables (e.g. from the metadata with \code{\link[=show_meta]{show_meta()}}), group the
+tibble of UDs, and sum it (see the examples).
+}
 \examples{
 # project example_tt (in longitude/latitude) to an equal-area projection
 example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")

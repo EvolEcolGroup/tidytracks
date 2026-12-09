@@ -1,4 +1,4 @@
-<!-- shags_example.csv was removed and replaced with simulated data, inst/extdata/shags_sim.csv (Dec 2026) -->
+<!-- shags_example.csv was removed and replaced with simulated data, inst/extdata/shag_tracks.csv (renamed from shags_sim.csv, #90) (Dec 2026) -->
 
 # Note for Lizzie: data in tidytracks
 

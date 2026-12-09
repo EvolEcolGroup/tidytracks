@@ -31,6 +31,6 @@ wildboar_tt <- move2::mt_as_move2(
   track_id_column = "name",
   time_column = "date"
 )
-# save it as an RDS object in the testthat  directory
+# save it as an RDS object in the testthat directory (used by the tests of
+# hr_tt_mcp() and hr_tt_locoh())
 saveRDS(wildboar_tt, file = "./tests/testthat/testdata/wildboar_tt.rds")
-saveRDS(boar_sf, file = "./vignettes/articles/articles_data/wildboar_tt.rds")

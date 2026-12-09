@@ -2,7 +2,7 @@
 % Please edit documentation in R/event_flag_outliers.R
 \name{event_flag_outliers}
 \alias{event_flag_outliers}
-\title{Flag outliers using the methods of move2utils}
+\title{Flag outliers (wraps \link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_outliers(
   x,
@@ -90,6 +90,13 @@ event_flag_outliers(
   threshold_type = "hard"
 )
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+
+Safi, K. (2026) Self-thresholding hierarchical outlier-detection for animal
+movement tracks. bioRxiv preprint. \doi{10.64898/2026.07.11.737894}
 }
 \seealso{
 \code{\link[=tt_clean_outliers]{tt_clean_outliers()}} to remove the outliers, or replace their

@@ -1,4 +1,5 @@
-#' Thin tracks to a time interval
+#' Thin tracks to a time interval (wraps
+#' [move2utils][move2utils::move2utils-package])
 #'
 #' This function keeps, within each track, the largest subset of events such
 #' that consecutive kept events are separated by `interval` (plus or minus
@@ -13,6 +14,9 @@
 #'
 #' @inheritParams event_flag_thin_time
 #' @returns The `move2` object `x` with only the kept events.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' # keep events 40 minutes apart (events in example_tt are 20 minutes apart)

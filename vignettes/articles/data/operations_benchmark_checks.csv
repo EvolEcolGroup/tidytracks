@@ -11,10 +11,12 @@
 "medium","speed_filter","trip","tracks with an outlier second to last, flagged differently",0
 "medium","trip_split","tidytracks","trips",453
 "medium","trip_split","track2KBA","trips",452
-"medium","trip_split","tidytracks","locations in trips",61032
+"medium","trip_split","both","trips with the same locations",452
+"medium","trip_split","tidytracks","locations in trips",61423
 "medium","trip_split","track2KBA","locations in trips",61422
-"medium","trip_split","track2KBA","returns to the nest in a trip",391
 "medium","trip_split","tidytracks","trips of the last location of a track",1
+"medium","trip_split","track2KBA","largest relative difference in distance to the nest",7.20630350903306e-06
+"medium","trip_split","both","locations on different sides of 5 km with the two distances",0
 "medium","trip_split","both","other locations in a trip in only one package",0
 "long","distance","move2","largest relative difference in step distance",0.00346630788947755
 "long","distance","amt","largest relative difference in step distance",0.00346630788947755
@@ -28,8 +30,10 @@
 "long","speed_filter","trip","tracks with an outlier second to last, flagged differently",0
 "long","trip_split","tidytracks","trips",414
 "long","trip_split","track2KBA","trips",414
-"long","trip_split","tidytracks","locations in trips",62000
+"long","trip_split","both","trips with the same locations",414
+"long","trip_split","tidytracks","locations in trips",62407
 "long","trip_split","track2KBA","locations in trips",62407
-"long","trip_split","track2KBA","returns to the nest in a trip",407
 "long","trip_split","tidytracks","trips of the last location of a track",0
+"long","trip_split","track2KBA","largest relative difference in distance to the nest",7.40451470515602e-06
+"long","trip_split","both","locations on different sides of 5 km with the two distances",0
 "long","trip_split","both","other locations in a trip in only one package",0
