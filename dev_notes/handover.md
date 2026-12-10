@@ -2,7 +2,8 @@
 
 # tidytracks: handover
 
-Updated 2026-12-01 (manica01). For the next session: read this and
+Updated 2026-12-01 (manica01); the branch `duplicates` and task 13 on
+2026-12-04; PR #115 on 2026-12-07. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -12,6 +13,7 @@ documents listed in `README.md`.
 |---|---|---|---|---|
 | `kde_units` | distances with units: `h`/`res` of the UD functions, LoCoH `n`/`buffer`, split-trip buffers, `uere`; error for lon/lat data in KDE, LoCoH, MCP and the bridges; decisions in `dev_notes/units.md` | `dev` (`6b3d855`; `dev` at `a433574` merged in) | yes | no (PR #103) |
 | `interpolate_empty` | events without a location are flagged by `event_flag_mcconnell()` and `event_flag_outliers()` (#81) | `dev` | yes | no (PR #104) |
+| `duplicates` | new `event_flag_duplicates()` and `tt_remove_duplicates()` (fast `mt_unique()` criteria, located events win); notes in `dev_notes/duplicates.md` | `dev` (`9c3c49f`; `dev` at `29445f1` merged in) | yes | no (PR #115) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
@@ -168,6 +170,28 @@ The next steps of `summary.md`, in the same order and with the same labels.
 
 - See `ctmm_integration.md`, "Later: further analyses built on the model
   table".
+
+### 13. **P2** [review] Review `duplicates`; then the article
+
+- **Branch:** `duplicates`, 3 commits on `dev` (`9c3c49f`): `6ec55c7` (the
+  functions, tests, NEWS, pkgdown), `2b59704` (the measured speed in the
+  docs) and the notes; not pushed. Read `dev_notes/duplicates.md` first.
+- **Checks already done:** the two new test files (49 tests) and the full
+  suite pass (only the emdist test skipped); lint clean with the branch
+  installed; examples run; flags identical to `!mt_unique()` in the tests
+  and in every benchmark run. R CMD check (`--as-cran`, emdist not
+  forced) on `c0f1970`: 0 errors, 0 warnings, 4 NOTEs, none from the
+  branch (Remotes/move2utils/codecov URL, the clock, a compiler flag, and
+  an untracked `tidytracks-Ex.R` in the working copy).
+- **Then (a Claude session):** rewrite the duplicates section of
+  `vignettes/articles/reading_cleaning.Rmd` (and the summary list near line
+  766) with `event_flag_duplicates()` and `tt_remove_duplicates()`. PR #106
+  (`docs90_reading`, commit `9744f53`) changed the same section to explain
+  `mt_unique()`: merge #106 first, then `dev` into `duplicates`; or ask
+  Andrea to put the change on `docs90_reading`. Comment on #90 that the
+  decision of `9744f53` is reversed.
+- **Done when:** the branch is pushed, a PR into `dev` is open, and the
+  article uses the new functions.
 
 ## Desktop queue
 

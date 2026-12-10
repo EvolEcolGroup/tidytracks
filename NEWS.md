@@ -90,6 +90,11 @@
 * `to_move()` is re-exported from `move2`, and the reference lists the
   functions that convert tibbles of tracks to and from other classes under
   "Class conversions" (#90)
+* new `event_flag_duplicates()` and `tt_remove_duplicates()` flag and remove
+  events with duplicated time stamps, with the criteria of
+  `move2::mt_unique()` but much faster, keeping events with a location in
+  preference to those without; the article on reading and cleaning data uses
+  them instead of `move2::mt_filter_unique()`
 
 ## Bug fixes
 

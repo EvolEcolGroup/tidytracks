@@ -3,6 +3,33 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-07 (laptopX1): PR #115 for duplicates; CI speed-ups (#114)
+
+- **Done:** merged #107 (bumped to 0.2.1.9005); PR #114 into `dev`:
+  `MAKEFLAGS=-j2` and `Ncpus: 4` in all workflows, lint and pkgdown
+  install tidytracks with `R CMD INSTALL` (as tidygenclust#59, resrepo).
+- **duplicates:** pushed from manica01, `dev` (`29445f1`) merged in, the
+  article's duplicates section rewritten with `event_flag_duplicates()` /
+  `tt_remove_duplicates()` (`73e6184`, rendered: 15 copies flagged), bumped
+  to 0.2.1.9006; PR #115.
+- **Left:** manica01's local `duplicates` is behind origin (pull there).
+
+## 2026-12-04 (manica01): event_flag_duplicates() and tt_remove_duplicates()
+
+- **Done:** new `event_flag_duplicates()` (`TRUE` = duplicate) and
+  `tt_remove_duplicates()`, with the criteria of `move2::mt_unique()`
+  (`subsets`, `first`, `last`, `sample`), hashing with vctrs; events with a
+  location win over those without.
+- **Where:** `duplicates` (from `dev` `9c3c49f`), `6ec55c7` and the docs
+  commit after it; not pushed.
+- **Result:** flags identical to `!mt_unique()` (tests and benchmark); 1M
+  events: 0.04 s instead of 11.5 s (`subsets`), 0.21 s instead of 108 s
+  with 10% duplicated. Full suite passes (emdist skipped); R CMD check
+  0 errors, 0 warnings.
+- **Decisions:** Andrea reversed `9744f53` (no function, use `mt_unique()`),
+  chose the names, `TRUE` = to remove, located events win, four criteria.
+- **Notes changed:** new `duplicates.md` (+ `duplicates/` benchmark).
+
 ## 2026-12-01 (manica01): MCP needs projected data too (PR #103)
 
 - **Done:** `hr_tt_mcp()` gives the error of the other UD functions for

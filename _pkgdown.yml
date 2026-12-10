@@ -58,6 +58,7 @@ reference:
         - tt_split_trips
         - tt_regular_time
         - tt_order_time
+        - tt_remove_duplicates
         - tt_clean_mcconnell
         - tt_clean_outliers
         - tt_thin_time

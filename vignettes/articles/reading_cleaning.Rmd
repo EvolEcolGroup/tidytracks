@@ -634,38 +634,50 @@ shags_tt %>%
   ungroup()
 ```
 
-`mt_unique()` flags the records that are copies of other records (`FALSE`), so
-we can count them:
+`event_flag_duplicates()` flags, within each track, the records that are
+copies or subsets of another record with the same time stamp (`TRUE`), so we
+can count them:
 
 ```{r count_duplicates}
-sum(!mt_unique(shags_tt))
+sum(event_flag_duplicates(shags_tt))
 ```
 
-`mt_unique()` works like the `event_flag_*()` functions of `tidytracks`: it
-returns one value per event, `TRUE` for the events to keep, looking for
-duplicates within each track, so it can be used with `mutate()` to add a column
-of flags, or with `filter()`. Its `criterion` argument chooses which of the
-records with the same time stamp to keep (see its documentation).
+Note that, unlike the flags of the cleaning functions such as
+`event_flag_mcconnell()`, which are `TRUE` for the events to keep,
+`event_flag_duplicates()` is `TRUE` for the duplicates, i.e. the events to
+remove. It returns one value per event, so it can be used with `mutate()` to
+add a column of flags, or with `filter(x, !event_flag_duplicates(x))`. Its
+`criterion` argument chooses which of the records with the same time stamp
+are duplicates (see its documentation).
 
-`mt_filter_unique()` removes the duplicated points, and
+`tt_remove_duplicates()` removes the duplicated records, and
 `mt_has_unique_location_time_records()` checks that there are no more
 duplicates:
 
 ```{r remove_duplicates}
-shags_tt <- shags_tt %>% mt_filter_unique()
+shags_tt <- shags_tt %>% tt_remove_duplicates()
 ```
 
 ```{r check_no_duplicates}
 mt_has_unique_location_time_records(shags_tt)
 ```
 
-By default, `mt_filter_unique()` only removes the records that are identical
-to (or a subset of) another record with the same time stamp. In these data,
-some of the duplicated time stamps had a second record at null island, which
-we have already removed, so all the remaining duplicates were exact copies.
-When records with the same time stamp differ (e.g. in their location),
-`mt_filter_unique()` keeps them all and gives a warning: we then have to decide
-which record to keep (see the `criterion` argument of `mt_filter_unique()`).
+By default (`criterion = "subsets"`), `tt_remove_duplicates()` only removes
+the records that are identical to (or a subset of) another record with the
+same time stamp: a subset is a record whose values are all either the same as
+those of the other record or missing, e.g. a record without a location. In
+these data, some of the duplicated time stamps had a second record at null
+island, which we have already removed, so all the remaining duplicates were
+exact copies. When records with the same time stamp differ (e.g. in their
+location), `tt_remove_duplicates()` keeps them all and gives a warning: we then
+have to decide which record to keep, with `criterion = "first"`, `"last"` or
+`"sample"`. Records from different sensors at the same time are not
+duplicates: give the column with the sensor to `additional_columns`.
+
+`event_flag_duplicates()` and `tt_remove_duplicates()` give the same results as
+`mt_unique()` and `mt_filter_unique()` from `move2` when every record has a
+location (otherwise, they keep a record with a location rather than one
+without), but are much faster on large datasets.
 
 ```{r health_no_duplicates}
 track_summary_health(shags_tt) %>% print(width = Inf)
@@ -1105,7 +1117,7 @@ A typical workflow to read and clean tracking data is:
 3. remove impossible locations (e.g. those at "null island"), and, if the
   loggers report the quality of each fix, the poor fixes (e.g. with
   `move2utils::mt_filter_gps_quality()`);
-4. remove duplicated records with `mt_filter_unique()`;
+4. remove duplicated records with `tt_remove_duplicates()`;
 5. remove, or interpolate, outliers with `tt_clean_mcconnell()` or
    `tt_clean_outliers()`, giving the top speed of the animal when it is
    known, and checking that the flagged events are not real movements;
