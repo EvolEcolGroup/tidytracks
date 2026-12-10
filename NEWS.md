@@ -54,6 +54,8 @@
   what a `format_date_time` must give
 * `tt_read_data()` reads a date alone among auto-detected date-times as
   midnight, as R (>= 4.3.0) writes midnight with `write.csv()`
+* `tt_read_data()` warns when tracks in the events are not in `meta` (they
+  get `NA` in the columns of the metadata)
 * `tt_read_data()` gives examples of the date-times that it cannot read when
   no format is detected, and why (e.g. no format, a mix of formats, or an
   impossible date, time or offset)

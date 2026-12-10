@@ -2,7 +2,7 @@
 % Please edit documentation in R/tt_read_data.R
 \name{tt_read_data}
 \alias{tt_read_data}
-\title{Read data from a CSV file into a \code{move2} object}
+\title{Read tracking data into a \code{move2} object}
 \usage{
 tt_read_data(
   events,
@@ -17,90 +17,72 @@ tt_read_data(
 )
 }
 \arguments{
-\item{events}{A path to a CSV file containing the event data, OR a dataframe
-in R containing the event data.}
+\item{events}{The event data: a path to a CSV file (read with
+\code{\link[utils:read.csv]{utils::read.csv()}}), or a data frame.}
 
-\item{col_track_id}{The name of the column in the CSV file that contains the
-track id.}
+\item{col_track_id}{The name of the column with the track ids.}
 
-\item{col_coords}{A vector of the x and y coordinate column names in the CSV
-file.}
+\item{col_coords}{The names of the x and y coordinate columns, e.g.
+\code{c("lon", "lat")}.}
 
-\item{col_date_time}{The name of the column in the CSV file that contains the
-date-time information (or a vector of two elements, the names of separate
-date and time columns). Times are in \code{time_zone}, unless they give their
-own offset from UTC.}
+\item{col_date_time}{The name of the date-time column, or the names of
+separate date and time columns, e.g. \code{c("date", "time")}.}
 
-\item{format_date_time}{optional, a string containing the format of the
-date-time field(s): either the single date-time column, or the date and
-time columns separated by a space, for \code{as.POSIXct()} to parse the
-date-time. If \code{NULL} (default), a set of common formats will be tried:
-ISO 8601 date-times with a \code{T} between the date and the time
-(\verb{\%Y-\%m-\%dT\%H:\%M:\%OS}, \verb{\%Y-\%m-\%dT\%H:\%M}), or
-a date in ISO format (\verb{\%Y-\%m-\%d}, \verb{\%Y/\%m/\%d}), DMY format (\verb{\%d/\%m/\%Y},
-\verb{\%d-\%m-\%Y}, \verb{\%d/\%m/\%y}, \verb{\%d-\%m-\%y}), or MDY format (\verb{\%m/\%d/\%Y},
-\verb{\%m-\%d-\%Y}, \verb{\%m/\%d/\%y}, \verb{\%m-\%d-\%y}), followed by a space and a time in
-\verb{\%H:\%M:\%OS} or \verb{\%H:\%M}, optionally ending in \code{Z} for UTC or in an offset
-from UTC, such as \code{+02:00}. DMY formats are tried before MDY formats, so a
-date that is ambiguous between the two (e.g. \code{"03/04/2024"}, where both
-day and month are valid as either) will be silently parsed as DMY (3 April
-2024), not MDY (4 March 2024). If your dates are in MDY format and could
-be ambiguous, specify \code{format_date_time} explicitly rather than relying on
-auto-detection. For help with specifying date-time formats, see
-\code{?strptime}, and \link{datetime_formats} for all the formats tried, offsets
-from UTC, the 12-hour clock, and what a format must give.}
+\item{format_date_time}{Optional. The format of the date-times, written
+with the codes of \code{\link[=strptime]{strptime()}}, e.g. \code{"\%d/\%m/\%Y \%H:\%M:\%S"}. For separate
+date and time columns, write the format for both, separated by a space. If
+\code{NULL} (the default), the format is detected automatically. Dates such as
+\code{03/04/2024} are read as day/month/year, so give the format if yours are
+month/day/year. See \link{datetime_formats}.}
 
-\item{crs}{a proj4 string or EPSG code defining the coordinate reference
-system of the data. Defaults to \code{4326} (WGS 84).}
+\item{crs}{The coordinate reference system of the coordinates, as an EPSG
+code or a proj4 string. Defaults to \code{4326} (WGS 84 longitude and
+latitude).}
 
-\item{time_zone}{a character string specifying the time zone of the
-date-times that do not give their own offset from UTC (one of
-\code{\link[=OlsonNames]{OlsonNames()}}). Defaults to \code{"UTC"}. Local times that the clocks skip or
-repeat when they change give a warning (see \link{datetime_formats}).}
+\item{time_zone}{The time zone of the date-times, as one of
+\code{\link[=OlsonNames]{OlsonNames()}}. Defaults to \code{"UTC"}. When the format is detected
+automatically, values with their own time zone marker (e.g. \code{Z} or
+\code{+02:00}) are read in that time zone instead. See \link{datetime_formats}.}
 
-\item{convert_meta}{a boolean on whether to attempt to transfer information
-in the events table that is track specific (e.g. bird id or colony
-coordinates) to the meta data table. Defaults to \code{TRUE}.}
+\item{convert_meta}{If \code{TRUE} (the default), columns whose values are the
+same for every event in a track are moved to the metadata table.}
 
-\item{meta}{A path to a csv file containing the meta data, OR a dataframe in
-R containing the metadata. If provided, this will be used to populate the
-meta data table. It needs to have a column with the track ids which
-includes all the track ids in the events table (additional track ids will
-be discarded). If a column exists in both the events table and the metadata
-table, the values will be compared: when identical, the duplicate is
-removed; when values conflict, both versions are retained with a '.meta'
-suffix added to the metadata version.}
+\item{meta}{Optional metadata, with one row per track: a path to a CSV
+file, or a data frame. It needs a column named as \code{col_track_id}, which
+should have all the track ids of the events: tracks missing from it get
+\code{NA} in its columns, with a warning, and rows for other tracks are
+dropped. If a column is in both the events and the metadata, and the
+values are the same, only one copy is kept. If the values differ, both
+are kept, with \code{.meta} added to the name of the metadata column, and a
+warning.}
 }
 \value{
-A \code{move2} object containing the event data.
+A \code{move2} object with the events and their metadata.
 }
 \description{
-This function reads a CSV file containing event data
-(and possibly metadata)
-and converts it into a \code{move2} object. The CSV file should contain contain at
-least the following columns:
+Reads event data from a CSV file or a data frame, and converts
+it into a \code{move2} object (a tibble of tracks). The data need at least:
 \itemize{
-\item one column which is the \code{track_id} (i.e. the variable that groups
-events into a track)
-\item two columns representing the x and y coordinates (e.g. longitude
-and latitude)
-\item a date-time column (or separate date and time columns)
+\item a column with the track id, which groups the events into tracks;
+\item two columns with the x and y coordinates (e.g. longitude and latitude);
+\item a date-time column, or separate date and time columns.
 }
 
-Additional columns of data will be stored in the events table if they have
-information that is specific to each event (i.e. the values are not unique
-within a given track), or they will be moved to the meta data table if they
-are track specific (e.g. bird_id, sex of the individual, colony coordinates,
-breeding status, etc.).
+These columns can't have missing values (\code{NA}).
+
+Other columns are kept. Those whose values are the same for every event in
+a track (e.g. bird id, sex or colony) are moved to the metadata table
+(see \code{convert_meta}); the others stay in the events table.
 }
 \details{
-This function makes a number of assumptions about the data. If your
-data does not meet these assumptions, you may need to preprocess it before
-using this function, or create a \code{move2} object manually using the
-\code{move2::mt_as_move2()} function. See the article "Reading and cleaning
-data" on the package website for more details, including how to read
-date-times in different formats, and \link{datetime_formats} for how
-date-times are read.
+Common date-time formats are recognised automatically. See
+\link{datetime_formats} for the formats recognised, time zones, how to give
+the format yourself, and what to do if the date-times can't be read.
+
+If your data don't fit the assumptions above, you may need to prepare
+them first, or create the \code{move2} object yourself with
+\code{move2::mt_as_move2()}. The article "Reading and cleaning data" on the
+package website has worked examples.
 }
 \examples{
 small_example_csv <- system.file("extdata", "small_example.csv",
@@ -114,5 +96,5 @@ small_example_read <- tt_read_data(small_example_csv,
 small_example_read
 }
 \seealso{
-\link{datetime_formats} for how the date-times are read.
+\link{datetime_formats} for how date-times are read.
 }

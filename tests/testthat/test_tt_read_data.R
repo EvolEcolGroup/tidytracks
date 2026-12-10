@@ -1357,6 +1357,45 @@ test_that("tt_read_data rejects an incorrect date_time format", {
   )
 })
 
+# test that tracks missing from the metadata give a warning
+test_that("tt_read_data warns about tracks missing from meta", {
+  test_meta <- read.csv(test_path("testdata/test_tt_read_data_meta.csv"))
+  # drop tracks "b" and "d" from the metadata
+  test_meta_missing <- test_meta[test_meta$track_id %in% c("a", "c"), ]
+  expect_warning(
+    missing_tt <- tt_read_data(
+      events = test_path("testdata/test_tt_read_data_simple.csv"),
+      meta = test_meta_missing,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    ),
+    paste0(
+      "2 track(s) in the events are not in the metadata, and will have NA ",
+      "in its columns: b, d."
+    ),
+    fixed = TRUE
+  )
+  # the missing tracks are kept, with NA in the columns of the metadata
+  meta_out <- show_meta(missing_tt)
+  expect_equal(nrow(meta_out), 4)
+  expect_true(all(is.na(meta_out$age[meta_out$track_id %in% c("b", "d")])))
+  # extra tracks in the metadata (not in the events) give no warning
+  test_meta_extra <- rbind(
+    test_meta,
+    data.frame(track_id = "z", age = 1, sex = "f", location = "island")
+  )
+  expect_no_warning(
+    tt_read_data(
+      events = test_path("testdata/test_tt_read_data_simple.csv"),
+      meta = test_meta_extra,
+      col_track_id = "track_id",
+      col_coords = c("lon", "lat"),
+      col_date_time = "date_time"
+    )
+  )
+})
+
 # test how duplicated columns in the event and meta data are handled
 test_that("tt_read_data handles duplicated columns in event and meta data", {
   test_event <- read.csv(test_path("testdata/test_tt_read_data_simple.csv"))
