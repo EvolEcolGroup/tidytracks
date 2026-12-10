@@ -901,34 +901,35 @@ shags_tt %>%
 #> 7   kb_43 female    -68.069    -67.571            A
 ```
 
-[`mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
-flags the records that are copies of other records (`FALSE`), so we can
-count them:
+[`event_flag_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.md)
+flags, within each track, the records that are copies or subsets of
+another record with the same time stamp (`TRUE`), so we can count them:
 
 ``` r
 
-sum(!mt_unique(shags_tt))
+sum(event_flag_duplicates(shags_tt))
 #> [1] 15
 ```
 
-[`mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
-works like the `event_flag_*()` functions of `tidytracks`: it returns
-one value per event, `TRUE` for the events to keep, looking for
-duplicates within each track, so it can be used with
+Note that, unlike the flags of the cleaning functions such as
+[`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md),
+which are `TRUE` for the events to keep,
+[`event_flag_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.md)
+is `TRUE` for the duplicates, i.e. the events to remove. It returns one
+value per event, so it can be used with
 [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html) to add a
-column of flags, or with
-[`filter()`](https://dplyr.tidyverse.org/reference/filter.html). Its
+column of flags, or with `filter(x, !event_flag_duplicates(x))`. Its
 `criterion` argument chooses which of the records with the same time
-stamp to keep (see its documentation).
+stamp are duplicates (see its documentation).
 
-[`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
-removes the duplicated points, and
+[`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
+removes the duplicated records, and
 [`mt_has_unique_location_time_records()`](https://bartk.gitlab.io/move2/reference/assertions.html)
 checks that there are no more duplicates:
 
 ``` r
 
-shags_tt <- shags_tt %>% mt_filter_unique()
+shags_tt <- shags_tt %>% tt_remove_duplicates()
 ```
 
 ``` r
@@ -937,17 +938,31 @@ mt_has_unique_location_time_records(shags_tt)
 #> [1] TRUE
 ```
 
-By default,
-[`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+By default (`criterion = "subsets"`),
+[`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
 only removes the records that are identical to (or a subset of) another
-record with the same time stamp. In these data, some of the duplicated
-time stamps had a second record at null island, which we have already
+record with the same time stamp: a subset is a record whose values are
+all either the same as those of the other record or missing, e.g. a
+record without a location. In these data, some of the duplicated time
+stamps had a second record at null island, which we have already
 removed, so all the remaining duplicates were exact copies. When records
 with the same time stamp differ (e.g. in their location),
-[`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+[`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
 keeps them all and gives a warning: we then have to decide which record
-to keep (see the `criterion` argument of
-[`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)).
+to keep, with `criterion = "first"`, `"last"` or `"sample"`. Records
+from different sensors at the same time are not duplicates: give the
+column with the sensor to `additional_columns`.
+
+[`event_flag_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.md)
+and
+[`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
+give the same results as
+[`mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+and
+[`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+from `move2` when every record has a location (otherwise, they keep a
+record with a location rather than one without), but are much faster on
+large datasets.
 
 ``` r
 
@@ -1575,7 +1590,7 @@ A typical workflow to read and clean tracking data is:
     (e.g. with
     [`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html));
 4.  remove duplicated records with
-    [`mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html);
+    [`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md);
 5.  remove, or interpolate, outliers with
     [`tt_clean_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_mcconnell.md)
     or

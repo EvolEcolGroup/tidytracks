@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -813,35 +813,49 @@ record of the same track, to understand why they are duplicated:</p>
 <span><span class="co">#&gt; 5   kb_40   male    -68.069    -67.571            A</span></span>
 <span><span class="co">#&gt; 6   kb_42 female    -68.069    -67.571            A</span></span>
 <span><span class="co">#&gt; 7   kb_43 female    -68.069    -67.571            A</span></span></code></pre></div>
-<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> flags the records that are copies of other
-records (<code>FALSE</code>), so we can count them:</p>
+<p><code><a href="../reference/event_flag_duplicates.html">event_flag_duplicates()</a></code> flags, within each track, the
+records that are copies or subsets of another record with the same time
+stamp (<code>TRUE</code>), so we can count them:</p>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/event_flag_duplicates.html">event_flag_duplicates</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 15</span></span></code></pre></div>
-<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> works like the <code>event_flag_*()</code>
-functions of <code>tidytracks</code>: it returns one value per event,
-<code>TRUE</code> for the events to keep, looking for duplicates within
-each track, so it can be used with <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> to add a column
-of flags, or with <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>. Its <code>criterion</code>
-argument chooses which of the records with the same time stamp to keep
-(see its documentation).</p>
-<p><code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> removes the duplicated points, and
-<code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records()</a></code> checks that there are
-no more duplicates:</p>
+<p>Note that, unlike the flags of the cleaning functions such as
+<code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code>, which are <code>TRUE</code> for the
+events to keep, <code><a href="../reference/event_flag_duplicates.html">event_flag_duplicates()</a></code> is
+<code>TRUE</code> for the duplicates, i.e. the events to remove. It
+returns one value per event, so it can be used with
+<code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> to add a column of flags, or with
+<code>filter(x, !event_flag_duplicates(x))</code>. Its
+<code>criterion</code> argument chooses which of the records with the
+same time stamp are duplicates (see its documentation).</p>
+<p><code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> removes the duplicated records,
+and <code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records()</a></code> checks that there
+are no more duplicates:</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">shags_tt</span> <span class="op">&lt;-</span> <span class="va">shags_tt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">mt_has_unique_location_time_records</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p>By default, <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> only removes the records
-that are identical to (or a subset of) another record with the same time
-stamp. In these data, some of the duplicated time stamps had a second
-record at null island, which we have already removed, so all the
-remaining duplicates were exact copies. When records with the same time
-stamp differ (e.g. in their location), <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code>
-keeps them all and gives a warning: we then have to decide which record
-to keep (see the <code>criterion</code> argument of
-<code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code>).</p>
+<p>By default (<code>criterion = "subsets"</code>),
+<code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> only removes the records that are
+identical to (or a subset of) another record with the same time stamp: a
+subset is a record whose values are all either the same as those of the
+other record or missing, e.g. a record without a location. In these
+data, some of the duplicated time stamps had a second record at null
+island, which we have already removed, so all the remaining duplicates
+were exact copies. When records with the same time stamp differ (e.g. in
+their location), <code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> keeps them all and
+gives a warning: we then have to decide which record to keep, with
+<code>criterion = "first"</code>, <code>"last"</code> or
+<code>"sample"</code>. Records from different sensors at the same time
+are not duplicates: give the column with the sensor to
+<code>additional_columns</code>.</p>
+<p><code><a href="../reference/event_flag_duplicates.html">event_flag_duplicates()</a></code> and
+<code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> give the same results as
+<code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_unique()</a></code> and <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code> from
+<code>move2</code> when every record has a location (otherwise, they
+keep a record with a location rather than one without), but are much
+faster on large datasets.</p>
 <div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/track_summary_health.html">track_summary_health</a></span><span class="op">(</span><span class="va">shags_tt</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
@@ -1355,7 +1369,8 @@ date-times have been parsed correctly (and giving
 <li>remove impossible locations (e.g. those at “null island”), and, if
 the loggers report the quality of each fix, the poor fixes (e.g. with
 <code><a href="https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html" class="external-link">move2utils::mt_filter_gps_quality()</a></code>);</li>
-<li>remove duplicated records with <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique()</a></code>;</li>
+<li>remove duplicated records with
+<code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code>;</li>
 <li>remove, or interpolate, outliers with
 <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code> or <code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code>,
 giving the top speed of the animal when it is known, and checking that

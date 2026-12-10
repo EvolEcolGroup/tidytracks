@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,6 +108,8 @@
 <code><a href="../reference/hr_tt_mcp.html">hr_tt_mcp()</a></code>, <code><a href="../reference/hr_tt_kde.html">hr_tt_kde()</a></code> and <code><a href="../reference/hr_tt_ud_iso.html">hr_tt_ud_iso()</a></code> are faster (same results)</li>
 <li>
 <code><a href="https://bartk.gitlab.io/move2/reference/to_move.html" class="external-link">to_move()</a></code> is re-exported from <code>move2</code>, and the reference lists the functions that convert tibbles of tracks to and from other classes under “Class conversions” (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/90" class="external-link">#90</a>)</li>
+<li>new <code><a href="../reference/event_flag_duplicates.html">event_flag_duplicates()</a></code> and <code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> flag and remove events with duplicated time stamps, with the criteria of <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_unique()</a></code> but much faster, keeping events with a location in preference to those without; the article on reading and cleaning data uses them instead of <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_filter_unique()</a></code>
+</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>

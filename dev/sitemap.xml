@@ -35,6 +35,7 @@
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_azimuth.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_distance.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_corridor.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_thin_distance.html</loc></url>
@@ -92,6 +93,7 @@
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_regular_time.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_distance.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidytracks/dev/reference/tt_thin_time.html</loc></url>

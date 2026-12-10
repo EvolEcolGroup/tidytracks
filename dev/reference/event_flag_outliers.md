@@ -92,7 +92,7 @@ their diagnostics, call them directly on `x`.
 [`tt_order_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_order_time.md)).
 Some methods also require events with duplicated times to be removed
 first (e.g. with
-[`move2::mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)).
+[`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)).
 Events without a location (e.g. failed fixes) are not checked, and are
 flagged as not valid (`FALSE`):
 [`tt_clean_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_outliers.md)

@@ -168,6 +168,16 @@
   convert tibbles of tracks to and from other classes under “Class
   conversions”
   ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
+- new
+  [`event_flag_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.md)
+  and
+  [`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
+  flag and remove events with duplicated time stamps, with the criteria
+  of
+  [`move2::mt_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
+  but much faster, keeping events with a location in preference to those
+  without; the article on reading and cleaning data uses them instead of
+  [`move2::mt_filter_unique()`](https://bartk.gitlab.io/move2/reference/mt_filter_unique.html)
 
 ### Bug fixes
 

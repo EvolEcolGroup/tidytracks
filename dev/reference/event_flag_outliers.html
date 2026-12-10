@@ -15,7 +15,7 @@ event_flag_mcconnell(), they do not require a maximum speed."><meta name="robots
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,7 +126,7 @@ run without plots and messages; to inspect their diagnostics, call them
 directly on <code>x</code>.</p>
 <p><code>x</code> must be ordered by time within each track (see <code><a href="tt_order_time.html">tt_order_time()</a></code>).
 Some methods also require events with duplicated times to be removed first
-(e.g. with <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_filter_unique()</a></code>). Events without a location (e.g.
+(e.g. with <code><a href="tt_remove_duplicates.html">tt_remove_duplicates()</a></code>). Events without a location (e.g.
 failed fixes) are not checked, and are flagged as not valid (<code>FALSE</code>):
 <code><a href="tt_clean_outliers.html">tt_clean_outliers()</a></code> then removes them, or interpolates their location,
 together with the outliers. Tracks with too few events with a location for

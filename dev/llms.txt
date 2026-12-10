@@ -157,6 +157,9 @@ package).
   Flag the steps that are part of movement corridors (wraps
   [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
 
+- [`event_flag_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_duplicates.md)
+  : Flag duplicated events
+
 - [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
   : Clean data based on speed
 
@@ -245,6 +248,9 @@ package).
   :
 
   Order a `move2` object by time within each track_id
+
+- [`tt_remove_duplicates()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_remove_duplicates.md)
+  : Remove duplicated events
 
 - [`tt_clean_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_clean_mcconnell.md)
   :
