@@ -40,6 +40,21 @@ workflow:
 In this article, we follow the examples of the `ctmm` vignettes, using the
 same data, to show how this workflow fits with the rest of `tidytracks`.
 
+This article is not a guide to `ctmm` itself. Fitting movement models
+involves many choices that we do not cover here, or cover only briefly: how to
+model location error (and calibrate it), which models to consider, how to
+check their fit, how to deal with irregular sampling, gaps and outliers, and
+how to interpret the parameters and their uncertainty. Before using these
+functions for your own analyses, read the documentation of `ctmm`: its
+[website](https://ctmm-initiative.github.io/ctmm/), with the help pages of
+its functions and its vignettes (e.g. `vignette("variogram", package =
+"ctmm")`, on variograms and model selection, `vignette("error", package =
+"ctmm")`, on location error, and `vignette("akde", package = "ctmm")`, on
+home ranges), and the practical guide to home range estimation of Silva et
+al. (2022). The functions of `tidytracks` take care of converting the data
+and of keeping the results aligned with the tracks; the statistical choices
+remain yours.
+
 
 ``` r
 library(tidytracks)
@@ -170,13 +185,13 @@ buffalo_fit <- ctmm_tt_fit(buffalo_tt)
 #> Minimum sampling interval of 3 minutes in Pepper
 buffalo_fit
 #> # A tibble: 4 × 9
-#>   buffalo_id model        model_name         aicc dof_area n_events
-#>   <fct>      <named list> <chr>             <dbl>    <dbl>    <int>
-#> 1 Cilla      <ctmm>       OUF anisotropic 100360.    18.1      3527
-#> 2 Gabs       <ctmm>       OUF anisotropic  55552.     4.30     1996
-#> 3 Mvubu      <ctmm>       OUF anisotropic  73064.    13.8      2572
-#> 4 Pepper     <ctmm>       OUF anisotropic  53671.    15.7      1725
-#> # ℹ 3 more variables: t_start <dttm>, t_end <dttm>, fit_message <chr>
+#>   buffalo_id model       model_name   aicc dof_area n_events t_start            
+#>   <fct>      <named lis> <chr>       <dbl>    <dbl>    <int> <dttm>             
+#> 1 Cilla      <ctmm>      OUF aniso… 1.00e5    18.1      3527 2005-07-14 05:35:00
+#> 2 Gabs       <ctmm>      OUF aniso… 5.56e4     4.30     1996 2005-04-05 05:56:00
+#> 3 Mvubu      <ctmm>      OUF aniso… 7.31e4    13.8      2572 2005-07-15 05:02:00
+#> 4 Pepper     <ctmm>      OUF aniso… 5.37e4    15.7      1725 2006-04-25 05:09:00
+#> # ℹ 2 more variables: t_end <dttm>, fit_message <chr>
 ```
 
 The result is a table with one row per track, in the same order as the
@@ -211,6 +226,42 @@ models of each track, which is useful to inspect the model selection. Instead
 of selecting a model, we can also fit a given model to all tracks (e.g.
 `model = "ouf"`), or provide model templates created with `ctmm::ctmm()`.
 
+### Using the models with ctmm
+
+The column `model` is a list of standard `ctmm` model objects, named by the
+id of the track. We can take it out of the table with `pull()` and use it
+with any function of `ctmm`, exactly as if we had fitted the models with
+`ctmm` ourselves:
+
+
+``` r
+buffalo_models <- pull(buffalo_fit, model)
+class(buffalo_models$Cilla)
+#> [1] "ctmm"
+#> attr(,"package")
+#> [1] "ctmm"
+summary(buffalo_models$Cilla)
+#> $name
+#> [1] "OUF anisotropic"
+#> 
+#> $DOF
+#>       mean       area  diffusion      speed 
+#>   10.73342   18.13583  902.25332 3445.10537 
+#> 
+#> $CI
+#>                                          low        est       high
+#> area (square kilometers)          239.645604 403.456722 609.238918
+#> τ[position] (days)                  4.439002   7.505461  12.690227
+#> τ[velocity] (minutes)              39.605926  42.067756  44.682610
+#> speed (kilometers/day)             13.820557  14.055247  14.289883
+#> diffusion (square kilometers/day)   5.284471   5.646976   6.021336
+```
+
+Most functions of `ctmm` that use models also need the data, as `telemetry`
+objects, which we create with `mt_as_telemetry()` in the next section: with
+both, the whole of `ctmm` is available, as we show in the rest of this
+article.
+
 ## Checking the fit of the models
 
 The models are standard `ctmm` objects, so we can use all the functions of
@@ -227,6 +278,63 @@ buffalo_tel <- mt_as_telemetry(buffalo_tt)
 names(buffalo_tel)
 #> [1] "Cilla"  "Gabs"   "Mvubu"  "Pepper"
 ```
+
+The conversion also works the other way: `mt_as_move2()` (from `move2`, and
+also available from `tidytracks`) converts a `telemetry` object, or a list of
+them, back to a tibble of tracks. So data created or modified with `ctmm`
+(e.g. tracks simulated from a model, see [Going further](#going-further))
+can be brought back to `tidytracks`:
+
+
+``` r
+mt_as_move2(buffalo_tel)
+#> A <move2> with `track_id_column` "track" and `time_column` "timestamp"
+#> Containing 4 tracks lasting on average 147 days in a
+#> Simple feature collection with 9820 features and 5 fields
+#> Geometry type: POINT
+#> Dimension:     XY
+#> Bounding box:  xmin: -13786.5 ymin: -2801271 xmax: 13671.09 ymax: -2678183
+#> Projected CRS: +proj=tcea +lat_0=0 +lon_0=31.85206 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs
+#> First 10 features:
+#>              timestamp longitude  latitude          t track
+#> 1  2005-07-14 05:35:00  31.88776 -24.96738 1121319300 Cilla
+#> 2  2005-07-14 07:35:00  31.85942 -24.94288 1121326500 Cilla
+#> 3  2005-07-14 08:34:00  31.85512 -24.94914 1121330040 Cilla
+#> 4  2005-07-14 09:35:00  31.85694 -24.95424 1121333700 Cilla
+#> 5  2005-07-14 10:35:00  31.85977 -24.94735 1121337300 Cilla
+#> 6  2005-07-14 11:34:00  31.84466 -24.93435 1121340840 Cilla
+#> 7  2005-07-14 12:35:00  31.84410 -24.93400 1121344500 Cilla
+#> 8  2005-07-14 13:34:00  31.84463 -24.93442 1121348040 Cilla
+#> 9  2005-07-14 14:35:00  31.85700 -24.93371 1121351700 Cilla
+#> 10 2005-07-14 15:35:00  31.86478 -24.93985 1121355300 Cilla
+#>                      geometry
+#> 1   POINT (3602.718 -2779357)
+#> 2   POINT (742.8932 -2776629)
+#> 3   POINT (308.9511 -2777325)
+#> 4    POINT (492.525 -2777893)
+#> 5   POINT (778.1927 -2777126)
+#> 6  POINT (-747.0833 -2775679)
+#> 7   POINT (-803.513 -2775640)
+#> 8  POINT (-749.9093 -2775687)
+#> 9   POINT (498.7647 -2775608)
+#> 10  POINT (1284.046 -2776291)
+#> Track features:
+#>    track
+#> 1  Cilla
+#> 2   Gabs
+#> 3  Mvubu
+#> 4 Pepper
+```
+
+The tibble of tracks keeps the coordinates of `ctmm` (which, for data
+converted with `mt_as_telemetry()`, are the original ones), but its
+coordinate reference system is the PROJ4 string stored by `ctmm`, which can
+lack some of the details of the original one (e.g. its datum shifts). If
+needed, it can be reset with `sf::st_set_crs()`, or the tracks transformed
+with `sf::st_transform()`. Only the data stored in the `telemetry` objects
+come back: the track id column is called `track`, and the metadata of the
+tracks (here, `sex` and `age`) are not included, but can be added back from
+the original tibble of tracks if needed.
 
 We can now compute the empirical variogram of Cilla, the first buffalo, and
 extract its fitted model:
@@ -255,6 +363,29 @@ title("Cilla: long lags")
 ```
 
 <img src="./figures/ctmm_models/variogram_plot-1.png" alt="" width="48%" /><img src="./figures/ctmm_models/variogram_plot-2.png" alt="" width="48%" />
+
+Another check is the correlogram of the residuals of the model (see
+`?ctmm::correlogram`). If the model describes the autocorrelation of the
+track well, its standardised residuals, computed with `residuals()`, should
+be independent, and their correlogram (the autocorrelation of the residuals
+as a function of the time lag) should be close to zero at all lags, within
+the dashed lines (with a few chance exceptions). The `ctmm` functions work
+directly on the `telemetry` object and on the model from the table:
+
+
+``` r
+cilla_res <- residuals(buffalo_tel$Cilla, cilla_model)
+# res > 1 refines the lag bins for the slightly irregular sampling times
+cilla_acf <- correlogram(cilla_res, res = 10)
+plot(cilla_acf, fraction = 0.1)
+title("Cilla: correlogram of the residuals")
+```
+
+<img src="./figures/ctmm_models/correlogram-1.png" alt="" width="672" />
+
+Here, some autocorrelation remains only at the shortest lags, which the
+model does not fully capture. As `ctmm` notes, the correlogram of irregularly
+sampled tracks can show some structure even for a well specified model.
 
 ## Summarising the models
 
@@ -333,12 +464,12 @@ buffalo_akde <- hr_tt_akde(buffalo_tt, buffalo_fit)
 #> Default grid size of 3 minutes chosen for bandwidth(...,fast=TRUE).
 buffalo_akde
 #> # A tibble: 4 × 11
-#>   buffalo_id method model_name     dof_area    xmin    ymin   xmax    ymax   res
-#>   <chr>      <chr>  <chr>             <dbl>   <dbl>   <dbl>  <dbl>   <dbl> <dbl>
-#> 1 Cilla      akde   OUF anisotrop…    18.1  -27948. -2.82e6 29196. -2.66e6  279.
-#> 2 Gabs       akde   OUF anisotrop…     4.30 -27948. -2.82e6 29196. -2.66e6  279.
-#> 3 Mvubu      akde   OUF anisotrop…    13.8  -27948. -2.82e6 29196. -2.66e6  279.
-#> 4 Pepper     akde   OUF anisotrop…    15.7  -27948. -2.82e6 29196. -2.66e6  279.
+#>   buffalo_id method model_name     dof_area    xmin    ymin   xmax    ymax  res
+#>   <fct>      <chr>  <chr>             <dbl>   <dbl>   <dbl>  <dbl>   <dbl>  [m]
+#> 1 Cilla      akde   OUF anisotrop…    18.1  -27948. -2.82e6 29196. -2.66e6 279.
+#> 2 Gabs       akde   OUF anisotrop…     4.30 -27948. -2.82e6 29196. -2.66e6 279.
+#> 3 Mvubu      akde   OUF anisotrop…    13.8  -27948. -2.82e6 29196. -2.66e6 279.
+#> 4 Pepper     akde   OUF anisotrop…    15.7  -27948. -2.82e6 29196. -2.66e6 279.
 #> # ℹ 2 more variables: ud <named list>, ud_ctmm <named list>
 ```
 
@@ -386,7 +517,7 @@ buffalo_iso %>%
   )
 #> # A tibble: 8 × 5
 #>   buffalo_id level   area area_low area_high
-#>   <chr>      <dbl> [km^2]   [km^2]    [km^2]
+#>   <fct>      <dbl> [km^2]   [km^2]    [km^2]
 #> 1 Cilla       0.5    89.3     52.9      135.
 #> 2 Cilla       0.95  375.     223.       568.
 #> 3 Gabs        0.5   129.      37.6      279.
@@ -466,7 +597,7 @@ buffalo_hr_95 %>%
   tidyr::pivot_wider(names_from = method, values_from = area)
 #> # A tibble: 4 × 3
 #>   buffalo_id   akde    kde
-#>   <chr>      [km^2] [km^2]
+#>   <fct>      [km^2] [km^2]
 #> 1 Cilla        375.   294.
 #> 2 Gabs         502.   212.
 #> 3 Mvubu        365.   243.
@@ -730,7 +861,7 @@ the mean of the squared speeds, which gives more weight to fast movements.
 
 We can also simulate a track from the model of Cilla, conditional on the observed
 locations (e.g. to fill gaps), and convert it back to a tibble of tracks with
-`mt_as_move2()`:
+`mt_as_move2()` (see above):
 
 
 ``` r
@@ -788,7 +919,39 @@ cilla_sim_tt
 #> 1 Cilla
 ```
 
+Note that interpolating and resampling tracks with `ctmm` and with
+`tidytracks` are based on different frameworks. `ctmm::predict()` and
+`ctmm::simulate()` use the movement model: `predict()` gives the most likely
+locations at the requested times, with their uncertainty, and `simulate()`
+gives one of the many tracks compatible with the model and the observed
+locations. The resampling functions of `tidytracks`, such as
+`tt_regular_time()`, interpolate geometrically along the observed path,
+without a model and without uncertainty (and `tt_thin_time()` only removes
+locations). The two approaches can give quite different tracks, especially
+across long gaps, so decide which one suits your analysis. Also, do not fit
+movement models to tracks that have been interpolated or resampled: `ctmm`
+would treat the interpolated locations as observations. The models handle
+irregular sampling and gaps themselves (with `weights = TRUE` for AKDE, see
+above).
+
+`ctmm` offers much more than we have shown here: models of location error
+calibrated with calibration data (`ctmm::uere.fit()`), detection of outliers
+(`ctmm::outlie()`), periodic models, occurrence distributions
+(`ctmm::occurrence()`), encounter rates, resource selection
+(`ctmm::rsf.fit()`) and population-level meta-analyses (`ctmm::meta()`),
+among others. Each comes with its own assumptions and options, which are
+explained in the documentation of `ctmm` (its
+[website](https://ctmm-initiative.github.io/ctmm/), its vignettes and the
+help pages of its functions) and in the papers cited there (e.g. Calabrese
+et al. 2016, Silva et al. 2022). Read them before relying on the results of
+an analysis: this article only shows how to move between `tidytracks` and
+`ctmm`.
+
 ## References
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
 
 Cross, P.C., Bowers, J.A., Hay, C.T., Wolhuter, J., Buss, P., Hofmeyr, M., du
 Toit, J.T. & Getz, W.M. (2016) Data from: Nonparameteric kernel methods for
@@ -807,6 +970,10 @@ home-range estimation. Ecological Applications, 28, 1003-1010.
 Getz, W.M., Fortmann-Roe, S., Cross, P.C., Lyons, A.J., Ryan, S.J. & Wilmers,
 C.C. (2007) LoCoH: nonparameteric kernel methods for constructing home ranges
 and utilization distributions. PLoS ONE, 2, e207.
+
+Silva, I., Fleming, C.H., Noonan, M.J., Alston, J., Folta, C., Fagan, W.F. &
+Calabrese, J.M. (2022) Autocorrelation-informed home range estimation: a
+review and practical guide. Methods in Ecology and Evolution, 13, 534-544.
 
 Winner, K., Noonan, M.J., Fleming, C.H., Olson, K.A., Mueller, T., Sheldon, D.
 & Calabrese, J.M. (2018) Statistical inference for home range overlap.

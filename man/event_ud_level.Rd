@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_ud_level.R
 \name{event_ud_level}
 \alias{event_ud_level}
-\title{Find the isopleth level of each event in a utilisation distribution}
+\title{Find the isopleth level of each event in a UD (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_ud_level(x, ud)
 }
@@ -41,10 +42,16 @@ a matching UD get \code{NA}.
 }
 \examples{
 \dontshow{if (requireNamespace("move2utils", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-ud <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+ud <- hr_tt_kde(example_proj)
 # the level of each event in the UD of its own track
-event_ud_level(example_tt, ud)
+event_ud_level(example_proj, ud)
 # the level of each event in the UD of track "a"
-event_ud_level(example_tt, ud$ud[["a"]])
+event_ud_level(example_proj, ud$ud[["a"]])
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

@@ -83,5 +83,6 @@ nests_tt \%>\%
 \seealso{
 \code{\link[=filter_by_meta]{filter_by_meta()}} to filter the tracks by variables of the
 metadata, and \code{\link[=as_event_column]{as_event_column()}} and \code{\link[=as_meta_column]{as_meta_column()}} to move variables
-between the metadata and the events.
+between the metadata and the events; \link{tidytracks-grouping} for the order
+of the results of functions applied to grouped tracks.
 }

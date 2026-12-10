@@ -22,6 +22,10 @@ package's data stay in `data-raw/`.
   empty rows with a warning (#82, PR #100).
 - [ctmm_integration.md](ctmm_integration.md): plan and decisions for the
   ctmm models (#84), and the later analyses.
+- [duplicates.md](duplicates.md): `event_flag_duplicates()` and
+  `tt_remove_duplicates()`, the decisions (names, `TRUE` = duplicate,
+  located events win) and the benchmark against `move2::mt_unique()`
+  (script and data in `duplicates/`).
 - [mcp_cpp.md](mcp_cpp.md): a parked design for computing the MCPs in C++
   (about 10x faster on many tracks), and why it was parked.
 

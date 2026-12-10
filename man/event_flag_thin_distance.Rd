@@ -2,7 +2,8 @@
 % Please edit documentation in R/event_flag_thin_distance.R
 \name{event_flag_thin_distance}
 \alias{event_flag_thin_distance}
-\title{Flag events to keep when thinning tracks by distance travelled}
+\title{Flag events to keep when thinning tracks by distance (wraps
+\link[move2utils:move2utils-package]{move2utils})}
 \usage{
 event_flag_thin_distance(
   x,
@@ -67,4 +68,8 @@ that are not kept, use \code{\link[=tt_thin_distance]{tt_thin_distance()}}.
 # keep events at least 200 km apart along each track
 event_flag_thin_distance(example_tt, distance = as_units(200, "km"))
 \dontshow{\}) # examplesIf}
+}
+\references{
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

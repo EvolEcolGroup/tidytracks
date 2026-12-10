@@ -39,7 +39,8 @@ column.}
 \item{method}{A character string specifying the method to use for overlap
 calculation. Options are \code{"ba"} (Bhattacharyya's Affinity), \code{"vi"} (Volume
 of Intersection), \code{"udoi"} (Utilisation Distribution Overlap Index, see
-details), \code{"earth_mover"} (Earth Mover's Distance) and
+details), \code{"earth_mover"} (Earth Mover's Distance, Rubner et al. 2000;
+Kranstauber et al. 2017) and
 \code{"earth_mover_sinkhorn"} (a fast approximation of the Earth Mover's
 Distance). The Earth Mover's Distances are distances, in the units of the
 projection of the UDs, where zero indicates identical UDs. \code{"earth_mover"}
@@ -97,11 +98,24 @@ than \code{cond_level} (or, for the UDOI with \code{cond_level = NULL}, 95\%) of
 UD, as can happen on a grid that is coarse relative to the UD.
 }
 \examples{
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 hr_tt_ud_overlap(example_kde)
 }
 \references{
 Fieberg, J. & Kochanny, C.O. (2005) Quantifying home-range
 overlap: the importance of the utilization distribution. Journal of
 Wildlife Management, 69, 1346-1359.
+
+Rubner, Y., Tomasi, C. & Guibas, L.J. (2000) The Earth Mover's Distance as
+a metric for image retrieval. International Journal of Computer Vision, 40,
+99-121.
+
+Kranstauber, B., Smolla, M. & Safi, K. (2017) Similarity in spatial
+utilization distributions measured by the earth mover's distance. Methods
+in Ecology and Evolution, 8, 155-160.
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }

@@ -12,11 +12,10 @@ event_flag_mcconnell(x, max_speed = NULL, check_first_last = FALSE)
 \item{max_speed}{Speed, provided as a \code{units} object, e.g.
 \code{as_units(50, "m/s")}.}
 
-\item{check_first_last}{Logical. If \code{TRUE}, also evaluate the first and last
-currently valid point of each track using the endpoint RMS described above.
-If either endpoint is removed, the McConnell filter is rerun on the reduced
-track until the result is stable. It defaults to \code{FALSE} to maintain the
-original behaviour of the McConnell algorithm.}
+\item{check_first_last}{Logical. If \code{TRUE}, also check the first two and
+last two locations of each track, with the speeds of the steps that they
+have (see Details). It defaults to \code{FALSE}, the original McConnell
+algorithm, which does not check them.}
 }
 \value{
 A logical vector of the same length as the number of events in \code{x},
@@ -25,20 +24,41 @@ filter or have no location (\code{FALSE}).
 }
 \description{
 This function uses the algorithm by McConnell et al. (1992) to clean data
-based on speed. This is a port of the \code{speedfilter} function from the \code{trip}
-package, with an optional endpoint check.
+based on speed. This is a port of \code{\link[trip:speedfilter]{trip::speedfilter()}} from the package
+\link[trip:trip-package]{trip} (Sumner et al. 2009), with an optional endpoint
+check.
 }
 \details{
-When \code{check_first_last = TRUE}, the function also evaluates the first and
-last currently valid point of each track using an endpoint Root Mean Square
-(RMS):
+The filter computes, for each location, the root mean square (RMS) of the
+speeds of four steps: from the previous location and to the next one, and
+from the location two before and to the location two after it. In each run
+of consecutive locations whose RMS exceeds \code{max_speed}, the location with
+the largest RMS is flagged, and the filter is run again on the remaining
+locations, as long as a run had more than one such location. As in the
+original algorithm, the first two and last two locations of each track,
+which do not have two locations on each side, are not checked: an outlier
+among them is not flagged, and makes the filter flag good locations next to
+it instead (with an outlier second or second to last, possibly many of
+them, until the speeds to the outlier fall below \code{max_speed}).
+
+When \code{check_first_last = TRUE}, these four locations are also checked, with
+the RMS of the speeds of those of the four steps that they have (at least
+two, so tracks with fewer than three locations are not checked):
 \itemize{
-\item first point: RMS of speed(1,2) and speed(1,3)
-\item last point:  RMS of speed(n-1,n) and speed(n-2,n)
+\item first location: steps to the next location and to the one after it;
+\item second location: steps from the first location, and to the next two;
+\item second-to-last and last locations: the same, from the end.
 }
 
-If an endpoint is removed, the McConnell filter is rerun on the reduced
-track, and the endpoint check is repeated until the result is stable.
+These locations then compete with the others in the same passes of the
+filter, so that an outlier among them is flagged rather than the good
+locations next to it.
+
+With projected coordinates, and \code{check_first_last = FALSE}, the flags are
+the same as those of \code{trip::speedfilter()}. With longitudes and latitudes,
+they can differ, as \code{trip} (version 1.10.0) measures the steps between
+locations two apart with the distance of a single step (from the first of
+the two locations to the next one).
 
 Speeds are computed between consecutive events of each track in time order,
 whatever the order in which the events are stored in \code{x}. Events with an
@@ -51,4 +71,12 @@ duplicated records).
 }
 \examples{
 event_flag_mcconnell(example_tt, max_speed = as_units(50, "m/s"))
+}
+\references{
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity of
+the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 }

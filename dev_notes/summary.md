@@ -1,9 +1,31 @@
 # tidytracks: summary
 
-Updated 2026-12-01 (manica01); the ISO 8601 section on 2026-12-03.
+Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
+2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10, with the PRs
+merged since.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
+
+## Duplicated time stamps (PR #115, merged)
+
+New `event_flag_duplicates()` and `tt_remove_duplicates()` (4 Dec), which
+reverse the decision of `9744f53` (on PR #106) to point users to
+`move2::mt_unique()`.
+
+**Status.** PR #115 (`duplicates` into `dev`, with the article rewritten)
+was merged on 10 Dec (`da8593a`). `TRUE`
+marks the duplicates, which `tt_remove_duplicates()` removes; the criteria
+are those of `mt_unique()` (`subsets`, `first`, `last`, `sample`), with the
+same flags on data without empty locations, but events with a location are
+kept in preference to those without (Andrea's decisions). On a million
+events it takes 0.04 s instead of 11.5 s (`subsets`; 0.21 s instead of 108 s
+with 10% duplicated). Tests pass, and R CMD check gives 0 errors and 0 warnings.
+Decisions and numbers: `dev_notes/duplicates.md`.
+
+**Next steps**
+- [x] **P2** [review] Review and merge PR #115 (`duplicates`). *Done: merged 10 Dec, `da8593a`.*
+- [x] **P2** [claude] Rewrite the duplicates section of the reading and cleaning article with the new functions. *Done: `73e6184`, PR #115, 7 Dec*
 
 ## Attribution and licences (PR #102)
 
@@ -34,7 +56,7 @@ lists the findings not fixed. The questions on the data are in
 - [ ] **P1** [andrea] Send Lizzie `dev_notes/note_for_Lizzie.md` (owners, permissions and licences of the shag and albatross data; the unused files in `inst/extdata/csv_files/`); then a session records the answers, or replaces or removes the data.
 - [ ] **P3** [claude] Add the missing method citations, the Esri credit and the wild boar note (report, "Findings not fixed").
 
-## Distances with units (PR #103)
+## Distances with units (PR #103, merged)
 
 Arguments that are distances were read as plain numbers in the units of the
 CRS (metres, feet or degrees, depending on the data); they must now be
@@ -54,9 +76,9 @@ the test files that call `hr_tt_mcp()` pass, and so does CI. The decisions are i
 `dev_notes/units.md`.
 
 **Next steps**
-- [ ] **P2** [review] Review and merge PR #103 (one commit per function; breaking changes listed in NEWS, including the lon/lat error of KDE, LoCoH and MCP); CI passes on the MCP commit.
+- [x] **P2** [review] Review and merge PR #103 (one commit per function; breaking changes listed in NEWS, including the lon/lat error of KDE, LoCoH and MCP); CI passes on the MCP commit. *Done: merged 3 Dec.*
 
-## Events without a location in the cleaning functions (PR #104, #81)
+## Events without a location in the cleaning functions (PR #104, merged; #81)
 
 `flag_action = "interpolate"` filled in events that had no location before
 cleaning, although they were not flagged (#81).
@@ -70,7 +92,7 @@ remove them with the other flagged events. One change in results:
 files pass; it does not conflict with PR #103.
 
 **Next steps**
-- [ ] **P2** [review] Review and merge PR #104 (one commit; the change of results of `flag_action = "remove"` is in NEWS); check that CI passes.
+- [x] **P2** [review] Review and merge PR #104 (one commit; the change of results of `flag_action = "remove"` is in NEWS); check that CI passes. *Done: merged 24 Nov.*
 
 ## Merged on 16-18 Nov: #92 and #82 (PRs #95–#100), developer notes (#99)
 
@@ -148,15 +170,19 @@ analyses (occurrence, ctmm overlap, speed, simulations) are not started.
 **Next steps**
 - [ ] **P3** [decide] Which of the later ctmm analyses in `dev_notes/ctmm_integration.md` to add, if any.
 
-## Date-times of `tt_read_data()`: review of ISO 8601 (branch `iso8601_review`)
+## Date-times of `tt_read_data()`: review of ISO 8601 (PR #116)
 
 Lizzie's branch `add_iso8601_dttm` (`ed1e4f3`) auto-detects ISO 8601
 date-times. Andrea asked for a stress test that makes the parsing
 bullet-proof (3 Dec).
 
-**Status.** `iso8601_review` (from `ed1e4f3`; PR #112 into
-`add_iso8601_dttm`, not merged; worktree `~/git/tidytracks_iso8601`) has 43
-commits.
+**Status.** PR #116 (`read_dttm_refactor` into `dev`; worktree
+`~/git/tidytracks_iso8601`) carries Lizzie's `add_iso8601_dttm`, the 43
+commits of the review (`iso8601_review`; its PR #112 was closed on 8 Dec as
+superseded by #116), and the split of the date-time code out of
+`tt_read_data()` into `R/read_date_times.R`, with a new help page
+`?datetime_formats` (8 Dec). `dev` (`da8593a`) was merged in on 10 Dec, and
+the version bumped to 0.2.1.9007. The review's 43 commits:
 
 - **31 fixes:**
   - offsets from UTC read as instants;
@@ -180,5 +206,5 @@ the changes in behaviour, the decisions (Andrea, 3 Dec) and the findings
 not fixed.
 
 **Next steps**
-- [ ] **P2** [review] Review PR #116 (`read_dttm_refactor`: date-time code split out of `tt_read_data()`, new `?datetime_formats`) into `iso8601_review`, then PR #112 (`iso8601_review` into `add_iso8601_dttm`: its examples, then the report's "Changes in behaviour" and commits); merge it, then open a PR of `add_iso8601_dttm` into `dev` and tell Lizzie. Expect conflicts with `dev` in `dev_notes/` (keep this branch's versions), and check the article against the PRs of #90.
+- [ ] **P2** [review] Review and merge PR #116 (`read_dttm_refactor` into `dev`): the examples of the closed PR #112, the report's "Changes in behaviour" and commits, then the three commits of the split; tell Lizzie. Then delete `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor`, and remove the worktree.
 - [x] **P3** [decide] Check that a `format_date_time` describes the whole value? *Done: Andrea, 3 Dec: leave it documented.*

@@ -37,6 +37,7 @@ export(dist_category)
 export(event_azimuth)
 export(event_distance)
 export(event_flag_corridor)
+export(event_flag_duplicates)
 export(event_flag_mcconnell)
 export(event_flag_outliers)
 export(event_flag_thin_distance)
@@ -78,6 +79,7 @@ export(same_category)
 export(sf_point_col)
 export(show_meta)
 export(tidytracks_printing)
+export(to_move)
 export(track_duration)
 export(track_lines)
 export(track_suggest_max_speed)
@@ -90,6 +92,7 @@ export(tt_drop_units)
 export(tt_order_time)
 export(tt_read_data)
 export(tt_regular_time)
+export(tt_remove_duplicates)
 export(tt_split_trips)
 export(tt_thin_distance)
 export(tt_thin_time)
@@ -102,7 +105,10 @@ importFrom(ggplot2,
   ggproto
 )
 importFrom(lwgeom,st_geod_azimuth)
-importFrom(move2,mt_as_move2)
+importFrom(move2,
+  mt_as_move2,
+  to_move
+)
 importFrom(rlang,
   "!!!",
   "!!",

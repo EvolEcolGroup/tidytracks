@@ -1,4 +1,4 @@
-#' Flag outliers using the methods of move2utils
+#' Flag outliers (wraps [move2utils][move2utils::move2utils-package])
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils`, which requires the suggested package `move2utils`
@@ -41,7 +41,7 @@
 #'
 #' `x` must be ordered by time within each track (see [tt_order_time()]).
 #' Some methods also require events with duplicated times to be removed first
-#' (e.g. with [move2::mt_filter_unique()]). Events without a location (e.g.
+#' (e.g. with [tt_remove_duplicates()]). Events without a location (e.g.
 #' failed fixes) are not checked, and are flagged as not valid (`FALSE`):
 #' [tt_clean_outliers()] then removes them, or interpolates their location,
 #' together with the outliers. Tracks with too few events with a location for
@@ -60,6 +60,12 @@
 #'   have no location (`FALSE`).
 #' @seealso [tt_clean_outliers()] to remove the outliers, or replace their
 #'   location.
+#' @references
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
+#'
+#'   Safi, K. (2026) Self-thresholding hierarchical outlier-detection for animal
+#'   movement tracks. bioRxiv preprint. \doi{10.64898/2026.07.11.737894}
 #' @export
 #' @examplesIf requireNamespace("move2utils", quietly = TRUE)
 #' event_flag_outliers(example_tt, method = "detour")

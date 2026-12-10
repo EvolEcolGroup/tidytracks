@@ -2,7 +2,8 @@
 % Please edit documentation in R/hr_tt_akde.R
 \name{hr_tt_akde}
 \alias{hr_tt_akde}
-\title{Quantify the home range using autocorrelated kernel density estimation}
+\title{Quantify the home range using autocorrelated KDE (wraps
+\link[ctmm:ctmm-package]{ctmm})}
 \usage{
 hr_tt_akde(
   x,
@@ -30,7 +31,9 @@ variable.}
 per group. If \code{NULL} (the default), a shared grid that contains all the
 UDs is created (see Details).}
 
-\item{res}{The resolution of the grid (in metres). Supply one value for a
+\item{res}{The resolution of the grid (the side of its square cells), as a
+\code{units} object (e.g. \code{as_units(50, "m")}), which is converted to metres
+(the units of the coordinates of \code{x}). Supply one value for a
 shared resolution or one value per group. If \code{NULL} (the default), the
 resolution follows the default of \code{ctmm} (see Details); with a list of
 \code{bbox} (one per group), each group has its own default resolution.
@@ -76,12 +79,18 @@ in the order of \code{\link[dplyr:group_keys]{dplyr::group_keys()}}
 \item \code{dof_area}: the effective number of degrees of freedom of the home range
 area (small values imply very uncertain estimates)
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}: the bounding box of the grid
-\item \code{res}: the resolution of the grid
+\item \code{res}: the resolution of the grid, as a \code{units} object (in metres)
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the UDs, as a list-column of \code{terra::SpatRaster} objects
 \item \code{ud_ctmm}: the UDs, as a list-column of \code{ctmm} \code{UD} objects
+}
+
 Else, if \code{levels} is not NULL, there is one row per group and level, and
 the following columns are added:
+\itemize{
 \item \code{level}: the level of the isopleth
 \item \code{area}: the area of the isopleth (computed from its polygon)
 \item \code{area_low}, \code{area_high}: the confidence interval of the home range area
@@ -127,6 +136,29 @@ case when \code{x} is not grouped). The tracks must not have changed since the
 models were fitted (i.e. they must have the same events with a location).
 Models without a home range (e.g. Brownian motion) cannot be used.
 }
+\section{Order of the results}{
+
+If \code{x} is not grouped, the results are in the order of the tracks in the
+metadata (see \code{\link[=show_meta]{show_meta()}}). If \code{x} is grouped by the user (with
+\code{\link[dplyr:group_by]{dplyr::group_by()}} or \code{\link[=group_by_meta]{group_by_meta()}}), they are in the order of the
+groups, as given by \code{\link[dplyr:group_keys]{dplyr::group_keys()}}: sorted by the grouping
+variables, i.e. alphabetically for characters, by level for factors, and in
+increasing order for numbers. This applies even when \code{x} is grouped by its
+track id column, which gives the same groups as no grouping: the tracks are
+then sorted by track id, rather than in the order of the metadata. To keep
+the order of the metadata, do not group by track id, or reorder the results
+afterwards (e.g. with \code{\link[dplyr:arrange]{dplyr::arrange()}} or by joining them to the
+metadata). Per-group arguments (e.g. a bandwidth per group) are matched to
+the groups in the same order.
+
+The \verb{track_*} functions ignore any grouping: they always return one value
+per track, in the order of the metadata. \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} accepts \code{x}
+grouped by its track id column only, and drops that grouping, so it also
+returns the tracks in the order of the metadata. A tibble of UDs grouped by
+the user (e.g. for \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} or \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}) gives one result
+per group, in the order of its groups, as \code{\link[dplyr:group_modify]{dplyr::group_modify()}} does.
+}
+
 \examples{
 \dontshow{if (rlang::is_installed("ctmm")) withAutoprint(\{ # examplesIf}
 data(buffalo, package = "ctmm")
@@ -144,8 +176,14 @@ buffalo_akde <- hr_tt_akde(buffalo_sub, buffalo_fit)
 buffalo_akde
 library(ggplot2)
 autoplot(buffalo_akde)
-# the 50\% and 95\% isopleths, with confidence intervals on their area
-hr_tt_akde(buffalo_sub, buffalo_fit, levels = c(0.5, 0.95))
+# the 50\% and 95\% isopleths, with confidence intervals on their area, on a
+# grid of cells of 500 m (res is a distance with units)
+hr_tt_akde(
+  buffalo_sub,
+  buffalo_fit,
+  res = as_units(500, "m"),
+  levels = c(0.5, 0.95)
+)
 }
 \dontshow{\}) # examplesIf}
 }
@@ -159,6 +197,15 @@ Fleming, C.H., Sheldon, D., Fagan, W.F., Leimgruber, P., Mueller, T.,
 Nandintsetseg, D., Noonan, M.J., Olson, K.A., Setyawan, E., Sianipar, A.
 & Calabrese, J.M. (2018) Correcting for missing and irregular data in
 home-range estimation. Ecological Applications, 28, 1003-1010.
+
+Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+analyzing animal relocation data as a continuous-time stochastic process.
+Methods in Ecology and Evolution, 7, 1124-1132.
+\doi{10.1111/2041-210X.12559}
+
+Fleming, C.H. & Calabrese, J.M. (2017) A new kernel density estimator for
+accurate home-range and species-range area estimation. Methods in Ecology
+and Evolution, 8, 571-579. \doi{10.1111/2041-210X.12673}
 }
 \seealso{
 \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} to fit the movement models, \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}

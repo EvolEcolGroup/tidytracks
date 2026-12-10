@@ -14,29 +14,36 @@ hr_tt_kde(
 )
 }
 \arguments{
-\item{x}{A move2 object; if explicitly grouped, the home range is estimated
-for each group, combining all tracks within each group. Otherwise, the
+\item{x}{A move2 object, in a projected coordinate reference system,
+ideally an equal-area one (not longitude/latitude; see Details); if
+explicitly grouped, the home range is estimated
+for each group, pooling the locations of all the tracks within each group
+into a single kernel density (see Details). Otherwise, the
 track id is used as grouping variable. Every group must have events, so
 groupings with empty groups (e.g. from grouping by a factor with unused
 levels with \code{.drop = FALSE}) give an error.}
 
-\item{h}{The bandwidth for the kernel density estimation. Either a number,
-a vector with one value per group, or "h_ref_indiv" for using the
-reference bandwidth for each individual, or "h_ref_mean" for using the mean
-bandwidth for all individuals (the default). The reference bandwidth cannot
-be computed for groups with fewer than two distinct locations: such groups
-are left out of the mean for "h_ref_mean", and cause an error with
-"h_ref_indiv".}
+\item{h}{The bandwidth for the kernel density estimation (the standard
+deviation of the Gaussian kernel, a distance). Either a \code{units} object
+(e.g. \code{as_units(500, "m")}), with a single value or one value per group,
+or "h_ref_indiv" for using the reference bandwidth for each individual,
+or "h_ref_mean" for using the mean bandwidth for all individuals (the
+default). The reference bandwidth cannot be computed for groups with
+fewer than two distinct locations: such groups are left out of the mean
+for "h_ref_mean", and cause an error with "h_ref_indiv". A bandwidth with
+units is converted to the units of the coordinates of \code{x} (see Details).}
 
 \item{bbox}{A named vector of four elements (\code{xmin}, \code{ymin}, \code{xmax}, \code{ymax})
 defining a grid shared by all groups, or a list of one such vector per
 group. If \code{NULL}, a shared grid is created from the extent of all points in
 \code{x}, expanded by 100\% of the range on each side.}
 
-\item{res}{The resolution of the grid (in the units of the projection of x).
-Supply one value for a shared resolution or one value per group when
-\code{bbox} contains one grid per group. If \code{NULL}, each grid is assigned a
-resolution that produces approximately 1000 cells.
+\item{res}{The resolution of the grid (the side of its square cells), as a
+\code{units} object (e.g. \code{as_units(50, "m")}), which is converted to the
+units of the coordinates of \code{x} (see Details). Supply one value for a
+shared resolution or one value per group when \code{bbox} contains one grid
+per group. If \code{NULL}, each grid is assigned a resolution that produces
+approximately 1000 cells.
 
 Per-group values of \code{h}, \code{bbox} and \code{res} are matched to the groups in the
 order in which they are returned: the order of the tracks in the metadata
@@ -68,25 +75,32 @@ e.g. a factor, or an \code{sfc} column of locations from \code{\link[=group_by_m
 in the order of the tracks in the metadata if \code{x} is not grouped, or else
 in the order of \code{\link[dplyr:group_keys]{dplyr::group_keys()}}
 \item \code{method}: the method used to estimate the home range (\code{"kde"})
-\item \code{h}: the bandwidth used for the KDE
+\item \code{h}: the bandwidth used for the KDE, as a \code{units} object in the units of
+the coordinates of \code{x}
 \item \code{xmin}, \code{ymin}, \code{xmax}, \code{ymax}: the bounding box used for the KDE
-\item \code{res}: the resolution used for the KDE
+\item \code{res}: the resolution used for the KDE, as a \code{units} object in the units
+of the coordinates of \code{x}
+}
+
 If \code{levels} is NULL:
+\itemize{
 \item \code{ud}: the full utilisation distribution is returned as a list-column of
 \code{terra::SpatRaster} objects
+}
+
 Else, if \code{levels} is not NULL, there is one row per group and level, and
 the following columns are added:
+\itemize{
 \item \code{level}: the level of the isopleth
 \item \code{area}: the area of the home range at this level (in the units
-of the projection of \code{x}, e.g. m^2 for a UTM projection, or in m^2 for
-unprojected data)
+of the projection of \code{x}, e.g. m^2 for a projection in metres)
 \item \code{geometry}:  an \code{sfc} column containing the multipolygons representing
 the isopleth for the appropriate level
 }
 }
 \description{
 This function estimates the home range of an animal using kernel density
-estimation (KDE).
+estimation (KDE, Worton 1989).
 The home range is estimated for each group in \code{x}, which can be defined by
 grouping \code{x} by one or more variables. If \code{x} is not grouped, the track ID
 is used as grouping variable, and the home range is estimated for each track
@@ -95,6 +109,30 @@ separately.
 \details{
 Events with an empty geometry (i.e. no location) are ignored.
 
+\strong{Grouping.} If \code{x} is grouped with \code{\link[dplyr:group_by]{dplyr::group_by()}} (or
+\code{\link[=group_by_meta]{group_by_meta()}}), the locations of all the tracks in each group are
+pooled, and a single kernel density is estimated from them, as if they
+came from one track: tracks with more locations weigh more in the UD of
+their group, and the reference bandwidth (for \code{h = "h_ref_indiv"}, and
+before averaging for \code{"h_ref_mean"}) is computed from the pooled locations
+of each group. To
+estimate instead one UD per track and then combine them per group, so that
+each track weighs the same, run \code{hr_tt_kde()} on the ungrouped \code{x} (which
+estimates one UD per track, grouping by the track id column), then group
+the result (e.g. after joining the metadata with \code{\link[=show_meta]{show_meta()}}) and sum the
+UDs of each group with \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} (see its examples). The UDs must
+then share a grid, as they do with the default \code{bbox} and \code{res}.
+
+The kernel is computed on the plane of the coordinates, so \code{x} must be
+projected, ideally with an equal-area projection (e.g. a Lambert
+azimuthal equal-area projection centred on the data,
+\code{"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"}, or the projection
+suggested by \code{crstools::suggest_crs()}), so that the density of the UD
+is a density per unit of area everywhere on the grid. Longitude/latitude
+data give an error: in degrees, the kernel and the UD would be distorted,
+increasingly so away from the equator (a degree of longitude is half as
+long at 60 degrees of latitude as at the equator).
+
 The UD is estimated on a grid of cells, with one of two methods:
 \itemize{
 \item \code{"exact"} evaluates the kernel of every location at the centre of every
@@ -102,11 +140,11 @@ cell (with \code{\link[MASS:kde2d]{MASS::kde2d()}}), so the time it takes grows 
 of locations times the number of cells.
 \item \code{"binned"} (the default) first bins the locations onto the grid, i.e.
 splits each location between the four cells whose centres surround it,
-in proportion to how close it is to each of them (linear binning, as in
-\code{\link[KernSmooth:bkde2D]{KernSmooth::bkde2D()}}), and then smooths the bin counts with the
-kernel. As the Gaussian kernel is separable, the smoothing is computed
-along one axis of the grid and then along the other, over the cells
-within reach of the kernel only, so the time it takes grows with the
+in proportion to how close it is to each of them (linear binning, Wand
+1994, as in \code{\link[KernSmooth:bkde2D]{KernSmooth::bkde2D()}}), and then smooths the bin counts
+with the kernel. As the Gaussian kernel is separable, the smoothing is
+computed along one axis of the grid and then along the other, over the
+cells within reach of the kernel only, so the time it takes grows with the
 number of cells times the width of the kernel (in cells), whatever the
 number of locations: it is much faster than the exact method, except
 for groups with only a few locations, for which both are fast. Binning
@@ -122,26 +160,81 @@ area. This option is useful to reduce memory use, but has the drawback that
 the full UD is not returned, which can be useful for some applications (e.g.
 to compute overlap between home ranges). If \code{levels} is set, the area of the
 isopleths is computed using \code{sf::st_area()}, which returns the area in the
-units of the projection of \code{x} (e.g. m^2 for a UTM projection), or in m^2 if
-\code{x} is unprojected (longitude/latitude). Note, however, that for unprojected
-data the kernel is computed in degrees, so the bandwidth and the shape of the
-UD are distorted (increasingly so away from the equator); it is recommended
-to project \code{x} to an appropriate projection before using this function.
+units of the projection of \code{x} (e.g. m^2 for a projection in metres).
+
+\strong{Units of \code{h} and \code{res}.} The bandwidth \code{h} is the standard deviation of
+the Gaussian kernel: a location at a distance \eqn{d} from the centre of a
+cell adds \eqn{\exp(-d^2 / (2 h^2)) / (2 \pi h^2)} to its density, so \code{h},
+like \eqn{d}, is a distance in the units of the coordinates of \code{x}. So are
+the resolution \code{res} (the side of the cells) and the reference bandwidth
+(Silverman 1986; Worton 1989: the standard deviation of the coordinates
+times \eqn{n^{-1/6}}, with \eqn{n} the number of locations). A plain
+number would be read in the units of the coordinates (e.g. metres or feet,
+depending on the projection), so that a bandwidth of 5 meant in kilometres
+would give a kernel 1000 times too narrow on data in metres. \code{h} and \code{res}
+must
+therefore be given as \code{units} objects (e.g. \code{as_units(500, "m")} or
+\code{as_units(0.5, "km")}), which are converted to the units of the coordinate
+reference system of \code{x}; they are returned in those units (columns \code{h} and
+\code{res}).
 }
+\section{Order of the results}{
+
+If \code{x} is not grouped, the results are in the order of the tracks in the
+metadata (see \code{\link[=show_meta]{show_meta()}}). If \code{x} is grouped by the user (with
+\code{\link[dplyr:group_by]{dplyr::group_by()}} or \code{\link[=group_by_meta]{group_by_meta()}}), they are in the order of the
+groups, as given by \code{\link[dplyr:group_keys]{dplyr::group_keys()}}: sorted by the grouping
+variables, i.e. alphabetically for characters, by level for factors, and in
+increasing order for numbers. This applies even when \code{x} is grouped by its
+track id column, which gives the same groups as no grouping: the tracks are
+then sorted by track id, rather than in the order of the metadata. To keep
+the order of the metadata, do not group by track id, or reorder the results
+afterwards (e.g. with \code{\link[dplyr:arrange]{dplyr::arrange()}} or by joining them to the
+metadata). Per-group arguments (e.g. a bandwidth per group) are matched to
+the groups in the same order.
+
+The \verb{track_*} functions ignore any grouping: they always return one value
+per track, in the order of the metadata. \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} accepts \code{x}
+grouped by its track id column only, and drops that grouping, so it also
+returns the tracks in the order of the metadata. A tibble of UDs grouped by
+the user (e.g. for \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} or \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}) gives one result
+per group, in the order of its groups, as \code{\link[dplyr:group_modify]{dplyr::group_modify()}} does.
+}
+
 \examples{
-example_kde <- hr_tt_kde(example_tt)
+# example_tt is in longitude/latitude: project it first, to an equal-area
+# projection centred on the data (Lambert azimuthal equal-area)
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 example_kde
 library(ggplot2)
 autoplot(example_kde)
 # compute the isopleths for the 50\% and 95\% home range
-example_iso <- hr_tt_kde(example_tt, levels = c(0.5, 0.95))
+example_iso <- hr_tt_kde(example_proj, levels = c(0.5, 0.95))
 ggplot(example_iso) +
   geom_sf(aes(fill = track_id), alpha = 0.7)
 # the same isopleths, evaluating the kernel of every location at every cell
 example_iso_exact <- hr_tt_kde(
-  example_tt,
+  example_proj,
   levels = c(0.5, 0.95),
   method = "exact"
 )
+# h and res are distances with units: in a projection in metres, they can
+# be given in any units of length
+hr_tt_kde(
+  example_proj,
+  h = as_units(50, "km"),
+  res = as_units(10, "km")
+)
 
+}
+\references{
+Worton, B.J. (1989) Kernel methods for estimating the utilization
+distribution in home-range studies. Ecology, 70, 164-168.
+
+Silverman, B.W. (1986) Density Estimation for Statistics and Data Analysis.
+Chapman and Hall, London.
+
+Wand, M.P. (1994) Fast computation of multivariate kernel estimators.
+Journal of Computational and Graphical Statistics, 3, 433-445.
 }

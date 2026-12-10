@@ -6,6 +6,16 @@
 #' input UD sums to 1). This is equivalent to dividing by the sum of values in
 #' the combined UDs.
 #'
+#' @details Summing the UDs of the tracks of a group gives each track the same
+#' weight in the UD of the group, whatever its number of locations. This
+#' differs from estimating the UD of a grouped `move2` object directly (e.g.
+#' `hr_tt_kde()` on `x` grouped with [dplyr::group_by()]), which pools the
+#' locations of all the tracks of each group into a single kernel density, so
+#' that tracks with more locations weigh more. To sum per group, estimate one
+#' UD per track (the default of [hr_tt_kde()] on an ungrouped `x`), add the
+#' grouping variables (e.g. from the metadata with [show_meta()]), group the
+#' tibble of UDs, and sum it (see the examples).
+#'
 #' @param x A tibble of UDs (potentially grouped), where each row is a UD in the
 #'   column named "ud", or a list of SpatRaster objects representing UDs.
 #' @returns either a tibble of UDs with the number of rows equal to the number
@@ -15,7 +25,9 @@
 #'   kept if they are the same for all the summed UDs, and are `NA` otherwise.
 #' @export
 #' @examples
-#' example_kde <- hr_tt_kde(example_tt)
+#' # project example_tt (in longitude/latitude) to an equal-area projection
+#' example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+#' example_kde <- hr_tt_kde(example_proj)
 #' # sum the UDs for all tracks in the tibble
 #' hr_tt_ud_sum(example_kde)
 #' # add sex info from metadata and use it to group the UDs

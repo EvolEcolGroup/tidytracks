@@ -1,4 +1,5 @@
-#' Convert a `move2` object to a list of `ctmm` telemetry objects
+#' Convert a `move2` object to a list of [ctmm][ctmm::ctmm-package] telemetry
+#' objects
 #'
 #' This function converts a tibble of tracks (a `move2` object) into the
 #' `telemetry` objects used by the package `ctmm` to fit continuous-time
@@ -42,6 +43,11 @@
 #'   `timeout` or `dt.hot`).
 #' @returns A list of `ctmm` `telemetry` objects, one per track (with at least
 #'   one location), named by track id and in the order of the metadata.
+#' @references
+#'   Calabrese, J.M., Fleming, C.H. & Gurarie, E. (2016) ctmm: an R package for
+#'   analyzing animal relocation data as a continuous-time stochastic process.
+#'   Methods in Ecology and Evolution, 7, 1124-1132.
+#'   \doi{10.1111/2041-210X.12559}
 #' @export
 #' @examplesIf rlang::is_installed("ctmm")
 #' # the buffalo dataset from ctmm, converted to a tibble of tracks

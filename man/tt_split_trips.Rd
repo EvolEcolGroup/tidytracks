@@ -26,14 +26,16 @@ to create this column.}
 
 \item{buffer_trip}{the distance from the centre that delimits trips: a
 trip starts when the animal moves further than this distance from the
-centre, and ends when it comes back within it. Specified as a unit object,
-e.g \code{as_units(10000, "m")} or \code{as_units(10, "km")}.}
+centre, and ends when it comes back within it. A distance with units,
+e.g. \code{as_units(10000, "m")} or \code{as_units(10, "km")} (plain numbers give
+an error).}
 
 \item{buffer_complete}{a distance from the centre, usually the same as or
 larger than \code{buffer_trip}, within which a track can start or end during
 a trip and that trip still be classified as complete (see Description). It
 has no effect if it is the same as, or smaller than, \code{buffer_trip}.
-Specified as a unit object, e.g \code{as_units(10000, "m")} or \code{as_units(10, "km")}.}
+A distance with units, e.g. \code{as_units(10000, "m")} or
+\code{as_units(10, "km")} (plain numbers give an error).}
 
 \item{complete}{boolean, if TRUE, only complete trips are kept. If FALSE,
 all trips are kept, and events at the colony (i.e. in-between trips) are
@@ -47,8 +49,8 @@ connect to the centre:
 \code{buffer_trip}.
 \item \code{"return"}: each trip that ends back at the centre also includes the
 location that ends it, i.e. its first location back within
-\code{buffer_trip}, as the trips of \code{tripSplit()} in the \code{track2KBA}
-package do.
+\code{buffer_trip}, as the trips of \code{\link[track2KBA:tripSplit]{track2KBA::tripSplit()}} in the
+package \code{track2KBA} (Beal et al. 2021) do.
 \item \code{"departure"}: each trip that does not start the track also includes
 its departure location, i.e. the last location within \code{buffer_trip}
 before it.
@@ -140,4 +142,12 @@ colname_track_id(example_tt_split)
 show_meta(example_tt_split) \%>\%
   dplyr::group_by(track_id, trip_id, trip_type) \%>\%
   dplyr::summarise(.groups = "drop")
+}
+\references{
+Beal, M., Oppel, S., Pearmain, E., Morera-Pujol, V., Carneiro, A., Davies,
+T., Phillips, R., Taylor, P., Miller, M., Franco, A., Catry, I., Patricio,
+A., Regalla, A., Staniland, I., Boyd, C., Catry, P. & Dias, M. (2021)
+track2KBA: an R package for identifying important sites for biodiversity
+from tracking data. Methods in Ecology and Evolution, 12, 2372-2378.
+\doi{10.1111/2041-210X.13713}
 }
