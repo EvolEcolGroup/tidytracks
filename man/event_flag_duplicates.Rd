@@ -34,12 +34,14 @@ event with the same time stamp: these are the events that
 cleaning functions (e.g. \code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}} or
 \code{\link[=event_flag_thin_time]{event_flag_thin_time()}}), which are \code{TRUE} for the events to keep, \code{TRUE}
 here marks the duplicates, i.e. the events to remove: use
-\code{filter(!event_flag_duplicates(.))} to keep the other events.
+\code{filter(x, !event_flag_duplicates(x))} to keep the other events. \code{x} does
+not need to be ordered by time.
 }
 \details{
 Events are duplicated when they belong to the same track and have the same
-time stamp (and the same values of \code{additional_columns}, if given). Which of
-them are flagged depends on \code{criterion}:
+time stamp (and the same values of \code{additional_columns}, if given). Events
+with a location always take priority over events without one (see below).
+Which of the duplicates are flagged depends on \code{criterion}:
 \itemize{
 \item \code{"subsets"} (the default) flags the events that are an exact copy of
 another event (the first copy is not flagged), or a subset of another
@@ -49,8 +51,8 @@ columns). All the columns of the events are compared, except the track id.
 Events that differ in at least one value that is not missing are not
 flagged, so their time stamp is still duplicated, and a warning says how
 many such time stamps are left: look at their events (see the examples)
-to understand why they differ, and choose which one to keep with one of
-the other criteria.
+to understand why they differ, then run the function again with one of the
+other criteria to choose which of the events to keep.
 \item \code{"first"} and \code{"last"} keep the first or the last of the events with the
 same time stamp, in the order of the rows of \code{x}, and flag the others.
 \item \code{"sample"} keeps one of the events with the same time stamp at random,
@@ -71,8 +73,7 @@ kept for a given seed differ). This function only compares the events whose
 time stamp is duplicated, and is much faster: on a million events, 1\% of
 them duplicated, it takes 0.04 s instead of 11.5 s with \code{"subsets"}.
 \code{\link[move2:mt_unique]{move2::mt_unique()}} also offers \code{criterion = "subsets_equal"},
-which compares numbers with a tolerance. \code{x} does not need to be ordered
-by time.
+which compares numbers with a tolerance.
 }
 \examples{
 # example_tt has no duplicated time stamps: add copies of its second and

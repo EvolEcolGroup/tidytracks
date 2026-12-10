@@ -635,8 +635,8 @@ shags_tt %>%
 ```
 
 `event_flag_duplicates()` flags, within each track, the records that are
-copies of another record with the same time stamp (`TRUE`), so we can count
-them:
+copies or subsets of another record with the same time stamp (`TRUE`), so we
+can count them:
 
 ```{r count_duplicates}
 sum(event_flag_duplicates(shags_tt))
@@ -646,7 +646,7 @@ Note that, unlike the flags of the cleaning functions such as
 `event_flag_mcconnell()`, which are `TRUE` for the events to keep,
 `event_flag_duplicates()` is `TRUE` for the duplicates, i.e. the events to
 remove. It returns one value per event, so it can be used with `mutate()` to
-add a column of flags, or with `filter(!event_flag_duplicates(.))`. Its
+add a column of flags, or with `filter(x, !event_flag_duplicates(x))`. Its
 `criterion` argument chooses which of the records with the same time stamp
 are duplicates (see its documentation).
 

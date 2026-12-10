@@ -6,11 +6,13 @@
 #' cleaning functions (e.g. [event_flag_mcconnell()] or
 #' [event_flag_thin_time()]), which are `TRUE` for the events to keep, `TRUE`
 #' here marks the duplicates, i.e. the events to remove: use
-#' `filter(!event_flag_duplicates(.))` to keep the other events.
+#' `filter(x, !event_flag_duplicates(x))` to keep the other events. `x` does
+#' not need to be ordered by time.
 #'
 #' Events are duplicated when they belong to the same track and have the same
-#' time stamp (and the same values of `additional_columns`, if given). Which of
-#' them are flagged depends on `criterion`:
+#' time stamp (and the same values of `additional_columns`, if given). Events
+#' with a location always take priority over events without one (see below).
+#' Which of the duplicates are flagged depends on `criterion`:
 #' * `"subsets"` (the default) flags the events that are an exact copy of
 #'   another event (the first copy is not flagged), or a subset of another
 #'   event: an event whose every value is either the same as that of the other
@@ -19,8 +21,8 @@
 #'   Events that differ in at least one value that is not missing are not
 #'   flagged, so their time stamp is still duplicated, and a warning says how
 #'   many such time stamps are left: look at their events (see the examples)
-#'   to understand why they differ, and choose which one to keep with one of
-#'   the other criteria.
+#'   to understand why they differ, then run the function again with one of the
+#'   other criteria to choose which of the events to keep.
 #' * `"first"` and `"last"` keep the first or the last of the events with the
 #'   same time stamp, in the order of the rows of `x`, and flag the others.
 #' * `"sample"` keeps one of the events with the same time stamp at random,
@@ -40,8 +42,7 @@
 #' time stamp is duplicated, and is much faster: on a million events, 1% of
 #' them duplicated, it takes 0.04 s instead of 11.5 s with `"subsets"`.
 #' [move2::mt_unique()] also offers `criterion = "subsets_equal"`,
-#' which compares numbers with a tolerance. `x` does not need to be ordered
-#' by time.
+#' which compares numbers with a tolerance.
 #'
 #' @param x A `move2` object.
 #' @param criterion How to choose which of the events with the same time stamp
@@ -241,7 +242,8 @@ duplicates_subsets <- function(values, geometry, located, group) {
         n_left,
         " time stamp(s) still have more than one event, as their events ",
         "differ (and none is a subset of another). Look at these events, and ",
-        "choose which one to keep with another `criterion` (e.g. \"first\")."
+        "run the function again with another `criterion` (e.g. \"first\") ",
+        "to choose which one to keep."
       ),
       class = "tidytracks_warning_duplicates_remaining"
     )
