@@ -35,24 +35,12 @@
 #'   date-time information (or a vector of two elements, the names of separate
 #'   date and time columns). Times are in `time_zone`, unless they give their
 #'   own offset from UTC.
-#' @param format_date_time optional, a string containing the format of the
-#'   date-time field(s): either the single date-time column, or the date and
-#'   time columns separated by a space, for `as.POSIXct()` to parse the
-#'   date-time. If `NULL` (default), a set of common formats will be tried:
-#'   ISO 8601 date-times with a `T` between the date and the time
-#'   (`%Y-%m-%dT%H:%M:%OS`, `%Y-%m-%dT%H:%M`), or
-#'   a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-#'   `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a space and a time in
-#'   `%H:%M:%OS` or `%H:%M`, optionally ending in `Z` for UTC or in an offset
-#'   from UTC, such as `+02:00`. DMY formats are tried before MDY formats, so a
-#'   date that is ambiguous between the two (e.g. `"03/04/2024"`, where both
-#'   day and month are valid as either) will be silently parsed as DMY (3 April
-#'   2024), not MDY (4 March 2024). If your dates are in MDY format and could
-#'   be ambiguous, specify `format_date_time` explicitly rather than relying on
-#'   auto-detection. For help with specifying date-time formats, see
-#'   `?strptime`, and [datetime_formats] for all the formats tried, offsets
-#'   from UTC, the 12-hour clock, and what a format must give.
+#' @param format_date_time optional, a [strptime()] format string for the
+#'   date-time column (or for the date and time columns, separated by a
+#'   space). If `NULL` (default), the format is detected from a list of common
+#'   formats: see [datetime_formats] for the formats and the order in which
+#'   they are tried. Dates that could be DMY or MDY (e.g. `"03/04/2024"`) are
+#'   read as DMY, so give the format if your dates are MDY.
 #' @param crs a proj4 string or EPSG code defining the coordinate reference
 #'   system of the data. Defaults to `4326` (WGS 84).
 #' @param time_zone a character string specifying the time zone of the
