@@ -33,20 +33,23 @@ test_that("hr_tt_kde is equivalent to adehabitatHR", {
   wildboars_tt <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
   wildboars_tt <- wildboars_tt %>% dplyr::group_by(name)
   mask_xy <- as.data.frame(my_grid)
+  tt_bbox <- list(
+    xmin = min(mask_xy$x) - 25,
+    ymin = min(mask_xy$y) - 25,
+    xmax = max(mask_xy$x) + 25,
+    ymax = max(mask_xy$y) + 25
+  )
+  # adehabitatHR evaluates the kernel of every location at every cell
   wildboars_kde <- hr_tt_kde(
     wildboars_tt,
     levels = NULL,
     h = "h_ref_indiv",
-    res = 50,
-    bbox = list(
-      xmin = min(mask_xy$x) - 25,
-      ymin = min(mask_xy$y) - 25,
-      xmax = max(mask_xy$x) + 25,
-      ymax = max(mask_xy$y) + 25
-    )
+    res = as_units(50, "m"),
+    bbox = tt_bbox,
+    method = "exact"
   )
   # check that we have the same h value as adehabitat for Brock
-  expect_true(brock_ade@h$h == wildboars_kde$h[1])
+  expect_true(brock_ade@h$h == as.numeric(wildboars_kde$h[1]))
   # check that we have the correct grid
   expect_equal(range(terra::xFromCol(wildboars_kde$ud[[1]])), range(mask_xy$x))
   expect_equal(range(terra::yFromRow(wildboars_kde$ud[[1]])), range(mask_xy$y))
@@ -60,6 +63,21 @@ test_that("hr_tt_kde is equivalent to adehabitatHR", {
         brock_std_ud
     )) <
       1e-3
+  )
+  # the binned UD is close to it, binning the locations onto the grid
+  wildboars_binned <- hr_tt_kde(
+    wildboars_tt,
+    levels = NULL,
+    h = "h_ref_indiv",
+    res = as_units(50, "m"),
+    bbox = tt_bbox
+  )
+  expect_true(
+    sum(abs(
+      as.vector(terra::as.array(wildboars_binned$ud[[1]])[, , 1]) -
+        brock_std_ud
+    )) <
+      1e-2
   )
 })
 
@@ -100,7 +118,12 @@ test_that("hr_tt_ud_overlap UDOI is equivalent to adehabitatHR", {
     time_column = "time",
     track_id_column = "name"
   )
-  tt_kde <- hr_tt_kde(relocs_tt, h = 200, res = res, bbox = bbox)
+  tt_kde <- hr_tt_kde(
+    relocs_tt,
+    h = as_units(200, "m"),
+    res = as_units(res, "m"),
+    bbox = bbox
+  )
   tt_udoi <- hr_tt_ud_overlap(tt_kde, method = "udoi")
 
   expect_equal(tt_udoi, unclass(ade_udoi), tolerance = 1e-2)

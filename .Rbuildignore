@@ -2,13 +2,17 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^data-raw$
+^dev_notes$
 .lintr
 ^doc$
 ^docs$
 ^Meta$
 ^\.github$
+^\.git$
 ^\.positai$
 ^\.claude$
 ^_pkgdown\.yml$
 ^pkgdown$
+^bench$
+^vignettes/articles$
 ^bin$

@@ -1,7 +1,7 @@
 test_that("hr_tt_ud_overlap works", {
   # load a simple dataset originally from adehabitat
   boar_tt <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
-  boar_kde <- hr_tt_kde(boar_tt, res = 50)
+  boar_kde <- hr_tt_kde(boar_tt, res = as_units(50, "m"))
   # create the overlap
   boar_overlap <- hr_tt_ud_overlap(boar_kde)
   # expect a 4x4 matrix
@@ -49,7 +49,7 @@ test_that("hr_tt_ud_overlap works", {
 
   # create a new SpatRaster with different resolution and test that it throws an
   # error
-  boar_kde_diff_res <- hr_tt_kde(boar_tt, res = 100)
+  boar_kde_diff_res <- hr_tt_kde(boar_tt, res = as_units(100, "m"))
   expect_error(
     hr_tt_ud_overlap(boar_kde$ud[[1]], boar_kde_diff_res$ud[[2]]),
     "x and y must have the same geometry"
@@ -122,11 +122,40 @@ test_that("hr_tt_ud_overlap works", {
   expect_true(boar_overlap_cond < boar_overlap[1, 2])
 })
 
+test_that("hr_tt_ud_overlap identifies the UDs by all grouping variables", {
+  # one UD per track, grouped by sex and track id
+  example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+  kde <- hr_tt_kde(group_by_meta(example_proj, sex, track_id))
+  overlap <- hr_tt_ud_overlap(kde)
+  ids <- c("female_c", "male_a", "male_b")
+  expect_equal(dimnames(overlap), list(ids, ids))
+  # the same overlaps as for the UDs of the tracks
+  by_track <- hr_tt_ud_overlap(hr_tt_kde(example_proj))
+  expect_equal(
+    unname(overlap),
+    unname(by_track[c("c", "a", "b"), c("c", "a", "b")])
+  )
+  # the ids must identify the UDs
+  expect_error(
+    hr_tt_ud_overlap(kde[c(1, 1), ]),
+    "must have a unique value \\(or combination of values\\) for each UD"
+  )
+})
+
+test_that("hr_tt_ud_overlap rejects unused arguments for two UDs", {
+  ud <- hr_tt_kde(sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0"))
+  # method comes after ..., so a method given by position would be ignored
+  expect_error(
+    hr_tt_ud_overlap(ud$ud[[1]], ud$ud[[2]], "vi"),
+    "additional arguments ... are not used"
+  )
+})
+
 test_that("hr_tt_ud_overlap computes the UDOI independently of resolution", {
   boar_tt <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
-  boar_kde_100 <- hr_tt_kde(boar_tt, res = 100)
+  boar_kde_100 <- hr_tt_kde(boar_tt, res = as_units(100, "m"))
   bbox <- unlist(boar_kde_100[1, c("xmin", "ymin", "xmax", "ymax")])
-  boar_kde_50 <- hr_tt_kde(boar_tt, res = 50, bbox = bbox)
+  boar_kde_50 <- hr_tt_kde(boar_tt, res = as_units(50, "m"), bbox = bbox)
 
   udoi_100 <- hr_tt_ud_overlap(boar_kde_100, method = "udoi")
   udoi_50 <- hr_tt_ud_overlap(boar_kde_50, method = "udoi")
@@ -196,5 +225,77 @@ test_that("hr_tt_ud_overlap calculates Earth Mover's Distance when available", {
   expect_equal(
     hr_tt_ud_overlap(ud_tbl, method = "earth_mover"),
     matrix(c(0, 2, 2, 0), nrow = 2, dimnames = list(c("x", "y"), c("x", "y")))
+  )
+})
+
+test_that("earth_mover_sinkhorn matches move2utils::emd", {
+  skip_if_not_installed("move2utils")
+  ud <- hr_tt_kde(sf::st_transform(example_tt, "+proj=eqearth"))
+  distances <- hr_tt_ud_overlap(ud, method = "earth_mover_sinkhorn")
+  stack <- c(ud$ud[[1]], ud$ud[[2]], ud$ud[[3]])
+  names(stack) <- ud$track_id
+  direct <- as.matrix(move2utils::emd(stack, method = "sinkhorn"))
+  expect_equal(distances, direct)
+  ids <- as.character(ud$track_id)
+  expect_identical(dimnames(distances), list(ids, ids))
+  expect_equal(unname(diag(distances)), c(0, 0, 0))
+  # the SpatRaster method gives the same distances
+  expect_equal(
+    hr_tt_ud_overlap(ud$ud[[1]], ud$ud[[2]], method = "earth_mover_sinkhorn"),
+    distances[1, 2]
+  )
+})
+
+test_that("earth_mover_sinkhorn approximates the exact distance", {
+  skip_if_not_installed("move2utils")
+  skip_if_not_installed("emdist")
+  ud <- hr_tt_kde(sf::st_transform(example_tt, "+proj=eqearth"))
+  sinkhorn <- hr_tt_ud_overlap(ud, method = "earth_mover_sinkhorn")
+  exact <- suppressWarnings(hr_tt_ud_overlap(ud, method = "earth_mover"))
+  off_diagonal <- upper.tri(exact)
+  expect_true(all(
+    abs(sinkhorn[off_diagonal] / exact[off_diagonal] - 1) < 0.1
+  ))
+})
+
+test_that("earth_mover_sinkhorn works with cond_level", {
+  skip_if_not_installed("move2utils")
+  ud <- hr_tt_kde(sf::st_transform(example_tt, "+proj=eqearth"))
+  conditional <- hr_tt_ud_overlap(
+    ud,
+    method = "earth_mover_sinkhorn",
+    cond_level = 0.95
+  )
+  expect_false(isTRUE(all.equal(
+    conditional,
+    hr_tt_ud_overlap(ud, method = "earth_mover_sinkhorn")
+  )))
+})
+
+test_that("earth_mover_sinkhorn requires move2utils", {
+  local_mocked_bindings(is_move2utils_installed = function() FALSE)
+  ud <- hr_tt_kde(sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0"))
+  expect_error(
+    hr_tt_ud_overlap(ud, method = "earth_mover_sinkhorn"),
+    "requires the suggested package 'move2utils'"
+  )
+})
+
+test_that("ud_level_mask keeps cells with the same UD together", {
+  # three cells of 0.2 after a cell of 0.3: in any order, they would hold
+  # 0.5, 0.7 and 0.9 of the UD, i.e. 0.7 on average
+  values <- c(0.3, 0.2, 0.2, 0.2, 0.1)
+  expect_equal(
+    ud_level_mask(values, 0.5),
+    c(TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
+  expect_equal(
+    ud_level_mask(values, 0.75),
+    c(TRUE, TRUE, TRUE, TRUE, FALSE)
+  )
+  # whatever the order of the cells
+  expect_equal(
+    ud_level_mask(rev(values), 0.75),
+    rev(ud_level_mask(values, 0.75))
   )
 })

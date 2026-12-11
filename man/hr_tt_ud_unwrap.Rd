@@ -2,12 +2,9 @@
 % Please edit documentation in R/hr_tt_ud_storage.R
 \name{hr_tt_ud_unwrap}
 \alias{hr_tt_ud_unwrap}
-\alias{hr_ud_unwrap}
 \title{Unwrap utilisation distributions after loading}
 \usage{
 hr_tt_ud_unwrap(x)
-
-hr_ud_unwrap(x)
 }
 \arguments{
 \item{x}{An \code{hr_tt_ud_tbl} with a \code{ud} list-column.}
@@ -25,6 +22,8 @@ automatically, but explicitly unwrapping avoids repeating that work across
 multiple operations.
 }
 \examples{
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 unwrapped_kde <- hr_tt_ud_unwrap(hr_tt_ud_wrap(example_kde))
 }

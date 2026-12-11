@@ -22,20 +22,27 @@ remove the points flagged by the algorithm, keep the time stamp but set
 location to NULL, or replace the location with a linearly interpolated
 location from the events that were not filtered out.}
 
-\item{check_first_last}{Logical. If \code{TRUE}, also evaluate the first and last
-currently valid point of each track using the endpoint RMS described above.
-If either endpoint is removed, the McConnell filter is rerun on the reduced
-track until the result is stable.}
+\item{check_first_last}{Logical. If \code{TRUE}, also check the first two and
+last two locations of each track, which the McConnell filter does not
+check (see \code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}}). It defaults to \code{FALSE}, the
+original McConnell algorithm.}
 }
 \value{
-A clean \code{move2} object with events removed
+The \code{move2} object \code{x}, with the flagged events removed, or with
+their location set to empty or interpolated (see \code{flag_action}).
 }
 \description{
 This function cleans a \code{move2} object using McConnell's algorithm. It removes
 outliers based on the distance between consecutive points and the time
-interval between them (more explanation; give reference TODO). This function
+interval between them (see \code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}} for details of the
+algorithm, by McConnell et al. 1992). This function
 returns a clean \code{move2} object; to generate a column that flags events to
 remove but does not remove them, use \code{event_flag_mcconnell()}.
+}
+\details{
+Events without a location (e.g. failed fixes) are flagged too (see
+\code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}}), so they are removed, or their location is
+interpolated, together with the events flagged by the algorithm.
 }
 \examples{
 # this removes 3 events from the example dataset
@@ -43,4 +50,12 @@ tt_clean_mcconnell(example_tt,
   max_speed = as_units(50, "km/h"),
   flag_action = "remove"
 )
+}
+\references{
+McConnell, B.J., Chambers, C. & Fedak, M.A. (1992) Foraging ecology of
+southern elephant seals in relation to the bathymetry and productivity of
+the Southern Ocean. Antarctic Science, 4, 393-398.
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian estimation
+of animal movement from archival and satellite tags. PLoS ONE, 4, e7324.
 }

@@ -48,8 +48,13 @@ Note that the central place location is often not part of the track.
 This means that under certain circumstances (e.g. very large buffers used in
 trip splitting), the total distance travelled along the track may be shorter
 than the maximum distance from the central location. In this case, you could
-consider either using a smaller buffer for trip splitting, or manually adding
-an at-colony point at the start and end of the track.
+consider either using a smaller buffer for trip splitting, or keeping the
+location on each side of each trip with the \code{boundary_events} argument of
+\code{\link[=tt_split_trips]{tt_split_trips()}} (\code{"departure"}, \code{"return"} or \code{"both"}): these are the
+last location within \code{buffer_trip} before the trip and the first one back
+within it, so they are closer to the colony, or at the colony, depending on
+the buffer sizes used. Otherwise, you could add an at-colony point at the
+start and end of the track manually.
 
 The units for distance, latitude, and longitude are taken from the
 projection. The units for duration are specified by the \code{units_duration}
