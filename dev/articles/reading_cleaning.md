@@ -39,11 +39,16 @@ vignette for more details).
 Date-times are stored in many different formats. If `format_date_time`
 is not given,
 [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
-tries a set of common formats: dates as year-month-day, day/month/year
-or month/day/year (with `/` or `-` as separators), followed by the time
-as hours:minutes:seconds or hours:minutes. To see how this works, we use
-three small files with the first five locations of bird `kb_17`, each
-with its date-times in a different format.
+recognises the most common ones automatically: a date (year-month-day,
+day/month/year or month/day/year) followed by a time, or an ISO 8601
+date-time such as `2022-01-04T00:09:13Z`. The help page
+[`?datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+has the full list of formats, explains how time zones are handled, and
+covers what to do if your date-times can’t be read.
+
+To see how this works, we use three small files with the first five
+locations of bird `kb_17`, each with its date-times in a different
+format.
 
 #### Separate date and time columns
 
@@ -188,7 +193,9 @@ Month/day/year would be detected if any of the days was after the 12th
 any ambiguity, we give the format with `format_date_time`, using the
 codes of [`strptime()`](https://rdrr.io/r/base/strptime.html): `%m` for
 the month, `%d` for the day, `%Y` for the year (four digits), and `%H`,
-`%M` and `%S` for hours, minutes and seconds:
+`%M` and `%S` for hours, minutes and seconds (see
+[`?datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+for more codes):
 
 ``` r
 
@@ -225,9 +232,7 @@ read.csv("data/shags_dates_iso.csv")
 #> 5   kb_17 2022-01-04T00:49:05Z -68.06940 -67.57073
 ```
 
-This format is not among those detected automatically, so
-[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
-gives an error:
+This format is detected automatically, with or without the `Z`:
 
 ``` r
 
@@ -236,24 +241,6 @@ shags_iso <- tt_read_data(
   col_track_id = "bird_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time"
-)
-#> Error:
-#> ! Failed to parse date-time field(s) 'date_time'.
-#> Please check that the format is consistent and uses a standard format (e.g. YYYY-mm-dd hh:mm:ss).
-#> You can specify a format with the format_date_time parameter.
-```
-
-We can read it by giving the format, with `T` and `Z` as literal
-characters:
-
-``` r
-
-shags_iso <- tt_read_data(
-  events = "data/shags_dates_iso.csv",
-  col_track_id = "bird_id",
-  col_coords = c("lon", "lat"),
-  col_date_time = "date_time",
-  format_date_time = "%Y-%m-%dT%H:%M:%SZ"
 )
 ```
 
@@ -265,11 +252,35 @@ event_time(shags_iso)
 #> [5] "2022-01-04 00:49:05 UTC"
 ```
 
-If the date-times were recorded in local time rather than UTC, give
-their time zone with `time_zone`
-(e.g. `time_zone = "Antarctica/Rothera"`; see
+The `Z` means that the date-times are in UTC. Date-times can also end
+with their offset from UTC instead: `2022-01-04T02:09:13+02:00` is 2
+hours ahead of UTC, so it is read as `2022-01-04 00:09:13` UTC.
+
+Date-times without a `Z` or an offset are read in the time zone given by
+`time_zone`, which is UTC by default. If your data were recorded in
+local time rather than UTC, give their time zone with `time_zone` (e.g.
+`time_zone = "Antarctica/Rothera"`; see
 [`OlsonNames()`](https://rdrr.io/r/base/timezones.html) for the names of
-all time zones).
+all time zones). All the date-times, including those with a `Z` or an
+offset, are then shown in that time zone. In time zones with daylight
+saving time, some local times are skipped or repeated when the clocks
+change: these give a warning, explained in
+[`?datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md).
+
+#### If the date-times can’t be read
+
+If
+[`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+can’t read the date-times, the error message says why, and shows one or
+two of the values that caused the problem. The most common cause is a
+column that mixes formats, e.g. times with and without seconds, or dates
+in two different orders. The “Troubleshooting” section of
+[`?datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+lists the errors and how to fix them.
+
+Some problems don’t give an error, such as month/day/year dates read as
+day/month/year, or the wrong time zone, so check the date-times after
+reading the data, e.g. with `range(event_time(shags_iso))`.
 
 ### The example dataset
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,23 @@
 <code><a href="../reference/geom_event_point.html">geom_event_point()</a></code> and <code><a href="../reference/geom_event_path.html">geom_event_path()</a></code> can use the columns of the metadata in <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> and in facets; the new <code>meta_columns</code> argument restricts which are added (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/92" class="external-link">#92</a>)</li>
 <li>the track id is now the only column in both the events and the metadata: <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>, <code><a href="../reference/as_event_column.html">as_event_column()</a></code>, <code><a href="../reference/as_meta_column.html">as_meta_column()</a></code> and <code>show_meta&lt;-</code> no longer duplicate columns (a differing metadata column is renamed with a <code>.meta</code> suffix), and <code><a href="../reference/tt_split_trips.html">tt_split_trips()</a></code> moves the original track id to the metadata (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/92" class="external-link">#92</a>)</li>
 <li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> auto-detects ISO 8601 date-times with a <code>T</code> separator (e.g. <code>2024-01-15T13:45:30Z</code>, also in lower case, with a comma before the fractions of a second, or in the basic format <code>20240115T134530Z</code>), and reads date-times that end with <code>Z</code>, <code>UTC</code> or an offset from UTC (e.g. <code>+02:00</code>) as the instants they give, whatever <code>time_zone</code>
+</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> auto-detects dates with dots (day.month.year, e.g. <code>15.01.2024 13:45:30</code>)</li>
+<li>new help page <code><a href="../reference/datetime_formats.html">?datetime_formats</a></code> describes how <code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> reads date-times: the formats detected, offsets from UTC, clock changes, and what a <code>format_date_time</code> must give</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> reads a date alone among auto-detected date-times as midnight, as R (&gt;= 4.3.0) writes midnight with <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code>
+</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> warns when tracks in the events are not in <code>meta</code> (they get <code>NA</code> in the columns of the metadata)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> gives examples of the date-times that it cannot read when no format is detected, and why (e.g. no format, a mix of formats, or an impossible date, time or offset)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> warns about local times that do not exist in <code>time_zone</code> (skipped when the clocks go forward), a sign that <code>time_zone</code> is wrong</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> reads local times that happen twice in <code>time_zone</code> (when the clocks go back) as the first of the two, with a warning; their offset depended on the platform and on the date-time before</li>
+<li>
 <code>.keep = TRUE</code> in <code><a href="../reference/as_event_column.html">as_event_column()</a></code> and <code><a href="../reference/as_meta_column.html">as_meta_column()</a></code> is deprecated (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/92" class="external-link">#92</a>)</li>
 <li>
 <code>sf</code> metadata is stored as a plain table, with its geometry as an <code>sfc</code> column</li>
@@ -107,6 +124,8 @@
 <li>
 <code><a href="../reference/hr_tt_mcp.html">hr_tt_mcp()</a></code>, <code><a href="../reference/hr_tt_kde.html">hr_tt_kde()</a></code> and <code><a href="../reference/hr_tt_ud_iso.html">hr_tt_ud_iso()</a></code> are faster (same results)</li>
 <li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code> reads date-times faster when it detects their format (same results; e.g. 1.1 rather than 5.0 seconds for a million date-times in UTC)</li>
+<li>
 <code><a href="https://bartk.gitlab.io/move2/reference/to_move.html" class="external-link">to_move()</a></code> is re-exported from <code>move2</code>, and the reference lists the functions that convert tibbles of tracks to and from other classes under “Class conversions” (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/90" class="external-link">#90</a>)</li>
 <li>new <code><a href="../reference/event_flag_duplicates.html">event_flag_duplicates()</a></code> and <code><a href="../reference/tt_remove_duplicates.html">tt_remove_duplicates()</a></code> flag and remove events with duplicated time stamps, with the criteria of <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_unique()</a></code> but much faster, keeping events with a location in preference to those without; the article on reading and cleaning data uses them instead of <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_filter_unique()</a></code>
 </li>
@@ -129,6 +148,25 @@
 <code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> and <code><a href="../reference/event_flag_outliers.html">event_flag_outliers()</a></code> now flag events without a location, so <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code> and <code><a href="../reference/tt_clean_outliers.html">tt_clean_outliers()</a></code> remove them or interpolate their location (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/81" class="external-link">#81</a>)</li>
 <li>
 <code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> and <code><a href="../reference/tt_clean_mcconnell.html">tt_clean_mcconnell()</a></code>: fix <code>check_first_last = TRUE</code> flagging good locations, sometimes most of a track, next to an outlier among the first or last three locations; the first two and last two locations are now checked with the other locations, so only the outlier is flagged (<a href="https://github.com/EvolEcolGroup/tidytracks/issues/90" class="external-link">#90</a>)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix auto-detected date-times ignoring their offset from UTC (e.g. <code>2024-01-15 13:45:30+02:00</code>, as written by Python)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix auto-detected times of the 12-hour clock being read without their <code>PM</code> (<code>1/15/2024 1:45:30 PM</code> was read as 01:45:30)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix auto-detection ignoring anything after the time (e.g. a time zone name such as <code>CEST</code>), which now gives an error</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: numeric date-times give an error; they were read as seconds since 1970 (e.g. Excel dates became times on 1 January 1970)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix <code>POSIXlt</code> date-times being moved when their time zone was not <code>time_zone</code> (their clock times were read in <code>time_zone</code>)</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: an unknown <code>time_zone</code> (e.g. a misspelt one) gives an error; the date-times were read in UTC</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix <code>format_date_time = ""</code> reading every date-time as the current date; a <code>format_date_time</code> that is not a single string, or that has no year, month or day (taken from the current date), or that has <code>%s</code> (can be misread outside UTC) or <code>%W</code> (Sundays read a week early), gives an error</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix separate date and time columns silently replacing a column of the events called <code>date_time</code>, which now gives an error</li>
+<li>
+<code><a href="../reference/tt_read_data.html">tt_read_data()</a></code>: fix <code>Date</code> columns being read as midnight UTC rather than midnight in <code>time_zone</code>
+</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>

@@ -84,6 +84,39 @@
   [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
   moves the original track id to the metadata
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  auto-detects ISO 8601 date-times with a `T` separator
+  (e.g. `2024-01-15T13:45:30Z`, also in lower case, with a comma before
+  the fractions of a second, or in the basic format `20240115T134530Z`),
+  and reads date-times that end with `Z`, `UTC` or an offset from UTC
+  (e.g. `+02:00`) as the instants they give, whatever `time_zone`
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  auto-detects dates with dots (day.month.year, e.g.
+  `15.01.2024 13:45:30`)
+- new help page
+  [`?datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+  describes how
+  [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  reads date-times: the formats detected, offsets from UTC, clock
+  changes, and what a `format_date_time` must give
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  reads a date alone among auto-detected date-times as midnight, as R
+  (\>= 4.3.0) writes midnight with
+  [`write.csv()`](https://rdrr.io/r/utils/write.table.html)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  warns when tracks in the events are not in `meta` (they get `NA` in
+  the columns of the metadata)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  gives examples of the date-times that it cannot read when no format is
+  detected, and why (e.g. no format, a mix of formats, or an impossible
+  date, time or offset)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  warns about local times that do not exist in `time_zone` (skipped when
+  the clocks go forward), a sign that `time_zone` is wrong
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  reads local times that happen twice in `time_zone` (when the clocks go
+  back) as the first of the two, with a warning; their offset depended
+  on the platform and on the date-time before
 - `.keep = TRUE` in
   [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
   and
@@ -163,6 +196,9 @@
   and
   [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md)
   are faster (same results)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
+  reads date-times faster when it detects their format (same results;
+  e.g. 1.1 rather than 5.0 seconds for a million date-times in UTC)
 - [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) is
   re-exported from `move2`, and the reference lists the functions that
   convert tibbles of tracks to and from other classes under “Class
@@ -217,6 +253,36 @@
   locations; the first two and last two locations are now checked with
   the other locations, so only the outlier is flagged
   ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix auto-detected date-times ignoring their offset from UTC
+  (e.g. `2024-01-15 13:45:30+02:00`, as written by Python)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix auto-detected times of the 12-hour clock being read without their
+  `PM` (`1/15/2024 1:45:30 PM` was read as 01:45:30)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix auto-detection ignoring anything after the time (e.g. a time zone
+  name such as `CEST`), which now gives an error
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  numeric date-times give an error; they were read as seconds since 1970
+  (e.g. Excel dates became times on 1 January 1970)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix `POSIXlt` date-times being moved when their time zone was not
+  `time_zone` (their clock times were read in `time_zone`)
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  an unknown `time_zone` (e.g. a misspelt one) gives an error; the
+  date-times were read in UTC
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix `format_date_time = ""` reading every date-time as the current
+  date; a `format_date_time` that is not a single string, or that has no
+  year, month or day (taken from the current date), or that has `%s`
+  (can be misread outside UTC) or `%W` (Sundays read a week early),
+  gives an error
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix separate date and time columns silently replacing a column of the
+  events called `date_time`, which now gives an error
+- [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md):
+  fix `Date` columns being read as midnight UTC rather than midnight in
+  `time_zone`
 
 ### Documentation
 

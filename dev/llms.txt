@@ -49,7 +49,10 @@ Functions for loading, saving and displaying tibbles of tracks.
 - [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
   :
 
-  Read data from a CSV file into a `move2` object
+  Read tracking data into a `move2` object
+
+- [`datetime_formats`](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+  : How tt_read_data() reads dates and times
 
 - [`tt_write_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_write_data.md)
   : Write a tibble of tracks to CSV files

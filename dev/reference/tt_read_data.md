@@ -1,22 +1,20 @@
-# Read data from a CSV file into a `move2` object
+# Read tracking data into a `move2` object
 
-This function reads a CSV file containing event data (and possibly
-metadata) and converts it into a `move2` object. The CSV file should
-contain contain at least the following columns:
+Reads event data from a CSV file or a data frame, and converts it into a
+`move2` object (a tibble of tracks). The data need at least:
 
-- one column which is the `track_id` (i.e. the variable that groups
-  events into a track)
+- a column with the track id, which groups the events into tracks;
 
-- two columns representing the x and y coordinates (e.g. longitude and
-  latitude)
+- two columns with the x and y coordinates (e.g. longitude and
+  latitude);
 
-- a date-time column (or separate date and time columns)
+- a date-time column, or separate date and time columns.
 
-Additional columns of data will be stored in the events table if they
-have information that is specific to each event (i.e. the values are not
-unique within a given track), or they will be moved to the meta data
-table if they are track specific (e.g. bird_id, sex of the individual,
-colony coordinates, breeding status, etc.).
+These columns can't have missing values (`NA`).
+
+Other columns are kept. Those whose values are the same for every event
+in a track (e.g. bird id, sex or colony) are moved to the metadata table
+(see `convert_meta`); the others stay in the events table.
 
 ## Usage
 
@@ -38,81 +36,84 @@ tt_read_data(
 
 - events:
 
-  A path to a CSV file containing the event data, OR a dataframe in R
-  containing the event data.
+  The event data: a path to a CSV file (read with
+  [`utils::read.csv()`](https://rdrr.io/r/utils/read.table.html)), or a
+  data frame.
 
 - col_track_id:
 
-  The name of the column in the CSV file that contains the track id.
+  The name of the column with the track ids.
 
 - col_coords:
 
-  A vector of the x and y coordinate column names in the CSV file.
+  A vector of the names of the x and y coordinate columns, e.g.
+  `c("lon", "lat")`.
 
 - col_date_time:
 
-  The name of the column in the CSV file that contains the date-time
-  information (or a vector of two elements, the names of separate date
-  and time columns). Time is assumed to be in UTC.
+  The name of the date-time column, or a vector of the names of separate
+  date and time columns, e.g. `c("date", "time")`.
 
 - format_date_time:
 
-  optional, a string containing the format of the date-time field(s):
-  either the single date-time column, or the date and time columns
-  separated by a space, for
-  [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html) to parse the
-  date-time. If `NULL` (default), a set of common formats will be tried:
-  a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-  `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-  `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a time in `%H:%M:%OS`
-  or `%H:%M`. DMY formats are tried before MDY formats, so a date that
-  is ambiguous between the two (e.g. `"03/04/2024"`, where both day and
-  month are valid as either) will be silently parsed as DMY (4 March
-  2024), not MDY (3 April 2024). If your dates are in MDY format and
-  could be ambiguous, specify `format_date_time` explicitly rather than
-  relying on auto-detection. For help with specifying date-time formats,
-  see [`?strptime`](https://rdrr.io/r/base/strptime.html).
+  Optional. The format of the date-times, written with the codes of
+  [`strptime()`](https://rdrr.io/r/base/strptime.html), e.g.
+  `"%d/%m/%Y %H:%M:%S"`. For separate date and time columns, write the
+  format for both, separated by a space. If `NULL` (the default), the
+  format is detected automatically. Dates such as `03/04/2024` are read
+  as day/month/year, so give the format if yours are month/day/year. See
+  [datetime_formats](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md).
 
 - crs:
 
-  a proj4 string or EPSG code defining the coordinate reference system
-  of the data. Defaults to `4326` (WGS 84).
+  The coordinate reference system of the coordinates, as an EPSG code or
+  a proj4 string. Defaults to `4326` (WGS 84 longitude and latitude).
 
 - time_zone:
 
-  a character string specifying the time zone of the date-time. Defaults
-  to `"UTC"`.
+  The time zone of the date-times, as one of
+  [`OlsonNames()`](https://rdrr.io/r/base/timezones.html). Defaults to
+  `"UTC"`. When the format is detected automatically, values with their
+  own time zone marker (e.g. `Z` or `+02:00`) are read in that time zone
+  instead. See
+  [datetime_formats](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md).
 
 - convert_meta:
 
-  a boolean on whether to attempt to transfer information in the events
-  table that is track specific (e.g. bird id or colony coordinates) to
-  the meta data table. Defaults to `TRUE`.
+  If `TRUE` (the default), columns whose values are the same for every
+  event in a track are moved to the metadata table.
 
 - meta:
 
-  A path to a csv file containing the meta data, OR a dataframe in R
-  containing the metadata. If provided, this will be used to populate
-  the meta data table. It needs to have a column with the track ids
-  which includes all the track ids in the events table (additional track
-  ids will be discarded). If a column exists in both the events table
-  and the metadata table, the values will be compared: when identical,
-  the duplicate is removed; when values conflict, both versions are
-  retained with a '.meta' suffix added to the metadata version.
+  Optional metadata, with one row per track: a path to a CSV file, or a
+  data frame. It needs a column named as `col_track_id`, which should
+  have all the track ids of the events: tracks missing from it get `NA`
+  in its columns, with a warning, and rows for other tracks are dropped.
+  If a column is in both the events and the metadata, and the values are
+  the same, only one copy is kept. If the values differ, both are kept,
+  with `.meta` added to the name of the metadata column, and a warning.
 
 ## Value
 
-A `move2` object containing the event data.
+A `move2` object with the events and their metadata.
 
 ## Details
 
-This function makes a number of assumptions about the data. If your data
-does not meet these assumptions, you may need to preprocess it before
-using this function, or create a `move2` object manually using the
-[`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
-function. See the article "Reading and cleaning data" on the package
-website for more details, including how to read date-times in different
-formats.
+Common date-time formats are recognised automatically. See
+[datetime_formats](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+for the formats recognised, time zones, how to give the format yourself,
+and what to do if the date-times can't be read.
+
+If your data don't fit the assumptions above, you may need to prepare
+them first, or create the `move2` object yourself with
+[`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html).
+The article "Reading and cleaning data" on the package website has
+worked examples.
+
+## See also
+
+[datetime_formats](https://evolecolgroup.github.io/tidytracks/dev/reference/datetime_formats.md)
+for how date-times are read.
 
 ## Examples
 
