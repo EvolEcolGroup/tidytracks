@@ -95,12 +95,15 @@ code changes; each writes files that are committed.
 | `make_testdata/make_test_tt_read_data.R` | simulated with move2 | `tests/testthat/testdata/test_tt_read_data_*.csv` |
 | `make_testdata/make_boar.R` | `adehabitatHR::puechabonsp` | `tests/testthat/testdata/wildboar_tt.rds` |
 | `make_buffalo_csv.R` | `ctmm::buffalo` | `vignettes/articles/data/buffalo_tracks.csv` (ctmm article) |
+| `make_simulated_shag_tracks.R` | simulated; needs a high-resolution coastline, not distributed | `inst/extdata/shag_tracks.csv` (the example shag tracks) |
 | `make_reading_cleaning_data.R` | `inst/extdata/shag_tracks.csv` | `vignettes/articles/data/shag_tracks_raw.csv` and `shags_dates_*.csv` ("Reading and cleaning data") |
 
 If `make_buffalo_csv.R` is rerun, rerun the ctmm precompilation too; if
 `inst/extdata/shag_tracks.csv` changes, rerun `make_reading_cleaning_data.R`.
 
-Not here: the script that simulated `inst/extdata/shag_tracks.csv`
-(`make_shags_sim.R`, named in `make_reading_cleaning_data.R`), and the
-scripts of `tests/testthat/testdata/mt_sim1.rds` and
+`make_simulated_shag_tracks.R` cannot be rerun as it is: set `coast_dsn`
+and `coast_layer` to a coastline of your own. Even with the same coastline,
+other versions of R, sf or terra may give slightly different tracks.
+
+Not here: the scripts of `tests/testthat/testdata/mt_sim1.rds` and
 `test_tt_read_data_diff_date_times.csv`.

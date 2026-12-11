@@ -1,4 +1,4 @@
-# tidytracks <img src="./man/figures/tidytracks_logo_readme.png" align="right" width="150" alt="tidytracks_logo"/>
+# tidytracks <a href="https://evolecolgroup.github.io/tidytracks/"><img src="man/figures/logo.png" align="right" height="138" alt="tidytracks website" /></a>
 
 <!-- badges: start -->
 

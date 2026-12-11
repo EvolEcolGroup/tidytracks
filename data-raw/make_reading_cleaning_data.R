@@ -117,9 +117,9 @@ write.csv(
 
 # kb_45 flies home from its first trip at about 80 km/h rather than about 48
 # km/h, as it could with a strong tailwind: it covers the same straight route
-# over the sea (see make_shags_sim.R) in less time, and is back at the colony
-# for the remaining locations of the flight. McConnell's filter at 60 km/h
-# removes part of this flight, although it is genuine.
+# over the sea (see make_simulated_shag_tracks.R) in less time, and is back
+# at the colony for the remaining locations of the flight. McConnell's filter
+# at 60 km/h removes part of this flight, although it is genuine.
 fast_speed <- 80
 kb_45 <- which(shags$bird_id == "kb_45")
 kb_45_xy <- to_xy(shags$lon[kb_45], shags$lat[kb_45])

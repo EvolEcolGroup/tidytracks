@@ -727,7 +727,7 @@ ggplot() +
   )
 ```
 
-Some steps are far faster than a shag can fly (the fastest is about 519 km/h,
+Some steps are far faster than a shag can fly (the fastest is about 518 km/h,
 whereas shags have been observed flying at 58 km/h, see the main vignette).
 
 ## Choosing a maximum speed
@@ -760,7 +760,7 @@ track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 
 Data-driven suggestions must always be checked against the biology of the
 species. Here, a break is only found in two tracks (`kb_27` and `kb_42`, the
-ones with the fastest steps), and the suggested speeds (about 199 and 145 km/h)
+ones with the fastest steps), and the suggested speeds (about 199 and 146 km/h)
 are far higher than the speeds at which shags fly. In the other tracks, no break
 is found (including `kb_38`, which hardly moved: where a break exists in such a
 track, it is more likely to separate resting from moving than plausible steps
