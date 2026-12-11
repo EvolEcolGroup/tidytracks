@@ -2,7 +2,82 @@
 
 ## tidytracks (development version)
 
-### New features
+## tidytracks 0.3.0
+
+### Breaking changes
+
+- the track id is now the only column in both the events and the
+  metadata:
+  [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md),
+  [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md),
+  [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
+  and `show_meta<-` no longer duplicate columns (a differing metadata
+  column is renamed with a `.meta` suffix), and
+  [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  moves the original track id to the metadata
+  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+- `.keep = TRUE` in
+  [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
+  and
+  [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
+  is deprecated
+  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+- `sf` metadata is stored as a plain table, with its geometry as an
+  `sfc` column
+- the `hr_tt_*()` functions return each grouping variable as its own
+  column, with its own type, rather than as text in a single `group_id`
+  column;
+  [`hr_tt_ud_overlap()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_overlap.md),
+  [`event_ud_level()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_ud_level.md)
+  and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  identify the UDs by all of them
+  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+- the `hr_tt_*()` functions return ungrouped tracks in the order of the
+  metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
+  order (before, in the order of the sorted track ids); grouped data are
+  returned in the order of the group keys
+- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  arguments `buffer_outbound` and `buffer_inbound` are renamed
+  `buffer_trip` and `buffer_complete`; the old names still work, with a
+  warning
+- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  classifies the first trip of a track as incomplete if the track starts
+  beyond `buffer_complete` (before, beyond `buffer_trip`), as for the
+  last trip; results change only when `buffer_complete` is larger than
+  `buffer_trip`
+- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+  takes `h` and `res`, and
+  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
+  takes `res`, as distances with units (e.g. `as_units(50, "m")`); plain
+  numbers give an error
+- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
+  and
+  [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md)
+  give an error for longitude/latitude data, which they ask to project
+  to an equal-area projection (the kernels, hulls and distances were
+  computed in degrees)
+- the `h` and `res` columns returned by
+  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
+  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md),
+  [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md),
+  [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+  and
+  [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
+  have units
+- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
+  gives an error for buffers without units (they were taken in the units
+  of the CRS, or in metres for longitude/latitude)
+- [`track_summary_health()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_health.md)
+  returns the sampling interval and the duration in seconds, as units,
+  and does not count events without a location
+- [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md)
+  gives an error for events not ordered by time
+- invalid inputs that were silently accepted now give an error (e.g.
+  duplicated track ids in the metadata)
+
+### New features and changes
 
 - new interface to `ctmm`, to fit continuous-time movement models to
   tibbles of tracks:
@@ -15,7 +90,8 @@
   (see the article “Movement models with ctmm”)
 - new
   [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
-  estimates home ranges with local convex hulls (LoCoH)
+  estimates home ranges with local convex hulls (LoCoH); `buffer`, and
+  `n` for types `"r"` and `"a"`, are distances with units
 - [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
   gains a `method` argument; its new default, `"binned"`, bins the
   locations onto the grid before smoothing, which is much faster for
@@ -74,16 +150,6 @@
   [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and in
   facets; the new `meta_columns` argument restricts which are added
   ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- the track id is now the only column in both the events and the
-  metadata:
-  [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md),
-  [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md),
-  [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
-  and `show_meta<-` no longer duplicate columns (a differing metadata
-  column is renamed with a `.meta` suffix), and
-  [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  moves the original track id to the metadata
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
 - [`tt_read_data()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_read_data.md)
   auto-detects ISO 8601 date-times with a `T` separator
   (e.g. `2024-01-15T13:45:30Z`, also in lower case, with a comma before
@@ -117,79 +183,15 @@
   reads local times that happen twice in `time_zone` (when the clocks go
   back) as the first of the two, with a warning; their offset depended
   on the platform and on the date-time before
-- `.keep = TRUE` in
-  [`as_event_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_event_column.md)
-  and
-  [`as_meta_column()`](https://evolecolgroup.github.io/tidytracks/dev/reference/as_meta_column.md)
-  is deprecated
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- `sf` metadata is stored as a plain table, with its geometry as an
-  `sfc` column
-- the `hr_tt_*()` functions return each grouping variable as its own
-  column, with its own type, rather than as text in a single `group_id`
-  column;
-  [`hr_tt_ud_overlap()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_overlap.md),
-  [`event_ud_level()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_ud_level.md)
-  and
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  identify the UDs by all of them
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
-- the `hr_tt_*()` functions return ungrouped tracks in the order of the
-  metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
-  order (before, in the order of the sorted track ids); grouped data are
-  returned in the order of the group keys
 - [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
   gains a `boundary_events` argument, to include in each trip the first
   location back within `buffer_trip` (`"return"`, as
   [`track2KBA::tripSplit()`](https://rdrr.io/pkg/track2KBA/man/tripSplit.html)
   does), the last location before leaving (`"departure"`) or both
   (`"both"`); the default, `"none"`, keeps the previous behaviour
-- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  arguments `buffer_outbound` and `buffer_inbound` are renamed
-  `buffer_trip` and `buffer_complete`; the old names still work, with a
-  warning
-- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  classifies the first trip of a track as incomplete if the track starts
-  beyond `buffer_complete` (before, beyond `buffer_trip`), as for the
-  last trip; results change only when `buffer_complete` is larger than
-  `buffer_trip`
-- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
-  takes `h` and `res`, and
-  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md)
-  takes `res`, as distances with units (e.g. `as_units(50, "m")`); plain
-  numbers give an error
-- [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
-  [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
-  and
-  [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md)
-  give an error for longitude/latitude data, which they ask to project
-  to an equal-area projection (the kernels, hulls and distances were
-  computed in degrees)
-- the `h` and `res` columns returned by
-  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md),
-  [`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde.md),
-  [`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_akde_pop.md),
-  [`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-  and
-  [`hr_tt_dbgb()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md)
-  have units
-- [`hr_tt_locoh()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_locoh.md)
-  takes `buffer`, and `n` for types `"r"` and `"a"`, as distances with
-  units; `buffer` defaults to `NULL` (no buffer), and the `n` column of
-  types `"r"` and `"a"` has units
-- [`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_split_trips.md)
-  gives an error for buffers without units (they were taken in the units
-  of the CRS, or in metres for longitude/latitude)
 - [`ctmm_tt_fit()`](https://evolecolgroup.github.io/tidytracks/dev/reference/ctmm_tt_fit.md)
   takes `uere` as a distance with units (or a UERE object from
   [`ctmm::uere.fit()`](https://rdrr.io/pkg/ctmm/man/uere.html))
-- [`track_summary_health()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_health.md)
-  returns the sampling interval and the duration in seconds, as units,
-  and does not count events without a location
-- [`event_speed()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_speed.md)
-  gives an error for events not ordered by time
-- invalid inputs that were silently accepted now give an error (e.g.
-  duplicated track ids in the metadata)
 - `lwgeom` is now imported rather than suggested
 - [`hr_tt_mcp()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_mcp.md),
   [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)

@@ -31,11 +31,28 @@ tracking analyses within the wider tidyverse ecosystem.
 
 ## Installation
 
-You can install the development version of tidytracks from
-[GitHub](https://github.com/) with:
+You can install tidytracks from [GitHub](https://github.com/) with:
 
 ``` r
 
 # install.packages("pak")
 pak::pak("EvolEcolGroup/tidytracks")
+```
+
+and the development version, from the `dev` branch, with:
+
+``` r
+
+pak::pak("EvolEcolGroup/tidytracks@dev")
+```
+
+A few functions (the wrappers of `move2utils` methods, such as
+[`event_flag_outliers()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_outliers.md)
+and
+[`hr_tt_dbbmm()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_dbbmm.md))
+need the suggested package `move2utils`, which is also on GitHub:
+
+``` r
+
+pak::pak("move2universe/move2utils")
 ```
