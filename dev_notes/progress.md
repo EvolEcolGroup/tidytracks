@@ -3,6 +3,14 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-11 (manica01): 0.3.0 released; `dev` at 0.3.0.9000
+
+- **Done:** #118 merged into `dev` (all 11 checks passed); #119 (`dev` into
+  `main`, `9cc0a38`) merged with a merge commit, bypassing the required
+  review, before CI finished (Andrea asked); GitHub release `v0.3.0` on
+  `9cc0a38`; #120 bumps `dev` to 0.3.0.9000. `for_anonim`: `main` merged
+  in (`b89d9b5`; the binaries are another session's).
+
 ## 2026-12-11 (manica01): logo (PR #117) and release 0.3.0 prepared (PR #118)
 
 - **PR #117** (Lizzie's `add_logo_and_sim_script` into `dev`): new logo and

@@ -7,18 +7,18 @@ tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
 
-## Release 0.3.0 (PR #118, then `dev` into `main`)
+## Release 0.3.0 (released 11 Dec)
 
-**Status.** PR #118 (`release_0_3_0` into `dev`, 11 Dec) sets the version
-to 0.3.0, gives NEWS a "Breaking changes" section, and points the README's
-install line at the release. It also records `main` as merged into `dev`
-(no file changes: `dev` already held all of `main`), so `dev` into `main`
-no longer conflicts. Both merges must be merge commits, not squashes, or
-the branches diverge again.
+**Status.** 0.3.0 is on `main` (#119, `9cc0a38`) and tagged `v0.3.0`
+(GitHub release, notes from NEWS); `dev` is at 0.3.0.9000 (#120). #118
+recorded `main` as merged into `dev` (no file changes), and #118 and #119
+were merge commits, so `main` is now an ancestor of `dev`: keep merging
+`dev` into `main` with merge commits, never squashes. `for_anonim` has
+`main` merged in (`b89d9b5`); its binaries in `bin/` are another session's.
 
 **Next steps**
-- [ ] **P1** [review] Merge PR #118 into `dev` (merge commit); then Claude opens `dev` into `main`; Andrea approves and merges it (merge commit), once CI passes on all platforms.
-- [ ] **P2** [claude] After `main` is merged: tag `v0.3.0` (GitHub release), then a PR into `dev` with version 0.3.0.9000 and a new "development version" section in NEWS.
+- [x] **P1** [review] Merge PR #118 into `dev`, then `dev` into `main` (merge commits). *Done: #118 and #119, 11 Dec; #119 merged by Claude at Andrea's request, bypassing the required review, without waiting for CI.*
+- [x] **P2** [claude] Tag `v0.3.0`, then bump `dev` to 0.3.0.9000. *Done: release `v0.3.0`; #120, 11 Dec.*
 
 ## Duplicated time stamps (PR #115, merged)
 

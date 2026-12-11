@@ -4,7 +4,7 @@
 
 Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
 14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
-release) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14). For the next session: read this and
+release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -19,11 +19,12 @@ documents listed in `README.md`.
 | `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
-| `release_0_3_0` | release 0.3.0: version, NEWS, README; `main` recorded as merged | `dev` (`c1955e9`) | yes | no (PR #118 into `dev`) |
+| `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
-- **Merged into `dev`:** PRs #95–#100, #103–#111 and #114–#117. Their
+- **Merged into `dev`:** PRs #95–#100, #103–#111, #114–#118 and #120
+  (branches deleted). `dev` was merged into `main` by #119 (0.3.0). Their
   branches are deleted on origin, except `duplicates` (#115).
 - **Squash-merged:**
   - `attribution` (#102, 19 Nov, `a433574`) is deleted on origin, and still
@@ -189,27 +190,21 @@ The next steps of `summary.md`, in the same order and with the same labels.
   `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor` (local and
   on origin), and remove the worktree.
 
-### 15. **P1** [review] Release 0.3.0
+### 15. **P1** [review] Release 0.3.0 (done)
 
-- **PR #118** (`release_0_3_0` into `dev`): `6c3476c` records `main` as
-  merged (`git merge -s ours origin/main`; the tree is unchanged, since
-  `9d897b3` on `dev` has the tree of `main` at `5788fa9`); `7e3a5e2`
-  version 0.3.0 and NEWS ("Breaking changes" split out, item texts
-  unchanged); `d6be815` README install lines.
-- **Merge commits only:** #78 (`dev` into `main`) was squash-merged, which
-  is why `main` and `dev` diverged. Merge #118, and then `dev` into `main`,
-  with merge commits.
-- **Then (Claude):** open the PR from `dev` into `main` (needs one
-  approval; CI runs R CMD check on five platforms). Check that it has no
-  conflicts and that its diff is `dev` against `main`.
-- **After `main` is merged (Claude, with Andrea's go-ahead):** a GitHub
-  release `v0.3.0` on `main` (the pkgdown workflow also runs on
-  `release`); then a PR into `dev`: version 0.3.0.9000 and
-  `# tidytracks (development version)` at the top of NEWS. Until then,
-  pkgdown on `dev` builds in release mode (version 0.3.0) and deploys to
-  the root of `gh-pages`, as `main` will.
-- **Done when:** `main` is at 0.3.0 with `dev` merged, the release is
-  tagged, and `dev` is at 0.3.0.9000.
+- **Released 11 Dec:** #118 (`release_0_3_0` into `dev`: `main` recorded
+  as merged with `-s ours`, version 0.3.0, NEWS with "Breaking changes",
+  README install lines); #119 (`dev` into `main`, `9cc0a38`; merged by
+  Claude at Andrea's request, bypassing the required review as an
+  organisation admin, without waiting for CI); GitHub release `v0.3.0` on
+  `9cc0a38`, with the NEWS section as notes; #120, `dev` at 0.3.0.9000.
+- **Merge commits only:** #78 (`dev` into `main`) had been squash-merged,
+  which made `main` and `dev` diverge (129 conflicting files). Merge `dev`
+  into `main` with a merge commit at the next release too.
+- **`for_anonim`:** `main` merged in (`b89d9b5`; not a fast-forward, as it
+  has the binary build commits; `.Rbuildignore` is `main`'s plus `^bin$`).
+  The push triggers its `build-binaries.yaml`, which replaces `bin/`;
+  another session looks after the binaries.
 
 ## Desktop queue
 
