@@ -1,4 +1,4 @@
-# tidytracks <img src="./man/figures/tidytracks_logo_readme.png" align="right" width="150" alt="tidytracks_logo"/>
+# tidytracks <a href="https://evolecolgroup.github.io/tidytracks/"><img src="man/figures/logo.png" align="right" height="138" alt="tidytracks website" /></a>
 
 <!-- badges: start -->
 
@@ -35,10 +35,23 @@ within the wider tidyverse ecosystem.
 
 ## Installation
 
-You can install the development version of tidytracks from
-[GitHub](https://github.com/) with:
+You can install tidytracks from [GitHub](https://github.com/) with:
 
 ``` r
 # install.packages("pak")
 pak::pak("EvolEcolGroup/tidytracks")
+```
+
+and the development version, from the `dev` branch, with:
+
+``` r
+pak::pak("EvolEcolGroup/tidytracks@dev")
+```
+
+A few functions (the wrappers of `move2utils` methods, such as
+`event_flag_outliers()` and `hr_tt_dbbmm()`) need the suggested package
+`move2utils`, which is also on GitHub:
+
+``` r
+pak::pak("move2universe/move2utils")
 ```

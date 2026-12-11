@@ -2,15 +2,14 @@
 % Please edit documentation in R/hr_tt_mcp.R
 \name{hr_tt_mcp}
 \alias{hr_tt_mcp}
-\alias{hr_mcp}
 \title{Quantify the home range using minimum convex polygon (MCP)}
 \usage{
 hr_tt_mcp(x, levels = c(0.5, 0.95))
-
-hr_mcp(x, levels = c(0.5, 0.95))
 }
 \arguments{
-\item{x}{A move2 object; if explicitly grouped, the home range is estimated
+\item{x}{A move2 object, in a projected coordinate reference system,
+ideally an equal-area one (not longitude/latitude; see Details); if
+explicitly grouped, the home range is estimated
 for each group, combining all tracks within each group. Otherwise, the
 track id is used as grouping variable. Every group must have events, so
 groupings with empty groups (e.g. from grouping by a factor with unused
@@ -21,15 +20,23 @@ levels with \code{.drop = FALSE}) give an error.}
 }
 \value{
 An \code{sf} tibble of subclass \code{hr_tt_poly_tbl} of results, with one
-row per group and level, and columns:
+row per group and level (with the tracks in the order of the metadata, see
+\code{\link[=show_meta]{show_meta()}}, if \code{x} is not grouped, or else with the groups in the order
+of \code{\link[dplyr:group_keys]{dplyr::group_keys()}}, i.e. sorted by the grouping variables), and
+columns:
 \itemize{
-\item the grouping variable (as named in \code{x}; if \code{x} is grouped by
-multiple variables, this column is named \code{group_id}): the ids from the
-grouping of \code{x}
+\item the grouping variables of \code{x} (the track id if \code{x} is not grouped), one
+column per variable, with the keys of the groups (with their own types,
+e.g. a factor, or an \code{sfc} column of locations from \code{\link[=group_by_meta]{group_by_meta()}})
 \item \code{method}: the method used to estimate the home range (\code{"mcp"})
 \item \code{level}: the level of the contour line
-\item \code{area}: the area of the home range (as computed by \code{sf::st_area()})
-\item \code{geometry}: the geometry of the home range as sf polygons
+\item \code{area}: the area of the home range (as computed by \code{sf::st_area()}, in
+the squared units of the projection of \code{x}, e.g. m^2 for a projection in
+metres)
+\item \code{geometry}: the geometry of the home range as sf polygons; the polygon
+is empty, and its area is \code{NA} (with a warning), if the locations within
+the level are fewer than three, or are on a line (e.g. for small levels
+or groups with few locations)
 }
 }
 \description{
@@ -37,10 +44,63 @@ This function estimates the home range of an animal using the minimum convex
 polygon (MCP) method. Events with an empty geometry (i.e. no location) are
 ignored.
 }
+\details{
+The MCP of a group at a level is the convex hull of the proportion
+\code{level} of its locations that are closest to their centroid (the mean of
+their coordinates): the locations whose squared distance from the
+centroid is at most the \code{level} quantile of these squared distances (as
+computed by \code{\link[stats:quantile]{stats::quantile()}}) are kept. A level of 1 gives the convex
+hull of all the locations (Mohr 1947). This is the rule of
+\code{amt::hr_mcp()}; \code{adehabitatHR::mcp()} uses the quantile of the distances
+rather than of their squares, which can keep a different set of
+locations when the quantile falls between two of them.
+
+The distances from the centroid and the hulls are computed on the plane
+of the coordinates, so \code{x} must be projected, ideally with an equal-area
+projection (e.g. a Lambert azimuthal equal-area projection centred on the
+data, \code{"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"}, or the
+projection suggested by \code{crstools::suggest_crs()}), so that the areas of
+the home ranges are not distorted. Longitude/latitude data give
+an error: in degrees, the distances from the centroid (and so the
+locations kept at each level) and the hulls would be distorted,
+increasingly so away from the equator (a degree of longitude is half as
+long at 60 degrees of latitude as at the equator).
+}
+\section{Order of the results}{
+
+If \code{x} is not grouped, the results are in the order of the tracks in the
+metadata (see \code{\link[=show_meta]{show_meta()}}). If \code{x} is grouped by the user (with
+\code{\link[dplyr:group_by]{dplyr::group_by()}} or \code{\link[=group_by_meta]{group_by_meta()}}), they are in the order of the
+groups, as given by \code{\link[dplyr:group_keys]{dplyr::group_keys()}}: sorted by the grouping
+variables, i.e. alphabetically for characters, by level for factors, and in
+increasing order for numbers. This applies even when \code{x} is grouped by its
+track id column, which gives the same groups as no grouping: the tracks are
+then sorted by track id, rather than in the order of the metadata. To keep
+the order of the metadata, do not group by track id, or reorder the results
+afterwards (e.g. with \code{\link[dplyr:arrange]{dplyr::arrange()}} or by joining them to the
+metadata). Per-group arguments (e.g. a bandwidth per group) are matched to
+the groups in the same order.
+
+The \verb{track_*} functions ignore any grouping: they always return one value
+per track, in the order of the metadata. \code{\link[=ctmm_tt_fit]{ctmm_tt_fit()}} accepts \code{x}
+grouped by its track id column only, and drops that grouping, so it also
+returns the tracks in the order of the metadata. A tibble of UDs grouped by
+the user (e.g. for \code{\link[=hr_tt_ud_sum]{hr_tt_ud_sum()}} or \code{\link[=hr_tt_akde_pop]{hr_tt_akde_pop()}}) gives one result
+per group, in the order of its groups, as \code{\link[dplyr:group_modify]{dplyr::group_modify()}} does.
+}
+
 \examples{
-example_mcp <- hr_tt_mcp(example_tt)
+# example_tt is in longitude/latitude: project it first, to an equal-area
+# projection centred on the data (Lambert azimuthal equal-area)
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_mcp <- hr_tt_mcp(example_proj)
 example_mcp
 library(ggplot2)
 ggplot(example_mcp) +
   geom_sf(aes(fill = track_id), alpha = 0.7)
+}
+\references{
+Mohr, C. O. (1947). Table of equivalent populations of North
+American small mammals. \emph{American Midland Naturalist}, 37, 223-249.
+\doi{10.2307/2421652}
 }

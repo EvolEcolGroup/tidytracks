@@ -1,77 +1,69 @@
-#' Read data from a CSV file into a `move2` object
+#' Read tracking data into a `move2` object
 #'
-#' @description This function reads a CSV file containing event data
-#' (and possibly metadata)
-#' and converts it into a `move2` object. The CSV file should contain contain at
-#' least the following columns:
+#' @description Reads event data from a CSV file or a data frame, and converts
+#' it into a `move2` object (a tibble of tracks). The data need at least:
 #'
-#' - one column which is the `track_id` (i.e. the variable that groups
-#' events into a track)
-#' - two columns representing the x and y coordinates (e.g. longitude
-#' and latitude)
-#' - a date-time column (or separate date and time columns)
+#' - a column with the track id, which groups the events into tracks;
+#' - two columns with the x and y coordinates (e.g. longitude and latitude);
+#' - a date-time column, or separate date and time columns.
 #'
-#' Additional columns of data will be stored in the events table if they have
-#' information that is specific to each event (i.e. the values are not unique
-#' within a given track), or they will be moved to the meta data table if they
-#' are track specific (e.g. bird_id, sex of the individual, colony coordinates,
-#' breeding status, etc.).
+#' These columns can't have missing values (`NA`).
 #'
-#' @details This function makes a number of assumptions about the data. If your
-#'   data does not meet these assumptions, you may need to preprocess it before
-#'   using this function, or create a `move2` object manually using the
-#'   `move2::mt_as_move2()` function. See the `reading_data` vignette for more
-#'   details.
+#' Other columns are kept. Those whose values are the same for every event in
+#' a track (e.g. bird id, sex or colony) are moved to the metadata table
+#' (see `convert_meta`); the others stay in the events table.
 #'
-#' @param events A path to a CSV file containing the event data, OR a dataframe
-#'   in R containing the event data.
-#' @param col_track_id The name of the column in the CSV file that contains the
-#'   track id.
-#' @param col_coords A vector of the x and y coordinate column names in the CSV
-#'   file.
-#' @param col_date_time The name of the column in the CSV file that contains the
-#'   date-time information (or a vector of two elements, the names of separate
-#'   date and time columns). Time is assumed to be in UTC.
-#' @param format_date_time optional, a string containing the format of the
-#'   date-time field(s): either the single date-time column, or the date and
-#'   time columns separated by a space, for `as.POSIXct()` to parse the
-#'   date-time. If `NULL` (default), a set of common formats will be tried:
-#'   a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-#'   `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-#'   `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a time in `%H:%M:%OS` or
-#'   `%H:%M`. DMY formats are tried before MDY formats, so a date that is
-#'   ambiguous between the two (e.g. `"03/04/2024"`, where both day and month
-#'   are valid as either) will be silently parsed as DMY (4 March 2024), not
-#'   MDY (3 April 2024). If your dates are in MDY format and could be
-#'   ambiguous, specify `format_date_time` explicitly rather than relying on
-#'   auto-detection. For help with specifying date-time formats, see
-#'   `?strptime`.
-#' @param crs a proj4 string or EPSG code defining the coordinate reference
-#'   system of the data. Defaults to `4326` (WGS 84).
-#' @param time_zone a character string specifying the time zone of the
-#'   date-time. Defaults to `"UTC"`.
-#' @param convert_meta a boolean on whether to attempt to transfer information
-#'   in the events table that is track specific (e.g. bird id or colony
-#'   coordinates) to the meta data table. Defaults to `TRUE`.
-#' @param meta A path to a csv file containing the meta data, OR a dataframe in
-#'   R containing the metadata. If provided, this will be used to populate the
-#'   meta data table. It needs to have a column with the track ids which
-#'   includes all the track ids in the events table (additional track ids will
-#'   be discarded). If a column exists in both the events table and the metadata
-#'   table, the values will be compared: when identical, the duplicate is
-#'   removed; when values conflict, both versions are retained with a '.meta'
-#'   suffix added to the metadata version.
-#' @return A `move2` object containing the event data.
+#' @details Common date-time formats are recognised automatically. See
+#'   [datetime_formats] for the formats recognised, time zones, how to give
+#'   the format yourself, and what to do if the date-times can't be read.
+#'
+#'   If your data don't fit the assumptions above, you may need to prepare
+#'   them first, or create the `move2` object yourself with
+#'   `move2::mt_as_move2()`. The article "Reading and cleaning data" on the
+#'   package website has worked examples.
+#'
+#' @param events The event data: a path to a CSV file (read with
+#'   [utils::read.csv()]), or a data frame.
+#' @param col_track_id The name of the column with the track ids.
+#' @param col_coords A vector of the names of the x and y coordinate columns,
+#'   e.g. `c("lon", "lat")`.
+#' @param col_date_time The name of the date-time column, or a vector of the
+#'   names of separate date and time columns, e.g. `c("date", "time")`.
+#' @param format_date_time Optional. The format of the date-times, written
+#'   with the codes of [strptime()], e.g. `"%d/%m/%Y %H:%M:%S"`. For separate
+#'   date and time columns, write the format for both, separated by a space. If
+#'   `NULL` (the default), the format is detected automatically. Dates such as
+#'   `03/04/2024` are read as day/month/year, so give the format if yours are
+#'   month/day/year. See [datetime_formats].
+#' @param crs The coordinate reference system of the coordinates, as an EPSG
+#'   code or a proj4 string. Defaults to `4326` (WGS 84 longitude and
+#'   latitude).
+#' @param time_zone The time zone of the date-times, as one of
+#'   [OlsonNames()]. Defaults to `"UTC"`. When the format is detected
+#'   automatically, values with their own time zone marker (e.g. `Z` or
+#'   `+02:00`) are read in that time zone instead. See [datetime_formats].
+#' @param convert_meta If `TRUE` (the default), columns whose values are the
+#'   same for every event in a track are moved to the metadata table.
+#' @param meta Optional metadata, with one row per track: a path to a CSV
+#'   file, or a data frame. It needs a column named as `col_track_id`, which
+#'   should have all the track ids of the events: tracks missing from it get
+#'   `NA` in its columns, with a warning, and rows for other tracks are
+#'   dropped. If a column is in both the events and the metadata, and the
+#'   values are the same, only one copy is kept. If the values differ, both
+#'   are kept, with `.meta` added to the name of the metadata column, and a
+#'   warning.
+#' @return A `move2` object with the events and their metadata.
+#' @seealso [datetime_formats] for how date-times are read.
 #' @examples
-#' shags_csv <- system.file("/extdata/shags_example.csv",
+#' small_example_csv <- system.file("extdata", "small_example.csv",
 #'   package = "tidytracks"
 #' )
-#' shags_tt <- tt_read_data(shags_csv,
-#'   col_track_id = "bird_id",
+#' small_example_read <- tt_read_data(small_example_csv,
+#'   col_track_id = "track_id",
 #'   col_coords = c("lon", "lat"),
 #'   col_date_time = "date_time"
 #' )
-#' shags_tt
+#' small_example_read
 #' @export
 
 tt_read_data <- function(
@@ -99,8 +91,11 @@ tt_read_data <- function(
   if (!col_track_id %in% names(events)) {
     stop(paste("Column", col_track_id, "not found in the events data."))
   } else {
-    # Ensure col_track_id is a factor
-    events[[col_track_id]] <- as.factor(events[[col_track_id]])
+    # keep the original ids, to match them with those in the metadata
+    track_ids <- events[[col_track_id]]
+    # Ensure col_track_id is a factor, without levels that have no events
+    # (e.g. if events is a subset of a larger data frame), which are not tracks
+    events[[col_track_id]] <- droplevels(as.factor(track_ids))
   }
   if (!all(col_coords %in% names(events))) {
     stop(paste(
@@ -134,6 +129,27 @@ tt_read_data <- function(
     stop("col_date_time must be a character vector of length 1 or 2.")
   }
 
+  # check that time_zone is a known time zone: R reads date-times in an
+  # unknown time zone (e.g. a misspelt one) as if they were in UTC, without a
+  # warning ("" is the current time zone of the R session)
+  if (
+    !is.character(time_zone) ||
+      length(time_zone) != 1 ||
+      !time_zone %in% c("", "UTC", "GMT", OlsonNames())
+  ) {
+    stop(
+      "time_zone '",
+      paste(time_zone, collapse = "', '"),
+      "' is not a known time zone: see OlsonNames() for their names (e.g. ",
+      "\"UTC\" or \"Europe/London\").",
+      call. = FALSE
+    )
+  }
+
+  # check that format_date_time, if given, is a single format that gives a
+  # full date
+  check_format_date_time(format_date_time)
+
   # make sure there are no pre-existing NAs in any of the required columns
   # i.e. col_track_id, col_coords, col_date_time
   required_cols <- c(col_track_id, col_coords, col_date_time)
@@ -157,6 +173,17 @@ tt_read_data <- function(
     # Store original name(s) for error messages.
     col_date_time_original <- col_date_time
   } else {
+    # the combined column is called date_time: give an error rather than
+    # replace another column of that name
+    if ("date_time" %in% setdiff(names(events), col_date_time)) {
+      stop(
+        "The events already have a column 'date_time', which would be ",
+        "replaced by the date-times combined from '",
+        paste(col_date_time, collapse = "' and '"),
+        "': rename it first.",
+        call. = FALSE
+      )
+    }
     # combine separate date + time columns into one string, separated by a space
     date_time_raw <- paste(
       events[[col_date_time[1]]],
@@ -174,71 +201,15 @@ tt_read_data <- function(
     col_date_time <- "date_time"
   }
 
-  # Attempt to parse date-time with as.POSIXct, wrapped in tryCatch.
-  # block to provide informative error messages
-  if (is.factor(date_time_raw)) {
-    date_time_raw <- as.character(date_time_raw)
-  }
-  events[[col_date_time]] <- tryCatch(
-    {
-      if (!is.null(format_date_time)) {
-        # use the provided format
-        # NB. if the provided format is wrong, you'll silently get NAs here
-        as.POSIXct(date_time_raw, format = format_date_time, tz = time_zone)
-      } else if (is.character(date_time_raw)) {
-        # try a set of common formats
-        format_auto <- guess_date_time_format(date_time_raw)
-        if (is.null(format_auto)) {
-          stop("no common date-time format matches all values")
-        }
-        as.POSIXct(trimws(date_time_raw), format = format_auto, tz = time_zone)
-      } else {
-        # already a date-time (e.g. POSIXct) or a date
-        as.POSIXct(date_time_raw, tz = time_zone)
-      }
-    },
-    error = function(e) {
-      stop(
-        "Failed to parse date-time field(s) '",
-        paste(col_date_time_original, collapse = "', '"),
-        "'.\nPlease check that the format is consistent and uses a ",
-        "standard format (e.g. YYYY-mm-dd hh:mm:ss).\n",
-        "You can specify a format with the format_date_time parameter.",
-        call. = FALSE
-      )
-    }
+  # read the date-times: text (with the given format, or detecting it),
+  # factors, date-times or dates, with an error for values that cannot be
+  # read
+  events[[col_date_time]] <- parse_date_time_column(
+    date_time_raw,
+    format_date_time,
+    time_zone,
+    col_date_time_original
   )
-
-  # Check parsed date-time values for NAs, which indicate parsing failures.
-  # Get the first two failing original character strings for the error message.
-  idx_na <- which(is.na(events[[col_date_time]]))
-  if (length(idx_na) > 0) {
-    examples <- date_time_raw[utils::head(idx_na, 2)]
-    # Adjust error message based on whether format_date_time was supplied or not
-    if (!is.null(format_date_time)) {
-      stop(
-        "Some date-time values could not be parsed using ",
-        "the provided format_date_time '",
-        format_date_time,
-        "'.\n",
-        "Examples of unparsed date-time values: '",
-        paste(examples, collapse = "', '"),
-        "'.\nPlease check that the format_date_time parameter is correct ",
-        "and the data are consistently formatted.",
-        call. = FALSE
-      )
-    } else {
-      stop(
-        "Some date-time values could not be parsed using auto-detected ",
-        "format.\n",
-        "Examples of unparsed date-time values: '",
-        paste(examples, collapse = "', '"),
-        "'.\nPlease check that the date-time columns are consistently ",
-        "formatted, or specify format_date_time.",
-        call. = FALSE
-      )
-    }
-  }
 
   # Create a move2 object
   move2_obj <- move2::mt_as_move2(
@@ -295,15 +266,32 @@ tt_read_data <- function(
       stop(paste("Column", col_track_id, "not found in the meta data."))
     }
 
+    # warn about tracks of the events that are not in the metadata, which
+    # would get NA in its columns (ids matched by value, as below)
+    missing_ids <- unique(track_ids[!track_ids %in% meta[[col_track_id]]])
+    if (length(missing_ids) > 0) {
+      warning(
+        length(missing_ids),
+        " track(s) in the events are not in the metadata, and will have NA ",
+        "in its columns: ",
+        paste(utils::head(missing_ids, 5), collapse = ", "),
+        if (length(missing_ids) > 5) ", ...",
+        ".",
+        call. = FALSE
+      )
+    }
+
     # join new meta to old meta
     old_meta <- show_meta(move2_obj)
     # the track ids are a factor in the events; convert the ids in the
-    # metadata to the same type, as they often differ (e.g. integer ids read
-    # from a csv file) and cannot be joined otherwise
-    meta[[col_track_id]] <- factor(
-      as.character(meta[[col_track_id]]),
-      levels = levels(old_meta[[col_track_id]])
-    )
+    # metadata to the same factor, as their types often differ (e.g. integer
+    # ids read from a csv file) and they cannot be joined otherwise. The ids
+    # are matched by value with the original ids of the events, rather than as
+    # strings, as as.character() can write the same number differently (e.g.
+    # "1e+05" for 100000 as a double, but "100000" as an integer)
+    meta[[col_track_id]] <- events[[col_track_id]][
+      match(meta[[col_track_id]], track_ids)
+    ]
     updated_meta <- dplyr::left_join(
       old_meta,
       meta,
@@ -315,8 +303,16 @@ tt_read_data <- function(
       if (grepl("\\.meta$", col)) {
         base_col <- sub("\\.meta$", "", col)
         if (base_col %in% names(updated_meta)) {
-          # compare the two columns (including NA patterns)
-          if (identical(updated_meta[[base_col]], updated_meta[[col]])) {
+          # compare the two columns (including NA patterns), after casting
+          # them to a common type, as the same values can be stored with
+          # different types (e.g. integer and double, or character and
+          # factor); columns with incompatible types (e.g. character and
+          # numeric) conflict
+          same_values <- same_column_values( # nolint: object_usage_linter.
+            updated_meta[[base_col]],
+            updated_meta[[col]]
+          )
+          if (same_values) {
             # if identical, remove the .meta column
             updated_meta[[col]] <- NULL
           } else {
@@ -332,103 +328,14 @@ tt_read_data <- function(
         }
       }
     }
-    # update the move2 object with the new meta data
-    move2_obj <- move2::mt_set_track_data(move2_obj, updated_meta)
+    # update the move2 object with the new meta data, which checks that the
+    # metadata has a single row per track; a column of the metadata that is
+    # also in the events (e.g. one that varies within tracks, or any column
+    # if convert_meta is FALSE) is removed from the events if it has the same
+    # values, or else renamed in the metadata with a '.meta' suffix, with a
+    # warning, as the only column in both tables should be the track id
+    show_meta(move2_obj) <- updated_meta
   }
 
   return(move2_obj)
-}
-
-# Date-time formats tried by tt_read_data() when no format is given, in order,
-# each with a regular expression that the date part has to match. The pattern
-# fixes the number of digits of the year, as strptime() also accepts 2-digit
-# years for "%Y" (e.g. "15/01/24" would be read as 24 January of year 15 with
-# "%Y/%m/%d"). NB. "%OS" accounts for fractional seconds but doesn't require
-# them.
-tt_date_time_formats <- data.frame(
-  format = c(
-    # --- ISO Formats (Unambiguous) ---
-    "%Y-%m-%d %H:%M:%OS", # 2024-01-15 13:45:30.123
-    "%Y/%m/%d %H:%M:%OS", # 2024/01/15 13:45:30.123
-    "%Y-%m-%d %H:%M", # 2024-01-15 13:45
-    "%Y/%m/%d %H:%M", # 2024/01/15 13:45
-
-    # --- 4-Digit Year: DMY (International) ---
-    "%d/%m/%Y %H:%M:%OS", # 15/01/2024 13:45:30.123
-    "%d-%m-%Y %H:%M:%OS", # 15-01-2024 13:45:30.123
-    "%d/%m/%Y %H:%M", # 15/01/2024 13:45
-    "%d-%m-%Y %H:%M", # 15-01-2024 13:45
-
-    # --- 4-Digit Year: MDY (American) ---
-    "%m/%d/%Y %H:%M:%OS", # 01/15/2024 13:45:30.123
-    "%m-%d-%Y %H:%M:%OS", # 01-15-2024 13:45:30.123
-    "%m/%d/%Y %H:%M", # 01/15/2024 13:45
-    "%m-%d-%Y %H:%M", # 01-15-2024 13:45
-
-    # --- 2-Digit Year: DMY (International) ---
-    "%d/%m/%y %H:%M:%OS", # 15/01/24 13:45:30.123
-    "%d-%m-%y %H:%M:%OS", # 15-01-24 13:45:30.123
-    "%d/%m/%y %H:%M", # 15/01/24 13:45
-    "%d-%m-%y %H:%M", # 15-01-24 13:45
-
-    # --- 2-Digit Year: MDY (American) ---
-    "%m/%d/%y %H:%M:%OS", # 01/15/24 13:45:30.123
-    "%m-%d-%y %H:%M:%OS", # 01-15-24 13:45:30.123
-    "%m/%d/%y %H:%M", # 01/15/24 13:45
-    "%m-%d-%y %H:%M" # 01-15-24 13:45
-  ),
-  date_regex = paste0(
-    c(
-      # ISO
-      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-      "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}",
-      "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}",
-      # 4-Digit DMY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      # 4-Digit MDY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}",
-      # 2-Digit DMY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      # 2-Digit MDY
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}",
-      "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}",
-      "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}"
-    ),
-    "[[:space:]]"
-  )
-)
-
-#' Guess the format of date-time strings
-#'
-#' Returns the first of the common formats in `tt_date_time_formats` whose
-#' date pattern matches all the (non-missing) values in `x` and which parses
-#' all of them.
-#'
-#' @param x A character vector of date-times.
-#' @returns The format as a string, or `NULL` if no format matches.
-#' @keywords internal
-#' @noRd
-guess_date_time_format <- function(x) {
-  x <- trimws(x[!is.na(x)])
-  for (i in seq_len(nrow(tt_date_time_formats))) {
-    format <- tt_date_time_formats$format[i]
-    if (
-      all(grepl(tt_date_time_formats$date_regex[i], x)) &&
-        !anyNA(strptime(x, format, tz = "UTC"))
-    ) {
-      return(format)
-    }
-  }
-  NULL
 }

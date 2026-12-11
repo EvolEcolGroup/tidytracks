@@ -32,29 +32,55 @@
 #' @references Fieberg, J. & Kochanny, C.O. (2005) Quantifying home-range
 #'   overlap: the importance of the utilization distribution. Journal of
 #'   Wildlife Management, 69, 1346-1359.
+#'
+#'   Rubner, Y., Tomasi, C. & Guibas, L.J. (2000) The Earth Mover's Distance as
+#'   a metric for image retrieval. International Journal of Computer Vision, 40,
+#'   99-121.
+#'
+#'   Kranstauber, B., Smolla, M. & Safi, K. (2017) Similarity in spatial
+#'   utilization distributions measured by the earth mover's distance. Methods
+#'   in Ecology and Evolution, 8, 155-160.
+#'
+#'   Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+#'   for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 #' @param x A SpatRaster of the utilisation distribution (with a layer `ud`), or
 #'   a tibble of UDs of class `hr_tt_ud_tbl` (e.g. as created with
-#'   [hr_tt_kde()]).
+#'   [hr_tt_kde()]), whose rows are identified by the columns before `method`
+#'   (the grouping variables used to estimate the UDs), or else by the first
+#'   column.
 #' @param method A character string specifying the method to use for overlap
 #'   calculation. Options are `"ba"` (Bhattacharyya's Affinity), `"vi"` (Volume
 #'   of Intersection), `"udoi"` (Utilisation Distribution Overlap Index, see
-#'   details), and `"earth_mover"` (Earth Mover's Distance). `"earth_mover"`
-#'   returns a distance, where zero indicates identical UDs, and requires the
-#'   suggested package `emdist`. Default is `"ba"`.
+#'   details), `"earth_mover"` (Earth Mover's Distance, Rubner et al. 2000;
+#'   Kranstauber et al. 2017) and
+#'   `"earth_mover_sinkhorn"` (a fast approximation of the Earth Mover's
+#'   Distance). The Earth Mover's Distances are distances, in the units of the
+#'   projection of the UDs, where zero indicates identical UDs. `"earth_mover"`
+#'   computes the exact distance with the suggested package `emdist`.
+#'   `"earth_mover_sinkhorn"` uses the entropy-regularised Sinkhorn algorithm
+#'   of [move2utils::emd()], which is much faster for large grids, with values
+#'   typically within a few percent of the exact distance; it requires the
+#'   suggested package `move2utils` (install it with
+#'   `remotes::install_github("move2universe/move2utils")`). Default is
+#'   `"ba"`.
 #' @param cond_level Optional, the level for which the the conditional overlap
 #'   is computed.
 #' @param ... Additional arguments (not currently used)
 #' @return A numeric value representing the overlap between the two UDs
 #'   according to the specified method, or a matrix of such values if `x` is a
-#'   tibble of multiple UDs.
+#'   tibble of multiple UDs, with the ids of the UDs as row and column names
+#'   (the values of the columns that identify them, separated by "_", with
+#'   locations written as WKT).
 #' @export
 #' @examples
-#' example_kde <- hr_tt_kde(example_tt)
+#' # project example_tt (in longitude/latitude) to an equal-area projection
+#' example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+#' example_kde <- hr_tt_kde(example_proj)
 #' hr_tt_ud_overlap(example_kde)
 hr_tt_ud_overlap <- function(
   x,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover")
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn")
 ) {
   UseMethod("hr_tt_ud_overlap")
 }
@@ -67,13 +93,16 @@ hr_tt_ud_overlap.SpatRaster <- function(
   x,
   y,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 ) {
-  method <- match.arg(method)
-  if (method == "earth_mover") {
-    check_earth_mover_available()
+  # as for a table of UDs: method and cond_level come after ..., so that
+  # e.g. a method given by position would otherwise be silently ignored
+  if (length(list(...)) > 0) {
+    stop("additional arguments ... are not used")
   }
+  method <- match.arg(method)
+  check_earth_mover_available(method)
   check_ud_raster(x, "x")
   check_ud_raster(y, "y")
   # compare the two geometries
@@ -90,6 +119,9 @@ hr_tt_ud_overlap.SpatRaster <- function(
   y_values <- condition_ud_values(y_raw_values, cond_level)
   if (method == "earth_mover") {
     return(earth_mover_distance(x_values, y_values, x))
+  } else if (method == "earth_mover_sinkhorn") {
+    # the distance between the two UDs is the off-diagonal element
+    return(earth_mover_sinkhorn(list(x_values, y_values), x)[1, 2])
   } else if (method == "udoi") {
     level <- udoi_level(cond_level)
     return(udoi_from_values(
@@ -109,7 +141,7 @@ hr_tt_ud_overlap.SpatRaster <- function(
 hr_tt_ud_overlap.hr_tt_ud_tbl <- function(
   x,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 ) {
   stopifnot_hr_tt_ud_table(x) # nolint: object_usage_linter.
@@ -121,17 +153,21 @@ hr_tt_ud_overlap.hr_tt_ud_tbl <- function(
     stop("additional arguments ... are not used")
   }
   method <- match.arg(method)
-  if (method == "earth_mover") {
-    check_earth_mover_available()
-  }
+  check_earth_mover_available(method)
   check_cond_level(cond_level)
   n <- nrow(x)
-  # assume that the first column of x is an id column (check that it is
-  # character and unique)
-  if (is.character(x[[1]]) && length(unique(x[[1]])) == n) {
-    ids <- x[[1]]
-  } else {
-    stop("the first column of x must be a character vector with unique values")
+  # the ids of the UDs are the labels of their keys, i.e. of the columns
+  # before `method` (the grouping variables of the hr_tt_* functions, with
+  # their own types, e.g. a factor or an sfc column), or of the first column
+  # of a table without them; they must identify the UDs
+  key_cols <- hr_key_columns(x) # nolint: object_usage_linter.
+  ids <- hr_group_labels(x[key_cols]) # nolint: object_usage_linter.
+  if (anyDuplicated(ids) > 0) {
+    stop(
+      "the column(s) that identify the UDs of x (",
+      paste0("'", key_cols, "'", collapse = ", "),
+      ") must have a unique value (or combination of values) for each UD"
+    )
   }
 
   if (n == 0L) {
@@ -173,6 +209,10 @@ hr_tt_ud_overlap.hr_tt_ud_tbl <- function(
     # the UDs (densities are the cell probabilities divided by the cell areas)
     overlap_matrix <- crossprod(mask_matrix * cell_areas, mask_matrix) *
       crossprod(values_matrix / cell_areas, values_matrix)
+  } else if (method == "earth_mover_sinkhorn") {
+    # move2utils computes all pairwise distances at once (with zeros on the
+    # diagonal), from the cached, conditioned cell values
+    overlap_matrix <- earth_mover_sinkhorn(ud_values_list, reference)
   } else {
     diagonal <- if (method == "earth_mover") 0 else 1
     overlap_matrix <- diag(diagonal, n)
@@ -292,10 +332,9 @@ condition_ud_values <- function(values, cond_level) {
 #' @keywords internal
 #' @noRd
 ud_level_mask <- function(values, level) {
-  # Restore cumulative values to their original cell positions after sorting
-  # cells from highest to lowest UD value.
-  order_index <- order(-values)
-  cumulative_values <- cumsum(values[order_index])[order(order_index)]
+  # the cumulative UD of each cell (cells with the same UD share it, so they
+  # are all within the isopleth or all outside it)
+  cumulative_values <- cumulative_ud(values) # nolint: object_usage_linter.
   mask <- !is.na(cumulative_values) & cumulative_values <= level
   # on a grid that is coarse relative to the UD, the cell with the highest
   # value can hold more than `level` of the UD, leaving no cell within the
@@ -375,7 +414,7 @@ overlap_from_values <- function(x, y, method) {
 #' @keywords internal
 #' @noRd
 earth_mover_distance <- function(x, y, raster) {
-  check_earth_mover_available()
+  check_earth_mover_available("earth_mover")
   n_rows <- terra::nrow(raster)
   n_cols <- terra::ncol(raster)
   resolution <- terra::res(raster)
@@ -387,24 +426,66 @@ earth_mover_distance <- function(x, y, raster) {
   )
 }
 
-#' Check that the optional Earth Mover's Distance dependency is installed
+#' Compute pairwise Earth Mover's Distances with the Sinkhorn algorithm
 #'
-#' @returns `NULL`, invisibly, when `emdist` is installed.
+#' @param values_list A list of numeric vectors of UD cell values (in the cell
+#'   order of `raster`).
+#' @param raster A `SpatRaster` giving the grid of the UDs.
+#' @returns A symmetric matrix of the pairwise distances, with zeros on the
+#'   diagonal.
 #' @keywords internal
 #' @noRd
-check_earth_mover_available <- function() {
-  if (!requireNamespace("emdist", quietly = TRUE)) {
+earth_mover_sinkhorn <- function(values_list, raster) {
+  n <- length(values_list)
+  # move2utils::emd() gives an error with fewer than two UDs, whilst the
+  # distance of a single UD to itself is simply zero
+  if (n < 2L) {
+    return(matrix(0, nrow = n, ncol = n))
+  }
+  # rebuild a multi-layer raster from the (possibly conditioned) cell values,
+  # as move2utils::emd() takes rasters rather than values; the cell
+  # coordinates, and hence the distances, are in the units of the crs
+  uds <- terra::rast(raster[["ud"]], nlyrs = n)
+  terra::values(uds) <- do.call(cbind, values_list)
+  # unique layer names, as emd() uses them to name the rows and columns
+  names(uds) <- paste0("ud", seq_len(n))
+  # emd() also drops the outermost 0.1% of each UD before transporting it
+  # (its default mask_quantile), which together with the entropic
+  # regularisation explains the small differences from the exact distance;
+  # it warns if the UDs are on a longitude/latitude grid
+  distances <- as.matrix(move2utils::emd(uds, method = "sinkhorn"))
+  # the callers set the ids as dimnames
+  dimnames(distances) <- NULL
+  distances
+}
+
+#' Check that the optional Earth Mover's Distance dependency is installed
+#'
+#' @param method The overlap method; only the Earth Mover's Distance methods
+#'   need a suggested package.
+#' @returns `NULL`, invisibly, when the package needed by `method` is installed.
+#' @keywords internal
+#' @noRd
+check_earth_mover_available <- function(method) {
+  # checked before any work is done, so that a missing package is reported
+  # first; the other methods need no suggested package
+  if (method == "earth_mover" && !requireNamespace("emdist", quietly = TRUE)) {
     stop(
       "method = 'earth_mover' requires the suggested package 'emdist'. ",
       "Install it with install.packages('emdist')."
     )
+  }
+  # the Sinkhorn approximation is a separate method, rather than a fallback
+  # for a missing emdist, as its values differ slightly from the exact ones
+  if (method == "earth_mover_sinkhorn") {
+    check_move2utils("hr_tt_ud_overlap") # nolint: object_usage_linter.
   }
   invisible(NULL)
 }
 
 
 # deprecated function for backward compatibility
-#' @name hr_tt_ud_overlap
+#' @rdname tidytracks-deprecated
 #' @export
 hr_ud_overlap <- function(...) {
   warning(

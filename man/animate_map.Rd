@@ -2,7 +2,8 @@
 % Please edit documentation in R/animate_map.R
 \name{animate_map}
 \alias{animate_map}
-\title{Animate a user-built map with track paths or points}
+\title{Animate a user-built map of tracks with
+\link[gganimate:gganimate-package]{gganimate}}
 \usage{
 animate_map(
   p,
@@ -29,7 +30,8 @@ shown at full opacity (a permanently growing path or dot trail).}
 
 \item{label_format}{A character string specifying the
 \code{\link[base]{format.POSIXct}} format for the date-time label shown on
-each frame. Default is \code{"\\\%Y-\\\%m-\\\%d \\\%H:\\\%M:\\\%S"}.}
+each frame, in the time zone of the track times. Default is
+\code{"\%Y-\%m-\%d \%H:\%M:\%S"}.}
 }
 \value{
 A \code{gganim} object ready to pass to \code{gganimate::animate()}. The
@@ -39,8 +41,9 @@ argument of \code{gganimate::animate()}.
 }
 \description{
 Takes a \code{ggplot} object built by the user, and the \code{tidytracks} tracking
-layer plotted, and adds \code{gganimate} animation so that track data moves
-through time.
+layer plotted, and adds an animation with the package
+\link[gganimate:gganimate-package]{gganimate}, so that track data moves through
+time.
 }
 \details{
 The user first builds a complete map with all desired layers (e.g. raster

@@ -1,0 +1,54 @@
+"dataset","copies","tracks","locations","method","package","estimator","seconds"
+"medium",1,100,500,"mcp","tidytracks","tidytracks",0.039
+"medium",1,100,500,"mcp","amt","amt",0.303
+"medium",1,100,500,"mcp","adehabitatHR","adehabitatHR",0.426
+"medium",1,100,500,"kde_ud","tidytracks","tidytracks (binned)",0.423
+"medium",1,100,500,"kde_ud","tidytracks","tidytracks (exact)",0.774
+"medium",1,100,500,"kde_ud","amt","amt",0.759
+"medium",1,100,500,"kde_ud","adehabitatHR","adehabitatHR",3.302
+"medium",1,100,500,"kde_iso","tidytracks","tidytracks (binned)",0.708
+"medium",1,100,500,"kde_iso","tidytracks","tidytracks (exact)",1.1
+"medium",1,100,500,"kde_iso","amt","amt",2.662
+"medium",1,100,500,"kde_iso","adehabitatHR","adehabitatHR",9.656
+"medium",1,100,500,"locoh","tidytracks","tidytracks",0.249
+"medium",1,100,500,"locoh","amt","amt",18.792
+"medium",1,100,500,"locoh","adehabitatHR","adehabitatHR",255.199
+"long",1,10,10000,"mcp","tidytracks","tidytracks",0.025
+"long",1,10,10000,"mcp","amt","amt",0.062
+"long",1,10,10000,"mcp","adehabitatHR","adehabitatHR",0.509
+"long",1,10,10000,"kde_ud","tidytracks","tidytracks (binned)",0.048
+"long",1,10,10000,"kde_ud","tidytracks","tidytracks (exact)",2.594
+"long",1,10,10000,"kde_ud","amt","amt",0.089
+"long",1,10,10000,"kde_ud","adehabitatHR","adehabitatHR",2.422
+"long",1,10,10000,"kde_iso","tidytracks","tidytracks (binned)",0.096
+"long",1,10,10000,"kde_iso","tidytracks","tidytracks (exact)",2.331
+"long",1,10,10000,"kde_iso","amt","amt",0.286
+"long",1,10,10000,"kde_iso","adehabitatHR","adehabitatHR",3.015
+"long",1,10,10000,"locoh","tidytracks","tidytracks",0.471
+"long",1,10,10000,"locoh","amt","amt",34.197
+"medium",10,1000,500,"mcp","tidytracks","tidytracks",0.243
+"medium",10,1000,500,"mcp","amt","amt",3.03
+"medium",10,1000,500,"mcp","adehabitatHR","adehabitatHR",3.65
+"medium",10,1000,500,"kde_ud","tidytracks","tidytracks (binned)",4.22
+"medium",10,1000,500,"kde_ud","tidytracks","tidytracks (exact)",9.579
+"medium",10,1000,500,"kde_ud","amt","amt",7.885
+"medium",10,1000,500,"kde_ud","adehabitatHR","adehabitatHR",27.901
+"medium",10,1000,500,"kde_iso","tidytracks","tidytracks (binned)",7.792
+"medium",10,1000,500,"kde_iso","tidytracks","tidytracks (exact)",11.794
+"medium",10,1000,500,"kde_iso","amt","amt",28.266
+"medium",10,1000,500,"kde_iso","adehabitatHR","adehabitatHR",88.841
+"medium",10,1000,500,"locoh","tidytracks","tidytracks",2.251
+"medium",10,1000,500,"locoh","amt","amt",180.977
+"long",10,100,10000,"mcp","tidytracks","tidytracks",0.149
+"long",10,100,10000,"mcp","amt","amt",0.562
+"long",10,100,10000,"mcp","adehabitatHR","adehabitatHR",6.107
+"long",10,100,10000,"kde_ud","tidytracks","tidytracks (binned)",0.529
+"long",10,100,10000,"kde_ud","tidytracks","tidytracks (exact)",21.881
+"long",10,100,10000,"kde_ud","amt","amt",0.843
+"long",10,100,10000,"kde_ud","adehabitatHR","adehabitatHR",25.57
+"long",10,100,10000,"kde_iso","tidytracks","tidytracks (binned)",0.964
+"long",10,100,10000,"kde_iso","tidytracks","tidytracks (exact)",22.652
+"long",10,100,10000,"kde_iso","amt","amt",2.847
+"long",10,100,10000,"kde_iso","adehabitatHR","adehabitatHR",31.911
+"long",10,100,10000,"locoh","tidytracks","tidytracks",4.662
+"long",10,100,10000,"locoh","amt","amt",374.474

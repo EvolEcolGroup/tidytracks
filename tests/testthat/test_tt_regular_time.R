@@ -79,8 +79,8 @@ test_that("output is a move2 object", {
 test_that("time and track-id column names are preserved", {
   track <- make_track()
   out <- tt_regular_time(track, interval = s(100))
-  expect_equal(move2::mt_time_column(out), move2::mt_time_column(track))
-  expect_equal(move2::mt_track_id_column(out), move2::mt_track_id_column(track))
+  expect_equal(colname_time(out), colname_time(track))
+  expect_equal(colname_track_id(out), colname_track_id(track))
 })
 
 test_that("event attribute columns are preserved", {
@@ -310,6 +310,27 @@ test_that("units attributes keep units class after interpolation", {
   )
 })
 
+test_that("the time zone of the time stamps is preserved", {
+  for (tz in c("", "Europe/Rome")) {
+    track <- make_track(crs = NA)
+    attr(track$timestamp, "tzone") <- tz
+    out <- tt_regular_time(track, interval = s(100))
+    expect_identical(attr(move2::mt_time(out), "tzone"), tz)
+  }
+})
+
+test_that("numeric attributes with fewer than two values give NA", {
+  track <- make_track(crs = NA)
+  track$heading <- NA_real_
+  track$speed <- units::set_units(c(NA, 2, NA), "m/s")
+
+  out <- tt_regular_time(track, interval = s(100))
+
+  expect_equal(out$heading, rep(NA_real_, 3))
+  expect_true(inherits(out$speed, "units"))
+  expect_equal(as.numeric(out$speed), rep(NA_real_, 3))
+})
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 7. IRREGULAR INPUT SPACING
@@ -384,8 +405,8 @@ test_that("column names that are not syntactic are preserved", {
     track_id_column = "track id"
   )
   out <- tt_regular_time(track, interval = s(100))
-  expect_equal(move2::mt_time_column(out), "time stamp")
-  expect_equal(move2::mt_track_id_column(out), "track id")
+  expect_equal(colname_time(out), "time stamp")
+  expect_equal(colname_track_id(out), "track id")
 })
 
 test_that("track ids keep their type", {
@@ -560,6 +581,20 @@ test_that("unsorted input timestamps are handled correctly", {
     sorted_coords(out_sorted),
     tolerance = tol_coord
   )
+})
+
+test_that("events without a location are ignored", {
+  tracks <- list(
+    make_track(crs = NA),
+    make_track(crs = 4326),
+    sf::st_transform(make_track(crs = 4326), 32631)
+  )
+  for (track in tracks) {
+    expected <- sorted_coords(tt_regular_time(track, interval = s(100)))
+    sf::st_geometry(track)[2] <- sf::st_point()
+    out <- tt_regular_time(track, interval = s(100))
+    expect_equal(sorted_coords(out), expected, tolerance = tol_coord)
+  }
 })
 
 test_that("tracks fully removed by gap filtering return valid empty output", {

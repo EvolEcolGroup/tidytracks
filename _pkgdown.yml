@@ -5,35 +5,65 @@ template:
     danger: "#A6081A"
 development:
   mode: auto
+articles:
+  - title: "Articles"
+    navbar: ~
+    contents:
+      - articles/reading_cleaning
+      - articles/animations
+      - articles/ctmm_models
+      - articles/benchmark
+      - articles/hr_benchmark
 reference:
   - title: "Tibble of tracks"
     desc: "Functions for loading, saving and displaying tibbles of tracks."
     contents:
         - tt_read_data
+        - datetime_formats
         - tt_write_data
-        - as.data.frame.move2
         - show_meta
+        - colname_track_id
+        - colname_time
         - as_meta_column
         - as_event_column
         - filter_by_meta
+        - group_by_meta
+        - tidytracks-grouping
         - mt_as_move2.trip
+        - mt_as_telemetry
         - sf_point_col
         - tidytracks_printing
+  - title: "Class conversions"
+    desc: >
+      Convert tibbles of tracks (`move2` objects) to and from the classes of
+      other packages for tracking data: data frames, `sf`, `ctmm`, `amt`,
+      `move` and `trip`. `mt_as_move2()` and `to_move()` come from `move2`,
+      and are re-exported by `tidytracks`.
+    contents:
+        - move2::mt_as_move2
+        - mt_as_move2.trip
+        - move2::to_move
+        - mt_as_telemetry
+        - as.data.frame.move2
   - title: "Event functions"
-    desc: "Functions operating on events (return an object of length # of events)."
+    desc: "Functions operating on events (return an object of length # of events). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - starts_with("event_")
   - title: "Track functions"
-    desc: "Functions operating on tracks  (return an object of length # of tracks)."
+    desc: "Functions operating on tracks (return an object of length # of tracks). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - starts_with("track_")
   - title: "Tibble functions"
-    desc: "Functions operating on the full tibble (return a full tibble of tracks)."
+    desc: "Functions operating on the full tibble (return a full tibble of tracks). Functions marked \"wraps move2utils\" call the methods of [move2utils](https://move2universe.github.io/move2utils/) (a suggested package)."
     contents:
         - tt_split_trips
         - tt_regular_time
         - tt_order_time
+        - tt_remove_duplicates
         - tt_clean_mcconnell
+        - tt_clean_outliers
+        - tt_thin_time
+        - tt_thin_distance
         - tt_drop_units
   - title: "Plotting"
     desc: "Functions to visualise movement."
@@ -42,9 +72,14 @@ reference:
         - animate_map
         - autoplot.hr_tt_ud_tbl
   - title: "Home range"
-    desc: "Estimate home range and habitat use from movement data."
+    desc: "Estimate home range and habitat use from movement data. Functions marked \"wraps\" call the methods of [ctmm](https://github.com/ctmm-initiative/ctmm) or [move2utils](https://move2universe.github.io/move2utils/) (suggested packages); the others are implemented in tidytracks."
     contents:
         - starts_with("hr_tt_")
+  - title: "Continuous-time movement models"
+    desc: "Fit continuous-time movement models to tracks with [ctmm](https://github.com/ctmm-initiative/ctmm) (a suggested package)."
+    contents:
+        - starts_with("ctmm_tt_")
+        - mt_as_telemetry
   - title: "List of PackedRasters"
     desc: "Process lists of rasters (used to represent UDs for home ranges)."
     contents:
@@ -63,3 +98,4 @@ reference:
     contents:
       - reexports
       - pipe
+      - tidytracks-deprecated

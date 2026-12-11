@@ -1,0 +1,242 @@
+<!-- shags_example.csv was removed and replaced with simulated data, inst/extdata/shag_tracks.csv (renamed from shags_sim.csv, #90) (Dec 2026) -->
+
+# tidytracks: handover
+
+Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
+14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
+release) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14). For the next session: read this and
+`summary.md` first. History is in `progress.md`; designs are in the topic
+documents listed in `README.md`.
+
+## Branches
+
+| branch | purpose | base | pushed | merged |
+|---|---|---|---|---|
+| `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
+| `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
+| `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
+| `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`) | `dev` (`19baa6e`) | deleted on origin | yes (#116, 11 Dec) |
+| `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
+| `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
+| `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
+| `release_0_3_0` | release 0.3.0: version, NEWS, README; `main` recorded as merged | `dev` (`c1955e9`) | yes | no (PR #118 into `dev`) |
+| `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
+| `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
+
+- **Merged into `dev`:** PRs #95–#100, #103–#111 and #114–#117. Their
+  branches are deleted on origin, except `duplicates` (#115).
+- **Squash-merged:**
+  - `attribution` (#102, 19 Nov, `a433574`) is deleted on origin, and still
+    local;
+  - `inbound` (#91) is still on origin;
+  - `kde_locoh_fast` (#94; its content is all in `dev`), `kde_fast`,
+    `locoh`, `locoh_fast` and `benchmark-sizes` are local. Check each
+    against `dev` before deleting it.
+
+## Next tasks
+
+The next steps of `summary.md`, in the same order and with the same labels.
+
+### 1. **P1** [review] Review and merge PR #102 (done)
+
+- Squash-merged into `dev` on 19 Nov (`a433574`). The local branch
+  `attribution` is left to delete (task 6).
+
+### 2. **P1** [andrea] Send Lizzie the note on the data
+
+- **The note:** `dev_notes/note_for_Lizzie.md` (on `attribution` until #102
+  is merged). It asks:
+  - the owners, permissions, licences and citations of the shag data
+    (`inst/extdata/shags_example.csv`, `data-raw/raw_csv/shag_*.csv`,
+    `vignettes/articles/data/shags_*.csv`) and of the wandering albatross
+    data (`vignettes/articles/data/wanderer_example_tracks.csv`);
+  - whether to delete the two unused files in `inst/extdata/csv_files/`
+    (done: removed, Nov 2026; the raw shag files too, archived outside the
+    repo);
+  - whether the raw albatross files in the git history must go (that would
+    need a history rewrite).
+- **Then (a Claude session):** record the answers (e.g. in
+  `R/dataset_docs.R` or a note in `inst/extdata`, and in the vignettes), or
+  replace or remove the data.
+- **Done when:** each data set has a recorded source and licence, or is
+  replaced.
+
+### 3. **P3** [claude] Method citations and small credits
+
+- The report, "Missing method citations" and "Small attribution items":
+  - `hr_tt_kde()`, `hr_tt_ud_overlap()`, McConnell, the outlier functions,
+    `tt_split_trips()`, the ctmm functions, the main vignette;
+  - the Esri credit under the map and the animation of
+    `vignettes/articles/animations.Rmd` ("Esri, Garmin, GEBCO, NOAA NGDC,
+    and other contributors"; "Powered by Esri");
+  - a note for the wild boar test data (`adehabitatMA::puechabonsp`,
+    D. Maillard).
+
+### 4. **P2** [review] Review and merge PR #103 (done)
+
+- Merged into `dev` on 3 Dec. The decisions are in `dev_notes/units.md`;
+  the branch `kde_units` is deleted on origin.
+
+### 5. **P2** [review] Review and merge PR #104 (done)
+
+- Merged into `dev` on 24 Nov; the branch `interpolate_empty` is deleted on
+  origin.
+
+### 6. **P3** [cleanup] Delete merged branches
+
+- Delete the local branch `attribution` (squash-merged by #102).
+- Delete `inbound` and `duplicates` (merged by #115) on origin.
+- Delete the local `iso8601_review`, `read_dttm_refactor` and
+  `add_logo_and_sim_script` (merged by #116 and #117; deleted on origin),
+  and remove the worktree `~/git/tidytracks_iso8601`
+  (`git worktree remove ../tidytracks_iso8601`).
+- Check, then delete, the local squash-merged branches (see "Branches").
+
+### 7. **P1** [andrea] Send Lizzie the note on the FPT review
+
+- The note is the Claude doc "FPT review: note to Lizzie" (private: share it
+  first). It points her to the article
+  (`vignettes/articles/first_passage_time.Rmd`) and to the report
+  (`dev_notes/code_review_fpt_2026-11.md`), both on `codereview_fpt`.
+- **Done when:** Lizzie has reviewed the branch and ticked the report's boxes,
+  or listed what to change.
+
+### 8. **P2** [review] Merge #101 (`codereview_fpt`) into `fpt`, then `fpt` into `dev`
+
+- `codereview_fpt` is `fpt` plus the review: 28 commits, verified by separate
+  agents. R CMD check was OK at `a27a29b` (1,694 tests, 0 lints).
+- **Conflicts to expect:**
+  - `.Rbuildignore` (`^dev_notes$` is in `dev` now);
+  - the report must be added to `dev_notes/README.md`.
+- The attribution audit found no copied code in `src/fpt.cpp` (an
+  independent design on the definition of `adehabitatLT::fpt()`).
+- **Done when:** `fpt` is merged into `dev`; then delete `codereview_fpt`
+  and `fpt`.
+
+### 9. **P2** [andrea] File the upstream reports
+
+- Rerun the example in `move2_track_data_issue.md` with the latest move2, and
+  update its output.
+- File the move2 report (GitLab `bartk/move2`). Then file the two move2utils
+  reports (MPCDF GitLab, mirrored at `move2universe/move2utils`), unless they
+  are filed already.
+- Then delete `move2utilsbug`.
+
+### 10. **P2** [decide] Code review 2: open issues
+
+- Read `codereview_2026-10.md`, and pick the items to fix. A fix is one
+  branch from `dev` per item, with a test, and a NEWS bullet.
+
+### 11. **P3** [claude] Check the review items that #95 may have fixed
+
+- **Branch:** `dev` (#95 is merged).
+- **Do:** try `event_ud_level()` with a one-row table of UDs and events of
+  several tracks, and `hr_tt_ud_overlap()` on a table grouped by a factor.
+  Mark the items as fixed in `codereview_2026-10.md`, or file issues.
+
+### 12. **P3** [decide] Later ctmm analyses
+
+- See `ctmm_integration.md`, "Later: further analyses built on the model
+  table".
+
+### 13. **P2** [review] Review `duplicates`; then the article (done)
+
+- PR #115 (`duplicates` into `dev`, with the article's duplicates section
+  rewritten with `event_flag_duplicates()` and `tt_remove_duplicates()`) was
+  merged on 10 Dec (`da8593a`). Notes: `dev_notes/duplicates.md`. Left: the
+  comment on #90 that the decision of `9744f53` is reversed, if not made.
+
+### 14. **P2** [review] Review and merge PR #116 (ISO 8601 date-times) (done)
+
+- Merged by Lizzie on 11 Dec (`64e3e9c`). Its branches are left to delete
+  (task 6). The notes below are kept for reference.
+
+- **What it is:** PR #116 (`read_dttm_refactor` into `dev`, worktree
+  `~/git/tidytracks_iso8601`) carries Lizzie's `add_iso8601_dttm`
+  (`ed1e4f3`), the 43 commits of the review (`iso8601_review`, whose PR
+  #112 was closed on 8 Dec as superseded), and three commits that split
+  the date-time code out of `tt_read_data()` into `R/read_date_times.R`
+  (moved unchanged; new internal `check_format_date_time()` and
+  `parse_date_time_column()`) and add the help page `?datetime_formats`.
+- **Read:** the examples in PR #112 (before and after), then
+  `dev_notes/code_review_iso8601_2026-12.md`: "Changes in behaviour to
+  check before merging", then the commits by area; then the three commits
+  of the split, one per step (move, split, docs). NEWS.md lists the
+  user-visible changes. Check that CI passes on Windows and macOS (only
+  Linux was run locally).
+- **Checks already done:**
+  - the tests of each commit fail before it and pass with it;
+  - seven independent agents verified the commits and hunted for bugs
+    (results in the report);
+  - the stress test (79 inputs) and the comparison of clock changes with
+    the clock package (every zone, 1900-2036);
+  - R CMD check on `692ffee` (the review's tip): 0 errors, 0 warnings,
+    2,111 tests pass (1 skipped, emdist); on `f42c93f` (after the split,
+    vignettes skipped): 0 errors, 0 warnings; `test_tt_read_data.R` passes
+    unchanged after each commit of the split;
+  - the benchmark against `7a726e1` (report, "Speed").
+  - The scripts are outside the repository: the stress test was
+    `stress_dates.R` in the session's scratchpad, now deleted. Ask Claude to
+    rewrite it into `dev_notes/` if it is needed again.
+- **Merged with `dev` (10 Dec):** `dev` at `da8593a` (after #106-#111,
+  #114 and #115) merged in; the code merged without conflicts, `NEWS.md`
+  is `dev`'s list plus the date-time bullets, and the living notes were
+  rewritten from both sides. Version 0.2.1.9007.
+- **Then:** tell Lizzie that her note on offsets and `time_zone` is
+  answered by reading offsets as instants and using `time_zone` for the
+  others.
+- **Done when:** PR #116 is merged into `dev`; then delete
+  `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor` (local and
+  on origin), and remove the worktree.
+
+### 15. **P1** [review] Release 0.3.0
+
+- **PR #118** (`release_0_3_0` into `dev`): `6c3476c` records `main` as
+  merged (`git merge -s ours origin/main`; the tree is unchanged, since
+  `9d897b3` on `dev` has the tree of `main` at `5788fa9`); `7e3a5e2`
+  version 0.3.0 and NEWS ("Breaking changes" split out, item texts
+  unchanged); `d6be815` README install lines.
+- **Merge commits only:** #78 (`dev` into `main`) was squash-merged, which
+  is why `main` and `dev` diverged. Merge #118, and then `dev` into `main`,
+  with merge commits.
+- **Then (Claude):** open the PR from `dev` into `main` (needs one
+  approval; CI runs R CMD check on five platforms). Check that it has no
+  conflicts and that its diff is `dev` against `main`.
+- **After `main` is merged (Claude, with Andrea's go-ahead):** a GitHub
+  release `v0.3.0` on `main` (the pkgdown workflow also runs on
+  `release`); then a PR into `dev`: version 0.3.0.9000 and
+  `# tidytracks (development version)` at the top of NEWS. Until then,
+  pkgdown on `dev` builds in release mode (version 0.3.0) and deploys to
+  the root of `gh-pages`, as `main` will.
+- **Done when:** `main` is at 0.3.0 with `dev` merged, the release is
+  tagged, and `dev` is at 0.3.0.9000.
+
+## Desktop queue
+
+None.
+
+## Backlog
+
+- **Not installed on manica01:** emdist (1 test skipped); ask Andrea
+  before installing it. move2utils 0.4.6 was installed on 19 Nov (with
+  Andrea's approval).
+- **MCP in C++:** parked by Andrea on 19 Nov. The design and the numbers
+  are in `mcp_cpp.md` (about 10x faster on many tracks, but different
+  vertices from `chull()` in nearly collinear sets).
+- **Bugs found by the attribution verifier, also on `dev`:**
+  - an s2 error of `hr_tt_locoh()` on rounded lon/lat;
+  - `shadow_wake_build(wrap = )` has no effect;
+  - `locoh_cpp()` reads out of bounds on empty input (not reachable from
+    `hr_tt_locoh()`).
+- **LoCoH speed-ups** (attribution report, "Speed-ups not done"):
+  - do not store the neighbour sets of `"r"`, which are most of its memory
+    now (32.6 GB for 1 M locations);
+  - make the k-nearest-neighbour heap of `"a"` faster (about half of its
+    time).
+- **FPT review:** 5 minor findings (report, "Findings not fixed").
+- **`hr_tt_ud_iso()` and the KDE isopleths:** a grouping variable named
+  `level`, `area` or `geometry` clashes with the result columns (predates
+  #92).
+- **Documentation:** the documentation review (#90), and the data cleaning
+  vignette (#65).
+- **#81** (McConnell interpolation): fixed by PR #104 (merged 24 Nov).

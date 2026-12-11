@@ -2,12 +2,9 @@
 % Please edit documentation in R/hr_tt_ud_storage.R
 \name{hr_tt_ud_saveRDS}
 \alias{hr_tt_ud_saveRDS}
-\alias{hr_ud_saveRDS}
 \title{Save utilisation distributions as an RDS file}
 \usage{
 hr_tt_ud_saveRDS(x, file, compress = TRUE, version = NULL, ...)
-
-hr_ud_saveRDS(...)
 }
 \arguments{
 \item{x}{An \code{hr_tt_ud_tbl} with a \code{ud} list-column.}
@@ -33,7 +30,9 @@ restore it explicitly for repeated analyses.
 }
 \examples{
 \dontrun{
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 hr_tt_ud_saveRDS(example_kde, "example-kde.rds")
 loaded_kde <- readRDS("example-kde.rds")
 }

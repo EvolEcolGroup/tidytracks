@@ -4,41 +4,53 @@
 \alias{hr_tt_ud_overlap}
 \alias{hr_tt_ud_overlap.SpatRaster}
 \alias{hr_tt_ud_overlap.hr_tt_ud_tbl}
-\alias{hr_ud_overlap}
 \title{Compute overlap for utilisation distributions}
 \usage{
-hr_tt_ud_overlap(x, ..., method = c("ba", "vi", "udoi", "earth_mover"))
+hr_tt_ud_overlap(
+  x,
+  ...,
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn")
+)
 
 \method{hr_tt_ud_overlap}{SpatRaster}(
   x,
   y,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 )
 
 \method{hr_tt_ud_overlap}{hr_tt_ud_tbl}(
   x,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 )
-
-hr_ud_overlap(...)
 }
 \arguments{
 \item{x}{A SpatRaster of the utilisation distribution (with a layer \code{ud}), or
 a tibble of UDs of class \code{hr_tt_ud_tbl} (e.g. as created with
-\code{\link[=hr_tt_kde]{hr_tt_kde()}}).}
+\code{\link[=hr_tt_kde]{hr_tt_kde()}}), whose rows are identified by the columns before \code{method}
+(the grouping variables used to estimate the UDs), or else by the first
+column.}
 
 \item{...}{Additional arguments (not currently used)}
 
 \item{method}{A character string specifying the method to use for overlap
 calculation. Options are \code{"ba"} (Bhattacharyya's Affinity), \code{"vi"} (Volume
 of Intersection), \code{"udoi"} (Utilisation Distribution Overlap Index, see
-details), and \code{"earth_mover"} (Earth Mover's Distance). \code{"earth_mover"}
-returns a distance, where zero indicates identical UDs, and requires the
-suggested package \code{emdist}. Default is \code{"ba"}.}
+details), \code{"earth_mover"} (Earth Mover's Distance, Rubner et al. 2000;
+Kranstauber et al. 2017) and
+\code{"earth_mover_sinkhorn"} (a fast approximation of the Earth Mover's
+Distance). The Earth Mover's Distances are distances, in the units of the
+projection of the UDs, where zero indicates identical UDs. \code{"earth_mover"}
+computes the exact distance with the suggested package \code{emdist}.
+\code{"earth_mover_sinkhorn"} uses the entropy-regularised Sinkhorn algorithm
+of \code{\link[move2utils:emd]{move2utils::emd()}}, which is much faster for large grids, with values
+typically within a few percent of the exact distance; it requires the
+suggested package \code{move2utils} (install it with
+\code{remotes::install_github("move2universe/move2utils")}). Default is
+\code{"ba"}.}
 
 \item{y}{A SpatRaster of the utilisation distribution, if \code{x} is a single UD.
 Else, if \code{x} is tibble of UDs, \code{y} is not used.}
@@ -49,7 +61,9 @@ is computed.}
 \value{
 A numeric value representing the overlap between the two UDs
 according to the specified method, or a matrix of such values if \code{x} is a
-tibble of multiple UDs.
+tibble of multiple UDs, with the ids of the UDs as row and column names
+(the values of the columns that identify them, separated by "_", with
+locations written as WKT).
 }
 \description{
 This function computes the overlap between pairs of utilisation distributions
@@ -84,11 +98,24 @@ than \code{cond_level} (or, for the UDOI with \code{cond_level = NULL}, 95\%) of
 UD, as can happen on a grid that is coarse relative to the UD.
 }
 \examples{
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 hr_tt_ud_overlap(example_kde)
 }
 \references{
 Fieberg, J. & Kochanny, C.O. (2005) Quantifying home-range
 overlap: the importance of the utilization distribution. Journal of
 Wildlife Management, 69, 1346-1359.
+
+Rubner, Y., Tomasi, C. & Guibas, L.J. (2000) The Earth Mover's Distance as
+a metric for image retrieval. International Journal of Computer Vision, 40,
+99-121.
+
+Kranstauber, B., Smolla, M. & Safi, K. (2017) Similarity in spatial
+utilization distributions measured by the earth mover's distance. Methods
+in Ecology and Evolution, 8, 155-160.
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility toolkit
+for the move2 ecosystem. bioRxiv preprint. \doi{10.64898/2026.07.07.736908}
 }
