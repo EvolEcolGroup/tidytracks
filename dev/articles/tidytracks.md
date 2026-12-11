@@ -133,7 +133,7 @@ shags_tt
 #> Simple feature collection with 2042 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -69.02297 ymin: -67.75215 xmax: -66.83253 ymax: -67.05088
+#> Bounding box:  xmin: -68.29027 ymin: -67.59568 xmax: -67.22547 ymax: -67.05088
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
 #>    bird_id           date_time                    geometry
@@ -361,11 +361,11 @@ show_meta(shags_tt)
 #>   bird_id    sex colony_lon colony_lat      duration    tot_distance
 #> 1   kb_17   male    -68.069    -67.571 20.348611 [h] 113.496199 [km]
 #> 2   kb_19   male    -68.069    -67.571 21.844167 [h]  67.261733 [km]
-#> 3   kb_27 female    -68.069    -67.571 27.324722 [h] 209.107035 [km]
+#> 3   kb_27 female    -68.069    -67.571 27.324722 [h] 208.970345 [km]
 #> 4   kb_29   male    -68.069    -67.571 23.754444 [h] 152.737491 [km]
 #> 5   kb_38   male    -68.069    -67.571  9.883611 [h]   1.021347 [km]
 #> 6   kb_40   male    -68.069    -67.571  9.718056 [h]  66.903244 [km]
-#> 7   kb_42 female    -68.069    -67.571 13.703611 [h] 108.047495 [km]
+#> 7   kb_42 female    -68.069    -67.571 13.703611 [h] 108.101188 [km]
 #> 8   kb_43 female    -68.069    -67.571 30.397778 [h] 148.790657 [km]
 #> 9   kb_45 female    -68.069    -67.571 15.780556 [h] 101.986011 [km]
 ```
@@ -407,9 +407,9 @@ shags_tt %>%
 #>  Min.   :   0.0237  
 #>  1st Qu.:   1.6937  
 #>  Median :   4.3059  
-#>  Mean   :  93.9581  
+#>  Mean   :  93.9500  
 #>  3rd Qu.:  13.3686  
-#>  Max.   :8642.9163  
+#>  Max.   :8631.3984  
 #>  NAs    :9
 ```
 
@@ -450,13 +450,13 @@ shags_tt %>%
 #>  Min.   :  0.00142  
 #>  1st Qu.:  0.10162  
 #>  Median :  0.25836  
-#>  Mean   :  5.63749  
+#>  Mean   :  5.63700  
 #>  3rd Qu.:  0.80212  
-#>  Max.   :518.57498  
+#>  Max.   :517.88390  
 #>  NAs    :9
 ```
 
-Hmm, 519 km/h is much faster than typical flight speed for a shag
+Hmm, 518 km/h is much faster than typical flight speed for a shag
 (European shags usually fly at speeds around 50–65 km/h; see
 e.g. Wanless et al. 1997).
 

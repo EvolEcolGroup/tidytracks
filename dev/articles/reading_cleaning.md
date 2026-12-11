@@ -317,7 +317,7 @@ shags_tt
 #> Simple feature collection with 1671 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -69.02297 ymin: -67.75215 xmax: 0 ymax: 0
+#> Bounding box:  xmin: -68.29027 ymin: -67.59568 xmax: 0 ymax: 0
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
 #>    bird_id           date_time                    geometry
@@ -1024,7 +1024,7 @@ shags_tt <- shags_tt %>%
 
 summary(shags_tt$speed)
 #>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs 
-#>   0.00107   0.09107   0.25455   5.88627   0.76603 518.57498         9
+#>   0.00107   0.09107   0.25455   5.88565   0.76603 517.88390         9
 ```
 
 and plot it along the tracks:
@@ -1043,7 +1043,7 @@ ggplot() +
 
 ![](reading_cleaning_files/figure-html/plot_speed-1.png)
 
-Some steps are far faster than a shag can fly (the fastest is about 519
+Some steps are far faster than a shag can fly (the fastest is about 518
 km/h, whereas shags have been observed flying at 58 km/h, see the main
 vignette).
 
@@ -1083,7 +1083,7 @@ separates plausible steps from outliers:
 track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 #> Units: [km/h]
 #>    kb_17    kb_19    kb_27    kb_29    kb_38    kb_40    kb_42    kb_43 
-#>       NA       NA 199.4025       NA       NA       NA 145.4633       NA 
+#>       NA       NA 199.2706       NA       NA       NA 145.6822       NA 
 #>    kb_45 
 #>       NA
 ```
@@ -1091,7 +1091,7 @@ track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 Data-driven suggestions must always be checked against the biology of
 the species. Here, a break is only found in two tracks (`kb_27` and
 `kb_42`, the ones with the fastest steps), and the suggested speeds
-(about 199 and 145 km/h) are far higher than the speeds at which shags
+(about 199 and 146 km/h) are far higher than the speeds at which shags
 fly. In the other tracks, no break is found (including `kb_38`, which
 hardly moved: where a break exists in such a track, it is more likely to
 separate resting from moving than plausible steps from outliers). We use

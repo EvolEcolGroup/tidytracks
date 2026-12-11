@@ -1,4 +1,4 @@
-# tidytracks ![tidytracks_logo](./reference/figures/tidytracks_logo_readme.png)
+# tidytracks
 
 `tidytracks` is a tidyverse-friendly R package that provides a coherent
 and expressive grammar for processing, analysing and visualising animal
