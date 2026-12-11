@@ -19,6 +19,7 @@ reference:
     desc: "Functions for loading, saving and displaying tibbles of tracks."
     contents:
         - tt_read_data
+        - datetime_formats
         - tt_write_data
         - show_meta
         - colname_track_id

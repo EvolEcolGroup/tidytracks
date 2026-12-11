@@ -42,6 +42,28 @@
   `show_meta<-` no longer duplicate columns (a differing metadata column is
   renamed with a `.meta` suffix), and `tt_split_trips()` moves the original
   track id to the metadata (#92)
+* `tt_read_data()` auto-detects ISO 8601 date-times with a `T` separator
+  (e.g. `2024-01-15T13:45:30Z`, also in lower case, with a comma before the
+  fractions of a second, or in the basic format `20240115T134530Z`), and
+  reads date-times that end with `Z`, `UTC` or an offset from UTC (e.g.
+  `+02:00`) as the instants they give, whatever `time_zone`
+* `tt_read_data()` auto-detects dates with dots (day.month.year, e.g.
+  `15.01.2024 13:45:30`)
+* new help page `?datetime_formats` describes how `tt_read_data()` reads
+  date-times: the formats detected, offsets from UTC, clock changes, and
+  what a `format_date_time` must give
+* `tt_read_data()` reads a date alone among auto-detected date-times as
+  midnight, as R (>= 4.3.0) writes midnight with `write.csv()`
+* `tt_read_data()` warns when tracks in the events are not in `meta` (they
+  get `NA` in the columns of the metadata)
+* `tt_read_data()` gives examples of the date-times that it cannot read when
+  no format is detected, and why (e.g. no format, a mix of formats, or an
+  impossible date, time or offset)
+* `tt_read_data()` warns about local times that do not exist in `time_zone`
+  (skipped when the clocks go forward), a sign that `time_zone` is wrong
+* `tt_read_data()` reads local times that happen twice in `time_zone` (when
+  the clocks go back) as the first of the two, with a warning; their offset
+  depended on the platform and on the date-time before
 * `.keep = TRUE` in `as_event_column()` and `as_meta_column()` is deprecated
   (#92)
 * `sf` metadata is stored as a plain table, with its geometry as an `sfc`
@@ -87,6 +109,8 @@
   duplicated track ids in the metadata)
 * `lwgeom` is now imported rather than suggested
 * `hr_tt_mcp()`, `hr_tt_kde()` and `hr_tt_ud_iso()` are faster (same results)
+* `tt_read_data()` reads date-times faster when it detects their format (same
+  results; e.g. 1.1 rather than 5.0 seconds for a million date-times in UTC)
 * `to_move()` is re-exported from `move2`, and the reference lists the
   functions that convert tibbles of tracks to and from other classes under
   "Class conversions" (#90)
@@ -120,6 +144,27 @@
   track, next to an outlier among the first or last three locations; the
   first two and last two locations are now checked with the other
   locations, so only the outlier is flagged (#90)
+* `tt_read_data()`: fix auto-detected date-times ignoring their offset from UTC
+  (e.g. `2024-01-15 13:45:30+02:00`, as written by Python)
+* `tt_read_data()`: fix auto-detected times of the 12-hour clock being read
+  without their `PM` (`1/15/2024 1:45:30 PM` was read as 01:45:30)
+* `tt_read_data()`: fix auto-detection ignoring anything after the time (e.g.
+  a time zone name such as `CEST`), which now gives an error
+* `tt_read_data()`: numeric date-times give an error; they were read as
+  seconds since 1970 (e.g. Excel dates became times on 1 January 1970)
+* `tt_read_data()`: fix `POSIXlt` date-times being moved when their time zone
+  was not `time_zone` (their clock times were read in `time_zone`)
+* `tt_read_data()`: an unknown `time_zone` (e.g. a misspelt one) gives an
+  error; the date-times were read in UTC
+* `tt_read_data()`: fix `format_date_time = ""` reading every date-time as
+  the current date; a `format_date_time` that is not a single string, or
+  that has no year, month or day (taken from the current date), or that has
+  `%s` (can be misread outside UTC) or `%W` (Sundays read a week early),
+  gives an error
+* `tt_read_data()`: fix separate date and time columns silently replacing a
+  column of the events called `date_time`, which now gives an error
+* `tt_read_data()`: fix `Date` columns being read as midnight UTC rather than
+  midnight in `time_zone`
 
 ## Documentation
 

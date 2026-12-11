@@ -3,6 +3,35 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-10 (manica01): `dev` merged into `read_dttm_refactor` (PR #116)
+
+- **Done:** PR #116 now goes into `dev` (PR #112 was closed on 8 Dec as
+  superseded); it conflicted with `dev` after #106-#111, #114 and #115.
+  Merged `dev` (`da8593a`) into `read_dttm_refactor`: the code merged
+  cleanly; `NEWS.md` takes `dev`'s rewritten list plus this branch's
+  date-time bullets; the living notes were rewritten from both sides
+  (#103, #104 and #115 marked as merged). Version bumped to 0.2.1.9007.
+- **Checks** (merged tree, installed): `document()` changes nothing; the
+  tests of `tt_read_data()` and of the duplicates functions pass; the
+  reading and cleaning article renders without errors or warnings. CI runs
+  the rest.
+
+## 2026-12-08 (manica01): date-time code split out of `tt_read_data()` (`read_dttm_refactor`)
+
+- **Done:** the date-time code of `tt_read_data()` moved to
+  `R/read_date_times.R` (helpers unchanged; new internal
+  `check_format_date_time()` and `parse_date_time_column()`, called at the
+  same points). `R/tt_read_data.R` went from 1227 to about 380 lines.
+- **Docs:** the `tt_read_data()` docs of `col_date_time`, `format_date_time`
+  and `time_zone` are back to those of `ed1e4f3`, corrected where now wrong;
+  the details are in a new help page `?datetime_formats` (in `_pkgdown.yml`).
+- **Where:** `read_dttm_refactor` (from `iso8601_review` `1822a3e`), PR #116
+  into `iso8601_review`; worktree `~/git/tidytracks_iso8601`.
+- **Checks:** tests unchanged and passing; R CMD check 0 errors, 0 warnings;
+  no lints; `check_pkgdown()` clean; the article renders.
+- **Decisions** (Andrea, 8 Dec): internal function, not exported; old docs
+  with only the false statements fixed; PR stacked on #112.
+
 ## 2026-12-07 (laptopX1): PR #115 for duplicates; CI speed-ups (#114)
 
 - **Done:** merged #107 (bumped to 0.2.1.9005); PR #114 into `dev`:
@@ -29,6 +58,36 @@ correction as a new entry.
 - **Decisions:** Andrea reversed `9744f53` (no function, use `mt_unique()`),
   chose the names, `TRUE` = to remove, located events win, four criteria.
 - **Notes changed:** new `duplicates.md` (+ `duplicates/` benchmark).
+
+## 2026-12-03 (manica01): review of the ISO 8601 date-times (`iso8601_review`)
+
+- **Done:** stress test of Lizzie's `add_iso8601_dttm` (`ed1e4f3`) and of all
+  the date-time code of `tt_read_data()`. The new local branch
+  `iso8601_review` has 43 commits: 31 fixes and 2 speed-ups, plus test,
+  documentation and lint commits. Seven independent agents verified them.
+- **Where:** `iso8601_review` (from `ed1e4f3`; PR #112 into
+  `add_iso8601_dttm`, not merged), worktree
+  `~/git/tidytracks_iso8601`; report `code_review_iso8601_2026-12.md`.
+- **Result:**
+  - of 79 inputs, 12 were read silently wrong on `ed1e4f3`, none now;
+  - clock changes agree with the clock package in all zones, 1900-2036
+    (146,570 values);
+  - parsing is 1.6-4.5 times faster than `ed1e4f3`;
+  - R CMD check on the tip `692ffee`: 0 errors, 0 warnings, 2,111 tests pass (1 skipped, emdist).
+- **Decisions** (Andrea, 3 Dec):
+  - offsets are read as instants;
+  - auto-detection adds AM/PM, dotted DMY and the basic format of ISO 8601;
+  - numbers and an unknown `time_zone` give errors;
+  - skipped and repeated local times give warnings, and repeated ones are
+    read as the first;
+  - a date alone among date-times is read as midnight, and `Date` columns
+    as midnight in `time_zone`;
+  - an existing `date_time` column gives an error;
+  - a `format_date_time` without a year, month or day gives an error;
+  - a check that an explicit format describes the whole value: no, leave
+    it documented.
+- **Notes changed:** new report (with before/after examples);
+  `summary.md`, `handover.md`, `README.md`.
 
 ## 2026-12-01 (manica01): MCP needs projected data too (PR #103)
 

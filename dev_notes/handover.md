@@ -2,8 +2,9 @@
 
 # tidytracks: handover
 
-Updated 2026-12-01 (manica01); the branch `duplicates` and task 13 on
-2026-12-04; PR #115 on 2026-12-07. For the next session: read this and
+Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
+14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10, with the PRs
+merged since (tasks 4, 5, 13). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -11,16 +12,17 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `kde_units` | distances with units: `h`/`res` of the UD functions, LoCoH `n`/`buffer`, split-trip buffers, `uere`; error for lon/lat data in KDE, LoCoH, MCP and the bridges; decisions in `dev_notes/units.md` | `dev` (`6b3d855`; `dev` at `a433574` merged in) | yes | no (PR #103) |
-| `interpolate_empty` | events without a location are flagged by `event_flag_mcconnell()` and `event_flag_outliers()` (#81) | `dev` | yes | no (PR #104) |
-| `duplicates` | new `event_flag_duplicates()` and `tt_remove_duplicates()` (fast `mt_unique()` criteria, located events win); notes in `dev_notes/duplicates.md` | `dev` (`9c3c49f`; `dev` at `29445f1` merged in) | yes | no (PR #115) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
+| `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`); all in `read_dttm_refactor` | `dev` (`19baa6e`) | yes | no (in PR #116) |
+| `iso8601_review` | review of `add_iso8601_dttm`: 31 fixes, 2 speed-ups; report in `dev_notes/code_review_iso8601_2026-12.md`; all in `read_dttm_refactor` | `add_iso8601_dttm` (`ed1e4f3`) | yes | no (PR #112 closed, superseded by #116) |
+| `read_dttm_refactor` | the two branches above, plus the date-time code of `tt_read_data()` split into `R/read_date_times.R` and the new `?datetime_formats`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` (`1822a3e`); `dev` at `da8593a` merged in (10 Dec) | yes | no (PR #116 into `dev`) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
-- **Merged into `dev`:** PRs #95–#100. Their branches are deleted on origin.
+- **Merged into `dev`:** PRs #95–#100, #103–#111, #114 and #115. Their
+  branches are deleted on origin, except `duplicates` (#115).
 - **Squash-merged:**
   - `attribution` (#102, 19 Nov, `a433574`) is deleted on origin, and still
     local;
@@ -68,60 +70,20 @@ The next steps of `summary.md`, in the same order and with the same labels.
   - a note for the wild boar test data (`adehabitatMA::puechabonsp`,
     D. Maillard).
 
-### 4. **P2** [review] Review and merge PR #103 (distances with units)
+### 4. **P2** [review] Review and merge PR #103 (done)
 
-- **Read:** `dev_notes/units.md` (the decisions and the arguments checked),
-  then the commits, one per function: `d26498f` (`hr_tt_kde()`,
-  `hr_tt_akde()`, the output columns), `9bcc317` (ctmm article re-knitted),
-  `67d2216` (`hr_tt_akde_pop()`), `a9d7970` (`hr_tt_locoh()`), `ee94b00`
-  (`tt_split_trips()`), `5d1523e` (`ctmm_tt_fit()`), `cf8f6b2` (examples),
-  `d1d4cd9` (`hr_benchmark.R`), `0a5e131` (word list); then, on 23 Nov,
-  the error for longitude/latitude data: `14ea301` (`hr_tt_kde()`, the
-  shared `check_projected()`, the examples of the UD functions), `57935fb`
-  (`hr_tt_locoh()`, its lon/lat code removed), `90fe551` (the bridges'
-  message), `caa43a6` (main vignette in LAEA); on 1 Dec, `a124367`
-  (`hr_tt_mcp()` gets the same error, as Andrea asked).
-- **Checks already done:** the full suite with move2utils (only the emdist
-  test skipped); R CMD check on `0a5e131`: 0 errors, 0 warnings (the NOTEs
-  and the WKT/multipolygon spelling words predate the branch). After #102
-  was merged, `dev` (`a433574`) was merged into the branch: the code had no
-  conflicts, and the three living notes were taken from this branch (they
-  already contained `dev`'s). The full suite passes on the merged tree
-  (`1dbd9b2`, with move2utils; only the emdist test skipped). R CMD check
-  on `caa43a6` (23 Nov): 0 errors, 0 warnings, the same 3 NOTEs; 2,047
-  tests pass, 1 skipped (emdist); the main vignette renders. CI passes
-  on `f31f2d9` (R CMD check on all platforms, lint, coverage, pkgdown).
-  On `a124367` (1 Dec): the test files of MCP, `group_by_meta()`, LoCoH
-  and KDE pass (523 tests), the `hr_tt_mcp()` example runs, lint is clean;
-  the full suite and R CMD check were not rerun locally. CI passes on
-  `34ba6cc` (all platforms; the R-devel job failed once on an apt download
-  error and passed on the re-run, which took 65 min, mostly installing
-  dependencies for R 4.7.0).
-- **To know:** breaking changes, in NEWS: `hr_tt_kde()`,
-  `hr_tt_locoh()` and `hr_tt_mcp()` give an error for longitude/latitude
-  data; plain numbers give an error; the
-  `hr_tt_locoh()` `buffer` default is `NULL`; code that compares the `h`,
-  `res` or `n` columns with plain numbers needs `as.numeric()`. The
-  deprecated `hr_kde()` still takes plain numbers.
-- **Done when:** PR #103 is merged into `dev`; then delete `kde_units`.
+- Merged into `dev` on 3 Dec. The decisions are in `dev_notes/units.md`;
+  the branch `kde_units` is deleted on origin.
 
-### 5. **P2** [review] Review and merge PR #104 (events without a location, #81)
+### 5. **P2** [review] Review and merge PR #104 (done)
 
-- **Read:** the PR description and its one commit (another session, 19 Nov).
-- **Checks already done:** the issue's reprex; the changed test files
-  (McConnell, outliers, move2utils bridge, geometry column name), with
-  move2utils installed; the examples of the four functions; lintr. The new
-  expectations fail on the old code. Not the full suite: CI runs it.
-- **To know:** `flag_action = "remove"` (the default) now removes the
-  events without a location (they were kept). No conflicts with PR #103
-  (`git merge-tree`).
-- **Done when:** PR #104 is merged into `dev` and closes #81; then delete
-  `interpolate_empty`.
+- Merged into `dev` on 24 Nov; the branch `interpolate_empty` is deleted on
+  origin.
 
 ### 6. **P3** [cleanup] Delete merged branches
 
 - Delete the local branch `attribution` (squash-merged by #102).
-- Delete `inbound` on origin.
+- Delete `inbound` and `duplicates` (merged by #115) on origin.
 - Check, then delete, the local squash-merged branches (see "Branches").
 
 ### 7. **P1** [andrea] Send Lizzie the note on the FPT review
@@ -171,27 +133,52 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - See `ctmm_integration.md`, "Later: further analyses built on the model
   table".
 
-### 13. **P2** [review] Review `duplicates`; then the article
+### 13. **P2** [review] Review `duplicates`; then the article (done)
 
-- **Branch:** `duplicates`, 3 commits on `dev` (`9c3c49f`): `6ec55c7` (the
-  functions, tests, NEWS, pkgdown), `2b59704` (the measured speed in the
-  docs) and the notes; not pushed. Read `dev_notes/duplicates.md` first.
-- **Checks already done:** the two new test files (49 tests) and the full
-  suite pass (only the emdist test skipped); lint clean with the branch
-  installed; examples run; flags identical to `!mt_unique()` in the tests
-  and in every benchmark run. R CMD check (`--as-cran`, emdist not
-  forced) on `c0f1970`: 0 errors, 0 warnings, 4 NOTEs, none from the
-  branch (Remotes/move2utils/codecov URL, the clock, a compiler flag, and
-  an untracked `tidytracks-Ex.R` in the working copy).
-- **Then (a Claude session):** rewrite the duplicates section of
-  `vignettes/articles/reading_cleaning.Rmd` (and the summary list near line
-  766) with `event_flag_duplicates()` and `tt_remove_duplicates()`. PR #106
-  (`docs90_reading`, commit `9744f53`) changed the same section to explain
-  `mt_unique()`: merge #106 first, then `dev` into `duplicates`; or ask
-  Andrea to put the change on `docs90_reading`. Comment on #90 that the
-  decision of `9744f53` is reversed.
-- **Done when:** the branch is pushed, a PR into `dev` is open, and the
-  article uses the new functions.
+- PR #115 (`duplicates` into `dev`, with the article's duplicates section
+  rewritten with `event_flag_duplicates()` and `tt_remove_duplicates()`) was
+  merged on 10 Dec (`da8593a`). Notes: `dev_notes/duplicates.md`. Left: the
+  comment on #90 that the decision of `9744f53` is reversed, if not made.
+
+### 14. **P2** [review] Review and merge PR #116 (ISO 8601 date-times)
+
+- **What it is:** PR #116 (`read_dttm_refactor` into `dev`, worktree
+  `~/git/tidytracks_iso8601`) carries Lizzie's `add_iso8601_dttm`
+  (`ed1e4f3`), the 43 commits of the review (`iso8601_review`, whose PR
+  #112 was closed on 8 Dec as superseded), and three commits that split
+  the date-time code out of `tt_read_data()` into `R/read_date_times.R`
+  (moved unchanged; new internal `check_format_date_time()` and
+  `parse_date_time_column()`) and add the help page `?datetime_formats`.
+- **Read:** the examples in PR #112 (before and after), then
+  `dev_notes/code_review_iso8601_2026-12.md`: "Changes in behaviour to
+  check before merging", then the commits by area; then the three commits
+  of the split, one per step (move, split, docs). NEWS.md lists the
+  user-visible changes. Check that CI passes on Windows and macOS (only
+  Linux was run locally).
+- **Checks already done:**
+  - the tests of each commit fail before it and pass with it;
+  - seven independent agents verified the commits and hunted for bugs
+    (results in the report);
+  - the stress test (79 inputs) and the comparison of clock changes with
+    the clock package (every zone, 1900-2036);
+  - R CMD check on `692ffee` (the review's tip): 0 errors, 0 warnings,
+    2,111 tests pass (1 skipped, emdist); on `f42c93f` (after the split,
+    vignettes skipped): 0 errors, 0 warnings; `test_tt_read_data.R` passes
+    unchanged after each commit of the split;
+  - the benchmark against `7a726e1` (report, "Speed").
+  - The scripts are outside the repository: the stress test was
+    `stress_dates.R` in the session's scratchpad, now deleted. Ask Claude to
+    rewrite it into `dev_notes/` if it is needed again.
+- **Merged with `dev` (10 Dec):** `dev` at `da8593a` (after #106-#111,
+  #114 and #115) merged in; the code merged without conflicts, `NEWS.md`
+  is `dev`'s list plus the date-time bullets, and the living notes were
+  rewritten from both sides. Version 0.2.1.9007.
+- **Then:** tell Lizzie that her note on offsets and `time_zone` is
+  answered by reading offsets as instants and using `time_zone` for the
+  others.
+- **Done when:** PR #116 is merged into `dev`; then delete
+  `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor` (local and
+  on origin), and remove the worktree.
 
 ## Desktop queue
 
@@ -223,4 +210,4 @@ None.
   ("0.3.0").
 - **Documentation:** the documentation review (#90), and the data cleaning
   vignette (#65).
-- **#81** (McConnell interpolation): PR #104 (task 5).
+- **#81** (McConnell interpolation): fixed by PR #104 (merged 24 Nov).

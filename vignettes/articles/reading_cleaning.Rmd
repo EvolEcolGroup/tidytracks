@@ -51,11 +51,14 @@ vignette for more details).
 ## Date-time formats
 
 Date-times are stored in many different formats. If `format_date_time` is not
-given, `tt_read_data()` tries a set of common formats: dates as
-year-month-day, day/month/year or month/day/year (with `/` or `-` as
-separators), followed by the time as hours:minutes:seconds or hours:minutes. To
-see how this works, we use three small files with the first five locations of
-bird `kb_17`, each with its date-times in a different format.
+given, `tt_read_data()` recognises the most common ones automatically: a date
+(year-month-day, day/month/year or month/day/year) followed by a time, or an
+ISO 8601 date-time such as `2022-01-04T00:09:13Z`. The help page
+`?datetime_formats` has the full list of formats, explains how time zones are
+handled, and covers what to do if your date-times can't be read.
+
+To see how this works, we use three small files with the first five locations
+of bird `kb_17`, each with its date-times in a different format.
 
 ### Separate date and time columns
 
@@ -163,7 +166,8 @@ Month/day/year would be detected if any of the days was after the 12th (e.g.
 `01/13/2022`), as that cannot be read as day/month/year. To avoid any
 ambiguity, we give the format with `format_date_time`, using the codes of
 `strptime()`: `%m` for the month, `%d` for the day, `%Y` for the year (four
-digits), and `%H`, `%M` and `%S` for hours, minutes and seconds:
+digits), and `%H`, `%M` and `%S` for hours, minutes and seconds (see
+`?datetime_formats` for more codes):
 
 ```{r read_mdy_format}
 shags_mdy <- tt_read_data(
@@ -188,10 +192,9 @@ the date and the time, and a `Z` at the end for UTC:
 read.csv("data/shags_dates_iso.csv")
 ```
 
-This format is not among those detected automatically, so `tt_read_data()`
-gives an error:
+This format is detected automatically, with or without the `Z`:
 
-```{r read_iso_auto, error = TRUE}
+```{r read_iso_auto}
 shags_iso <- tt_read_data(
   events = "data/shags_dates_iso.csv",
   col_track_id = "bird_id",
@@ -200,25 +203,34 @@ shags_iso <- tt_read_data(
 )
 ```
 
-We can read it by giving the format, with `T` and `Z` as literal characters:
-
-```{r read_iso_format}
-shags_iso <- tt_read_data(
-  events = "data/shags_dates_iso.csv",
-  col_track_id = "bird_id",
-  col_coords = c("lon", "lat"),
-  col_date_time = "date_time",
-  format_date_time = "%Y-%m-%dT%H:%M:%SZ"
-)
-```
-
 ```{r time_iso}
 event_time(shags_iso)
 ```
 
-If the date-times were recorded in local time rather than UTC, give their time
-zone with `time_zone` (e.g. `time_zone = "Antarctica/Rothera"`; see
-`OlsonNames()` for the names of all time zones).
+The `Z` means that the date-times are in UTC. Date-times can also end with
+their offset from UTC instead: `2022-01-04T02:09:13+02:00` is 2 hours ahead of
+UTC, so it is read as `2022-01-04 00:09:13` UTC.
+
+Date-times without a `Z` or an offset are read in the time zone given by
+`time_zone`, which is UTC by default. If your data were recorded in local time
+rather than UTC, give their time zone with `time_zone` (e.g.
+`time_zone = "Antarctica/Rothera"`; see `OlsonNames()` for the names of all
+time zones). All the date-times, including those with a `Z` or an offset, are
+then shown in that time zone. In time zones with daylight saving time, some
+local times are skipped or repeated when the clocks change: these give a
+warning, explained in `?datetime_formats`.
+
+### If the date-times can't be read
+
+If `tt_read_data()` can't read the date-times, the error message says why, and
+shows one or two of the values that caused the problem. The most common cause
+is a column that mixes formats, e.g. times with and without seconds, or dates
+in two different orders. The "Troubleshooting" section of `?datetime_formats`
+lists the errors and how to fix them.
+
+Some problems don't give an error, such as month/day/year dates read as
+day/month/year, or the wrong time zone, so check the date-times after reading
+the data, e.g. with `range(event_time(shags_iso))`.
 
 ## The example dataset
 
