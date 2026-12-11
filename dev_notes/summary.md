@@ -12,9 +12,11 @@ sections below are by line of work, not by job.
 **Status.** 0.3.0 is on `main` (#119, `9cc0a38`) and tagged `v0.3.0`
 (GitHub release, notes from NEWS); `dev` is at 0.3.0.9000 (#120). #118
 recorded `main` as merged into `dev` (no file changes), and #118 and #119
-were merge commits, so `main` is now an ancestor of `dev`: keep merging
-`dev` into `main` with merge commits, never squashes. `for_anonim` has
-`main` merged in (`b89d9b5`); its binaries in `bin/` are another session's.
+were merge commits, so the two share `94473c4` and the next `dev` into
+`main` merges cleanly: keep merging with merge commits, never squashes. `for_anonim` has
+`main` merged in (`b89d9b5`), and `dev_notes/` removed (`24d84c4`); its
+binaries in `bin/` are another session's. Both websites were rebuilt
+after the release.
 
 **Next steps**
 - [x] **P1** [review] Merge PR #118 into `dev`, then `dev` into `main` (merge commits). *Done: #118 and #119, 11 Dec; #119 merged by Claude at Andrea's request, bypassing the required review, without waiting for CI.*

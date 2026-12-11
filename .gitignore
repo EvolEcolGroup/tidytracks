@@ -12,3 +12,4 @@ src/*.o
 src/*.so
 src/*.dll
 bench/*.rds
+.claude/settings.local.json
