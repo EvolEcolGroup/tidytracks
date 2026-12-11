@@ -3,6 +3,21 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-11 (manica01): logo (PR #117) and release 0.3.0 prepared (PR #118)
+
+- **PR #117** (Lizzie's `add_logo_and_sim_script` into `dev`): new logo and
+  favicons, `data-raw/make_simulated_shag_tracks.R`, two outliers of
+  `shag_tracks.csv` moved. Added `a82c573` (the script in
+  `data-raw/README.md`; the site's name and relative icon paths in
+  `site.webmanifest`). Lizzie merged #116 and #117 on 11 Dec.
+- **PR #118** (`release_0_3_0` into `dev`): `main` recorded as merged
+  (`6c3476c`, `-s ours`: `9d897b3` has the tree of `main`, so nothing is
+  lost; the squash merge of #78 had made `dev` into `main` conflict in 129
+  files); version 0.3.0; NEWS gets a "Breaking changes" section (14 items
+  moved, text unchanged); README installs the release from `main`.
+- **Decided (Andrea):** release 0.3.0 from `dev`. `.keep = TRUE` already
+  deprecates in "0.3.0" (backlog item closed).
+
 ## 2026-12-10 (manica01): `dev` merged into `read_dttm_refactor` (PR #116)
 
 - **Done:** PR #116 now goes into `dev` (PR #112 was closed on 8 Dec as
