@@ -1,4 +1,4 @@
-# Build Windows (.zip) and macOS (.tgz) binary packages and store them in bin/
+# Build Windows (.zip), macOS (.tgz), and source (.tar.gz) packages and store them in bin/
 # Restricted strictly to the for_anonim branch.
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/for_anonim'
     runs-on: ${{ matrix.config.os }}
-    name: Build binary (${{ matrix.config.os }})
+    name: Build package (${{ matrix.config.os }})
 
     strategy:
       fail-fast: false
@@ -45,7 +45,7 @@ jobs:
         with:
           needs: check
 
-      - name: Build binary package
+      - name: Build source tarball and platform binary
         shell: Rscript {0}
         run: |
           build_dir <- file.path(
@@ -80,22 +80,31 @@ jobs:
           if (length(binaries) != 1L) {
             stop("Expected 1 binary archive, found: ", paste(binaries, collapse = ", "))
           }
+          message("Built source tarball: ", basename(tarball))
           message("Built binary: ", basename(binaries))
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
         with:
-          name: binary-${{ matrix.config.os }}
+          name: pkg-${{ matrix.config.os }}
           path: |
             ${{ runner.temp }}/bin_build/*.zip
             ${{ runner.temp }}/bin_build/*.tgz
+          if-no-files-found: error
+
+      - name: Upload source tarball artifact
+        if: matrix.config.os == 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-source
+          path: ${{ runner.temp }}/bin_build/*.tar.gz
           if-no-files-found: error
 
   commit-binaries:
     if: github.ref == 'refs/heads/for_anonim'
     needs: build
     runs-on: ubuntu-latest
-    name: Store binaries in bin/
+    name: Store packages in bin/
     permissions:
       contents: write
 
@@ -104,11 +113,11 @@ jobs:
         with:
           ref: for_anonim
 
-      - name: Download built binaries
+      - name: Download built packages
         uses: actions/download-artifact@v4
         with:
-          pattern: binary-*
-          path: ${{ runner.temp }}/binaries
+          pattern: pkg-*
+          path: ${{ runner.temp }}/packages
           merge-multiple: true
 
       - name: Update bin/ directory
@@ -116,11 +125,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p bin
-          rm -f bin/*.zip bin/*.tgz
-          cp "${{ runner.temp }}/binaries/"*.zip "${{ runner.temp }}/binaries/"*.tgz bin/
+          rm -f bin/*.zip bin/*.tgz bin/*.tar.gz
+          cp "${{ runner.temp }}/packages/"*.zip \
+             "${{ runner.temp }}/packages/"*.tgz \
+             "${{ runner.temp }}/packages/"*.tar.gz \
+             bin/
           ls -la bin/
 
-      - name: Commit and push binaries
+      - name: Commit and push packages
         shell: bash
         run: |
           set -euo pipefail
@@ -128,7 +140,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bin/
           if ! git diff --staged --quiet; then
-            git commit -m "Update Windows and macOS binaries in bin/ [skip ci]"
+            git commit -m "Update Windows, macOS and source packages in bin/ [skip ci]"
             git push
           else
             echo "No changes to bin/"
