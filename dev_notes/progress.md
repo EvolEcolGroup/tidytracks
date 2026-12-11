@@ -3,6 +3,21 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-11 (manica01): websites rebuilt; `dev_notes/` removed from `for_anonim`
+
+- **Websites:** the deploying pkgdown runs (pushes to `main` and `dev`,
+  releases) share one concurrency group, so a newer waiting run cancelled
+  the older one: the builds of `main` (`9cc0a38`) and of the release were
+  cancelled. The build of `dev` (`3df4e39`, 0.3.0.9000, into `dev/`) ran,
+  then the `main` build was rerun (attempt 2) to rebuild the root.
+- **`for_anonim`:** `dev_notes/` removed (`24d84c4`, `[skip ci]`; still in
+  the history). Author names, the email, the `EvolEcolGroup` links and the
+  Beal et al. reference stay (Andrea: leave them).
+- **New `.claude/CLAUDE.md`:** the release procedure, merge commits only,
+  and the pkgdown concurrency gotcha.
+- **Claude may not cancel CI runs** (the auto-mode classifier refused);
+  Andrea cancelled the leftover runs of the merged PRs #119 and #120.
+
 ## 2026-12-11 (manica01): 0.3.0 released; `dev` at 0.3.0.9000
 
 - **Done:** #118 merged into `dev` (all 11 checks passed); #119 (`dev` into

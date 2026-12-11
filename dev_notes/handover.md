@@ -19,7 +19,7 @@ documents listed in `README.md`.
 | `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
-| `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
+| `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
@@ -204,7 +204,12 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **`for_anonim`:** `main` merged in (`b89d9b5`; not a fast-forward, as it
   has the binary build commits; `.Rbuildignore` is `main`'s plus `^bin$`).
   The push triggers its `build-binaries.yaml`, which replaces `bin/`;
-  another session looks after the binaries.
+  another session looks after the binaries. `dev_notes/` was then removed
+  from it (`24d84c4`; personal details), and must be removed again after
+  each merge of `main` (see `.claude/CLAUDE.md`).
+- **Websites:** the `main` and release builds were cancelled by the
+  shared concurrency group; `dev` was built first, then the `main` build
+  rerun (see `progress.md`).
 
 ## Desktop queue
 
