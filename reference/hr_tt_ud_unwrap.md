@@ -13,8 +13,6 @@ across multiple operations.
 
 ``` r
 hr_tt_ud_unwrap(x)
-
-hr_ud_unwrap(x)
 ```
 
 ## Arguments
@@ -30,6 +28,8 @@ A copy of `x` with an unwrapped `ud` column.
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 unwrapped_kde <- hr_tt_ud_unwrap(hr_tt_ud_wrap(example_kde))
 ```

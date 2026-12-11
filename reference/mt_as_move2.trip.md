@@ -1,6 +1,10 @@
-# Method to convert `trip` objects to `move2` objects
+# Convert [trip](https://trackage.github.io/trip/reference/trip-package.html) objects to `move2` objects
 
-Convert `trip` objects to `move2` objects.
+A method of
+[`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
+that converts the `trip` objects of the package
+[trip](https://trackage.github.io/trip/reference/trip-package.html)
+(Sumner et al. 2009) to `move2` objects.
 
 ## Usage
 
@@ -22,6 +26,12 @@ mt_as_move2(x, ...)
 ## Value
 
 A move2 object
+
+## References
+
+Sumner, M.D., Wotherspoon, S.J. & Hindell, M.A. (2009) Bayesian
+estimation of animal movement from archival and satellite tags. PLoS
+ONE, 4, e7324.
 
 ## Examples
 

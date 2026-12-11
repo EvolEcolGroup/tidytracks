@@ -65,8 +65,14 @@ This means that under certain circumstances (e.g. very large buffers
 used in trip splitting), the total distance travelled along the track
 may be shorter than the maximum distance from the central location. In
 this case, you could consider either using a smaller buffer for trip
-splitting, or manually adding an at-colony point at the start and end of
-the track.
+splitting, or keeping the location on each side of each trip with the
+`boundary_events` argument of
+[`tt_split_trips()`](https://evolecolgroup.github.io/tidytracks/reference/tt_split_trips.md)
+(`"departure"`, `"return"` or `"both"`): these are the last location
+within `buffer_trip` before the trip and the first one back within it,
+so they are closer to the colony, or at the colony, depending on the
+buffer sizes used. Otherwise, you could add an at-colony point at the
+start and end of the track manually.
 
 The units for distance, latitude, and longitude are taken from the
 projection. The units for duration are specified by the `units_duration`
@@ -78,10 +84,10 @@ argument.
 track_summary_stats(example_tt)
 #> # A tibble: 3 × 10
 #>   track_id tot_duration tot_distance max_latitude min_latitude max_longitude
-#>   <chr>             [d]          [m]        <dbl>        <dbl>         <dbl>
-#> 1 a              0.0556     1174866.        3.53        -0.577         5.54 
-#> 2 b              0.0556      870933.       -0.357       -1.94         -0.270
-#> 3 c              0.0556      813408.        3.05         0.433        -0.784
+#>   <fct>             [d]          [m]        <dbl>        <dbl>         <dbl>
+#> 1 a              0.0556     1170507.        3.53        -0.577         5.54 
+#> 2 b              0.0556      870617.       -0.357       -1.94         -0.270
+#> 3 c              0.0556      812657.        3.05         0.433        -0.784
 #> # ℹ 4 more variables: min_longitude <dbl>, max_dist_centre [m],
 #> #   lat_at_max_dist_centre <dbl>, lon_at_max_dist_centre <dbl>
 ```

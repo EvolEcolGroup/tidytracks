@@ -12,14 +12,18 @@ can be useful for comparing the core areas of the UDs.
 ## Usage
 
 ``` r
-hr_tt_ud_overlap(x, ..., method = c("ba", "vi", "udoi", "earth_mover"))
+hr_tt_ud_overlap(
+  x,
+  ...,
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn")
+)
 
 # S3 method for class 'SpatRaster'
 hr_tt_ud_overlap(
   x,
   y,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 )
 
@@ -27,11 +31,9 @@ hr_tt_ud_overlap(
 hr_tt_ud_overlap(
   x,
   ...,
-  method = c("ba", "vi", "udoi", "earth_mover"),
+  method = c("ba", "vi", "udoi", "earth_mover", "earth_mover_sinkhorn"),
   cond_level = NULL
 )
-
-hr_ud_overlap(...)
 ```
 
 ## Arguments
@@ -40,7 +42,9 @@ hr_ud_overlap(...)
 
   A SpatRaster of the utilisation distribution (with a layer `ud`), or a
   tibble of UDs of class `hr_tt_ud_tbl` (e.g. as created with
-  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_kde.md)).
+  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_kde.md)),
+  whose rows are identified by the columns before `method` (the grouping
+  variables used to estimate the UDs), or else by the first column.
 
 - ...:
 
@@ -51,9 +55,19 @@ hr_ud_overlap(...)
   A character string specifying the method to use for overlap
   calculation. Options are `"ba"` (Bhattacharyya's Affinity), `"vi"`
   (Volume of Intersection), `"udoi"` (Utilisation Distribution Overlap
-  Index, see details), and `"earth_mover"` (Earth Mover's Distance).
-  `"earth_mover"` returns a distance, where zero indicates identical
-  UDs, and requires the suggested package `emdist`. Default is `"ba"`.
+  Index, see details), `"earth_mover"` (Earth Mover's Distance, Rubner
+  et al. 2000; Kranstauber et al. 2017) and `"earth_mover_sinkhorn"` (a
+  fast approximation of the Earth Mover's Distance). The Earth Mover's
+  Distances are distances, in the units of the projection of the UDs,
+  where zero indicates identical UDs. `"earth_mover"` computes the exact
+  distance with the suggested package `emdist`. `"earth_mover_sinkhorn"`
+  uses the entropy-regularised Sinkhorn algorithm of
+  [`move2utils::emd()`](https://move2universe.github.io/move2utils/reference/emd.html),
+  which is much faster for large grids, with values typically within a
+  few percent of the exact distance; it requires the suggested package
+  `move2utils` (install it with
+  `remotes::install_github("move2universe/move2utils")`). Default is
+  `"ba"`.
 
 - y:
 
@@ -68,7 +82,9 @@ hr_ud_overlap(...)
 
 A numeric value representing the overlap between the two UDs according
 to the specified method, or a matrix of such values if `x` is a tibble
-of multiple UDs.
+of multiple UDs, with the ids of the UDs as row and column names (the
+values of the columns that identify them, separated by "\_", with
+locations written as WKT).
 
 ## Details
 
@@ -101,13 +117,27 @@ Fieberg, J. & Kochanny, C.O. (2005) Quantifying home-range overlap: the
 importance of the utilization distribution. Journal of Wildlife
 Management, 69, 1346-1359.
 
+Rubner, Y., Tomasi, C. & Guibas, L.J. (2000) The Earth Mover's Distance
+as a metric for image retrieval. International Journal of Computer
+Vision, 40, 99-121.
+
+Kranstauber, B., Smolla, M. & Safi, K. (2017) Similarity in spatial
+utilization distributions measured by the earth mover's distance.
+Methods in Ecology and Evolution, 8, 155-160.
+
+Kranstauber, B., Safi, K. & Scharf, A. (2026) move2utils: a utility
+toolkit for the move2 ecosystem. bioRxiv preprint.
+[doi:10.64898/2026.07.07.736908](https://doi.org/10.64898/2026.07.07.736908)
+
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 hr_tt_ud_overlap(example_kde)
 #>           a         b         c
-#> a 1.0000000 0.2287909 0.1684975
-#> b 0.2287909 1.0000000 0.5419589
-#> c 0.1684975 0.5419589 1.0000000
+#> a 1.0000000 0.2311143 0.1655788
+#> b 0.2311143 1.0000000 0.5509592
+#> c 0.1655788 0.5509592 1.0000000
 ```

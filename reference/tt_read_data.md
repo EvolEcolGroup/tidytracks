@@ -1,22 +1,20 @@
-# Read data from a CSV file into a `move2` object
+# Read tracking data into a `move2` object
 
-This function reads a CSV file containing event data (and possibly
-metadata) and converts it into a `move2` object. The CSV file should
-contain contain at least the following columns:
+Reads event data from a CSV file or a data frame, and converts it into a
+`move2` object (a tibble of tracks). The data need at least:
 
-- one column which is the `track_id` (i.e. the variable that groups
-  events into a track)
+- a column with the track id, which groups the events into tracks;
 
-- two columns representing the x and y coordinates (e.g. longitude and
-  latitude)
+- two columns with the x and y coordinates (e.g. longitude and
+  latitude);
 
-- a date-time column (or separate date and time columns)
+- a date-time column, or separate date and time columns.
 
-Additional columns of data will be stored in the events table if they
-have information that is specific to each event (i.e. the values are not
-unique within a given track), or they will be moved to the meta data
-table if they are track specific (e.g. bird_id, sex of the individual,
-colony coordinates, breeding status, etc.).
+These columns can't have missing values (`NA`).
+
+Other columns are kept. Those whose values are the same for every event
+in a track (e.g. bird id, sex or colony) are moved to the metadata table
+(see `convert_meta`); the others stay in the events table.
 
 ## Usage
 
@@ -38,120 +36,119 @@ tt_read_data(
 
 - events:
 
-  A path to a CSV file containing the event data, OR a dataframe in R
-  containing the event data.
+  The event data: a path to a CSV file (read with
+  [`utils::read.csv()`](https://rdrr.io/r/utils/read.table.html)), or a
+  data frame.
 
 - col_track_id:
 
-  The name of the column in the CSV file that contains the track id.
+  The name of the column with the track ids.
 
 - col_coords:
 
-  A vector of the x and y coordinate column names in the CSV file.
+  A vector of the names of the x and y coordinate columns, e.g.
+  `c("lon", "lat")`.
 
 - col_date_time:
 
-  The name of the column in the CSV file that contains the date-time
-  information (or a vector of two elements, the names of separate date
-  and time columns). Time is assumed to be in UTC.
+  The name of the date-time column, or a vector of the names of separate
+  date and time columns, e.g. `c("date", "time")`.
 
 - format_date_time:
 
-  optional, a string containing the format of the date-time field(s):
-  either the single date-time column, or the date and time columns
-  separated by a space, for
-  [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html) to parse the
-  date-time. If `NULL` (default), a set of common formats will be tried:
-  a date in ISO format (`%Y-%m-%d`, `%Y/%m/%d`), DMY format (`%d/%m/%Y`,
-  `%d-%m-%Y`, `%d/%m/%y`, `%d-%m-%y`), or MDY format (`%m/%d/%Y`,
-  `%m-%d-%Y`, `%m/%d/%y`, `%m-%d-%y`), followed by a time in `%H:%M:%OS`
-  or `%H:%M`. DMY formats are tried before MDY formats, so a date that
-  is ambiguous between the two (e.g. `"03/04/2024"`, where both day and
-  month are valid as either) will be silently parsed as DMY (4 March
-  2024), not MDY (3 April 2024). If your dates are in MDY format and
-  could be ambiguous, specify `format_date_time` explicitly rather than
-  relying on auto-detection. For help with specifying date-time formats,
-  see [`?strptime`](https://rdrr.io/r/base/strptime.html).
+  Optional. The format of the date-times, written with the codes of
+  [`strptime()`](https://rdrr.io/r/base/strptime.html), e.g.
+  `"%d/%m/%Y %H:%M:%S"`. For separate date and time columns, write the
+  format for both, separated by a space. If `NULL` (the default), the
+  format is detected automatically. Dates such as `03/04/2024` are read
+  as day/month/year, so give the format if yours are month/day/year. See
+  [datetime_formats](https://evolecolgroup.github.io/tidytracks/reference/datetime_formats.md).
 
 - crs:
 
-  a proj4 string or EPSG code defining the coordinate reference system
-  of the data. Defaults to `4326` (WGS 84).
+  The coordinate reference system of the coordinates, as an EPSG code or
+  a proj4 string. Defaults to `4326` (WGS 84 longitude and latitude).
 
 - time_zone:
 
-  a character string specifying the time zone of the date-time. Defaults
-  to `"UTC"`.
+  The time zone of the date-times, as one of
+  [`OlsonNames()`](https://rdrr.io/r/base/timezones.html). Defaults to
+  `"UTC"`. When the format is detected automatically, values with their
+  own time zone marker (e.g. `Z` or `+02:00`) are read in that time zone
+  instead. See
+  [datetime_formats](https://evolecolgroup.github.io/tidytracks/reference/datetime_formats.md).
 
 - convert_meta:
 
-  a boolean on whether to attempt to transfer information in the events
-  table that is track specific (e.g. bird id or colony coordinates) to
-  the meta data table. Defaults to `TRUE`.
+  If `TRUE` (the default), columns whose values are the same for every
+  event in a track are moved to the metadata table.
 
 - meta:
 
-  A path to a csv file containing the meta data, OR a dataframe in R
-  containing the metadata. If provided, this will be used to populate
-  the meta data table. It needs to have a column with the track ids
-  which includes all the track ids in the events table (additional track
-  ids will be discarded). If a column exists in both the events table
-  and the metadata table, the values will be compared: when identical,
-  the duplicate is removed; when values conflict, both versions are
-  retained with a '.meta' suffix added to the metadata version.
+  Optional metadata, with one row per track: a path to a CSV file, or a
+  data frame. It needs a column named as `col_track_id`, which should
+  have all the track ids of the events: tracks missing from it get `NA`
+  in its columns, with a warning, and rows for other tracks are dropped.
+  If a column is in both the events and the metadata, and the values are
+  the same, only one copy is kept. If the values differ, both are kept,
+  with `.meta` added to the name of the metadata column, and a warning.
 
 ## Value
 
-A `move2` object containing the event data.
+A `move2` object with the events and their metadata.
 
 ## Details
 
-This function makes a number of assumptions about the data. If your data
-does not meet these assumptions, you may need to preprocess it before
-using this function, or create a `move2` object manually using the
-[`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
-function. See the `reading_data` vignette for more details.
+Common date-time formats are recognised automatically. See
+[datetime_formats](https://evolecolgroup.github.io/tidytracks/reference/datetime_formats.md)
+for the formats recognised, time zones, how to give the format yourself,
+and what to do if the date-times can't be read.
+
+If your data don't fit the assumptions above, you may need to prepare
+them first, or create the `move2` object yourself with
+[`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html).
+The article "Reading and cleaning data" on the package website has
+worked examples.
+
+## See also
+
+[datetime_formats](https://evolecolgroup.github.io/tidytracks/reference/datetime_formats.md)
+for how date-times are read.
 
 ## Examples
 
 ``` r
-shags_csv <- system.file("/extdata/shags_example.csv",
+small_example_csv <- system.file("extdata", "small_example.csv",
   package = "tidytracks"
 )
-shags_tt <- tt_read_data(shags_csv,
-  col_track_id = "bird_id",
+small_example_read <- tt_read_data(small_example_csv,
+  col_track_id = "track_id",
   col_coords = c("lon", "lat"),
   col_date_time = "date_time"
 )
-shags_tt
-#> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
-#> Containing 9 tracks lasting on average 1.26 days in a
-#> Simple feature collection with 3762 features and 3 fields
+small_example_read
+#> A <move2> with `track_id_column` "track_id" and `time_column` "date_time"
+#> Containing 3 tracks lasting on average 1.33 hours in a
+#> Simple feature collection with 15 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
-#> Bounding box:  xmin: -68.26967 ymin: -67.58061 xmax: -67.39642 ymax: -67.0557
+#> Bounding box:  xmin: -5.5053 ymin: -1.9431 xmax: 5.5357 ymax: 3.5288
 #> Geodetic CRS:  WGS 84
 #> First 10 features:
-#>    bird_id           date_time      speed                    geometry
-#> 1    kb_17 2022-01-04 00:09:13 0.06112442 POINT (-68.06908 -67.57072)
-#> 2    kb_17 2022-01-04 00:19:07 0.09105526 POINT (-68.06889 -67.57077)
-#> 3    kb_17 2022-01-04 00:29:06 0.06175330 POINT (-68.06904 -67.57065)
-#> 4    kb_17 2022-01-04 00:39:05 0.04324262 POINT (-68.06894 -67.57073)
-#> 5    kb_17 2022-01-04 00:49:04 0.03435565 POINT (-68.06892 -67.57067)
-#> 6    kb_17 2022-01-04 00:59:03 0.04847599 POINT (-68.06903 -67.57064)
-#> 7    kb_17 2022-01-04 01:09:02 0.04014556 POINT (-68.06888 -67.57059)
-#> 8    kb_17 2022-01-04 01:19:01 0.02357237 POINT (-68.06892 -67.57065)
-#> 9    kb_17 2022-01-04 01:29:01 0.04011861 POINT (-68.06884 -67.57064)
-#> 10   kb_17 2022-01-04 01:39:00 0.02165668 POINT (-68.06892 -67.57069)
+#>    track_id           date_time                geometry
+#> 1         a 2024-01-01 12:00:00   POINT (1.371 -0.0627)
+#> 2         a 2024-01-01 12:20:00   POINT (1.1694 3.5288)
+#> 3         a 2024-01-01 12:40:00   POINT (2.2065 1.8612)
+#> 4         a 2024-01-01 13:00:00   POINT (3.6119 2.3638)
+#> 5         a 2024-01-01 13:20:00  POINT (5.5357 -0.5769)
+#> 6         b 2024-01-01 12:00:00 POINT (-2.4405 -1.7632)
+#> 7         b 2024-01-01 12:20:00  POINT (-1.427 -1.9431)
+#> 8         b 2024-01-01 12:40:00 POINT (-3.3802 -0.7828)
+#> 9         b 2024-01-01 13:00:00 POINT (-0.2703 -0.3566)
+#> 10        b 2024-01-01 13:20:00 POINT (-0.9581 -1.5686)
 #> Track features:
-#>   bird_id colony_lon colony_lat    sex
-#> 1   kb_17  -68.06893  -67.57072   male
-#> 2   kb_19  -68.06893  -67.57072   male
-#> 3   kb_27  -68.06893  -67.57072 female
-#> 4   kb_29  -68.06893  -67.57072   male
-#> 5   kb_38  -68.06893  -67.57072   male
-#> 6   kb_40  -68.06893  -67.57072   male
-#> 7   kb_42  -68.06893  -67.57072 female
-#> 8   kb_43  -68.06893  -67.57072 female
-#> 9   kb_45  -68.06893  -67.57072 female
+#>   track_id    sex nest_lon nest_lat
+#> 1        a   male     1.37     0.06
+#> 2        b   male    -2.44    -1.76
+#> 3        c female    -0.78     0.43
 ```

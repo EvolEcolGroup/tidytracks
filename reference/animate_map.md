@@ -1,8 +1,9 @@
-# Animate a user-built map with track paths or points
+# Animate a user-built map of tracks with [gganimate](https://gganimate.com/reference/gganimate-package.html)
 
 Takes a `ggplot` object built by the user, and the `tidytracks` tracking
-layer plotted, and adds `gganimate` animation so that track data moves
-through time.
+layer plotted, and adds an animation with the package
+[gganimate](https://gganimate.com/reference/gganimate-package.html), so
+that track data moves through time.
 
 ## Usage
 
@@ -41,8 +42,8 @@ animate_map(
 
   A character string specifying the
   [`format.POSIXct`](https://rdrr.io/r/base/strptime.html) format for
-  the date-time label shown on each frame. Default is
-  `"\%Y-\%m-\%d \%H:\%M:\%S"`.
+  the date-time label shown on each frame, in the time zone of the track
+  times. Default is `"%Y-%m-%d %H:%M:%S"`.
 
 ## Value
 
@@ -118,9 +119,9 @@ gganimate::animate(
 #> # A tibble: 4 × 7
 #>   format width height colorspace matte filesize density
 #>   <chr>  <int>  <int> <chr>      <lgl>    <int> <chr>  
-#> 1 gif      480    480 sRGB       FALSE        0 72x72  
-#> 2 gif      480    480 sRGB       TRUE         0 72x72  
-#> 3 gif      480    480 sRGB       TRUE         0 72x72  
-#> 4 gif      480    480 sRGB       TRUE         0 72x72  
+#> 1 gif      480    480 sRGB       FALSE        0 +72x+72
+#> 2 gif      480    480 sRGB       TRUE         0 +72x+72
+#> 3 gif      480    480 sRGB       TRUE         0 +72x+72
+#> 4 gif      480    480 sRGB       TRUE         0 +72x+72
 # }
 ```

@@ -19,8 +19,6 @@ hr_tt_ud_sum(x)
 
 # S3 method for class 'grouped_df'
 hr_tt_ud_sum(x)
-
-hr_ud_sum(x)
 ```
 
 ## Arguments
@@ -34,9 +32,37 @@ hr_ud_sum(x)
 
 either a tibble of UDs with the number of rows equal to the number of
 groups in `x` (or just one row for an ungrouped tibble), or a single
-SpatRaster if `x` is a list of SpatRaster objects.
+SpatRaster if `x` is a list of SpatRaster objects. The UDs must be on
+the same grid; the parameters of the method (e.g. `h` for
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_kde.md))
+are kept if they are the same for all the summed UDs, and are `NA`
+otherwise.
+
+## Details
+
+Summing the UDs of the tracks of a group gives each track the same
+weight in the UD of the group, whatever its number of locations. This
+differs from estimating the UD of a grouped `move2` object directly
+(e.g.
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_kde.md)
+on `x` grouped with
+[`dplyr::group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)),
+which pools the locations of all the tracks of each group into a single
+kernel density, so that tracks with more locations weigh more. To sum
+per group, estimate one UD per track (the default of
+[`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_kde.md)
+on an ungrouped `x`), add the grouping variables (e.g. from the metadata
+with
+[`show_meta()`](https://evolecolgroup.github.io/tidytracks/reference/show_meta.md)),
+group the tibble of UDs, and sum it (see the examples).
 
 ## See also
+
+[`hr_tt_akde_pop()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_akde_pop.md)
+to combine UDs estimated with
+[`hr_tt_akde()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_akde.md)
+into population UDs with the methods of `ctmm` (with confidence
+intervals of the population home range areas).
 
 Other home_range:
 [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/reference/hr_tt_ud_iso.md)
@@ -44,13 +70,15 @@ Other home_range:
 ## Examples
 
 ``` r
-example_kde <- hr_tt_kde(example_tt)
+# project example_tt (in longitude/latitude) to an equal-area projection
+example_proj <- sf::st_transform(example_tt, "+proj=laea +lon_0=-1 +lat_0=0")
+example_kde <- hr_tt_kde(example_proj)
 # sum the UDs for all tracks in the tibble
 hr_tt_ud_sum(example_kde)
 #> # A tibble: 1 × 8
-#>   method     h  xmin  ymin  xmax  ymax   res ud               
-#>   <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <list>           
-#> 1 kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
+#>   method       h      xmin     ymin     xmax     ymax    res ud               
+#>   <chr>      [m]     <dbl>    <dbl>    <dbl>    <dbl>    [m] <list>           
+#> 1 kde    117935. -1728872. -819905. 2032760. 1060911. 81775. <SpatRstr[,46,1]>
 # add sex info from metadata and use it to group the UDs
 library(dplyr)
 #> 
@@ -68,8 +96,8 @@ example_kde_grouped <- example_kde %>%
 hr_tt_ud_sum(example_kde_grouped)
 #> # A tibble: 2 × 9
 #> # Groups:   sex [2]
-#>   sex    method     h  xmin  ymin  xmax  ymax   res ud               
-#>   <chr>  <chr>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <list>           
-#> 1 female kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
-#> 2 male   kde     1.06 -16.5 -7.42  16.6  9.54 0.737 <SpatRstr[,45,1]>
+#>   sex    method       h      xmin    ymin   xmax   ymax    res ud               
+#>   <chr>  <chr>      [m]     <dbl>   <dbl>  <dbl>  <dbl>    [m] <list>           
+#> 1 female kde    117935. -1728872. -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
+#> 2 male   kde    117935. -1728872. -8.20e5 2.03e6 1.06e6 81775. <SpatRstr[,46,1]>
 ```
