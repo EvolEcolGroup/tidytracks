@@ -1,12 +1,54 @@
-# tidytracks (development version)
+# tidytracks 0.3.0
 
-## New features
+## Breaking changes
+
+* the track id is now the only column in both the events and the metadata:
+  `tt_read_data()`, `as_event_column()`, `as_meta_column()` and
+  `show_meta<-` no longer duplicate columns (a differing metadata column is
+  renamed with a `.meta` suffix), and `tt_split_trips()` moves the original
+  track id to the metadata (#92)
+* `.keep = TRUE` in `as_event_column()` and `as_meta_column()` is deprecated
+  (#92)
+* `sf` metadata is stored as a plain table, with its geometry as an `sfc`
+  column
+* the `hr_tt_*()` functions return each grouping variable as its own column,
+  with its own type, rather than as text in a single `group_id` column;
+  `hr_tt_ud_overlap()`, `event_ud_level()` and `autoplot()` identify the UDs
+  by all of them (#92)
+* the `hr_tt_*()` functions return ungrouped tracks in the order of the
+  metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
+  order (before, in the order of the sorted track ids); grouped data are
+  returned in the order of the group keys
+* `tt_split_trips()` arguments `buffer_outbound` and `buffer_inbound` are
+  renamed `buffer_trip` and `buffer_complete`; the old names still work, with
+  a warning
+* `tt_split_trips()` classifies the first trip of a track as incomplete if
+  the track starts beyond `buffer_complete` (before, beyond `buffer_trip`),
+  as for the last trip; results change only when `buffer_complete` is larger
+  than `buffer_trip`
+* `hr_tt_kde()` takes `h` and `res`, and `hr_tt_akde()` takes `res`, as
+  distances with units (e.g. `as_units(50, "m")`); plain numbers give an error
+* `hr_tt_kde()`, `hr_tt_locoh()` and `hr_tt_mcp()` give an error for
+  longitude/latitude data, which they ask to project to an equal-area
+  projection (the kernels, hulls and distances were computed in degrees)
+* the `h` and `res` columns returned by `hr_tt_kde()`, `hr_tt_akde()`,
+  `hr_tt_akde_pop()`, `hr_tt_dbbmm()` and `hr_tt_dbgb()` have units
+* `tt_split_trips()` gives an error for buffers without units (they were
+  taken in the units of the CRS, or in metres for longitude/latitude)
+* `track_summary_health()` returns the sampling interval and the duration in
+  seconds, as units, and does not count events without a location
+* `event_speed()` gives an error for events not ordered by time
+* invalid inputs that were silently accepted now give an error (e.g.
+  duplicated track ids in the metadata)
+
+## New features and changes
 
 * new interface to `ctmm`, to fit continuous-time movement models to tibbles
   of tracks: `mt_as_telemetry()`, `ctmm_tt_fit()`, `ctmm_tt_summary()`,
   `hr_tt_akde()` and `hr_tt_akde_pop()` (see the article "Movement models
   with ctmm")
-* new `hr_tt_locoh()` estimates home ranges with local convex hulls (LoCoH)
+* new `hr_tt_locoh()` estimates home ranges with local convex hulls (LoCoH);
+  `buffer`, and `n` for types `"r"` and `"a"`, are distances with units
 * `hr_tt_kde()` gains a `method` argument; its new default, `"binned"`, bins
   the locations onto the grid before smoothing, which is much faster for many
   locations
@@ -37,11 +79,6 @@
 * `geom_event_point()` and `geom_event_path()` can use the columns of the
   metadata in `aes()` and in facets; the new `meta_columns` argument restricts
   which are added (#92)
-* the track id is now the only column in both the events and the metadata:
-  `tt_read_data()`, `as_event_column()`, `as_meta_column()` and
-  `show_meta<-` no longer duplicate columns (a differing metadata column is
-  renamed with a `.meta` suffix), and `tt_split_trips()` moves the original
-  track id to the metadata (#92)
 * `tt_read_data()` auto-detects ISO 8601 date-times with a `T` separator
   (e.g. `2024-01-15T13:45:30Z`, also in lower case, with a comma before the
   fractions of a second, or in the basic format `20240115T134530Z`), and
@@ -64,49 +101,13 @@
 * `tt_read_data()` reads local times that happen twice in `time_zone` (when
   the clocks go back) as the first of the two, with a warning; their offset
   depended on the platform and on the date-time before
-* `.keep = TRUE` in `as_event_column()` and `as_meta_column()` is deprecated
-  (#92)
-* `sf` metadata is stored as a plain table, with its geometry as an `sfc`
-  column
-* the `hr_tt_*()` functions return each grouping variable as its own column,
-  with its own type, rather than as text in a single `group_id` column;
-  `hr_tt_ud_overlap()`, `event_ud_level()` and `autoplot()` identify the UDs
-  by all of them (#92)
-* the `hr_tt_*()` functions return ungrouped tracks in the order of the
-  metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
-  order (before, in the order of the sorted track ids); grouped data are
-  returned in the order of the group keys
 * `tt_split_trips()` gains a `boundary_events` argument, to include in each
   trip the first location back within `buffer_trip` (`"return"`, as
   `track2KBA::tripSplit()` does), the last location before leaving
   (`"departure"`) or both (`"both"`); the default, `"none"`, keeps the
   previous behaviour
-* `tt_split_trips()` arguments `buffer_outbound` and `buffer_inbound` are
-  renamed `buffer_trip` and `buffer_complete`; the old names still work, with
-  a warning
-* `tt_split_trips()` classifies the first trip of a track as incomplete if
-  the track starts beyond `buffer_complete` (before, beyond `buffer_trip`),
-  as for the last trip; results change only when `buffer_complete` is larger
-  than `buffer_trip`
-* `hr_tt_kde()` takes `h` and `res`, and `hr_tt_akde()` takes `res`, as
-  distances with units (e.g. `as_units(50, "m")`); plain numbers give an error
-* `hr_tt_kde()`, `hr_tt_locoh()` and `hr_tt_mcp()` give an error for
-  longitude/latitude data, which they ask to project to an equal-area
-  projection (the kernels, hulls and distances were computed in degrees)
-* the `h` and `res` columns returned by `hr_tt_kde()`, `hr_tt_akde()`,
-  `hr_tt_akde_pop()`, `hr_tt_dbbmm()` and `hr_tt_dbgb()` have units
-* `hr_tt_locoh()` takes `buffer`, and `n` for types `"r"` and `"a"`, as
-  distances with units; `buffer` defaults to `NULL` (no buffer), and the `n`
-  column of types `"r"` and `"a"` has units
-* `tt_split_trips()` gives an error for buffers without units (they were
-  taken in the units of the CRS, or in metres for longitude/latitude)
 * `ctmm_tt_fit()` takes `uere` as a distance with units (or a UERE object
   from `ctmm::uere.fit()`)
-* `track_summary_health()` returns the sampling interval and the duration in
-  seconds, as units, and does not count events without a location
-* `event_speed()` gives an error for events not ordered by time
-* invalid inputs that were silently accepted now give an error (e.g.
-  duplicated track ids in the metadata)
 * `lwgeom` is now imported rather than suggested
 * `hr_tt_mcp()`, `hr_tt_kde()` and `hr_tt_ud_iso()` are faster (same results)
 * `tt_read_data()` reads date-times faster when it detects their format (same
