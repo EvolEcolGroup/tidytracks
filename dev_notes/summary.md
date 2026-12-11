@@ -1,11 +1,24 @@
 # tidytracks: summary
 
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
-2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10, with the PRs
-merged since.
+2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
+on 2026-12-11, with the PRs merged since.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
+
+## Release 0.3.0 (PR #118, then `dev` into `main`)
+
+**Status.** PR #118 (`release_0_3_0` into `dev`, 11 Dec) sets the version
+to 0.3.0, gives NEWS a "Breaking changes" section, and points the README's
+install line at the release. It also records `main` as merged into `dev`
+(no file changes: `dev` already held all of `main`), so `dev` into `main`
+no longer conflicts. Both merges must be merge commits, not squashes, or
+the branches diverge again.
+
+**Next steps**
+- [ ] **P1** [review] Merge PR #118 into `dev` (merge commit); then Claude opens `dev` into `main`; Andrea approves and merges it (merge commit), once CI passes on all platforms.
+- [ ] **P2** [claude] After `main` is merged: tag `v0.3.0` (GitHub release), then a PR into `dev` with version 0.3.0.9000 and a new "development version" section in NEWS.
 
 ## Duplicated time stamps (PR #115, merged)
 
@@ -170,7 +183,7 @@ analyses (occurrence, ctmm overlap, speed, simulations) are not started.
 **Next steps**
 - [ ] **P3** [decide] Which of the later ctmm analyses in `dev_notes/ctmm_integration.md` to add, if any.
 
-## Date-times of `tt_read_data()`: review of ISO 8601 (PR #116)
+## Date-times of `tt_read_data()`: review of ISO 8601 (PR #116, merged)
 
 Lizzie's branch `add_iso8601_dttm` (`ed1e4f3`) auto-detects ISO 8601
 date-times. Andrea asked for a stress test that makes the parsing
@@ -206,5 +219,5 @@ the changes in behaviour, the decisions (Andrea, 3 Dec) and the findings
 not fixed.
 
 **Next steps**
-- [ ] **P2** [review] Review and merge PR #116 (`read_dttm_refactor` into `dev`): the examples of the closed PR #112, the report's "Changes in behaviour" and commits, then the three commits of the split; tell Lizzie. Then delete `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor`, and remove the worktree.
+- [x] **P2** [review] Review and merge PR #116 (`read_dttm_refactor` into `dev`): the examples of the closed PR #112, the report's "Changes in behaviour" and commits, then the three commits of the split; tell Lizzie. Then delete `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor`, and remove the worktree. *Done: merged by Lizzie, 11 Dec, `64e3e9c`; branches deleted on origin, still local (cleanup, handover task 6).*
 - [x] **P3** [decide] Check that a `format_date_time` describes the whole value? *Done: Andrea, 3 Dec: leave it documented.*

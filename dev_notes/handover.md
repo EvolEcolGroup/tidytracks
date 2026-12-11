@@ -3,8 +3,8 @@
 # tidytracks: handover
 
 Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
-14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10, with the PRs
-merged since (tasks 4, 5, 13). For the next session: read this and
+14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
+release) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -15,13 +15,15 @@ documents listed in `README.md`.
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
-| `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`); all in `read_dttm_refactor` | `dev` (`19baa6e`) | yes | no (in PR #116) |
-| `iso8601_review` | review of `add_iso8601_dttm`: 31 fixes, 2 speed-ups; report in `dev_notes/code_review_iso8601_2026-12.md`; all in `read_dttm_refactor` | `add_iso8601_dttm` (`ed1e4f3`) | yes | no (PR #112 closed, superseded by #116) |
-| `read_dttm_refactor` | the two branches above, plus the date-time code of `tt_read_data()` split into `R/read_date_times.R` and the new `?datetime_formats`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` (`1822a3e`); `dev` at `da8593a` merged in (10 Dec) | yes | no (PR #116 into `dev`) |
+| `add_iso8601_dttm` | Lizzie: auto-detection of ISO 8601 date-times in `tt_read_data()` (`ed1e4f3`) | `dev` (`19baa6e`) | deleted on origin | yes (#116, 11 Dec) |
+| `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
+| `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
+| `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
+| `release_0_3_0` | release 0.3.0: version, NEWS, README; `main` recorded as merged | `dev` (`c1955e9`) | yes | no (PR #118 into `dev`) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | yes | no |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | yes | no |
 
-- **Merged into `dev`:** PRs #95–#100, #103–#111, #114 and #115. Their
+- **Merged into `dev`:** PRs #95–#100, #103–#111 and #114–#117. Their
   branches are deleted on origin, except `duplicates` (#115).
 - **Squash-merged:**
   - `attribution` (#102, 19 Nov, `a433574`) is deleted on origin, and still
@@ -84,6 +86,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
 
 - Delete the local branch `attribution` (squash-merged by #102).
 - Delete `inbound` and `duplicates` (merged by #115) on origin.
+- Delete the local `iso8601_review`, `read_dttm_refactor` and
+  `add_logo_and_sim_script` (merged by #116 and #117; deleted on origin),
+  and remove the worktree `~/git/tidytracks_iso8601`
+  (`git worktree remove ../tidytracks_iso8601`).
 - Check, then delete, the local squash-merged branches (see "Branches").
 
 ### 7. **P1** [andrea] Send Lizzie the note on the FPT review
@@ -140,7 +146,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
   merged on 10 Dec (`da8593a`). Notes: `dev_notes/duplicates.md`. Left: the
   comment on #90 that the decision of `9744f53` is reversed, if not made.
 
-### 14. **P2** [review] Review and merge PR #116 (ISO 8601 date-times)
+### 14. **P2** [review] Review and merge PR #116 (ISO 8601 date-times) (done)
+
+- Merged by Lizzie on 11 Dec (`64e3e9c`). Its branches are left to delete
+  (task 6). The notes below are kept for reference.
 
 - **What it is:** PR #116 (`read_dttm_refactor` into `dev`, worktree
   `~/git/tidytracks_iso8601`) carries Lizzie's `add_iso8601_dttm`
@@ -180,6 +189,28 @@ The next steps of `summary.md`, in the same order and with the same labels.
   `add_iso8601_dttm`, `iso8601_review` and `read_dttm_refactor` (local and
   on origin), and remove the worktree.
 
+### 15. **P1** [review] Release 0.3.0
+
+- **PR #118** (`release_0_3_0` into `dev`): `6c3476c` records `main` as
+  merged (`git merge -s ours origin/main`; the tree is unchanged, since
+  `9d897b3` on `dev` has the tree of `main` at `5788fa9`); `7e3a5e2`
+  version 0.3.0 and NEWS ("Breaking changes" split out, item texts
+  unchanged); `d6be815` README install lines.
+- **Merge commits only:** #78 (`dev` into `main`) was squash-merged, which
+  is why `main` and `dev` diverged. Merge #118, and then `dev` into `main`,
+  with merge commits.
+- **Then (Claude):** open the PR from `dev` into `main` (needs one
+  approval; CI runs R CMD check on five platforms). Check that it has no
+  conflicts and that its diff is `dev` against `main`.
+- **After `main` is merged (Claude, with Andrea's go-ahead):** a GitHub
+  release `v0.3.0` on `main` (the pkgdown workflow also runs on
+  `release`); then a PR into `dev`: version 0.3.0.9000 and
+  `# tidytracks (development version)` at the top of NEWS. Until then,
+  pkgdown on `dev` builds in release mode (version 0.3.0) and deploys to
+  the root of `gh-pages`, as `main` will.
+- **Done when:** `main` is at 0.3.0 with `dev` merged, the release is
+  tagged, and `dev` is at 0.3.0.9000.
+
 ## Desktop queue
 
 None.
@@ -206,8 +237,6 @@ None.
 - **`hr_tt_ud_iso()` and the KDE isopleths:** a grouping variable named
   `level`, `area` or `geometry` clashes with the result columns (predates
   #92).
-- **Next release:** check the deprecation version of `.keep = TRUE`
-  ("0.3.0").
 - **Documentation:** the documentation review (#90), and the data cleaning
   vignette (#65).
 - **#81** (McConnell interpolation): fixed by PR #104 (merged 24 Nov).
