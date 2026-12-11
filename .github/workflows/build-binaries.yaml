@@ -1,4 +1,5 @@
-# Build Windows (.zip), macOS (.tgz), and source (.tar.gz) packages and store them in bin/
+# Build Windows (.zip), macOS arm64 & x86_64 (.tgz), and source (.tar.gz)
+# packages and store them in bin/
 # Restricted strictly to the for_anonim branch.
 on:
   push:
@@ -19,14 +20,15 @@ jobs:
   build:
     if: github.ref == 'refs/heads/for_anonim'
     runs-on: ${{ matrix.config.os }}
-    name: Build package (${{ matrix.config.os }})
+    name: Build package (${{ matrix.config.subdir }})
 
     strategy:
       fail-fast: false
       matrix:
         config:
-          - {os: windows-latest, r: 'release'}
-          - {os: macos-latest,   r: 'release'}
+          - {os: windows-latest, r: 'release', subdir: 'windows'}
+          - {os: macos-latest,   r: 'release', subdir: 'macos-arm64'}
+          - {os: macos-15-intel, r: 'release', subdir: 'macos-x86_64'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -86,14 +88,14 @@ jobs:
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pkg-${{ matrix.config.os }}
+          name: pkg-${{ matrix.config.subdir }}
           path: |
             ${{ runner.temp }}/bin_build/*.zip
             ${{ runner.temp }}/bin_build/*.tgz
           if-no-files-found: error
 
       - name: Upload source tarball artifact
-        if: matrix.config.os == 'macos-latest'
+        if: matrix.config.subdir == 'macos-arm64'
         uses: actions/upload-artifact@v4
         with:
           name: pkg-source
@@ -118,19 +120,21 @@ jobs:
         with:
           pattern: pkg-*
           path: ${{ runner.temp }}/packages
-          merge-multiple: true
 
       - name: Update bin/ directory
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p bin
+          # Remove any legacy flat archives at bin/ root; keep bin/README.md
           rm -f bin/*.zip bin/*.tgz bin/*.tar.gz
-          cp "${{ runner.temp }}/packages/"*.zip \
-             "${{ runner.temp }}/packages/"*.tgz \
-             "${{ runner.temp }}/packages/"*.tar.gz \
-             bin/
-          ls -la bin/
+
+          for sub in windows macos-arm64 macos-x86_64 source; do
+            mkdir -p "bin/${sub}"
+            rm -f "bin/${sub}/"*.zip "bin/${sub}/"*.tgz "bin/${sub}/"*.tar.gz
+            cp "${{ runner.temp }}/packages/pkg-${sub}/"* "bin/${sub}/"
+          done
+
+          ls -lh bin/ bin/*/
 
       - name: Commit and push packages
         shell: bash

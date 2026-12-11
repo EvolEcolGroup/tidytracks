@@ -41,6 +41,7 @@ Imports:
   geodist,
   ggplot2,
   gganimate,
+  httpuv,
   lifecycle,
   lwgeom,
   methods,
@@ -58,6 +59,7 @@ Imports:
   tidyr,
   tidyterra,
   tweenr,
+  utils,
   vctrs
 Suggests:
     adehabitatHR,
@@ -86,5 +88,5 @@ LinkingTo:
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 LazyData: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Language: en-GB
