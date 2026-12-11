@@ -22,11 +22,11 @@ tt_read_data(
 
 \item{col_track_id}{The name of the column with the track ids.}
 
-\item{col_coords}{The names of the x and y coordinate columns, e.g.
-\code{c("lon", "lat")}.}
+\item{col_coords}{A vector of the names of the x and y coordinate columns,
+e.g. \code{c("lon", "lat")}.}
 
-\item{col_date_time}{The name of the date-time column, or the names of
-separate date and time columns, e.g. \code{c("date", "time")}.}
+\item{col_date_time}{The name of the date-time column, or a vector of the
+names of separate date and time columns, e.g. \code{c("date", "time")}.}
 
 \item{format_date_time}{Optional. The format of the date-times, written
 with the codes of \code{\link[=strptime]{strptime()}}, e.g. \code{"\%d/\%m/\%Y \%H:\%M:\%S"}. For separate

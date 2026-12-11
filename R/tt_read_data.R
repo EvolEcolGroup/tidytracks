@@ -25,10 +25,10 @@
 #' @param events The event data: a path to a CSV file (read with
 #'   [utils::read.csv()]), or a data frame.
 #' @param col_track_id The name of the column with the track ids.
-#' @param col_coords The names of the x and y coordinate columns, e.g.
-#'   `c("lon", "lat")`.
-#' @param col_date_time The name of the date-time column, or the names of
-#'   separate date and time columns, e.g. `c("date", "time")`.
+#' @param col_coords A vector of the names of the x and y coordinate columns,
+#'   e.g. `c("lon", "lat")`.
+#' @param col_date_time The name of the date-time column, or a vector of the
+#'   names of separate date and time columns, e.g. `c("date", "time")`.
 #' @param format_date_time Optional. The format of the date-times, written
 #'   with the codes of [strptime()], e.g. `"%d/%m/%Y %H:%M:%S"`. For separate
 #'   date and time columns, write the format for both, separated by a space. If
