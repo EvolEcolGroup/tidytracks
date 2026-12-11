@@ -321,7 +321,7 @@ shags_tt <- shags_tt %>%
 shags_tt %>%
   summary()
 ```
-Hmm, 519 km/h is much faster than typical flight speed for a shag (European
+Hmm, 518 km/h is much faster than typical flight speed for a shag (European
 shags usually fly at speeds around 50–65 km/h; see e.g. Wanless et al. 1997).
 
 Let's plot the speed of each event:
