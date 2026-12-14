@@ -11,12 +11,11 @@
   no longer duplicate columns (a differing metadata column is renamed
   with a `.meta` suffix), and
   [`tt_split_trips()`](../reference/tt_split_trips.md) moves the
-  original track id to the metadata
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  original track id to the metadata (#92)
 - `.keep = TRUE` in
   [`as_event_column()`](../reference/as_event_column.md) and
   [`as_meta_column()`](../reference/as_meta_column.md) is deprecated
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  (#92)
 - `sf` metadata is stored as a plain table, with its geometry as an
   `sfc` column
 - the `hr_tt_*()` functions return each grouping variable as its own
@@ -24,8 +23,7 @@
   column; [`hr_tt_ud_overlap()`](../reference/hr_tt_ud_overlap.md),
   [`event_ud_level()`](../reference/event_ud_level.md) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  identify the UDs by all of them
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  identify the UDs by all of them (#92)
 - the `hr_tt_*()` functions return ungrouped tracks in the order of the
   metadata, and match per-track values (`h`, `bbox`, `res`, `n`) in that
   order (before, in the order of the sorted track ids); grouped data are
@@ -110,18 +108,16 @@
     Earth Mover’s Distance
 - new [`group_by_meta()`](../reference/group_by_meta.md) groups the
   events by variables of the metadata, including `sfc` columns, which it
-  moves to the events
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  moves to the events (#92)
 - new [`colname_track_id()`](../reference/colname_track_id.md) and
   [`colname_time()`](../reference/colname_time.md) return the names of
-  the track id and time columns
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  the track id and time columns (#92)
 - [`geom_event_point()`](../reference/geom_event_point.md) and
   [`geom_event_path()`](../reference/geom_event_path.md) can use the
   columns of the metadata in
   [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and in
   facets; the new `meta_columns` argument restricts which are added
-  ([\#92](https://github.com/EvolEcolGroup/tidytracks/issues/92))
+  (#92)
 - [`tt_read_data()`](../reference/tt_read_data.md) auto-detects ISO 8601
   date-times with a `T` separator (e.g. `2024-01-15T13:45:30Z`, also in
   lower case, with a comma before the fractions of a second, or in the
@@ -172,8 +168,7 @@
 - [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) is
   re-exported from `move2`, and the reference lists the functions that
   convert tibbles of tracks to and from other classes under “Class
-  conversions”
-  ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
+  conversions” (#90)
 - new [`event_flag_duplicates()`](../reference/event_flag_duplicates.md)
   and [`tt_remove_duplicates()`](../reference/tt_remove_duplicates.md)
   flag and remove events with duplicated time stamps, with the criteria
@@ -192,8 +187,7 @@
 - fix isopleths that could not be drawn (e.g. a 50% isopleth when one
   cell holds most of the UD) being dropped silently; the `hr_tt_*()`
   functions now return them with an empty geometry and an `NA` area,
-  with a warning
-  ([\#82](https://github.com/EvolEcolGroup/tidytracks/issues/82))
+  with a warning (#82)
 - [`hr_tt_ud_iso()`](../reference/hr_tt_ud_iso.md): fix levels such as
   `1/3` being returned rounded
 - [`hr_tt_kde()`](../reference/hr_tt_kde.md),
@@ -209,15 +203,13 @@
   flag events without a location, so
   [`tt_clean_mcconnell()`](../reference/tt_clean_mcconnell.md) and
   [`tt_clean_outliers()`](../reference/tt_clean_outliers.md) remove them
-  or interpolate their location
-  ([\#81](https://github.com/EvolEcolGroup/tidytracks/issues/81))
+  or interpolate their location (#81)
 - [`event_flag_mcconnell()`](../reference/event_flag_mcconnell.md) and
   [`tt_clean_mcconnell()`](../reference/tt_clean_mcconnell.md): fix
   `check_first_last = TRUE` flagging good locations, sometimes most of a
   track, next to an outlier among the first or last three locations; the
   first two and last two locations are now checked with the other
-  locations, so only the outlier is flagged
-  ([\#90](https://github.com/EvolEcolGroup/tidytracks/issues/90))
+  locations, so only the outlier is flagged (#90)
 - [`tt_read_data()`](../reference/tt_read_data.md): fix auto-detected
   date-times ignoring their offset from UTC
   (e.g. `2024-01-15 13:45:30+02:00`, as written by Python)
@@ -265,7 +257,7 @@
 ### Attribution and licences
 
 - code taken from GPL-3-only packages
-  ([`trip::trackDistance()`](https://trackage.github.io/trip/reference/trackDistance.html),
+  ([`trip::trackDistance()`](https://rdrr.io/pkg/trip/man/trackDistance.html),
   [`amt::hr_mcp()`](https://rdrr.io/pkg/amt/man/hrest.html)), which
   conflicted with the package licence, GPL (\>= 3), and the convex hulls
   of [`hr_tt_locoh()`](../reference/hr_tt_locoh.md), adapted from

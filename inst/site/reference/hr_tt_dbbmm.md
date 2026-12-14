@@ -1,4 +1,4 @@
-# Quantify the home range using dynamic Brownian bridges (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Quantify the home range using dynamic Brownian bridges (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 These functions estimate the utilisation distribution (UD) of each track
 with a dynamic Brownian bridge movement model (dBBMM, Kranstauber et al.
@@ -9,13 +9,13 @@ with a motion variance estimated along the track in a sliding window (so
 that, e.g., resting and travelling contribute differently). dBGB further
 splits the motion variance into components parallel and orthogonal to
 the direction of movement. They are wrappers around
-[`move2utils::mt_dbbmm_variance()`](https://move2universe.github.io/move2utils/reference/mt_dbbmm_variance.html)
+[`move2utils::mt_dbbmm_variance()`](https://rdrr.io/pkg/move2utils/man/mt_dbbmm_variance.html)
 and
-[`move2utils::mt_dbbmm_ud()`](https://move2universe.github.io/move2utils/reference/mt_dbbmm_ud.html)
+[`move2utils::mt_dbbmm_ud()`](https://rdrr.io/pkg/move2utils/man/mt_dbbmm_ud.html)
 (or
-[`move2utils::mt_dbgb_variance()`](https://move2universe.github.io/move2utils/reference/mt_dbgb_variance.html)
+[`move2utils::mt_dbgb_variance()`](https://rdrr.io/pkg/move2utils/man/mt_dbgb_variance.html)
 and
-[`move2utils::mt_dbgb_ud()`](https://move2universe.github.io/move2utils/reference/mt_dbgb_ud.html)),
+[`move2utils::mt_dbgb_ud()`](https://rdrr.io/pkg/move2utils/man/mt_dbgb_ud.html)),
 which require the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`).
 
@@ -102,9 +102,9 @@ hr_tt_dbgb(
 - ...:
 
   Further arguments passed to
-  [`move2utils::mt_dbbmm_variance()`](https://move2universe.github.io/move2utils/reference/mt_dbbmm_variance.html)
+  [`move2utils::mt_dbbmm_variance()`](https://rdrr.io/pkg/move2utils/man/mt_dbbmm_variance.html)
   or
-  [`move2utils::mt_dbgb_variance()`](https://move2universe.github.io/move2utils/reference/mt_dbgb_variance.html)
+  [`move2utils::mt_dbgb_variance()`](https://rdrr.io/pkg/move2utils/man/mt_dbgb_variance.html)
   (e.g. `parallel` and `cores`).
 
 ## Value

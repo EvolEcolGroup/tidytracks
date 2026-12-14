@@ -1,4 +1,4 @@
-# Flag outliers (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Flag outliers (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function detects outlying locations with one of the methods of the
 package `move2utils`, which requires the suggested package `move2utils`
@@ -45,29 +45,29 @@ have no location (`FALSE`).
 The available methods are:
 
 - "clean_track" (the default):
-  [`move2utils::mt_clean_track()`](https://move2universe.github.io/move2utils/reference/mt_clean_track.html),
+  [`move2utils::mt_clean_track()`](https://rdrr.io/pkg/move2utils/man/mt_clean_track.html),
   which combines the methods below and iterates until no more outliers
   are found; it is the recommended starting point.
 
 - "speed_cap":
-  [`move2utils::mt_flag_speed_cap()`](https://move2universe.github.io/move2utils/reference/mt_flag_speed_cap.html),
+  [`move2utils::mt_flag_speed_cap()`](https://rdrr.io/pkg/move2utils/man/mt_flag_speed_cap.html),
   which flags events on either side of an implausibly fast step, with a
   cap chosen from the data or given as `v_max` (with
   `threshold_type = "hard"`).
 
 - "detour":
-  [`move2utils::mt_flag_outliers_detour()`](https://move2universe.github.io/move2utils/reference/mt_flag_outliers_detour.html),
+  [`move2utils::mt_flag_outliers_detour()`](https://rdrr.io/pkg/move2utils/man/mt_flag_outliers_detour.html),
   which flags events for which the path to and from the neighbouring
   events is much longer than the direct distance between them (e.g.
   out-and-back spikes).
 
 - "bridge":
-  [`move2utils::mt_flag_outliers_bridge()`](https://move2universe.github.io/move2utils/reference/mt_flag_outliers_bridge.html),
+  [`move2utils::mt_flag_outliers_bridge()`](https://rdrr.io/pkg/move2utils/man/mt_flag_outliers_bridge.html),
   which flags events that are far from where a Brownian bridge between
   the neighbouring events would put them.
 
 - "probability":
-  [`move2utils::mt_flag_outliers()`](https://move2universe.github.io/move2utils/reference/mt_flag_outliers.html),
+  [`move2utils::mt_flag_outliers()`](https://rdrr.io/pkg/move2utils/man/mt_flag_outliers.html),
   which flags events with an improbable combination of speed, turning
   angle and their changes.
 

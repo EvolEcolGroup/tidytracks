@@ -1,8 +1,8 @@
-# Flag events to keep when thinning tracks by distance (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Flag events to keep when thinning tracks by distance (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function selects, within each track, events spaced by the distance
 travelled along the track. It is a wrapper around
-[`move2utils::mt_thin_distance()`](https://move2universe.github.io/move2utils/reference/mt_thin_distance.html),
+[`move2utils::mt_thin_distance()`](https://rdrr.io/pkg/move2utils/man/mt_thin_distance.html),
 which requires the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`).
 

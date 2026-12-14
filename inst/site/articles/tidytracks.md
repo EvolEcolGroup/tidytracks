@@ -38,6 +38,7 @@ the colony, and the home ranges), and `ggplot2` for plotting figures and
 maps:
 
 ``` r
+
 library(tidytracks)
 library(dplyr)
 library(sf)
@@ -91,6 +92,7 @@ These are repeated for each event, so they will be moved to the metadata
 table when we create the `tidytracks` object.
 
 ``` r
+
 shags_csv <- system.file(
   "extdata",
   "shag_tracks.csv",
@@ -113,6 +115,7 @@ the `move2` package. If you want a print out which is more in line with
 the grammar from `tidytracks`, you can use:
 
 ``` r
+
 tidytracks_printing(TRUE)
 ```
 
@@ -123,6 +126,7 @@ implementation with `tidytracks_printing(FALSE)`.
 Inspecting the events table, we have:
 
 ``` r
+
 shags_tt
 #> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
 #> Containing 9 tracks lasting on average 69102 secs in a
@@ -156,6 +160,7 @@ The rest of the information was moved to the meta data table. We can
 inspect the meta data table as follows:
 
 ``` r
+
 show_meta(shags_tt)
 #>   bird_id    sex colony_lon colony_lat
 #> 1   kb_17   male    -68.069    -67.571
@@ -179,6 +184,7 @@ each track) using the [`tt_order_time()`](../reference/tt_order_time.md)
 function:
 
 ``` r
+
 shags_tt <- shags_tt %>% tt_order_time()
 ```
 
@@ -203,6 +209,7 @@ centred approximately on the colony location, which is appropriate for
 this small area.)
 
 ``` r
+
 ggplot() +
   geom_event_point(data = shags_tt, aes(color = bird_id)) +
   coord_sf(crs = paste0(
@@ -224,6 +231,7 @@ instead of plotting locations as points, we will use
 between them:
 
 ``` r
+
 ggplot() +
   geom_event_path(data = shags_tt, aes(color = bird_id)) +
   facet_wrap(~bird_id) +
@@ -269,6 +277,7 @@ rows as the original track.
 So, we can add speed to our `shags_tt` object with:
 
 ``` r
+
 shags_tt <- shags_tt %>%
   mutate(speed = event_speed(.))
 ```
@@ -281,6 +290,7 @@ object to the function. This is only possible with a `magrittr` pipe
 We can now visualise the distribution of speeds:
 
 ``` r
+
 shags_tt %>%
   ggplot(aes(x = speed)) +
   geom_histogram(bins = 100)
@@ -310,6 +320,7 @@ in the object. For example,
 duration of each track:
 
 ``` r
+
 shags_tt %>%
   track_duration()
 #> Units: [d]
@@ -323,6 +334,7 @@ If we wanted the same estimates in hours rather than days, we would
 simply say:
 
 ``` r
+
 shags_tt %>%
   track_duration(units = "hours")
 #> Units: [h]
@@ -337,6 +349,7 @@ metadata containing track statistics such as duration and total distance
 covered:
 
 ``` r
+
 show_meta(shags_tt) <- show_meta(shags_tt) %>%
   dplyr::mutate(
     duration = track_duration(shags_tt, units = "hours"),
@@ -376,6 +389,7 @@ vector of length equal to the number of tracks in the object).
 We can get an overview of the speeds of each step with:
 
 ``` r
+
 shags_tt %>%
   summary()
 #>     bird_id      date_time                            geometry   
@@ -400,6 +414,7 @@ Some of those speeds (\>8000 m/minute) seem a bit high. We can check the
 units (to make sure we have them right):
 
 ``` r
+
 units(shags_tt$speed)
 #> $numerator
 #> [1] "m"
@@ -414,6 +429,7 @@ units(shags_tt$speed)
 Let’s recalculate them in units that might be more familiar to us.
 
 ``` r
+
 shags_tt <- shags_tt %>%
   mutate(speed = set_units(speed, "km/h"))
 
@@ -444,6 +460,7 @@ e.g. Wanless et al. 1997).
 Let’s plot the speed of each event:
 
 ``` r
+
 ggplot() +
   geom_event_path(
     data = shags_tt,
@@ -469,7 +486,7 @@ track).
 
 We can remove locations characterised by unlikely speeds using the
 McConnell’s algorithm (the same used by
-[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html)).
+[`trip::speedfilter()`](https://rdrr.io/pkg/trip/man/speedfilter.html)).
 Max speed can be set to an appropriate number for the species we are
 working with. Shags have been observed flying at 58km/h (Yukihisa et
 al. 2016) so we will set the maximum to 60. Note that we can give the
@@ -477,6 +494,7 @@ al. 2016) so we will set the maximum to 60. Note that we can give the
 converted to the units in the object.
 
 ``` r
+
 n_before <- nrow(shags_tt)
 
 shags_tt <- shags_tt %>%
@@ -499,6 +517,7 @@ Here we see that 2 points have been removed. Let us now recompute the
 speeds after running the filter (again, in km/h):
 
 ``` r
+
 shags_tt <- shags_tt %>%
   mutate(speed = event_speed(., units = as_units("km/h")))
 summary(shags_tt$speed)
@@ -542,6 +561,7 @@ is done automatically for location events, location information in the
 metadata needs to be converted after reading the file:
 
 ``` r
+
 show_meta(shags_tt) <- show_meta(shags_tt) %>%
   mutate(colony_coord = sf_point_col(colony_lon, colony_lat, crs = 4326))
 ```
@@ -563,6 +583,7 @@ the statistics of each trip later, with
 [`track_summary_stats()`](../reference/track_summary_stats.md)):
 
 ``` r
+
 show_meta(shags_tt) <- show_meta(shags_tt) %>%
   select(-duration, -tot_distance)
 ```
@@ -572,6 +593,7 @@ is important to consider the resolution and accuracy of your locations,
 and the likely movements of your birds.
 
 ``` r
+
 shags_tt_split <- shags_tt %>%
   tt_split_trips(
     centre_col = "colony_coord",
@@ -586,6 +608,7 @@ If we now inspect the object, we can see that there is a new column,
 `move2` object:
 
 ``` r
+
 shags_tt_split
 #> A <move2> with `track_id_column` "trip_id" and `time_column` "date_time"
 #> Containing 12 tracks lasting on average 5.81 hours in a
@@ -628,6 +651,7 @@ unique(shags_tt_split$trip_id)
 Let’s look at the metadata:
 
 ``` r
+
 str(show_meta(shags_tt_split))
 #> 'data.frame':    12 obs. of  7 variables:
 #>  $ bird_id     : Factor w/ 9 levels "kb_17","kb_19",..: 1 2 2 3 3 3 4 7 8 8 ...
@@ -666,6 +690,7 @@ retained. As a result, any tracks that do not leave the buffer zone, or
 trips that are not complete, are removed from the dataset.
 
 ``` r
+
 ggplot() +
   geom_event_path(data = shags_tt_split, aes(color = trip_id)) +
   geom_sf(data = show_meta(shags_tt_split)$colony_coord, color = "grey20") +
@@ -692,6 +717,7 @@ for [`tt_split_trips()`](../reference/tt_split_trips.md) above, or leave
 it as `NULL` to use the first point of each track as the centre.
 
 ``` r
+
 shags_tt_split %>%
   track_summary_stats(centre_col = "colony_coord")
 #> # A tibble: 12 × 10
@@ -732,6 +758,7 @@ so we will use [`filter_by_meta()`](../reference/filter_by_meta.md) to
 filter the dataset:
 
 ``` r
+
 shags_females <- shags_tt_split %>%
   filter_by_meta(sex == "female")
 show_meta(shags_females)
@@ -758,6 +785,7 @@ show_meta(shags_females)
 We can now plot the trips:
 
 ``` r
+
 ggplot() +
   geom_event_path(
     data = shags_females,
@@ -779,6 +807,7 @@ to only trips that were longer than a certain duration or distance
 threshold.
 
 ``` r
+
 show_meta(shags_tt_split) <- show_meta(shags_tt_split) %>%
   left_join(track_summary_stats(shags_tt_split, centre_col = "colony_coord"),
     by = "trip_id"
@@ -835,6 +864,7 @@ females, we can move the sex information into the event table, and count
 how many events we have for males and females:
 
 ``` r
+
 shags_tt_split %>%
   as_event_column(sex) %>%
   pull(sex) %>%
@@ -853,11 +883,11 @@ longitude and latitude would be distorted, so the home range functions
 give an error for unprojected data. Here we use a Lambert azimuthal
 equal-area projection centred on the colony, with the
 [`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)
-function
-([`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)
-can suggest a projection for other data):
+function (`crstools::suggest_crs()` can suggest a projection for other
+data):
 
 ``` r
+
 shags_females_proj <- shags_females %>%
   st_transform(crs = paste0(
     "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
@@ -911,6 +941,7 @@ only column in both the events and the metadata is the track id,
 `trip_id`):
 
 ``` r
+
 shags_females_kde <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
   hr_tt_kde(levels = c(0.5, 0.95))
@@ -935,6 +966,7 @@ with `filter(!is.na(area))`.
 the units of the projection, in this case m^2) and a geometry column:
 
 ``` r
+
 class(shags_females_kde)
 #> [1] "hr_tt_poly_tbl" "sf"             "tbl_df"         "tbl"           
 #> [5] "data.frame"
@@ -998,6 +1030,7 @@ We could easily change the units of the area with
 [`set_units()`](https://r-quantities.github.io/units/reference/units.html):
 
 ``` r
+
 shags_females_kde %>%
   mutate(area = set_units(area, "km^2")) %>%
   select(bird_id, level, area)
@@ -1054,6 +1087,7 @@ shags_females_kde %>%
 We can plot the home ranges:
 
 ``` r
+
 ggplot(shags_females_kde) +
   geom_sf(aes(fill = bird_id), alpha = 0.7) +
   theme(
@@ -1067,6 +1101,7 @@ ggplot(shags_females_kde) +
 We can add actual events with:
 
 ``` r
+
 ggplot() +
   geom_sf(
     data = shags_females_kde,
@@ -1088,6 +1123,7 @@ ggplot() +
 To retain the full utilisation distributions instead, omit `levels`:
 
 ``` r
+
 shags_females_ud <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
   hr_tt_kde(res = as_units(100, "m"))
@@ -1104,6 +1140,7 @@ shags_females_ud
 We can visualise the UD with a simple `autoplot`:
 
 ``` r
+
 autoplot(shags_females_ud)
 #> <SpatRaster> resampled to 500514 cells.
 #> <SpatRaster> resampled to 500514 cells.
@@ -1123,6 +1160,7 @@ wraps the rasters before writing the RDS file (see the help page for the
 function in `terra` for details):
 
 ``` r
+
 ud_file <- file.path(tempdir(), "shags_females_ud.rds")
 hr_tt_ud_saveRDS(shags_females_ud, ud_file)
 ```
@@ -1132,6 +1170,7 @@ that it says `<PckSpR>`, indicating that it is a list of Packed Rasters
 (i.e. wrapped).
 
 ``` r
+
 shags_females_ud <- readRDS(ud_file)
 shags_females_ud
 #> # A tibble: 4 × 9
@@ -1148,6 +1187,7 @@ the fly, but if you plan extensive analysis, it will be faster if you
 unwrap it explicitly before running further analyses:
 
 ``` r
+
 shags_females_ud <- hr_tt_ud_unwrap(shags_females_ud)
 shags_females_ud
 #> # A tibble: 4 × 9
@@ -1170,6 +1210,7 @@ suggested package `move2utils` (see their help pages, and the
 To get a minimum convex polygon covering 95% of the data, we can use:
 
 ``` r
+
 shags_females_mcp <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
   hr_tt_mcp(levels = c(0.95))
@@ -1178,6 +1219,7 @@ shags_females_mcp <- shags_females_proj %>%
 We can plot the MCPs with:
 
 ``` r
+
 ggplot() +
   geom_sf(
     data = shags_females_mcp,
@@ -1207,6 +1249,7 @@ nearest neighbours (`type = "k"`, the default; see
 [`?hr_tt_locoh`](../reference/hr_tt_locoh.md) for the other types):
 
 ``` r
+
 shags_females_locoh <- shags_females_proj %>%
   group_by_meta(bird_id) %>%
   hr_tt_locoh(n = 10, levels = c(0.5, 0.95))
@@ -1230,6 +1273,7 @@ shags_females_locoh
 ```
 
 ``` r
+
 ggplot() +
   geom_sf(
     data = shags_females_locoh,
@@ -1256,6 +1300,7 @@ save the events and meta data either separately or as a single CSV text
 file. In this example we will save it to the temporary directory.
 
 ``` r
+
 # save to temp directory
 tmp_prefix <- file.path(tempdir(), "shags_females")
 

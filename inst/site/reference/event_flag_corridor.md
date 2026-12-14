@@ -1,9 +1,9 @@
-# Flag the steps that are part of movement corridors (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Flag the steps that are part of movement corridors (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function detects corridors: places where animals move fast, in a
 consistent direction (either way along the corridor). It is a wrapper
 around
-[`move2utils::mt_corridor()`](https://move2universe.github.io/move2utils/reference/mt_corridor.html),
+[`move2utils::mt_corridor()`](https://rdrr.io/pkg/move2utils/man/mt_corridor.html),
 which requires the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`).
 

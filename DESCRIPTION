@@ -3,13 +3,13 @@ Title: Functions to Analyse Tracking Data
 Version: 0.3.0
 Authors@R: c(
     person("Anonymous", "Authors", , "anonymous@example.com", role = c("aut", "cre")),
-    person("Thomas Lin", "Pedersen", role = "ctb",
+    person("Thomas Lin", "Pedersen", role = "cph",
            comment = "code adapted from gganimate in shadow_wake_build()"),
-    person("Bart", "Kranstauber", role = "ctb",
+    person("Bart", "Kranstauber", role = "cph",
            comment = "code adapted from move2 in filter_by_meta() and printing"),
-    person("Kamran", "Safi", role = "ctb",
+    person("Kamran", "Safi", role = "cph",
            comment = "code adapted from move2 in filter_by_meta() and printing"),
-    person("Anne K.", "Scharf", role = "ctb",
+    person("Anne K.", "Scharf", role = "cph",
            comment = "code adapted from move2 in filter_by_meta() and printing")
     )
 Copyright: see file COPYRIGHTS

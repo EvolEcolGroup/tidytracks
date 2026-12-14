@@ -158,12 +158,11 @@ are built and merged on a plane, so `x` must be projected, ideally with
 an equal-area projection (e.g. a Lambert azimuthal equal-area projection
 centred on the data,
 `"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`, or the projection
-suggested by
-[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)).
-Longitude/latitude data give an error: in degrees, the neighbourhoods
-and the hulls would be distorted, increasingly so away from the equator
-(a degree of longitude is half as long at 60 degrees of latitude as at
-the equator). Areas are computed with
+suggested by `crstools::suggest_crs()`). Longitude/latitude data give an
+error: in degrees, the neighbourhoods and the hulls would be distorted,
+increasingly so away from the equator (a degree of longitude is half as
+long at 60 degrees of latitude as at the equator). Areas are computed
+with
 [`sf::st_area()`](https://r-spatial.github.io/sf/reference/geos_measures.html),
 in the units of the projection of `x` (e.g. m^2 for a projection in
 metres).

@@ -1,4 +1,4 @@
-# Clean a `move2` object of outliers (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Clean a `move2` object of outliers (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function detects outlying locations with one of the methods of the
 package `move2utils` (see
@@ -84,9 +84,5 @@ tt_clean_outliers(example_tt, method = "detour")
 #> 8         b 2024-01-01 12:40:00 POINT (-3.3802 -0.7828)
 #> 9         b 2024-01-01 13:00:00 POINT (-0.2703 -0.3566)
 #> 10        b 2024-01-01 13:20:00 POINT (-0.9581 -1.5686)
-#> Track features:
-#>   track_id    sex nest_lon nest_lat
-#> 1        a   male     1.37     0.06
-#> 2        b   male    -2.44    -1.76
-#> 3        c female    -0.78     0.43
+#> To see track metadata, use `show_meta()`
 ```

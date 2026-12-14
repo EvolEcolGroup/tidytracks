@@ -75,13 +75,12 @@ The distances from the centroid and the hulls are computed on the plane
 of the coordinates, so `x` must be projected, ideally with an equal-area
 projection (e.g. a Lambert azimuthal equal-area projection centred on
 the data, `"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`, or the
-projection suggested by
-[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)),
-so that the areas of the home ranges are not distorted.
-Longitude/latitude data give an error: in degrees, the distances from
-the centroid (and so the locations kept at each level) and the hulls
-would be distorted, increasingly so away from the equator (a degree of
-longitude is half as long at 60 degrees of latitude as at the equator).
+projection suggested by `crstools::suggest_crs()`), so that the areas of
+the home ranges are not distorted. Longitude/latitude data give an
+error: in degrees, the distances from the centroid (and so the locations
+kept at each level) and the hulls would be distorted, increasingly so
+away from the equator (a degree of longitude is half as long at 60
+degrees of latitude as at the equator).
 
 ## Order of the results
 

@@ -1,10 +1,10 @@
-# Convert [trip](https://trackage.github.io/trip/reference/trip-package.html) objects to `move2` objects
+# Convert [trip](https://rdrr.io/pkg/trip/man/trip-package.html) objects to `move2` objects
 
 A method of
 [`move2::mt_as_move2()`](https://bartk.gitlab.io/move2/reference/mt_as_move2.html)
 that converts the `trip` objects of the package
-[trip](https://trackage.github.io/trip/reference/trip-package.html)
-(Sumner et al. 2009) to `move2` objects.
+[trip](https://rdrr.io/pkg/trip/man/trip-package.html) (Sumner et al.
+2009) to `move2` objects.
 
 ## Usage
 
@@ -56,16 +56,5 @@ mt_as_move2(trip::walrus818)
 #> 8         353 2009-09-15 11:00:00   0      0 POINT (282044 22003)
 #> 9         353 2009-09-15 12:00:00   0      0 POINT (282211 21961)
 #> 10        353 2009-09-15 13:00:00   0      0 POINT (282378 21918)
-#> First 10 track features:
-#>    Deployment
-#> 1         353
-#> 2         354
-#> 3         355
-#> 4         356
-#> 5         357
-#> 6         358
-#> 7         359
-#> 8         361
-#> 9         362
-#> 10        366
+#> To see track metadata, use `show_meta()`
 ```

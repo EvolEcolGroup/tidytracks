@@ -152,13 +152,11 @@ The kernel is computed on the plane of the coordinates, so `x` must be
 projected, ideally with an equal-area projection (e.g. a Lambert
 azimuthal equal-area projection centred on the data,
 `"+proj=laea +lon_0=<longitude> +lat_0=<latitude>"`, or the projection
-suggested by
-[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)),
-so that the density of the UD is a density per unit of area everywhere
-on the grid. Longitude/latitude data give an error: in degrees, the
-kernel and the UD would be distorted, increasingly so away from the
-equator (a degree of longitude is half as long at 60 degrees of latitude
-as at the equator).
+suggested by `crstools::suggest_crs()`), so that the density of the UD
+is a density per unit of area everywhere on the grid. Longitude/latitude
+data give an error: in degrees, the kernel and the UD would be
+distorted, increasingly so away from the equator (a degree of longitude
+is half as long at 60 degrees of latitude as at the equator).
 
 The UD is estimated on a grid of cells, with one of two methods:
 

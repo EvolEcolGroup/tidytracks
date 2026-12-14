@@ -1,4 +1,4 @@
-# Suggest a maximum speed for each track (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Suggest a maximum speed for each track (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function suggests, for each track, a maximum speed that separates
 the speeds of plausible steps from those of outliers, by looking for a
@@ -6,7 +6,7 @@ break in the distribution of the (log) speeds of the steps between
 consecutive events. The suggestion can be used as `max_speed` in
 [`event_flag_mcconnell()`](event_flag_mcconnell.md) and
 [`tt_clean_mcconnell()`](tt_clean_mcconnell.md). It is a wrapper around
-[`move2utils::mt_suggest_speed_cap()`](https://move2universe.github.io/move2utils/reference/mt_suggest_speed_cap.html),
+[`move2utils::mt_suggest_speed_cap()`](https://rdrr.io/pkg/move2utils/man/mt_suggest_speed_cap.html),
 applied to each track separately, which requires the suggested package
 `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`).
@@ -33,7 +33,7 @@ track_suggest_max_speed(
   The method used to find the break, one of "auto" (the default; an
   entropy-based method, falling back to a broken-stick method validated
   with a dip test), "entropy" or "gap". See
-  [`move2utils::mt_suggest_speed_cap()`](https://move2universe.github.io/move2utils/reference/mt_suggest_speed_cap.html).
+  [`move2utils::mt_suggest_speed_cap()`](https://rdrr.io/pkg/move2utils/man/mt_suggest_speed_cap.html).
 
 - threshold:
 
@@ -56,7 +56,7 @@ tracks for which no break was found.
 
 The suggestion is purely data-driven: check it against what is known
 about the species (see also
-[`move2utils::v_phys_estimate()`](https://move2universe.github.io/move2utils/reference/v_phys_estimate.html)).
+[`move2utils::v_phys_estimate()`](https://rdrr.io/pkg/move2utils/man/v_phys_estimate.html)).
 No suggestion (`NA`) is given when no break is found, e.g. when a track
 has no outliers, or when it has fewer than 10 steps with a positive
 speed. Events without a location are ignored. `x` must be ordered by
@@ -66,7 +66,7 @@ projected coordinates to be in metres).
 
 To inspect the distribution of speeds of a track, or to obtain a single
 suggestion pooling all tracks, use
-[`move2utils::mt_suggest_speed_cap()`](https://move2universe.github.io/move2utils/reference/mt_suggest_speed_cap.html)
+[`move2utils::mt_suggest_speed_cap()`](https://rdrr.io/pkg/move2utils/man/mt_suggest_speed_cap.html)
 directly.
 
 ## References

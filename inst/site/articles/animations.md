@@ -4,6 +4,7 @@
 movement data over time.
 
 ``` r
+
 library(tidytracks)
 library(ggplot2)
 library(sf)
@@ -19,6 +20,7 @@ First, load your data. Here we are using 10 wandering albatross tracks
 from Bird Island, South Georgia, each lasting approximately 1 year.
 
 ``` r
+
 # load data from CSV file into tidytracks
 df <- tt_read_data(
   events = "data/wanderer_example_tracks.csv",
@@ -48,18 +50,7 @@ df
 ## 8  2007-12-19 14:19:00 bird_01 POINT (-35.63 -46.39)
 ## 9  2007-12-20 02:15:00 bird_01 POINT (-34.32 -46.17)
 ## 10 2007-12-20 14:14:00 bird_01 POINT (-34.13 -46.66)
-## Track features:
-##    bird_id
-## 1  bird_01
-## 2  bird_02
-## 3  bird_03
-## 4  bird_04
-## 5  bird_05
-## 6  bird_06
-## 7  bird_07
-## 8  bird_08
-## 9  bird_09
-## 10 bird_10
+## To see track metadata, use `show_meta()`
 ```
 
 ### regularise data
@@ -70,6 +61,7 @@ concurrently. Therefore we regularise our timestamps if we haven’t
 already:
 
 ``` r
+
 df <- tt_regular_time(
   x = df,
   interval = as_units(12, "hour"),
@@ -95,18 +87,7 @@ df
 ## 8  2007-12-20 00:00:00 bird_01 POINT (-34.56619 -46.21262)
 ## 9  2007-12-20 12:00:00 bird_01  POINT (-34.16567 -46.5687)
 ## 10 2007-12-21 00:00:00 bird_01 POINT (-33.05775 -46.98074)
-## Track features:
-##    bird_id
-## 1  bird_01
-## 2  bird_02
-## 3  bird_03
-## 4  bird_04
-## 5  bird_05
-## 6  bird_06
-## 7  bird_07
-## 8  bird_08
-## 9  bird_09
-## 10 bird_10
+## To see track metadata, use `show_meta()`
 ```
 
 ------------------------------------------------------------------------
@@ -125,6 +106,7 @@ Read in any other layers you want to include in your map, e.g.
 - points e.g. colony or tagging location
 
 ``` r
+
 # make colony dataframe, make it spatial and add CRS using sf package
 colony <- data.frame(colony = "Bird Island", lon = -38.03, lat = -54) %>%
   st_as_sf(coords = c("lon", "lat")) %>%
@@ -135,17 +117,13 @@ library(rnaturalearth)
 land <- ne_countries(scale = "medium", returnclass = "sf")
 ```
 
-    ## The rnaturalearthdata package needs to be installed.
-    ## Installing the rnaturalearthdata package.
-    ## Installing package into '/home/andrea-manica/project_temp/claude/tidytracks/rtmp/RtmpgnTGxG/temp_libpath18c1f65786d4a6'
-    ## (as 'lib' is unspecified)
-
 ### subset data to test
 
 We’re going to test out our maps and animations on the first 30 days of
 the data.
 
 ``` r
+
 # subset the tracking data to the first 30 days, to test our animation
 df_sub <- df %>%
   dplyr::filter(date_time <= (min(df$date_time) + lubridate::days(30)))
@@ -160,6 +138,7 @@ add your `tidytracks` layer using `geom_event_path` for paths or
 `geom_event_point` for points.
 
 ``` r
+
 # make the map
 map <- ggplot() +
   geom_event_path(
@@ -182,6 +161,7 @@ required area before making the plot). `coord_sf` can also change the
 projection.
 
 ``` r
+
 # define south polar LAEA projection for plotting
 my_crs <- paste0(
   "+proj=laea +lat_0=-90 +lon_0=0 +x_0=0 +y_0=0 ",
@@ -221,6 +201,7 @@ To ensure a smooth animation, we need to render it with **at least as
 many frames as there are time steps** in the tracking data.
 
 ``` r
+
 map_anim <- animate_map(
   p = map, # our ggplot map
   wake_length = 0.3, # proportion of total animation time
@@ -259,6 +240,7 @@ You can also save each frame as an image file and use your own software
 to bind them into a video.
 
 ``` r
+
 gganimate::animate(
   plot = map_anim, # our ggplot with added animation
   # Number of frames equals time steps in the data.
@@ -277,6 +259,7 @@ which by default saves the most recent animation, similarly to
 [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html).
 
 ``` r
+
 anim_save("example_animation.webm") # add appropriate file extension
 ```
 
@@ -288,6 +271,7 @@ the difference between paths and points by re-creating it using
 [`geom_event_point()`](../reference/geom_event_point.md).
 
 ``` r
+
 # first, make the map and print it to check
 map <- ggplot() +
   geom_event_point(data = df_sub, aes(col = bird_id), size = 3) + # tracks layer
@@ -305,6 +289,7 @@ map
 ![](figures/animations/anim_points-1.png)
 
 ``` r
+
 # add animation
 map_anim2 <- animate_map(
   p = map,
@@ -314,6 +299,7 @@ map_anim2 <- animate_map(
 ```
 
 ``` r
+
 # render the animation
 gganimate::animate(
   plot = map_anim2,
@@ -342,6 +328,7 @@ and add it to the map using
 [`tidyterra::geom_spatraster`](https://dieghernan.github.io/tidyterra/reference/geom_spatraster.html).
 
 ``` r
+
 # load packages for acquiring, loading, and plotting rasters
 library(basemaps)
 library(terra)
@@ -356,6 +343,7 @@ data so we can define the extent programmatically, but sometimes you may
 want to define it manually, or add a buffer around your data.
 
 ``` r
+
 # option 1: make a rectangle as the bounding box of all the data (in lon/lat)
 rect <- st_as_sfc(st_bbox(df))
 
@@ -382,6 +370,7 @@ rect
 Now we have the extent `rect`, let’s download the basemap.
 
 ``` r
+
 # download basemap as a terra spatRaster
 bmap <- basemap_terra(rect, map_service = "esri", map_type = "world_ocean_base")
 ## Loading basemap 'world_ocean_base' from map service 'esri'...
@@ -395,6 +384,7 @@ functions `geom_spatraster` (for single layer e.g. bathymetry raster) or
 green, blue).
 
 ``` r
+
 # define new track colours to show up better on a blue background
 track_colours <- c(
   "#FFD700", # Gold
@@ -443,6 +433,7 @@ This time we’ll add the animation by piping the `ggplot` to
 `animate_map` - both ways of using the function work.
 
 ``` r
+
 # add animation to the map, this time with pipe
 map_anim <- map %>%
   animate_map(

@@ -2,39 +2,28 @@
 
 ## Authors
 
-- **Lizzie Pearmain**. Author.
+- **Anonymous Authors**. Author, maintainer.
 
-- **Paul Whitelaw**. Author.
-
-- **Holly Pickett**. Author.
-
-- **Andrea Manica**. Author, maintainer.
-
-- **Thomas Lin Pedersen**. Contributor.  
+- **Thomas Lin Pedersen**. Copyright holder.\
   code adapted from gganimate in shadow_wake_build()
 
-- **Bart Kranstauber**. Contributor.  
+- **Bart Kranstauber**. Copyright holder.\
   code adapted from move2 in filter_by_meta() and printing
 
-- **Kamran Safi**. Contributor.  
+- **Kamran Safi**. Copyright holder.\
   code adapted from move2 in filter_by_meta() and printing
 
-- **Anne K. Scharf**. Contributor.  
+- **Anne K. Scharf**. Copyright holder.\
   code adapted from move2 in filter_by_meta() and printing
 
 ## Citation
 
-Source:
-[`DESCRIPTION`](https://github.com/EvolEcolGroup/tidytracks/blob/HEAD/DESCRIPTION)
-
-Pearmain L, Whitelaw P, Pickett H, Manica A (2026). *tidytracks:
-Functions to Analyse Tracking Data*. R package version 0.3.0,
-<https://github.com/EvolEcolGroup/tidytracks>.
+Authors A (2026). *tidytracks: Functions to Analyse Tracking Data*. R
+package version 0.3.0.
 
     @Manual{,
       title = {tidytracks: Functions to Analyse Tracking Data},
-      author = {Lizzie Pearmain and Paul Whitelaw and Holly Pickett and Andrea Manica},
+      author = {Anonymous Authors},
       year = {2026},
       note = {R package version 0.3.0},
-      url = {https://github.com/EvolEcolGroup/tidytracks},
     }

@@ -74,11 +74,11 @@ hr_tt_ud_sum(example_kde)
 # add sex info from metadata and use it to group the UDs
 library(dplyr)
 #> 
-#> Attaching package: ‘dplyr’
-#> The following objects are masked from ‘package:stats’:
+#> Attaching package: 'dplyr'
+#> The following objects are masked from 'package:stats':
 #> 
 #>     filter, lag
-#> The following objects are masked from ‘package:base’:
+#> The following objects are masked from 'package:base':
 #> 
 #>     intersect, setdiff, setequal, union
 example_kde_grouped <- example_kde %>%

@@ -1,9 +1,9 @@
-# Thin tracks by distance travelled (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Thin tracks by distance travelled (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function keeps, within each track, events spaced by the distance
 travelled along the track, and removes the other events. It is a wrapper
 around
-[`move2utils::mt_thin_distance()`](https://move2universe.github.io/move2utils/reference/mt_thin_distance.html),
+[`move2utils::mt_thin_distance()`](https://rdrr.io/pkg/move2utils/man/mt_thin_distance.html),
 which requires the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`). See
 [`event_flag_thin_distance()`](event_flag_thin_distance.md) for details
@@ -84,9 +84,5 @@ tt_thin_distance(example_tt, distance = as_units(200, "km"))
 #> 11        c 2024-01-01 12:00:00  POINT (-0.7845 0.4328)
 #> 12        c 2024-01-01 12:20:00  POINT (-4.0496 1.0655)
 #> 15        c 2024-01-01 13:20:00  POINT (-5.5053 3.0464)
-#> Track features:
-#>   track_id    sex nest_lon nest_lat
-#> 1        a   male     1.37     0.06
-#> 2        b   male    -2.44    -1.76
-#> 3        c female    -0.78     0.43
+#> To see track metadata, use `show_meta()`
 ```

@@ -50,8 +50,8 @@ lst
 #> extent      : -180, 180, -90, 90  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (CRS84) (OGC:CRS84)
 #> source(s)   : memory
-#> name        :    lyr.1
-#> min value   :  -1.5124
-#> max value   : 1.888505
+#> name        :     lyr.1
+#> min value   : -2.437264
+#> max value   :  2.065025
 #> 
 ```

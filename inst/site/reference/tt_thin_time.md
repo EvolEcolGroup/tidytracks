@@ -1,4 +1,4 @@
-# Thin tracks to a time interval (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Thin tracks to a time interval (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function keeps, within each track, the largest subset of events
 such that consecutive kept events are separated by `interval` (plus or
@@ -6,7 +6,7 @@ minus `tolerance`), and removes the other events. Unlike
 [`tt_regular_time()`](tt_regular_time.md), which interpolates new
 locations on a regular time grid, this keeps a subset of the original
 events. It is a wrapper around
-[`move2utils::mt_thin_time()`](https://move2universe.github.io/move2utils/reference/mt_thin_time.html),
+[`move2utils::mt_thin_time()`](https://rdrr.io/pkg/move2utils/man/mt_thin_time.html),
 which requires the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`). See
 [`event_flag_thin_time()`](event_flag_thin_time.md) for details, and to
@@ -72,9 +72,5 @@ tt_thin_time(example_tt, interval = as_units(40, "min"))
 #> 11        c 2024-01-01 12:00:00  POINT (-0.7845 0.4328)
 #> 13        c 2024-01-01 12:40:00  POINT (-3.8075 1.2897)
 #> 15        c 2024-01-01 13:20:00  POINT (-5.5053 3.0464)
-#> Track features:
-#>   track_id    sex nest_lon nest_lat
-#> 1        a   male     1.37     0.06
-#> 2        b   male    -2.44    -1.76
-#> 3        c female    -0.78     0.43
+#> To see track metadata, use `show_meta()`
 ```

@@ -49,6 +49,7 @@ converting the data and of keeping the results aligned with the tracks;
 the statistical choices remain yours.
 
 ``` r
+
 library(tidytracks)
 library(ctmm)
 library(ggplot2)
@@ -77,6 +78,7 @@ buffalo, [`tt_read_data()`](../reference/tt_read_data.md) moves them to
 the metadata of the tibble of tracks:
 
 ``` r
+
 buffalo_tt <- tt_read_data(
   events = "data/buffalo_tracks.csv",
   col_track_id = "buffalo_id",
@@ -112,6 +114,7 @@ buffalo_tt
 ```
 
 ``` r
+
 show_meta(buffalo_tt)
 #>   buffalo_id    sex   age
 #> 1      Cilla female adult
@@ -121,6 +124,7 @@ show_meta(buffalo_tt)
 ```
 
 ``` r
+
 ggplot() +
   geom_track_path(data = buffalo_tt, mapping = aes(colour = buffalo_id)) +
   scale_x_continuous(breaks = seq(31.6, 32, by = 0.2)) +
@@ -135,6 +139,7 @@ ggplot() +
 If we try to use data in longitude and latitude, we get an error:
 
 ``` r
+
 buffalo_fit <- ctmm_tt_fit(buffalo_tt)
 #> Error:
 #> ! ctmm requires x to be in a projected coordinate reference system (not longitude/latitude); project x with `sf::st_transform()`, e.g. using the projection suggested by `crstools::suggest_crs(x)` for the area covered by the tracks
@@ -143,10 +148,10 @@ buffalo_fit <- ctmm_tt_fit(buffalo_tt)
 The package [`crstools`](https://evolecolgroup.github.io/crstools/) can
 suggest an appropriate projection for the area covered by the tracks.
 For home ranges, where we are interested in areas, an equal-area
-projection is a good choice (the default of
-[`crstools::suggest_crs()`](https://evolecolgroup.github.io/crstools/reference/suggest_crs.html)):
+projection is a good choice (the default of `crstools::suggest_crs()`):
 
 ``` r
+
 library(crstools)
 buffalo_crs <- suggest_crs(buffalo_tt, quiet = TRUE)
 buffalo_crs$description
@@ -169,6 +174,7 @@ longer improves. Fitting can take a while for long tracks; `ctmm` prints
 the minimum sampling interval of each track as it reads it.
 
 ``` r
+
 buffalo_fit <- ctmm_tt_fit(buffalo_tt)
 #> Minimum sampling interval of 3 minutes in Cilla
 #> Minimum sampling interval of 2 minutes in Gabs
@@ -200,6 +206,7 @@ individuals of different sex or age (here, all the buffalo are adult
 females):
 
 ``` r
+
 show_meta(buffalo_tt) %>%
   left_join(
     select(buffalo_fit, buffalo_id, model_name, dof_area),
@@ -228,6 +235,7 @@ with any function of `ctmm`, exactly as if we had fitted the models with
 `ctmm` ourselves:
 
 ``` r
+
 buffalo_models <- pull(buffalo_fit, model)
 class(buffalo_models$Cilla)
 #> [1] "ctmm"
@@ -268,6 +276,7 @@ functions on the data, we convert the tibble of tracks to a list of
 [`mt_as_telemetry()`](../reference/mt_as_telemetry.md):
 
 ``` r
+
 buffalo_tel <- mt_as_telemetry(buffalo_tt)
 names(buffalo_tel)
 #> [1] "Cilla"  "Gabs"   "Mvubu"  "Pepper"
@@ -282,6 +291,7 @@ model, see [Going further](#going-further)) can be brought back to
 `tidytracks`:
 
 ``` r
+
 mt_as_move2(buffalo_tel)
 #> A <move2> with `track_id_column` "track" and `time_column` "timestamp"
 #> Containing 4 tracks lasting on average 147 days in a
@@ -338,6 +348,7 @@ We can now compute the empirical variogram of Cilla, the first buffalo,
 and extract its fitted model:
 
 ``` r
+
 cilla_svf <- variogram(buffalo_tel$Cilla)
 cilla_model <- buffalo_fit$model$Cilla
 ```
@@ -347,6 +358,7 @@ autocorrelation of the velocity) and at long time lags (where the
 variogram levels off at the size of the home range):
 
 ``` r
+
 plot(
   cilla_svf,
   CTMM = cilla_model,
@@ -372,6 +384,7 @@ functions work directly on the `telemetry` object and on the model from
 the table:
 
 ``` r
+
 cilla_res <- residuals(buffalo_tel$Cilla, cilla_model)
 # res > 1 refines the lag bins for the slightly irregular sampling times
 cilla_acf <- correlogram(cilla_res, res = 10)
@@ -398,6 +411,7 @@ convenient measure of how fast the animal moves, but not its mean speed
 (see [Going further](#going-further)):
 
 ``` r
+
 buffalo_summary <- ctmm_tt_summary(buffalo_fit)
 names(buffalo_summary)
 #>  [1] "buffalo_id"        "model_name"        "dof_area"         
@@ -430,6 +444,7 @@ we can convert each column to a more intuitive unit, which is shown
 under the name of the column:
 
 ``` r
+
 buffalo_summary %>%
   transmute(
     buffalo_id,
@@ -461,6 +476,7 @@ accounts for the autocorrelation of locations.
 tracks and the table of models:
 
 ``` r
+
 buffalo_akde <- hr_tt_akde(buffalo_tt, buffalo_fit)
 #> Default grid size of 3 minutes chosen for bandwidth(...,fast=TRUE).
 #> Default grid size of 2 minutes chosen for bandwidth(...,fast=TRUE).
@@ -487,6 +503,7 @@ its extent contains all the UDs. The table also includes the UDs as
 of `ctmm`.
 
 ``` r
+
 autoplot(buffalo_akde)
 ```
 
@@ -500,6 +517,7 @@ home range (`area_low` and `area_high`), which `ctmm` estimates from the
 `ctmm` UDs:
 
 ``` r
+
 buffalo_iso <- hr_tt_ud_iso(buffalo_akde, levels = c(0.5, 0.95))
 ```
 
@@ -514,6 +532,7 @@ so we first drop it with
 [`sf::st_drop_geometry()`](https://r-spatial.github.io/sf/reference/st_geometry.html):
 
 ``` r
+
 buffalo_iso %>%
   sf::st_drop_geometry() %>%
   transmute(
@@ -537,6 +556,7 @@ buffalo_iso %>%
 ```
 
 ``` r
+
 ggplot() +
   geom_sf(
     data = filter(buffalo_iso, level == 0.95),
@@ -565,6 +585,7 @@ and resolution of the grid stored in the table of AKDE UDs (the grid is
 the same for all buffalo, so we take it from the first row):
 
 ``` r
+
 buffalo_kde_iso <- hr_tt_kde(
   buffalo_tt,
   h = "h_ref_indiv",
@@ -585,6 +606,7 @@ one of the tables (e.g. the confidence intervals `area_low` and
 rows of the other table:
 
 ``` r
+
 buffalo_hr_95 <- bind_rows(
   filter(buffalo_iso, level == 0.95),
   buffalo_kde_iso
@@ -602,6 +624,7 @@ defined for KDE), so we first use
 keep only the id of the buffalo, the method and the area:
 
 ``` r
+
 buffalo_hr_95 %>%
   sf::st_drop_geometry() %>%
   transmute(buffalo_id, method, area = units::set_units(area, "km^2")) %>%
@@ -632,6 +655,7 @@ sampled more frequently (Fleming et al. 2018). This is slower, so here
 we only use it for Pepper:
 
 ``` r
+
 pepper_tt <- filter_by_meta(buffalo_tt, buffalo_id == "Pepper")
 pepper_iso <- bind_rows(
   uniform = hr_tt_akde(pepper_tt, buffalo_fit, levels = 0.95),
@@ -649,6 +673,7 @@ the name of the table each row comes from. We can then compare the
 areas:
 
 ``` r
+
 pepper_iso %>%
   sf::st_drop_geometry() %>%
   transmute(
@@ -671,6 +696,7 @@ slightly, but it changes the shape of the home range, as we can see by
 plotting the two isopleths over the track of Pepper:
 
 ``` r
+
 ggplot() +
   geom_track_path(data = pepper_tt, colour = "grey50", linewidth = 0.1) +
   geom_sf(
@@ -694,6 +720,7 @@ coefficient, which is 1 for identical UDs and 0 for UDs that share no
 area:
 
 ``` r
+
 buffalo_ba <- hr_tt_ud_overlap(buffalo_akde, method = "ba")
 buffalo_ba
 #>            Cilla      Gabs     Mvubu Pepper
@@ -709,6 +736,7 @@ Alternatively, we can use
 confidence intervals:
 
 ``` r
+
 buffalo_overlap <- ctmm::overlap(buffalo_akde$ud_ctmm)
 ```
 
@@ -717,6 +745,7 @@ estimate and the upper bound of the overlap of each pair of buffalo. For
 Cilla and Gabs, we get:
 
 ``` r
+
 buffalo_overlap$CI["Cilla", "Gabs", ]
 #>       low       est      high 
 #> 0.8958166 0.9958137 1.0000000
@@ -745,6 +774,7 @@ estimating the mean home range area of the buffalo with
 [`ctmm::meta()`](https://rdrr.io/pkg/ctmm/man/meta.html):
 
 ``` r
+
 ctmm::meta(buffalo_akde$ud_ctmm)
 #>                     ΔAICc
 #> Dirac-δ          0.000000
@@ -782,6 +812,7 @@ results can differ between runs; to make them reproducible, we set the
 seed of the random number generator first:
 
 ``` r
+
 south_ids <- c("Cilla", "Gabs", "Mvubu")
 south_akde <- filter(buffalo_akde, buffalo_id %in% south_ids)
 set.seed(1)
@@ -797,6 +828,7 @@ As for the individual home ranges, we display the area of the population
 home range, with its confidence interval:
 
 ``` r
+
 south_pop %>%
   sf::st_drop_geometry() %>%
   transmute(
@@ -813,6 +845,7 @@ south_pop %>%
 ```
 
 ``` r
+
 ggplot() +
   geom_sf(
     data = filter(buffalo_iso, level == 0.95, buffalo_id %in% south_ids),
@@ -842,6 +875,7 @@ combining them with the `telemetry` objects created with
 can estimate the mean speed of Cilla, with its confidence interval:
 
 ``` r
+
 cilla_speed <- ctmm::speed(
   buffalo_fit$model$Cilla,
   buffalo_tel$Cilla,
@@ -872,6 +906,7 @@ of tracks with
 (see above):
 
 ``` r
+
 # times every 20 minutes during the first two days of the track
 cilla_times <- seq(
   from = min(buffalo_tel$Cilla$t),

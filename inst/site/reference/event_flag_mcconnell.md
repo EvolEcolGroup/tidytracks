@@ -2,9 +2,8 @@
 
 This function uses the algorithm by McConnell et al. (1992) to clean
 data based on speed. This is a port of
-[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html)
-from the package
-[trip](https://trackage.github.io/trip/reference/trip-package.html)
+[`trip::speedfilter()`](https://rdrr.io/pkg/trip/man/speedfilter.html)
+from the package [trip](https://rdrr.io/pkg/trip/man/trip-package.html)
 (Sumner et al. 2009), with an optional endpoint check.
 
 ## Usage
@@ -67,7 +66,7 @@ locations next to it.
 
 With projected coordinates, and `check_first_last = FALSE`, the flags
 are the same as those of
-[`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html).
+[`trip::speedfilter()`](https://rdrr.io/pkg/trip/man/speedfilter.html).
 With longitudes and latitudes, they can differ, as `trip` (version
 1.10.0) measures the steps between locations two apart with the distance
 of a single step (from the first of the two locations to the next one).

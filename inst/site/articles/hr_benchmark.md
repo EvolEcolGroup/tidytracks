@@ -106,7 +106,7 @@ On the largest data sets (10 copies of the simulated tracks):
 
 Time to estimate the home ranges of all the tracks, on the simulated
 tracks and their copies. For the KDE, the column tidytracks is for its
-default, binned, method.
+default, binned, method. {.table style="width:100%;"}
 
 - **MCP** takes at most 6.1 s in all three packages. `tidytracks` is the
   fastest: `amt` takes 12 times as long on the medium tracks, and
@@ -174,6 +174,7 @@ similar on other machines.
 The benchmark uses these packages:
 
 ``` r
+
 library(tidytracks)
 # amt and adehabitatHR are not attached: their functions are called with ::,
 # to make clear which package each of them comes from
@@ -188,6 +189,7 @@ the places where steps end. To get tracks that stay within a home range,
 the selection decreases with the squared distance from a centre:
 
 ``` r
+
 # amt simulates movement from a redistribution kernel, which needs a map of
 # the landscape; this one is uniform, as the model below only depends on the
 # position of the animal
@@ -238,6 +240,7 @@ simulate_track <- function(id, n_locations, seed) {
 For example, the first three tracks of the first data set below:
 
 ``` r
+
 example_tracks <- lapply(1:3, function(i) {
   simulate_track(
     id = sprintf("medium_%03d", i),
@@ -249,6 +252,7 @@ example_tracks <- do.call(rbind, example_tracks)
 ```
 
 ``` r
+
 ggplot(example_tracks, aes(x, y)) +
   geom_path(colour = "grey40", linewidth = 0.3) +
   facet_wrap(~id) +
@@ -270,6 +274,7 @@ length, and fewer, longer tracks (with one location per hour, about
 three weeks and fourteen months of tracking respectively):
 
 ``` r
+
 # the number of tracks and of locations per track of each data set
 sizes <- list(
   medium = c(tracks = 100, locations = 500),
@@ -304,6 +309,7 @@ simulation itself. So the tracks were simulated once (with
 `data/hr_benchmark_tracks.rds`, from which the benchmark reads them:
 
 ``` r
+
 # the tracks simulated by hr_benchmark_tracks.R: a list of two data frames
 # (medium and long) with the id, coordinates (x and y, in EPSG:32630) and time
 # of each location
@@ -313,6 +319,7 @@ datasets <- readRDS("data/hr_benchmark_tracks.rds")
 The home ranges are estimated on these tracks, and on copies of them:
 
 ``` r
+
 # The home ranges are estimated on the simulated tracks, and on 10 copies of
 # them (1,000 tracks of 500 locations, or 100 tracks of 10,000 locations)
 copies <- c(1, 10)
@@ -339,7 +346,7 @@ recycle_tracks <- function(df, n_copies) {
 |      1 | 100 tracks of 500 locations   | 10 tracks of 10,000 locations  |
 |     10 | 1,000 tracks of 500 locations | 100 tracks of 10,000 locations |
 
-The data sets.
+The data sets. {.table}
 
 ### Running the estimators
 
@@ -349,6 +356,7 @@ Each package works on its own class of objects: a `move2` object for
 each data set (outside of the timings):
 
 ``` r
+
 # the input of each package, built from a data frame of locations
 make_inputs <- function(df) {
   list(
@@ -371,6 +379,7 @@ make_inputs <- function(df) {
 The KDEs are estimated on the same grid for all the packages:
 
 ``` r
+
 # the grid on which the KDEs of all the tracks are estimated: the extent of
 # all the locations, extended on each side by half its longest side, with 200
 # cells along its longest side. It is given to each package in its own way:
@@ -412,6 +421,7 @@ a single track, so its estimators are applied to each track in turn,
 after nesting the tracks as shown in the documentation of `amt`:
 
 ``` r
+
 iso_levels <- c(0.5, 0.95)
 
 # The home range of each track, with each method and estimator, from the
@@ -565,6 +575,7 @@ again](#running-the-benchmark-again)); the estimators that take long are
 timed precisely enough by a single run:
 
 ``` r
+
 # Time an estimator, once (system.time() first frees the memory used by the
 # previous estimators), and return its result and its time (in s)
 time_estimator <- function(estimator, input, grid) {
@@ -574,6 +585,7 @@ time_estimator <- function(estimator, input, grid) {
 ```
 
 ``` r
+
 timings <- list()
 area_results <- list()
 # from the smallest data sets to the largest, so that no data set is timed
@@ -650,6 +662,7 @@ The benchmark saves its results in `data/hr_benchmark_*.csv`, which are
 read and summarised for the [results](#results) above with this code:
 
 ``` r
+
 # to summarise and plot the results
 library(dplyr)
 library(tidyr)
@@ -719,6 +732,7 @@ locoh_scaling <- locoh_scaling %>%
 and the plots of the timings are drawn with:
 
 ``` r
+
 # one colour per package (and the name of each estimator on the y axis)
 package_colours <- c(
   tidytracks = "#2a78d6",

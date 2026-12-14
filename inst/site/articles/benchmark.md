@@ -67,7 +67,7 @@ and 10 tracks) to 300 copies (30,000,000 locations).
 | Trip split     | track2KBA | only at the ends of tracks (1 trip of the 867) |
 
 Differences between the results, on the simulated medium and long tracks
-(their copies give the same results).
+(their copies give the same results). {.table}
 
 - **Step distances**: `move2` and `amt` measure the steps on a sphere
   rather than on the ellipsoid (with `sf::sf_use_s2(FALSE)`, they give
@@ -123,7 +123,7 @@ and of a year):
 | 300 tracks of 100,000 locations | Trip split | 17 s |  |  |  | not run |
 
 Time of each operation on all the tracks of the data sets of copies of
-the tracks of a season and of a year.
+the tracks of a season and of a year. {.table}
 
 - **Step distances**: `tidytracks` is the fastest: `move2` takes 25
   times as long, `amt` 10 to 11 times and `trip` 8.8 to 8.9 times.
@@ -203,6 +203,7 @@ similar on other machines.
 The benchmark uses these packages:
 
 ``` r
+
 library(tidytracks)
 # move2, amt, trip and track2KBA are not attached: their functions are called
 # with ::, to make clear which package each of them comes from
@@ -214,6 +215,7 @@ The tracks are those of a central place forager, such as a seabird
 breeding in a colony, with a GPS location every 5 minutes:
 
 ``` r
+
 # Simulate the GPS tracks of a central place forager (e.g. a seabird breeding
 # in a colony), with a location every 5 minutes: each animal alternates stays
 # at its nest (of 2 to 12 hours) and foraging trips (of 6 to 24 hours, to a
@@ -293,6 +295,7 @@ For example, the first two days of three tracks (the black points are
 the nests, and the lines that leave the map go to outliers):
 
 ``` r
+
 example_tracks <- simulate_tracks(
   "example",
   n_tracks = 3,
@@ -328,6 +331,7 @@ of a season and of a year (about three and a half months and a year of
 tracking):
 
 ``` r
+
 # the number of tracks and of locations per track of each data set: the
 # medium and long tracks have the same number of locations in all, and a few
 # tracks of a season and of a year are enough for large data sets of their
@@ -346,6 +350,7 @@ The tracks were simulated once (with
 them:
 
 ``` r
+
 # the tracks simulated by operations_benchmark_tracks.R: a list of four data
 # frames (medium, long, season and year) with the id, longitude, latitude and
 # time of each location, whether it is an outlier, and the location of the nest
@@ -361,6 +366,7 @@ copies of the tracks of a season and of a year, with as many locations
 as the most copies of the medium and long tracks:
 
 ``` r
+
 # The operations are timed on copies of the simulated tracks: the medium and
 # long tracks from a single copy (the simulated tracks themselves) to 300
 # copies (30,000 tracks of 1,000 locations, or 3,000 tracks of 10,000
@@ -403,7 +409,7 @@ recycle_tracks <- function(df, n_copies) {
 | 30,000,000 | 30,000 | 3,000 | 1,000 | 300 |
 
 The data sets: the number of tracks of each length (copies of the
-simulated tracks), for each number of locations.
+simulated tracks), for each number of locations. {.table}
 
 ### Running the operations
 
@@ -414,6 +420,7 @@ Each package works on its own class of objects: a `move2` object for
 data set (outside of the timings):
 
 ``` r
+
 # the input of each package, built from a data frame of locations; tidytracks
 # works on move2 objects, so the same object is used for both packages
 make_inputs <- function(df) {
@@ -464,6 +471,7 @@ The operations are then run with each package, on all the tracks of a
 data set:
 
 ``` r
+
 # The operations timed, with the function of each package, which takes the
 # input of its package (all the tracks)
 operations <- list(
@@ -556,6 +564,7 @@ again](#running-the-benchmark-again)); the operations that take long are
 timed precisely enough by a single run:
 
 ``` r
+
 # Time an operation, once (system.time() first frees the memory used by the
 # previous operations), and return its result and its time (in s)
 time_operation <- function(operation, input) {
@@ -565,6 +574,7 @@ time_operation <- function(operation, input) {
 ```
 
 ``` r
+
 # the data sets (the number of copies of each set of simulated tracks), from
 # the smallest to the largest, so that no data set is timed just after a much
 # larger one
@@ -634,6 +644,7 @@ The results of each package are then compared with those of
 `tidytracks`, on the simulated medium and long tracks:
 
 ``` r
+
 # Compare the results of each package with those of tidytracks, for the
 # data frame of locations `df`, which is ordered by track and time. Returns a
 # data frame of checks: the largest relative difference between the step
@@ -781,6 +792,7 @@ which are read and summarised for the [results](#results) above with
 this code:
 
 ``` r
+
 # to summarise and plot the results
 library(dplyr)
 library(tidyr)
@@ -838,6 +850,7 @@ most_copies <- max(growth_timings$copies)
 and the plots of the timings are drawn with:
 
 ``` r
+
 # one colour per package
 package_colours <- c(
   tidytracks = "#2a78d6",

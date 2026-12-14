@@ -18,6 +18,7 @@ the directory `vignettes/articles/data` of the source code of the
 package.
 
 ``` r
+
 library(tidytracks)
 library(dplyr)
 library(ggplot2)
@@ -53,6 +54,7 @@ In the first file, the date (as day/month/year) and the time are in
 separate columns:
 
 ``` r
+
 read.csv("data/shags_dates_dmy.csv")
 #>   bird_id       date     time       lon       lat
 #> 1   kb_17 04/01/2022 00:09:13 -68.06943 -67.57076
@@ -66,6 +68,7 @@ We give both columns to `col_date_time`, and they are combined into a
 single `date_time` column:
 
 ``` r
+
 shags_dmy <- tt_read_data(
   events = "data/shags_dates_dmy.csv",
   col_track_id = "bird_id",
@@ -75,6 +78,7 @@ shags_dmy <- tt_read_data(
 ```
 
 ``` r
+
 event_time(shags_dmy)
 #> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
 #> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
@@ -92,6 +96,7 @@ month, day, hour, minute and second), sometimes with the year in two
 digits:
 
 ``` r
+
 shags_split <- data.frame(
   bird_id = "kb_17",
   year = 22,
@@ -117,6 +122,7 @@ column with [`ISOdatetime()`](https://rdrr.io/r/base/ISOdatetime.html)
 give that column to `col_date_time`:
 
 ``` r
+
 shags_split <- shags_split %>%
   mutate(
     # add the century to the year
@@ -136,6 +142,7 @@ shags_split <- tt_read_data(
 ```
 
 ``` r
+
 event_time(shags_split)
 #> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
 #> [3] "2022-01-04 00:29:09 UTC"
@@ -146,6 +153,7 @@ event_time(shags_split)
 In the second file, the dates are given as month/day/year:
 
 ``` r
+
 read.csv("data/shags_dates_mdy.csv")
 #>   bird_id           date_time       lon       lat
 #> 1   kb_17 01/04/2022 00:09:13 -68.06943 -67.57076
@@ -160,6 +168,7 @@ the 1st of April. Day/month/year formats are tried before month/day/year
 formats, so the dates are read as the 1st of April, without any warning:
 
 ``` r
+
 shags_mdy <- tt_read_data(
   events = "data/shags_dates_mdy.csv",
   col_track_id = "bird_id",
@@ -169,6 +178,7 @@ shags_mdy <- tt_read_data(
 ```
 
 ``` r
+
 event_time(shags_mdy)
 #> [1] "2022-04-01 00:09:13 UTC" "2022-04-01 00:19:11 UTC"
 #> [3] "2022-04-01 00:29:09 UTC" "2022-04-01 00:39:06 UTC"
@@ -184,6 +194,7 @@ the month, `%d` for the day, `%Y` for the year (four digits), and `%H`,
 [`?datetime_formats`](../reference/datetime_formats.md) for more codes):
 
 ``` r
+
 shags_mdy <- tt_read_data(
   events = "data/shags_dates_mdy.csv",
   col_track_id = "bird_id",
@@ -194,6 +205,7 @@ shags_mdy <- tt_read_data(
 ```
 
 ``` r
+
 event_time(shags_mdy)
 #> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
 #> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
@@ -206,6 +218,7 @@ Many devices and online databases use the ISO 8601 standard, with a `T`
 between the date and the time, and a `Z` at the end for UTC:
 
 ``` r
+
 read.csv("data/shags_dates_iso.csv")
 #>   bird_id            date_time       lon       lat
 #> 1   kb_17 2022-01-04T00:09:13Z -68.06943 -67.57076
@@ -218,6 +231,7 @@ read.csv("data/shags_dates_iso.csv")
 This format is detected automatically, with or without the `Z`:
 
 ``` r
+
 shags_iso <- tt_read_data(
   events = "data/shags_dates_iso.csv",
   col_track_id = "bird_id",
@@ -227,6 +241,7 @@ shags_iso <- tt_read_data(
 ```
 
 ``` r
+
 event_time(shags_iso)
 #> [1] "2022-01-04 00:09:13 UTC" "2022-01-04 00:19:11 UTC"
 #> [3] "2022-01-04 00:29:09 UTC" "2022-01-04 00:39:06 UTC"
@@ -270,6 +285,7 @@ the loggers. Its date-times are in the year-month-day format, which is
 detected automatically:
 
 ``` r
+
 shags_tt <- tt_read_data(
   events = "data/shag_tracks_raw.csv",
   col_track_id = "bird_id",
@@ -284,13 +300,15 @@ Many of the functions used below require the events to be ordered by
 time within each track, so we start by ordering them:
 
 ``` r
+
 shags_tt <- shags_tt %>% tt_order_time()
 ```
 
 ``` r
+
 shags_tt
 #> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
-#> Containing 9 tracks lasting on average 19.2 hours in a
+#> Containing 9 tracks lasting on average 69069 secs in a
 #> Simple feature collection with 1671 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
@@ -308,17 +326,7 @@ shags_tt
 #> 8    kb_17 2022-01-04 01:18:59 POINT (-68.06943 -67.57083)
 #> 9    kb_17 2022-01-04 01:28:56 POINT (-68.06958 -67.57077)
 #> 10   kb_17 2022-01-04 01:38:54  POINT (-68.0695 -67.57074)
-#> Track features:
-#>   bird_id    sex colony_lon colony_lat logger_model
-#> 1   kb_17   male    -68.069    -67.571            B
-#> 2   kb_19   male    -68.069    -67.571            B
-#> 3   kb_27 female    -68.069    -67.571            A
-#> 4   kb_29   male    -68.069    -67.571            A
-#> 5   kb_38   male    -68.069    -67.571            A
-#> 6   kb_40   male    -68.069    -67.571            A
-#> 7   kb_42 female    -68.069    -67.571            A
-#> 8   kb_43 female    -68.069    -67.571            A
-#> 9   kb_45 female    -68.069    -67.571            A
+#> To see track metadata, use `show_meta()`
 ```
 
 ### Events and metadata
@@ -341,6 +349,7 @@ It will be joined to the `move2` object’s metadata by the specified
 track id column:
 
 ``` r
+
 # the events, without the columns about the birds
 shags_events <- read.csv("data/shag_tracks_raw.csv") %>%
   select(bird_id, date_time, lon, lat)
@@ -379,6 +388,7 @@ drop those that you will not need. For example, for a file with the date
 and time in separate columns and the number of satellites of each fix:
 
 ``` r
+
 # not run: the file and its columns are only an example
 raw_events <- read.csv("logger_download.csv") %>%
   # keep the columns needed to build the tracks, and the number of satellites
@@ -402,6 +412,7 @@ and bind them into a single table before giving it to
 write the example data to one file per bird, in a temporary directory:
 
 ``` r
+
 files_dir <- file.path(tempdir(), "shags_raw")
 dir.create(files_dir, showWarnings = FALSE)
 shags_raw <- read.csv("data/shag_tracks_raw.csv")
@@ -420,6 +431,7 @@ list.files(files_dir)
 We read all the files, and bind them:
 
 ``` r
+
 # the full paths of all the CSV files in the directory
 shags_files <- list.files(files_dir, pattern = "\\.csv$", full.names = TRUE)
 # read each file, and bind them into a single data frame
@@ -470,6 +482,7 @@ movebank”](https://bartk.gitlab.io/move2/articles/movebank.html), or
 [`vignette("movebank", package = "move2")`](https://bartk.gitlab.io/move2/articles/movebank.html)):
 
 ``` r
+
 # not run: needs a Movebank account and access to the internet
 # store your credentials (once per computer)
 movebank_store_credentials("your_username")
@@ -485,7 +498,7 @@ albatrosses <- mt_read("Galapagos Albatrosses.csv")
 The columns of Movebank data have standard names
 (e.g. `gps_satellite_count` and `gps_dop` for the quality of GPS fixes,
 which
-[`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html)
+[`move2utils::mt_filter_gps_quality()`](https://rdrr.io/pkg/move2utils/man/mt_filter_gps_quality.html)
 uses). As for any other data, order the events by time
 ([`tt_order_time()`](../reference/tt_order_time.md)) and check them
 before the analyses.
@@ -501,6 +514,7 @@ represent one full deployment. A file downloaded from the database can
 be read with:
 
 ``` r
+
 # not run: the file is only an example
 seabirds <- tt_read_data(
   events = "stdb_download.csv",
@@ -526,6 +540,7 @@ they were processed, and inspect them as shown below before using them.
 Let us plot the locations of all the events:
 
 ``` r
+
 ggplot() +
   geom_event_point(data = shags_tt, aes(colour = bird_id))
 ```
@@ -542,6 +557,7 @@ data are processed.
 an overview of the sampling of each track:
 
 ``` r
+
 # print all the columns (by default, a tibble only shows the columns that fit
 # the width of the console)
 track_summary_health(shags_tt) %>% print(width = Inf)
@@ -597,6 +613,7 @@ as with any other tibble. The columns that have a single value per track
 are in the metadata (see “Events and metadata” above):
 
 ``` r
+
 show_meta(shags_tt)
 #>   bird_id    sex colony_lon colony_lat logger_model
 #> 1   kb_17   male    -68.069    -67.571            B
@@ -618,6 +635,7 @@ in the same track, with
 [`event_interval()`](../reference/event_interval.md):
 
 ``` r
+
 shags_intervals <- shags_tt %>%
   # the interval to the next event of the same track (NA for the last event)
   mutate(interval = event_interval(., units = "min")) %>%
@@ -630,6 +648,7 @@ model of logger and each sex (a useful first look at any dataset, in
 particular if it was processed by someone else):
 
 ``` r
+
 shags_intervals %>%
   group_by(logger_model, sex) %>%
   summarise(n_birds = n_distinct(bird_id), n_events = n(), .groups = "drop")
@@ -645,6 +664,7 @@ We can then summarise the intervals of each track, choosing the
 statistics we are interested in:
 
 ``` r
+
 shags_intervals %>%
   group_by(logger_model, bird_id) %>%
   summarise(
@@ -675,6 +695,7 @@ and plot the distribution of the intervals for each model of logger
 long gaps):
 
 ``` r
+
 ggplot(
   filter(shags_intervals, !is.na(interval)),
   aes(x = as.numeric(interval))
@@ -702,6 +723,7 @@ data frame) by a column of the metadata, use
 We find the events at null island from their coordinates:
 
 ``` r
+
 # the coordinates (longitude and latitude) of each event
 coords <- st_coordinates(shags_tt)
 # the events at null island
@@ -721,6 +743,7 @@ could keep only the locations between 66° and 70° W, and between 67° and
 68° S:
 
 ``` r
+
 # filter to specific latitude and longitude extents
 shags_extent <- shags_tt %>%
   filter(
@@ -740,6 +763,7 @@ of animals that travelled further than expected.
 We remove the events at null island:
 
 ``` r
+
 shags_tt <- shags_tt %>% filter(!at_null_island)
 ```
 
@@ -747,6 +771,7 @@ To plot the locations around the colony, we use the Lambert azimuthal
 equal-area projection centred on the colony from the main vignette:
 
 ``` r
+
 shags_crs <- paste0(
   "+proj=laea +lon_0=-68.0 +lat_0=-67.6 ",
   "+units=m +datum=WGS84 +no_defs"
@@ -754,6 +779,7 @@ shags_crs <- paste0(
 ```
 
 ``` r
+
 ggplot() +
   geom_event_point(data = shags_tt, aes(colour = bird_id)) +
   coord_sf(crs = shags_crs) +
@@ -769,6 +795,7 @@ All the locations are now around the colony. The failed fixes left gaps
 in the tracks:
 
 ``` r
+
 track_summary_health(shags_tt) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
@@ -804,7 +831,7 @@ loggers report the quality of each fix, poor fixes can be removed too:
 you can apply your own filtering rules using
 [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html),
 or use pre-existing functions, for example:
-[`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html)
+[`move2utils::mt_filter_gps_quality()`](https://rdrr.io/pkg/move2utils/man/mt_filter_gps_quality.html)
 removes fixes with fewer than 5 satellites, a dilution of precision
 above 10, or an estimated horizontal accuracy above 100 m, from the
 columns named as in Movebank (`gps_satellite_count`, `gps_dop` and
@@ -819,6 +846,7 @@ location per time stamp, which we can check with
 from `move2` (which is loaded with `tidytracks`):
 
 ``` r
+
 mt_has_unique_location_time_records(shags_tt)
 #> [1] FALSE
 ```
@@ -828,6 +856,7 @@ looking at the records that share their time stamp with another record
 of the same track, to understand why they are duplicated:
 
 ``` r
+
 shags_tt %>%
   # group the records by track and time stamp, and keep the groups with more
   # than one record
@@ -835,7 +864,7 @@ shags_tt %>%
   filter(n() > 1) %>%
   ungroup()
 #> A <move2> with `track_id_column` "bird_id" and `time_column` "date_time"
-#> Containing 7 tracks lasting on average 7.81 hours in a
+#> Containing 7 tracks lasting on average 28106 secs in a
 #> Simple feature collection with 30 features and 2 fields
 #> Geometry type: POINT
 #> Dimension:     XY
@@ -855,15 +884,7 @@ shags_tt %>%
 #>  9 kb_27   2022-01-04 05:36:36  (-67.71358 -67.5605)
 #> 10 kb_27   2022-01-04 05:36:36  (-67.71358 -67.5605)
 #> # ℹ 20 more rows
-#> Track features:
-#>   bird_id    sex colony_lon colony_lat logger_model
-#> 1   kb_17   male    -68.069    -67.571            B
-#> 2   kb_19   male    -68.069    -67.571            B
-#> 3   kb_27 female    -68.069    -67.571            A
-#> 4   kb_29   male    -68.069    -67.571            A
-#> 5   kb_40   male    -68.069    -67.571            A
-#> 6   kb_42 female    -68.069    -67.571            A
-#> 7   kb_43 female    -68.069    -67.571            A
+#> To see track metadata, use `show_meta()`
 ```
 
 [`event_flag_duplicates()`](../reference/event_flag_duplicates.md)
@@ -871,6 +892,7 @@ flags, within each track, the records that are copies or subsets of
 another record with the same time stamp (`TRUE`), so we can count them:
 
 ``` r
+
 sum(event_flag_duplicates(shags_tt))
 #> [1] 15
 ```
@@ -892,10 +914,12 @@ the duplicated records, and
 checks that there are no more duplicates:
 
 ``` r
+
 shags_tt <- shags_tt %>% tt_remove_duplicates()
 ```
 
 ``` r
+
 mt_has_unique_location_time_records(shags_tt)
 #> [1] TRUE
 ```
@@ -926,6 +950,7 @@ record with a location rather than one without), but are much faster on
 large datasets.
 
 ``` r
+
 track_summary_health(shags_tt) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
@@ -964,11 +989,13 @@ Locations that are far from the true position of the animal result in
 unrealistic speeds. Let us compute the speed of each step (in km/h):
 
 ``` r
+
 shags_tt <- shags_tt %>%
   mutate(speed = event_speed(., units = as_units("km/h")))
 ```
 
 ``` r
+
 summary(shags_tt$speed)
 #>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.      NA's 
 #>   0.00107   0.09107   0.25455   5.88565   0.76603 517.88390         9
@@ -977,6 +1004,7 @@ summary(shags_tt$speed)
 and plot it along the tracks:
 
 ``` r
+
 ggplot() +
   geom_event_path(data = shags_tt, aes(colour = speed)) +
   facet_wrap(~bird_id) +
@@ -1000,11 +1028,12 @@ prior knowledge of the species and its typical behaviour, such as from
 published literature.
 
 When no published value is available for a species, consider using
-[`move2utils::v_phys_estimate()`](https://move2universe.github.io/move2utils/reference/v_phys_estimate.html)
+[`move2utils::v_phys_estimate()`](https://rdrr.io/pkg/move2utils/man/v_phys_estimate.html)
 to predict the maximum speed of an animal from its body mass and mode of
 locomotion (Hirt et al. 2017). For a flying bird of about 2.5 kg:
 
 ``` r
+
 # move2utils takes the mass as a plain number in kg; the prediction is
 # printed in both m/s and km/h
 move2utils::v_phys_estimate(mass = 2.5, mode = "flying")
@@ -1023,6 +1052,7 @@ looks, in each track, for a break in the distribution of speeds that
 separates plausible steps from outliers:
 
 ``` r
+
 # one suggestion per track (NA if no break is found)
 track_suggest_max_speed(shags_tt, units = as_units("km/h"))
 #> Units: [km/h]
@@ -1060,6 +1090,7 @@ data, which can be too low for animals that alternate between slow and
 fast behaviours, such as shags resting at the colony and flying at sea.
 
 ``` r
+
 shags_flags <- shags_tt %>%
   mutate(
     # McConnell's filter
@@ -1084,6 +1115,7 @@ shags_flags <- shags_tt %>%
 ```
 
 ``` r
+
 # count the events flagged (FALSE) by each method
 shags_flags %>%
   as.data.frame(drop_geometry = TRUE) %>%
@@ -1096,6 +1128,7 @@ The methods flag very different numbers of events. Let us look at where
 they are, for three of the birds:
 
 ``` r
+
 shags_flags_long <- shags_flags %>%
   filter(bird_id %in% c("kb_27", "kb_42", "kb_45")) %>%
   # project the data (azimuthal equidistant) to avoid distance distortion
@@ -1117,6 +1150,7 @@ shags_flags_long <- shags_flags %>%
 ```
 
 ``` r
+
 ggplot(shags_flags_long, aes(x, y)) +
   geom_path(colour = "grey60") +
   # flagged events in red
@@ -1150,11 +1184,13 @@ package.
 We remove the outliers with McConnell’s filter, as in the main vignette:
 
 ``` r
+
 shags_clean <- shags_tt %>%
   tt_clean_mcconnell(max_speed = as_units(60, "km/h"))
 ```
 
 ``` r
+
 # the number of events removed
 nrow(shags_tt) - nrow(shags_clean)
 #> [1] 5
@@ -1163,17 +1199,20 @@ nrow(shags_tt) - nrow(shags_clean)
 We recompute the speeds, as removing events changes the steps:
 
 ``` r
+
 shags_clean <- shags_clean %>%
   mutate(speed = event_speed(., units = as_units("km/h")))
 ```
 
 ``` r
+
 summary(shags_clean$speed)
 #>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.      NA's 
 #>  0.001071  0.090947  0.251546  4.582559  0.755503 79.970152         9
 ```
 
 ``` r
+
 ggplot() +
   geom_event_path(data = shags_clean, aes(colour = speed)) +
   facet_wrap(~bird_id) +
@@ -1193,6 +1232,7 @@ consecutive outliers; recomputing the speeds and running the filter
 again would remove the latter.
 
 ``` r
+
 track_summary_health(shags_clean) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
@@ -1231,6 +1271,7 @@ interpolated between the previous and the next valid locations. To see
 which events are moved, we first flag the outliers:
 
 ``` r
+
 shags_flagged <- shags_tt %>%
   mutate(outlier = !event_flag_mcconnell(., max_speed = as_units(60, "km/h")))
 ```
@@ -1238,6 +1279,7 @@ shags_flagged <- shags_tt %>%
 and then interpolate their locations with `flag_action = "interpolate"`:
 
 ``` r
+
 shags_interpolated <- shags_flagged %>%
   tt_clean_mcconnell(
     max_speed = as_units(60, "km/h"),
@@ -1249,6 +1291,7 @@ Now we still have the original number of points - instead of removing
 the outliers, we have interpolated their locations:
 
 ``` r
+
 nrow(shags_interpolated) == nrow(shags_tt)
 #> [1] TRUE
 ```
@@ -1256,6 +1299,7 @@ nrow(shags_interpolated) == nrow(shags_tt)
 Plotting the interpolated events in red:
 
 ``` r
+
 ggplot() +
   geom_event_path(data = shags_interpolated, colour = "grey60") +
   geom_event_point(
@@ -1278,6 +1322,7 @@ already almost on a straight line). Let us compare the speeds along this
 stretch before and after interpolation:
 
 ``` r
+
 shags_interpolated %>%
   # speed holds the speeds before interpolation
   mutate(speed_interpolated = event_speed(., units = as_units("km/h"))) %>%
@@ -1318,6 +1363,7 @@ does not rely on speed alone.
 outliers in the same way:
 
 ``` r
+
 shags_interpolated_cap <- shags_tt %>%
   tt_clean_outliers(
     method = "speed_cap",
@@ -1338,6 +1384,7 @@ later with
 After cleaning, the intervals between events are irregular:
 
 ``` r
+
 summary(event_interval(shags_clean, units = as_units("min")))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
 #>   4.917   4.967   4.983   6.459   5.017 368.783       9
@@ -1353,11 +1400,13 @@ track at a regular interval, interpolating the locations along the
 track. Let us resample all the tracks every 10 minutes:
 
 ``` r
+
 shags_regular <- shags_clean %>%
   tt_regular_time(interval = as_units(10, "min"))
 ```
 
 ``` r
+
 track_summary_health(shags_regular) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
@@ -1389,6 +1438,7 @@ missing events. Let us compare the original (black) and resampled (red)
 events of `kb_43`:
 
 ``` r
+
 ggplot() +
   geom_event_point(
     data = filter(shags_clean, bird_id == "kb_43"),
@@ -1412,6 +1462,7 @@ longer the gap, the less likely it is to be the path that the bird took.
 created in longer gaps:
 
 ``` r
+
 shags_regular <- shags_clean %>%
   tt_regular_time(
     interval = as_units(10, "min"),
@@ -1420,6 +1471,7 @@ shags_regular <- shags_clean %>%
 ```
 
 ``` r
+
 ggplot() +
   geom_event_point(
     data = filter(shags_clean, bird_id == "kb_43"),
@@ -1436,6 +1488,7 @@ ggplot() +
 ![](reading_cleaning_files/figure-html/plot_regular_max_lag-1.png)
 
 ``` r
+
 track_summary_health(shags_regular) %>% print(width = Inf)
 #> # A tibble: 9 × 6
 #>   bird_id median_sampling_interval track_duration expected_points actual_points
@@ -1480,12 +1533,14 @@ interval (by default, a tenth of it). It requires the suggested package
 `move2utils`. We thin all the tracks to 10 minutes:
 
 ``` r
+
 # keep events 10 minutes apart (9 to 11 minutes, with the default tolerance)
 shags_10min <- shags_clean %>%
   tt_thin_time(interval = as_units(10, "min"))
 ```
 
 ``` r
+
 # the intervals between the events kept
 summary(event_interval(shags_10min, units = as_units("min")))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
@@ -1515,7 +1570,7 @@ A typical workflow to read and clean tracking data is:
 3.  remove impossible locations (e.g. those at “null island”), and, if
     the loggers report the quality of each fix, the poor fixes
     (e.g. with
-    [`move2utils::mt_filter_gps_quality()`](https://move2universe.github.io/move2utils/reference/mt_filter_gps_quality.html));
+    [`move2utils::mt_filter_gps_quality()`](https://rdrr.io/pkg/move2utils/man/mt_filter_gps_quality.html));
 4.  remove duplicated records with
     [`tt_remove_duplicates()`](../reference/tt_remove_duplicates.md);
 5.  remove, or interpolate, outliers with

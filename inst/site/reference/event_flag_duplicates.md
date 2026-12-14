@@ -138,9 +138,7 @@ x %>%
 #> 2 a        2024-01-01 13:00:00 (3.6119 2.3638)            6 FALSE    
 #> 3 a        2024-01-01 12:20:00 (1.1694 3.5288)           NA TRUE     
 #> 4 a        2024-01-01 13:00:00 (3.6119 2.3638)            5 TRUE     
-#> Track features:
-#>   track_id  sex nest_lon nest_lat
-#> 1        a male     1.37     0.06
+#> To see track metadata, use `show_meta()`
 # keep only the events that are not duplicates
 dplyr::filter(x, !event_flag_duplicates(x, criterion = "first"))
 #> A <move2> with `track_id_column` "track_id" and `time_column` "date_time"
@@ -156,7 +154,5 @@ dplyr::filter(x, !event_flag_duplicates(x, criterion = "first"))
 #> 3        a 2024-01-01 12:40:00  POINT (2.2065 1.8612)            9
 #> 4        a 2024-01-01 13:00:00  POINT (3.6119 2.3638)            6
 #> 5        a 2024-01-01 13:20:00 POINT (5.5357 -0.5769)            8
-#> Track features:
-#>   track_id  sex nest_lon nest_lat
-#> 1        a male     1.37     0.06
+#> To see track metadata, use `show_meta()`
 ```

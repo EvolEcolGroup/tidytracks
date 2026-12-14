@@ -80,6 +80,7 @@ ecosystem.
 ### Building the Package
 
 ``` r
+
 # Build and check the package
 devtools::check()
 
@@ -93,6 +94,7 @@ devtools::install()
 ### Running Tests
 
 ``` r
+
 # Run all tests
 devtools::test()
 
@@ -136,6 +138,7 @@ testthat::test_file("tests/testthat/test_event_flag_mcconnell.R")
 ### Working with move2 Objects
 
 ``` r
+
 # Extract coordinates
 coords <- sf::st_coordinates(x)
 
@@ -154,6 +157,7 @@ if (!inherits(x, "move2")) {
 ### Units Handling
 
 ``` r
+
 # Check if units object
 if (!inherits(max_speed, "units")) {
   stop("max_speed must be a units object: e.g. units::as_units(50, 'm/s')")

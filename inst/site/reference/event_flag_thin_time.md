@@ -1,11 +1,11 @@
-# Flag events to keep when thinning tracks to a time interval (wraps [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+# Flag events to keep when thinning tracks to a time interval (wraps [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 This function selects, within each track, the largest subset of events
 such that consecutive selected events are separated by `interval` (plus
 or minus `tolerance`). Unlike [`tt_regular_time()`](tt_regular_time.md),
 which interpolates new locations on a regular time grid, this keeps a
 subset of the original events. It is a wrapper around
-[`move2utils::mt_thin_time()`](https://move2universe.github.io/move2utils/reference/mt_thin_time.html),
+[`move2utils::mt_thin_time()`](https://rdrr.io/pkg/move2utils/man/mt_thin_time.html),
 which requires the suggested package `move2utils` (install it with
 `remotes::install_github("move2universe/move2utils")`).
 

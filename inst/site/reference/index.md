@@ -41,9 +41,8 @@ Functions for loading, saving and displaying tibbles of tracks.
 
 - [`mt_as_move2(`*`<trip>`*`)`](mt_as_move2.trip.md) :
 
-  Convert
-  [trip](https://trackage.github.io/trip/reference/trip-package.html)
-  objects to `move2` objects
+  Convert [trip](https://rdrr.io/pkg/trip/man/trip-package.html) objects
+  to `move2` objects
 
 - [`mt_as_telemetry()`](mt_as_telemetry.md) :
 
@@ -71,9 +70,8 @@ come from `move2`, and are re-exported by `tidytracks`.
 
 - [`mt_as_move2(`*`<trip>`*`)`](mt_as_move2.trip.md) :
 
-  Convert
-  [trip](https://trackage.github.io/trip/reference/trip-package.html)
-  objects to `move2` objects
+  Convert [trip](https://rdrr.io/pkg/trip/man/trip-package.html) objects
+  to `move2` objects
 
 - [`to_move()`](https://bartk.gitlab.io/move2/reference/to_move.html) :
   Convert a move2 object to a move object (from move2)
@@ -104,7 +102,7 @@ package).
 - [`event_flag_corridor()`](event_flag_corridor.md) :
 
   Flag the steps that are part of movement corridors (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`event_flag_duplicates()`](event_flag_duplicates.md) : Flag
   duplicated events
@@ -115,17 +113,17 @@ package).
 - [`event_flag_outliers()`](event_flag_outliers.md) :
 
   Flag outliers (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`event_flag_thin_distance()`](event_flag_thin_distance.md) :
 
   Flag events to keep when thinning tracks by distance (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`event_flag_thin_time()`](event_flag_thin_time.md) :
 
   Flag events to keep when thinning tracks to a time interval (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`event_interval()`](event_interval.md) : Measure the time interval
   between pairs of consecutive events within each track
@@ -141,7 +139,7 @@ package).
 - [`event_ud_level()`](event_ud_level.md) :
 
   Find the isopleth level of each event in a UD (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 ## Track functions
 
@@ -159,7 +157,7 @@ package).
 - [`track_suggest_max_speed()`](track_suggest_max_speed.md) :
 
   Suggest a maximum speed for each track (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`track_summary_health()`](track_summary_health.md) : Create a summary
   of the quality of each track
@@ -199,17 +197,17 @@ package).
 - [`tt_clean_outliers()`](tt_clean_outliers.md) :
 
   Clean a `move2` object of outliers (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`tt_thin_time()`](tt_thin_time.md) :
 
   Thin tracks to a time interval (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`tt_thin_distance()`](tt_thin_distance.md) :
 
   Thin tracks by distance travelled (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`tt_drop_units()`](tt_drop_units.md) : Drop units from a tibble of
   tracks
@@ -259,7 +257,7 @@ packages); the others are implemented in tidytracks.
 - [`hr_tt_dbbmm()`](hr_tt_dbbmm.md) [`hr_tt_dbgb()`](hr_tt_dbbmm.md) :
 
   Quantify the home range using dynamic Brownian bridges (wraps
-  [move2utils](https://move2universe.github.io/move2utils/reference/move2utils-package.html))
+  [move2utils](https://rdrr.io/pkg/move2utils/man/move2utils-package.html))
 
 - [`hr_tt_kde()`](hr_tt_kde.md) : Quantify the home range using kernel
   density estimation
@@ -313,10 +311,6 @@ Fit continuous-time movement models to tracks with
 
 Process lists of rasters (used to represent UDs for home ranges).
 
-- [`PackedSpatRaster_list()`](PackedSpatRaster_list.md) :
-
-  Create a `PackedSpatRaster_list`
-
 - [`as.list(`*`<PackedSpatRaster_list>`*`)`](as.list.PackedSpatRaster_list.md)
   :
 
@@ -339,6 +333,10 @@ Process lists of rasters (used to represent UDs for home ranges).
   :
 
   Add `SpatRaster` by name to `PackedSpatRaster_list`
+
+- [`PackedSpatRaster_list()`](PackedSpatRaster_list.md) :
+
+  Create a `PackedSpatRaster_list`
 
 - [`print(`*`<PackedSpatRaster_list>`*`)`](print.PackedSpatRaster_list.md)
   :
