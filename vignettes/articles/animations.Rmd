@@ -75,7 +75,7 @@ Read in any other layers you want to include in your map, e.g.
 * polygons e.g. countries, national park boundaries
 * points e.g. colony or tagging location
 
-```{r load_extra_layers}
+```{r load_extra_layers, message=FALSE}
 # make colony dataframe, make it spatial and add CRS using sf package
 colony <- data.frame(colony = "Bird Island", lon = -38.03, lat = -54) %>%
   st_as_sf(coords = c("lon", "lat")) %>%

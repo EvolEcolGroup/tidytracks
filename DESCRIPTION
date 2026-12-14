@@ -2,10 +2,7 @@ Package: tidytracks
 Title: Functions to Analyse Tracking Data
 Version: 0.3.0
 Authors@R: c(
-    person("Lizzie", "Pearmain", role = c("aut")),
-    person("Paul","Whitelaw", role = c("aut")),
-    person("Holly", "Pickett", role = c("aut")),
-    person("Andrea", "Manica", , "am315@cam.ac.uk", role = c("aut", "cre")),
+    person("Anonymous", "Authors", , "anonymous@example.com", role = c("aut", "cre")),
     person("Thomas Lin", "Pedersen", role = "ctb",
            comment = "code adapted from gganimate in shadow_wake_build()"),
     person("Bart", "Kranstauber", role = "ctb",
@@ -26,9 +23,6 @@ Description: A grammar for animal tracking data analysis based on
     naturally with the tidyverse ecosystem.
 License: GPL (>= 3)
 Encoding: UTF-8
-URL: https://github.com/EvolEcolGroup/tidytracks,
-    https://evolecolgroup.github.io/tidytracks/
-BugReports: https://github.com/EvolEcolGroup/tidytracks/issues
 Roxygen: list(markdown = TRUE)
 Depends:
     move2,

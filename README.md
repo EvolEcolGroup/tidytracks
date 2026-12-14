@@ -1,11 +1,5 @@
-# tidytracks <a href="https://evolecolgroup.github.io/tidytracks/"><img src="man/figures/logo.png" align="right" height="138" alt="tidytracks website" /></a>
+# tidytracks <img src="man/figures/logo.png" align="right" height="138" alt="tidytracks logo" />
 
-<!-- badges: start -->
-
-[![codecov](https://codecov.io/gh/EvolEcolGroup/tidytracks/graph/badge.svg?token=SP8LM10YB3)](https://codecov.io/gh/EvolEcolGroup/tidytracks)
-[![R-CMD-check](https://github.com/EvolEcolGroup/tidytracks/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/EvolEcolGroup/tidytracks/actions/workflows/R-CMD-check.yaml)
-
-<!-- badges: end -->
 `tidytracks` is a tidyverse-friendly R package that provides a coherent and
 expressive grammar for processing, analysing and visualising animal tracking data.
 
@@ -35,18 +29,9 @@ within the wider tidyverse ecosystem.
 
 ## Installation
 
-You can install tidytracks from [GitHub](https://github.com/) with:
-
-``` r
-# install.packages("pak")
-pak::pak("EvolEcolGroup/tidytracks")
-```
-
-and the development version, from the `dev` branch, with:
-
-``` r
-pak::pak("EvolEcolGroup/tidytracks@dev")
-```
+Pre-built binary packages for Windows and macOS, and a source tarball for
+Linux, are provided in the `bin/` directory of this repository; see
+`bin/README.md` for installation instructions.
 
 A few functions (the wrappers of `move2utils` methods, such as
 `event_flag_outliers()` and `hr_tt_dbbmm()`) need the suggested package

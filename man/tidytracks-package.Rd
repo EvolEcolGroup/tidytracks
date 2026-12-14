@@ -10,24 +10,12 @@
 
 A grammar for animal tracking data analysis based on 'move2' objects. The package provides a consistent and expressive set of tools for manipulating tracks and associated metadata, allowing common movement-ecology workflows to be combined into clear and reproducible analyses. Functionality includes location filtering, trip segmentation, summary statistics, home range estimation and visualisation. Built on the 'sf' spatial framework, it integrates naturally with the tidyverse ecosystem.
 }
-\seealso{
-Useful links:
-\itemize{
-  \item \url{https://github.com/EvolEcolGroup/tidytracks}
-  \item \url{https://evolecolgroup.github.io/tidytracks/}
-  \item Report bugs at \url{https://github.com/EvolEcolGroup/tidytracks/issues}
-}
-
-}
 \author{
-\strong{Maintainer}: Andrea Manica \email{am315@cam.ac.uk}
+\strong{Maintainer}: Anonymous Authors \email{anonymous@example.com}
 
 Authors:
 \itemize{
-  \item Andrea Manica \email{am315@cam.ac.uk}
-  \item Lizzie Pearmain
-  \item Paul Whitelaw
-  \item Holly Pickett
+  \item Anonymous Authors \email{anonymous@example.com}
 }
 
 Other contributors:
