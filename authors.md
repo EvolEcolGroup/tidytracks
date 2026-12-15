@@ -10,16 +10,16 @@
 
 - **Andrea Manica**. Author, maintainer.
 
-- **Thomas Lin Pedersen**. Contributor.  
+- **Thomas Lin Pedersen**. Copyright holder.  
   code adapted from gganimate in shadow_wake_build()
 
-- **Bart Kranstauber**. Contributor.  
+- **Bart Kranstauber**. Copyright holder.  
   code adapted from move2 in filter_by_meta() and printing
 
-- **Kamran Safi**. Contributor.  
+- **Kamran Safi**. Copyright holder.  
   code adapted from move2 in filter_by_meta() and printing
 
-- **Anne K. Scharf**. Contributor.  
+- **Anne K. Scharf**. Copyright holder.  
   code adapted from move2 in filter_by_meta() and printing
 
 ## Citation
