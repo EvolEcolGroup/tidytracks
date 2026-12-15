@@ -28,11 +28,12 @@
 #' filter, so that an outlier among them is flagged rather than the good
 #' locations next to it.
 #'
-#' With projected coordinates, and `check_first_last = FALSE`, the flags are
-#' the same as those of `trip::speedfilter()`. With longitudes and latitudes,
-#' they can differ, as `trip` (version 1.10.0) measures the steps between
-#' locations two apart with the distance of a single step (from the first of
-#' the two locations to the next one).
+#' With `check_first_last = FALSE`, the flags are the same as those of
+#' `trip::speedfilter()` (version 1.10.1 or later), with projected coordinates
+#' as with longitudes and latitudes. With longitudes and latitudes, earlier
+#' versions of `trip` measured the steps between locations two apart with the
+#' distance of a single step (from the first of the two locations to the next
+#' one), so their flags can differ.
 #'
 #' Speeds are computed between consecutive events of each track in time order,
 #' whatever the order in which the events are stored in `x`. Events with an
