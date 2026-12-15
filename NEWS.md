@@ -1,5 +1,8 @@
 # tidytracks (development version)
 
+* the documentation of `event_flag_mcconnell()` says that its flags are the
+  same as those of `trip::speedfilter()` (version 1.10.1 or later) also with
+  longitudes and latitudes
 * the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
 
