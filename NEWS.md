@@ -1,5 +1,8 @@
 # tidytracks (development version)
 
+* the authors of the code adapted from gganimate and move2 are listed as
+  copyright holders (`cph`) rather than contributors (`ctb`)
+
 # tidytracks 0.3.0
 
 ## Breaking changes
