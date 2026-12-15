@@ -36,13 +36,13 @@ Authors:
 Other contributors:
 
 - Thomas Lin Pedersen (code adapted from gganimate in
-  shadow_wake_build()) \[contributor\]
+  shadow_wake_build()) \[copyright holder\]
 
 - Bart Kranstauber (code adapted from move2 in filter_by_meta() and
-  printing) \[contributor\]
+  printing) \[copyright holder\]
 
 - Kamran Safi (code adapted from move2 in filter_by_meta() and printing)
-  \[contributor\]
+  \[copyright holder\]
 
 - Anne K. Scharf (code adapted from move2 in filter_by_meta() and
-  printing) \[contributor\]
+  printing) \[copyright holder\]
