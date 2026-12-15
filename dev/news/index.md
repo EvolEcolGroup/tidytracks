@@ -2,6 +2,11 @@
 
 ## tidytracks (development version)
 
+- the documentation of
+  [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
+  says that its flags are the same as those of
+  [`trip::speedfilter()`](https://trackage.github.io/trip/reference/speedfilter.html)
+  (version 1.10.1 or later) also with longitudes and latitudes
 - the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
 

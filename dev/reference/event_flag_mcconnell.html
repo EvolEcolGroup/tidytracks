@@ -13,7 +13,7 @@ check."><meta property="og:image" content="https://evolecolgroup.github.io/tidyt
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9001</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,11 +106,12 @@ two, so tracks with fewer than three locations are not checked):</p><ul><li><p>f
 </ul><p>These locations then compete with the others in the same passes of the
 filter, so that an outlier among them is flagged rather than the good
 locations next to it.</p>
-<p>With projected coordinates, and <code>check_first_last = FALSE</code>, the flags are
-the same as those of <code><a href="https://trackage.github.io/trip/reference/speedfilter.html" class="external-link">trip::speedfilter()</a></code>. With longitudes and latitudes,
-they can differ, as <code>trip</code> (version 1.10.0) measures the steps between
-locations two apart with the distance of a single step (from the first of
-the two locations to the next one).</p>
+<p>With <code>check_first_last = FALSE</code>, the flags are the same as those of
+<code><a href="https://trackage.github.io/trip/reference/speedfilter.html" class="external-link">trip::speedfilter()</a></code> (version 1.10.1 or later), with projected coordinates
+as with longitudes and latitudes. With longitudes and latitudes, earlier
+versions of <code>trip</code> measured the steps between locations two apart with the
+distance of a single step (from the first of the two locations to the next
+one), so their flags can differ.</p>
 <p>Speeds are computed between consecutive events of each track in time order,
 whatever the order in which the events are stored in <code>x</code>. Events with an
 empty geometry (i.e. no location, e.g. failed fixes) are left out of the
