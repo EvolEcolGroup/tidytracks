@@ -31,7 +31,23 @@ tracking analyses within the wider tidyverse ecosystem.
 
 ## Installation
 
-You can install tidytracks from [GitHub](https://github.com/) with:
+The easiest way to install tidytracks is from
+[r-universe](https://evolecolgroup.r-universe.dev/tidytracks), which
+provides pre-compiled binaries for Windows and macOS (so no compiler is
+needed):
+
+``` r
+
+install.packages("tidytracks",
+  repos = c(
+    "https://evolecolgroup.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
+)
+```
+
+Alternatively, you can install it from source from
+[GitHub](https://github.com/) with:
 
 ``` r
 
