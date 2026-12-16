@@ -35,7 +35,12 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown
+          # purrr 1.3.0 removed lift_dl(), which slippymath (used by basemaps in
+          # the animations article) still calls. Drop the pin once slippymath is
+          # fixed: https://github.com/MilesMcBain/slippymath/issues/17
+          extra-packages: |
+            any::pkgdown
+            cran::purrr@1.2.2
           needs: website
 
       - name: Install tidytracks to use it when building the site
