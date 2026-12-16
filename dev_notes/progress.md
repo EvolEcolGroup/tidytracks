@@ -3,6 +3,19 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-16 (laptopX1gen14): r-universe in the README; purrr pinned for the website
+
+- **README:** how to install from r-universe, above `pak`: `d910acc` pushed
+  directly to `main` (Andrea asked; admin bypass), #126 into `dev` (its
+  ruleset has no bypass, so a direct push is refused).
+- **Website:** both builds then failed, because purrr 1.3.0 (15 Dec) removed
+  `lift_dl()`, which `slippymath` calls (through `basemaps`, animations
+  article). purrr pinned to 1.2.2 in `pkgdown.yaml`: #127 into `dev`,
+  `971a509` on `main`. Both sites rebuilt, and show the instructions.
+- **Decided (Andrea):** no version bump for README-only changes; pin purrr.
+- **Not logged before:** #122 and #123 (authors of adapted code as `cph`),
+  #124 and #125 (McConnell docs), merged into `main` and `dev` on 15 Dec.
+
 ## 2026-12-11 (manica01): websites rebuilt; `dev_notes/` removed from `for_anonim`
 
 - **Websites:** the deploying pkgdown runs (pushes to `main` and `dev`,

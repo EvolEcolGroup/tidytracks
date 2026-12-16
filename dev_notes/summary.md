@@ -2,7 +2,8 @@
 
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
-on 2026-12-11, with the PRs merged since.
+on 2026-12-11, with the PRs merged since; r-universe and the website on
+2026-12-16 (laptopX1gen14).
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -21,6 +22,20 @@ after the release.
 **Next steps**
 - [x] **P1** [review] Merge PR #118 into `dev`, then `dev` into `main` (merge commits). *Done: #118 and #119, 11 Dec; #119 merged by Claude at Andrea's request, bypassing the required review, without waiting for CI.*
 - [x] **P2** [claude] Tag `v0.3.0`, then bump `dev` to 0.3.0.9000. *Done: release `v0.3.0`; #120, 11 Dec.*
+
+## r-universe and the website build (16 Dec)
+
+**Status.** tidytracks is on r-universe
+(<https://evolecolgroup.r-universe.dev/tidytracks>), which builds `main`
+(0.3.0), with binaries for Windows and macOS. The README of `main` and `dev`
+gives it as the first way to install (#126), and both websites show it.
+purrr 1.3.0 (CRAN, 15 Dec) removed `lift_dl()`, which `slippymath` still
+calls (used by `basemaps` in the animations article), so every website build
+failed. The pkgdown workflow now pins purrr to 1.2.2 (#127), and both sites
+build. Readers who run the article with purrr 1.3.0 still get the error.
+
+**Next steps**
+- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin.
 
 ## Duplicated time stamps (PR #115, merged)
 
@@ -118,7 +133,7 @@ rows with a warning) are merged into `dev`, and so is #99 (`dev_notes/`).
 `isopleths.md`.
 
 **Next steps**
-- [ ] **P3** [cleanup] Delete `inbound` on origin; check, then delete, the local branches that were squash-merged (`attribution` by #102, deleted on origin; `kde_locoh_fast` by #94, whose content is all in `dev`; `kde_fast`, `locoh`, `locoh_fast`, `benchmark-sizes`).
+- [ ] **P3** [cleanup] On manica01 (`inbound` is already gone from origin): check, then delete, the local branches that were squash-merged (`attribution` by #102, deleted on origin; `kde_locoh_fast` by #94, whose content is all in `dev`; `kde_fast`, `locoh`, `locoh_fast`, `benchmark-sizes`).
 
 ## First passage time: review of `fpt` (branch `codereview_fpt`)
 
