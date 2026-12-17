@@ -878,6 +878,10 @@ simulates them and overwrites `data/hr_benchmark_tracks.rds`.
 | run time (minutes) | 21                                  |
 | peak memory (GB)   | 2                                   |
 
+The benchmark was run with a development version of `tidytracks`
+(0.2.1.9004); the code of the estimators it times is identical in the
+released version 0.3.0, so the timings also apply to that version.
+
 ## References
 
 Avgar, T., Potts, J. R., Lewis, M. A. & Boyce, M. S. (2016). Integrated

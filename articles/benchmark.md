@@ -985,6 +985,10 @@ overwrites `data/operations_benchmark_tracks.rds`.
 | run time (minutes) | 141                                 |
 | peak memory (GB)   | 62                                  |
 
+The benchmark was run with a development version of `tidytracks`
+(0.2.1.9004); the code of the functions it times is identical in the
+released version 0.3.0, so the timings also apply to that version.
+
 ## References
 
 Beal, M., Oppel, S., Pearmain, E. J., Morera-Pujol, V., Carneiro, A. P.
