@@ -66,8 +66,8 @@ in_gap <- function(bird, from, to) {
     shags_time >= as.POSIXct(from, tz = "UTC") &
     shags_time <= as.POSIXct(to, tz = "UTC")
 }
-gap <- in_gap("kb_29", "2022-01-05 07:45:00", "2022-01-05 13:45:00") |
-  in_gap("kb_38", "2022-12-30 19:00:00", "2022-12-31 01:00:00")
+gap <- in_gap("kb_29", "2022-01-04 05:45:00", "2022-01-04 11:45:00") |
+  in_gap("kb_38", "2022-01-04 03:00:00", "2022-01-04 09:00:00")
 shags <- shags[!gap, ]
 rownames(shags) <- NULL
 

@@ -968,8 +968,8 @@ shags_interpolated %>%
   mutate(speed_interpolated = event_speed(., units = as_units("km/h"))) %>%
   filter(
     bird_id == "kb_45",
-    date_time >= as.POSIXct("2022-12-31 01:44", tz = "UTC"),
-    date_time <= as.POSIXct("2022-12-31 02:05", tz = "UTC")
+    date_time >= as.POSIXct("2022-01-04 09:44", tz = "UTC"),
+    date_time <= as.POSIXct("2022-01-04 10:05", tz = "UTC")
   ) %>%
   as.data.frame(drop_geometry = TRUE) %>%
   select(date_time, outlier, speed, speed_interpolated)
