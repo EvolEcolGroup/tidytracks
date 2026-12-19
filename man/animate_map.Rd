@@ -69,6 +69,14 @@ all frames by gganimate. They are drawn once, for the first frame, and
 reused on the others, which makes rendering much faster with large layers
 such as a raster basemap.
 
+Other layers can change under the tracks over time, e.g. the extent of the
+sea ice each month: layers whose data have the time column of the
+animation (with dates or date-times, e.g. the first day of each month),
+and rasters with a layer for each time drawn by \code{\link[=geom_spatraster_time]{geom_spatraster_time()}}.
+Each frame shows their rows (or raster layer) of the latest time at or
+before the time of the frame, without a wake; each of their times is drawn
+once.
+
 The track data layer must be added to the \code{ggplot} with either
 \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
 detects which is present from the geometry type in the layer data and applies
@@ -132,6 +140,23 @@ map_heads <- ggplot() +
   geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
   geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
 heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
+# a layer that changes under the tracks: a square every half hour, with
+# the times in a column named as the time column of the tracks
+squares <- sf::st_sf(
+  date_time = as.POSIXct("2024-01-01 12:00", tz = "UTC") + c(0, 30, 60) * 60,
+  geometry = sf::st_sfc(
+    lapply(c(-4, 0, 4), function(x0) {
+      sf::st_polygon(list(cbind(
+        x0 + c(-1, 1, 1, -1, -1), c(-1, -1, 1, 1, -1)
+      )))
+    }),
+    crs = 4326
+  )
+)
+map_squares <- ggplot() +
+  geom_sf(data = squares, fill = "lightblue") +
+  geom_event_path(data = example_tt, aes(colour = track_id))
+squares_anim <- animate_map(map_squares)
 # the tracks start together, with frames labelled by the minutes since the
 # start of each track
 tracks <- example_tt |>

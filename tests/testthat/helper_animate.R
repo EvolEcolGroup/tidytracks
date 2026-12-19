@@ -52,3 +52,20 @@ make_heads_map <- function(x) {
       size = 4
     )
 }
+
+# a layer that changes over time: a square for each of the times 0, 30 and 60
+# minutes after the start of make_test_tracks(), in the column `date_time` of
+# the tracks
+make_timed_squares <- function(times = as.POSIXct("2023-01-01", tz = "UTC") +
+                                 c(0, 30, 60) * 60) {
+  squares <- lapply(seq_along(times) - 1, function(k) {
+    sf::st_polygon(list(rbind(
+      c(k, 0), c(k + 0.4, 0), c(k + 0.4, 0.4), c(k, 0.4), c(k, 0)
+    )))
+  })
+  sf::st_sf(
+    date_time = times,
+    square = letters[seq_along(times)],
+    geometry = sf::st_sfc(squares, crs = 4326)
+  )
+}

@@ -7,6 +7,9 @@
   events, e.g. the days since each animal fledged, so that the tracks start
   together; `label_format` can also be a function of the time of the frame
   (e.g. for labels "Month 1", "Month 2") or, for numbers, a `sprintf()` format
+* `animate_map()`: layers with the time column of the animation (e.g. the
+  extent of the sea ice each month) change under the tracks over time, as do
+  rasters with a layer for each time drawn by the new `geom_spatraster_time()`
 * `autoplot()` of a table of UDs draws them as the panels of a single
   `ggplot` (titled with the ids of the UDs, on a shared colour scale) rather
   than as a patchwork, and samples UDs with more than 500,000 cells

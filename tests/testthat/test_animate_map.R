@@ -744,6 +744,105 @@ test_that("animate_map checks time and label_format", {
   )
 })
 
+# ===========================================================================
+# animate_map — layers that change over time (e.g. monthly sea ice)
+# ===========================================================================
+
+test_that("a layer with the time column changes over time", {
+  squares <- make_timed_squares()
+  map <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = squares, ggplot2::aes(fill = square)) +
+    geom_event_path(data = x, ggplot2::aes(colour = bird_id))
+  for (wake_length in c(0.5, 1)) {
+    result <- animate_map(map, wake_length = wake_length)
+    # a static layer for each square, without the time column
+    expect_length(result$layers, 4L)
+    expect_false("date_time" %in% names(result$layers[[1]]$data))
+    # each square is shown from its time to the next (the paths have steps
+    # at minutes 0-80), without a wake
+    rows <- rows_per_frame(result)
+    expect_equal(rows[, 1], rep(c(1L, 0L, 0L), each = 3))
+    expect_equal(rows[, 2], rep(c(0L, 1L, 0L), each = 3))
+    expect_equal(rows[, 3], rep(c(0L, 0L, 1L), each = 3))
+  }
+  # the layer of the user's plot is not changed
+  expect_equal(nrow(map$layers[[1]]$data), 3L)
+})
+
+test_that("a layer that changes over time follows tweened frames", {
+  squares <- make_timed_squares()
+  map <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = squares) +
+    geom_event_path(data = x, ggplot2::aes(colour = bird_id))
+  result <- animate_map(map)
+  result$nframes <- 2L * attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  frame_time <- built$scene$frame_vars$frame_time
+  shown <- vapply(
+    seq_len(result$nframes),
+    function(i) {
+      rows <- vapply(built$scene$get_frame(built, i)$data, nrow, integer(1))
+      which(rows[1:3] > 0)
+    },
+    integer(1)
+  )
+  # the latest square at or before the time of each frame
+  minutes <- as.numeric(frame_time - min(frame_time), units = "mins")
+  expect_equal(shown, findInterval(minutes, c(0, 30, 60)))
+})
+
+test_that("a layer that changes over time is drawn once for each time", {
+  n_draws <- 0
+  # a geom that counts how many times it is drawn
+  geom_counted <- ggplot2::ggproto(
+    "GeomCounted",
+    ggplot2::GeomPoint,
+    draw_panel = function(...) {
+      n_draws <<- n_draws + 1
+      ggplot2::GeomPoint$draw_panel(...)
+    }
+  )
+  map <- make_paths_map(x) +
+    ggplot2::layer(
+      geom = geom_counted,
+      stat = "identity",
+      position = "identity",
+      data = data.frame(
+        lon = c(0.2, 0.5, 0.8),
+        lat = 0.5,
+        date_time = as.POSIXct("2023-01-01", tz = "UTC") + c(0, 30, 60) * 60
+      ),
+      mapping = ggplot2::aes(x = .data$lon, y = .data$lat)
+    )
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  grDevices::pdf(NULL)
+  for (i in seq_len(result$nframes)) {
+    built$scene$plot_frame(built, i)
+  }
+  grDevices::dev.off()
+  expect_equal(n_draws, 3)
+})
+
+test_that("a layer that changes over time can have dates", {
+  # dates, at midnight in the time zone of the tracks: the first square from
+  # the start, the second from the next day (after the tracks)
+  squares <- make_timed_squares(as.Date("2023-01-01") + 0:1)
+  map <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = squares) +
+    geom_event_path(data = x, ggplot2::aes(colour = bird_id))
+  rows <- rows_per_frame(animate_map(map))
+  expect_equal(rows[, 1], rep(1L, 9))
+  expect_equal(rows[, 2], rep(0L, 9))
+  # numbers do not go with date-times
+  squares <- make_timed_squares(c(0, 30))
+  map <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = squares) +
+    geom_event_path(data = x, ggplot2::aes(colour = bird_id))
+  expect_error(animate_map(map), "same kind as the time of the animation")
+})
+
 test_that("point animation handles events without a location", {
   x_empty <- x
   sf::st_geometry(x_empty)[c(3, 14)] <- sf::st_point()

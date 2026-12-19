@@ -15,6 +15,14 @@
 #' reused on the others, which makes rendering much faster with large layers
 #' such as a raster basemap.
 #'
+#' Other layers can change under the tracks over time, e.g. the extent of the
+#' sea ice each month: layers whose data have the time column of the
+#' animation (with dates or date-times, e.g. the first day of each month),
+#' and rasters with a layer for each time drawn by [geom_spatraster_time()].
+#' Each frame shows their rows (or raster layer) of the latest time at or
+#' before the time of the frame, without a wake; each of their times is drawn
+#' once.
+#'
 #' The track data layer must be added to the `ggplot` with either
 #' \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
 #' detects which is present from the geometry type in the layer data and applies
@@ -111,6 +119,23 @@
 #'   geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
 #'   geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
 #' heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
+#' # a layer that changes under the tracks: a square every half hour, with
+#' # the times in a column named as the time column of the tracks
+#' squares <- sf::st_sf(
+#'   date_time = as.POSIXct("2024-01-01 12:00", tz = "UTC") + c(0, 30, 60) * 60,
+#'   geometry = sf::st_sfc(
+#'     lapply(c(-4, 0, 4), function(x0) {
+#'       sf::st_polygon(list(cbind(
+#'         x0 + c(-1, 1, 1, -1, -1), c(-1, -1, 1, 1, -1)
+#'       )))
+#'     }),
+#'     crs = 4326
+#'   )
+#' )
+#' map_squares <- ggplot() +
+#'   geom_sf(data = squares, fill = "lightblue") +
+#'   geom_event_path(data = example_tt, aes(colour = track_id))
+#' squares_anim <- animate_map(map_squares)
 #' # the tracks start together, with frames labelled by the minutes since the
 #' # start of each track
 #' tracks <- example_tt |>
@@ -226,6 +251,12 @@ animate_map <- function(
   n_timesteps <- length(unique(unlist(lapply(animated, function(m) {
     as.numeric(m$data[[time_col]])
   }))))
+  # the layers that change over time (e.g. monthly sea ice) become one static
+  # layer for each of their times, shown from that time to the next
+  times <- detected$data[[time_col]]
+  tz <- c(attr(times, "tzone"), "")[1]
+  p <- split_timed_layers(p, time_col, times, tz)
+
   # the layers of points, which show only the current position of each track
   # with heads (they get no wake)
   point_layers <- unname(which(vapply(
@@ -251,13 +282,21 @@ animate_map <- function(
   # unique value of the time column, interpolating between them. Its tracks
   # version gives the rows of each track the same id on every frame, which
   # the wake needs (see transition_time_tracks())
-  # the label of each frame, from its time, and the time zone of the track
+  # the label of each frame, from its time, in the time zone of the track
   # times ("", i.e. the session's, if they have none), which gganimate drops
-  # from the time of the frames
-  times <- detected$data[[time_col]]
-  tz <- c(attr(times, "tzone"), "")[1]
+  # from the time of the frames; and the windows of time of the layers that
+  # change over time
   label_fun <- frame_label_function(label_format, times)
-  p_anim <- p + transition_time_tracks(time_sym, label = label_fun, tz = tz)
+  windows <- lapply(p$layers, function(layer) {
+    attr(layer$data, "tidytracks_window")
+  })
+  p_anim <- p +
+    transition_time_tracks(
+      time_sym,
+      label = label_fun,
+      tz = tz,
+      windows = windows
+    )
 
   # --- Add the appropriate wake / shadow layer ---
   if (wake_length == 1) {
@@ -310,6 +349,89 @@ animate_map <- function(
   # the `nframes` argument of gganimate::animate() without having to recount.
   attr(p_anim, "n_timesteps") <- n_timesteps
   p_anim
+}
+
+
+#' Internal helper: split the layers that change over time into static layers
+#'
+#' A layer other than the track layers changes over time (e.g. the extent of
+#' the sea ice each month) if its data has the time column of the animation,
+#' or a time for each row in the attribute `tidytracks_times` (as the layers
+#' of [geom_spatraster_time()]). It is replaced by one copy for each of its
+#' times, with the rows of that time and without the time column, which is
+#' thus static (drawn once, see `cache_static_layers()`), and shown from its
+#' time to the next time of the layer (the last one to the end): its window,
+#' `c(from, to)`, in the attribute `tidytracks_window` of its data, as a
+#' number (the seconds of a date-time, the days of a date). The transition
+#' empties the data of a layer on the frames outside its window.
+#'
+#' @param p A `ggplot` object.
+#' @param time_col The name of the time column of the animation.
+#' @param times The times of the track layer, whose class is that of the
+#'   time of the animation.
+#' @param tz The time zone of the times of the tracks.
+#' @returns `p`, with the layers that change over time replaced by their
+#'   copies (the layers of `p` itself are not changed).
+#' @keywords internal
+#' @noRd
+split_timed_layers <- function(p, time_col, times, tz) {
+  # the times of a layer as numbers, as those of the frames of the animation
+  as_frame_time <- function(x) {
+    if (inherits(times, "POSIXct")) {
+      if (inherits(x, "Date")) {
+        x <- as.POSIXct(format(x), tz = tz)
+      }
+      if (inherits(x, "POSIXct")) {
+        return(as.numeric(x))
+      }
+    } else if (inherits(times, "Date")) {
+      if (inherits(x, "POSIXct")) {
+        x <- as.Date(x, tz = tz)
+      }
+      if (inherits(x, "Date")) {
+        return(as.numeric(x))
+      }
+    } else if (is.numeric(x) && !inherits(x, c("POSIXct", "Date"))) {
+      return(as.numeric(x))
+    }
+    stop(
+      "The times of a layer that changes over time must be of the same ",
+      "kind as the time of the animation (date-times or dates, or numbers)",
+      call. = FALSE
+    )
+  }
+  layers <- lapply(p$layers, function(layer) {
+    data <- layer$data
+    if (!is.data.frame(data) || !is.null(attr(data, "tidytracks_geom"))) {
+      return(list(layer))
+    }
+    layer_times <- if (time_col %in% names(data)) {
+      data[[time_col]]
+    } else {
+      attr(data, "tidytracks_times")
+    }
+    if (is.null(layer_times)) {
+      return(list(layer))
+    }
+    layer_times <- as_frame_time(layer_times)
+    steps <- sort(unique(layer_times[!is.na(layer_times)]))
+    lapply(seq_along(steps), function(k) {
+      slice <- data[layer_times %in% steps[k], , drop = FALSE]
+      if (time_col %in% names(slice)) {
+        slice[[time_col]] <- NULL
+      }
+      attr(slice, "tidytracks_times") <- NULL
+      # shown from its time to the next one (the last one to the end)
+      attr(slice, "tidytracks_window") <- c(
+        steps[k],
+        if (k < length(steps)) steps[k + 1] else Inf
+      )
+      # a copy of the layer, which is an environment
+      ggplot2::ggproto(NULL, layer, data = slice)
+    })
+  })
+  p$layers <- unlist(layers, recursive = FALSE)
+  p
 }
 
 
@@ -526,22 +648,32 @@ tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
 #'     keeps only the rows whose id is in the current frame, dropped it.}
 #'   \item{The variables of the frames include their label, `frame_label`
 #'     (see `label`).}
+#'   \item{The layers with a window of time (see `windows`) are shown only on
+#'     the frames whose time is in their window.}
 #' }
 #'
 #' @param time_sym The time column, as a symbol.
 #' @param label A function that takes the time of a frame and returns its
 #'   label, added to the variables of the frames as `frame_label`, or `NULL`.
 #' @param tz The time zone of the times (dropped by gganimate), for `label`.
+#' @param windows A list with an element for each layer of the plot: `NULL`,
+#'   or, for the layers made by `split_timed_layers()`, the window of time
+#'   in which the layer is shown, as `c(from, to)` (see
+#'   `split_timed_layers()`).
 #' @returns A `Transition` object, to add to a `ggplot`.
 #' @keywords internal
 #' @noRd
-transition_time_tracks <- function(time_sym, label = NULL, tz = "") {
+transition_time_tracks <- function(time_sym, label = NULL, tz = "",
+                                   windows = NULL) {
   # take the parameters (e.g. the quosure of the time) of transition_time(),
   # so that the transition works as transition_time() does
   params <- gganimate::transition_time(time = !!time_sym)$params
   # the function that labels the frames, and the time zone of the times
   params$tidytracks_label <- label
   params$tidytracks_tz <- tz
+  # the window of time of each layer that changes over time (NULL for the
+  # others)
+  params$tidytracks_windows <- windows
   ggplot2::ggproto(NULL, TransitionTimeTracks, params = params)
 }
 
@@ -576,6 +708,30 @@ TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
       character(1)
     )
     params
+  },
+  get_frame_data = function(self, data, params, i) {
+    parent <- ggplot2::ggproto_parent(gganimate::TransitionTime, self)
+    frames <- parent$get_frame_data(data, params, i)
+    windows <- params$tidytracks_windows
+    timed <- which(lengths(windows) > 0)
+    if (length(timed) == 0) {
+      return(frames)
+    }
+    # the time of the frame (several frames are asked for the shadow, which
+    # the layers with a window, being static, do not have)
+    frame_time <- as.numeric(params$frame_info$frame_time)
+    t <- if (length(i) == 1) frame_time[i] else NA
+    # a tolerance for the rounding of the times of the frames
+    tol <- 1e-6 * max(1, diff(range(frame_time)) / max(1, length(frame_time)))
+    for (k in timed) {
+      window <- windows[[k]]
+      shown <- !is.na(t) && t >= window[1] - tol && t < window[2] - tol
+      if (!shown) {
+        # the data of a static layer is a list of one table: empty it
+        frames[[k]] <- lapply(frames[[k]], function(d) d[0, , drop = FALSE])
+      }
+    }
+    frames
   },
   expand_panel = function(
     self,
