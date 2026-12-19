@@ -1,6 +1,7 @@
 # Creates the bathymetry basemap of the Southern Ocean used in the article
 # "Animations and maps" (animations.Rmd, in the parent directory of this
-# script), and stores it in vignettes/articles/data/southern_ocean_bathymetry.tif.
+# script), and stores it in the folder vignettes/articles/data as
+# southern_ocean_bathymetry.tif.
 #
 # The basemap is cropped from the "Ocean Bottom" raster of Natural Earth
 # (1:50m, version 3.2.0; blended depth colours and relief shading of the ocean
