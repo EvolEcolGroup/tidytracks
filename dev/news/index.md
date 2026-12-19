@@ -2,6 +2,29 @@
 
 ## tidytracks (development version)
 
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a table of UDs draws them as the panels of a single `ggplot`
+  (titled with the ids of the UDs, on a shared colour scale) rather than
+  as a patchwork, and samples UDs with more than 500,000 cells
+- tidytracks no longer imports foreach, patchwork, purrr, scales, tidyr
+  and tidyterra
+- fix uninformative errors on empty input:
+  [`hr_tt_kde()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_kde.md)
+  without events with a location, and
+  [`hr_tt_ud_iso()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_iso.md),
+  [`hr_tt_ud_sum()`](https://evolecolgroup.github.io/tidytracks/dev/reference/hr_tt_ud_sum.md)
+  and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  with a table without UDs, now say so
+- fix errors on a move2 object without events:
+  [`event_azimuth()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_azimuth.md),
+  [`track_duration()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_duration.md)
+  and
+  [`track_tot_distance()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_tot_distance.md)
+  return empty vectors, the functions that need events ordered in time
+  no longer say they are not, and
+  [`track_summary_stats()`](https://evolecolgroup.github.io/tidytracks/dev/reference/track_summary_stats.md)
+  says that there are no events
 - the documentation of
   [`event_flag_mcconnell()`](https://evolecolgroup.github.io/tidytracks/dev/reference/event_flag_mcconnell.md)
   says that its flags are the same as those of

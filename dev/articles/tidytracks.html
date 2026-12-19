@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9002</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1045,11 +1045,7 @@ ignore this, and focus on the <code>tibble</code> printed below it.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> kb_45   kde    <span style="text-decoration: underline;">1</span>102. -<span style="color: #BB0000; text-decoration: underline;">39</span><span style="color: #BB0000;">375.</span> -<span style="color: #BB0000; text-decoration: underline;">27</span><span style="color: #BB0000;">245.</span> <span style="text-decoration: underline;">43</span>825. <span style="text-decoration: underline;">57</span>455. 100 <span style="color: #949494;">&lt;SpatRstr[,832,1]&gt;</span></span></span></code></pre></div>
 <p>We can visualise the UD with a simple <code>autoplot</code>:</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">shags_females_ud</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;SpatRaster&gt;</span> resampled to <span style="color: #0000BB;">500514</span> cells.</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;SpatRaster&gt;</span> resampled to <span style="color: #0000BB;">500514</span> cells.</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;SpatRaster&gt;</span> resampled to <span style="color: #0000BB;">500514</span> cells.</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;SpatRaster&gt;</span> resampled to <span style="color: #0000BB;">500514</span> cells.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">shags_females_ud</span><span class="op">)</span></span></code></pre></div>
 <p><img src="tidytracks_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="576"></p>
 <p>Note that the UD tibble contains live <code>SpatRaster</code>
 objects. These can not be saved directly, so we need to use

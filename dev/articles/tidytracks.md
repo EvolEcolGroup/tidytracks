@@ -1156,10 +1156,6 @@ We can visualise the UD with a simple `autoplot`:
 ``` r
 
 autoplot(shags_females_ud)
-#> <SpatRaster> resampled to 500514 cells.
-#> <SpatRaster> resampled to 500514 cells.
-#> <SpatRaster> resampled to 500514 cells.
-#> <SpatRaster> resampled to 500514 cells.
 ```
 
 ![](tidytracks_files/figure-html/unnamed-chunk-7-1.png)

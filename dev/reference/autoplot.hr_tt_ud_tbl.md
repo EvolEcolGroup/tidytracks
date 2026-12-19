@@ -6,7 +6,9 @@ tibble of UDs created by
 The UDs are identified by the columns before `method` (the grouping
 variables used to estimate them), or else by the first column of the
 tibble. The layout of the plots can be specified with the `layout`
-argument, and it is assembled with `patchwork`.
+argument: each UD is drawn in its own panel (a facet), titled with its
+id, on a shared colour scale. UDs with more than 500,000 cells are
+sampled on a regular grid of about 500,000 cells for plotting.
 
 ## Usage
 
@@ -43,11 +45,7 @@ autoplot(object, id_to_plot = NULL, layout = NULL, ...)
 
 ## Value
 
-A patchwork plot object created with
-[`patchwork::wrap_plots()`](https://patchwork.data-imaginist.com/reference/wrap_plots.html).
-When one utilisation distribution is selected, the result is a
-single-panel plot composition; when multiple utilisation distributions
-are selected, the result is a multi-panel plot composition.
+A `ggplot` object, with one panel (facet) per utilisation distribution.
 
 ## Examples
 
