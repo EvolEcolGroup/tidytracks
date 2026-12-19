@@ -369,25 +369,47 @@ suggested number of frames.
 This time we'll add the animation by piping the `ggplot` to `animate_map` - 
 both ways of using the function work.
 
-```{r animate_raster_map, message=FALSE, warning=FALSE, fig.width=5.7, fig.height=5}
+```{r animate_raster_map}
 # add animation to the map, this time with pipe
 map_anim <- map %>%
   animate_map(
     wake_length = 0.1,
     label_format = "%B %Y"
   )
+```
+
+### render on several cores
+
+This animation covers a whole year, with 730 frames, which take a minute or
+two to draw one after the other. `render_animation()` renders an animation as
+`gganimate::animate()` does, with the same arguments, but draws its frames on
+several cores at once if you first set a
+[future](https://future.futureverse.org) plan with several workers: here,
+four R sessions running in the background (this works on Windows too).
+Without a plan, it draws the frames one after the other. By default, it
+renders a frame per time step.
+
+```{r render_raster_map, message=FALSE, warning=FALSE, fig.width=5.7, fig.height=5}
+# draw the frames in four R sessions running in the background
+future::plan(future::multisession, workers = 4)
 
 # render the animation
-gganimate::animate(
-  plot = map_anim,
-  nframes = attr(map_anim, "n_timesteps"),
+render_animation(
+  map_anim,
   duration = 20,
   renderer = av_renderer(),
   # optionally, specify width and height of output animation
   width = 568, height = 500,
   units = "px", res = 96
 )
+
+# stop the background sessions
+future::plan(future::sequential)
 ```
+
+Starting the workers takes a few seconds, so this pays off for animations
+that take more than about 15 seconds to render. The workers stay running
+until the plan is changed, so the next animations start faster.
 
 
 
