@@ -41,6 +41,16 @@
 #' All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 #' user in their `geom_event_path()` or `geom_event_point()` call.
 #'
+#' By default, the animation follows the time of the events, and each frame
+#' is labelled with its date and time. With `time`, it can follow any other
+#' column of the events: a date, or a number such as the days since each
+#' animal fledged (computed for each track), which then start together. The
+#' label of each frame is made by `label_format` from the time of the frame:
+#' a [format()][base::format.POSIXct] string for date-times and dates, a
+#' [sprintf()] format for numbers (e.g. `"Day %.0f"`), or a function that
+#' takes the time of the frame and returns its label (e.g.
+#' `function(t) paste("Month", t %/% 30 + 1)`).
+#'
 #' If your animation looks very jittery, with individuals not moving smoothly,
 #' it could be because the individuals do not have matching timestamps. Use
 #' \code{\link{tt_regular_time}} with `snap_times = TRUE` to ensure timestamps
@@ -64,15 +74,21 @@
 #'   of the fading trail as a proportion of the total animation length. Default
 #'   is `0.5`. Set to `1` to disable fading entirely: all past positions are
 #'   shown at full opacity (a permanently growing path or dot trail).
-#' @param label_format A character string specifying the
-#'   \code{\link[base]{format.POSIXct}} format for the date-time label shown on
-#'   each frame, in the time zone of the track times. Default is
-#'   `"%Y-%m-%d %H:%M:%S"`.
+#' @param label_format The label of each frame, made from its time: a
+#'   [format()][base::format.POSIXct] string for date-times (in the time zone
+#'   of the track times) and dates, a [sprintf()] format for numbers, or a
+#'   function that takes the time of a frame and returns its label. Default
+#'   is `"%Y-%m-%d %H:%M:%S"` for date-times, `"%Y-%m-%d"` for dates, and
+#'   [format()] for numbers.
 #'
 #' @param heads Logical. If `TRUE`, the points of `geom_event_point()` show
 #'   only the current position of each track (the heads of the trails drawn
 #'   by `geom_event_path()`), without a wake. Default is `FALSE`: the points
 #'   have a wake, as the paths.
+#' @param time Optional. The column of the events to animate over, unquoted
+#'   or as a string: a date-time, a date or a number (e.g. the days since each
+#'   animal fledged). Default is the time of the events (the time column of
+#'   the `move2` object).
 #' @return A `gganim` object ready to pass to `gganimate::animate()`. The
 #'   number of unique time steps in the track layer data is attached as
 #'   `attr(result, "n_timesteps")` and can be passed directly to the `nframes`
@@ -95,6 +111,21 @@
 #'   geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
 #'   geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
 #' heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
+#' # the tracks start together, with frames labelled by the minutes since the
+#' # start of each track
+#' tracks <- example_tt |>
+#'   dplyr::group_by(track_id) |>
+#'   dplyr::mutate(
+#'     minutes = as.numeric(date_time - min(date_time), units = "mins")
+#'   ) |>
+#'   dplyr::ungroup()
+#' map_aligned <- ggplot() +
+#'   geom_event_path(data = tracks, aes(colour = track_id))
+#' aligned_anim <- animate_map(
+#'   map_aligned,
+#'   time = minutes,
+#'   label_format = function(t) paste("Minute", round(t))
+#' )
 #' \donttest{
 #' # Render the animation - this can take a while on real datasets
 #' gganimate::animate(
@@ -108,9 +139,18 @@ animate_map <- function(
   p,
   layer_to_animate = NULL,
   wake_length = 0.5,
-  label_format = "%Y-%m-%d %H:%M:%S",
-  heads = FALSE
+  label_format = NULL,
+  heads = FALSE,
+  time = NULL
 ) {
+  # the column to animate over, as a string (NULL for the time of the events)
+  time_quo <- rlang::enquo(time)
+  time_name <- if (rlang::quo_is_null(time_quo)) {
+    NULL
+  } else {
+    rlang::as_name(time_quo)
+  }
+
   # Capture the name of the move2 object as a string at call time, before any
   # evaluation. This is used later to match against the "tidytracks_data_name"
   # attribute stamped on layer data by the geoms, allowing unambiguous selection
@@ -145,7 +185,7 @@ animate_map <- function(
   # with heads, the paths are drawn up to the points: each step from the time
   # the animal reaches its end
   if (heads) {
-    p <- paths_to_heads(p, time_col = NULL)
+    p <- paths_to_heads(p, time_col = time_name)
   }
 
   # --- Detect the track layer to animate ---
@@ -162,21 +202,30 @@ animate_map <- function(
   }
 
   # Pull the time column name and geometry type ("path" or "point") from the
-  # detection result.
-  time_col <- detected$time_col
+  # detection result, unless another column is given
+  time_col <- time_name %||% detected$time_col
+  # the track layers animated together: those of the points and the paths
+  # with heads, otherwise the detected one
+  animated <- if (heads) detected$all else list(detected)
+  for (m in animated) {
+    times <- m$data[[time_col]]
+    if (!inherits(times, c("POSIXct", "Date")) && !is.numeric(times)) {
+      stop(
+        "time must be a column of the events (a date-time, a date or a ",
+        "number): '", time_col, "' is not",
+        call. = FALSE
+      )
+    }
+  }
 
   layer_type <- detected$type
   # Derive n_timesteps from the layer data itself: for path layers the final
   # event of each track is dropped by geom_event_path, so the layer may contain
   # fewer unique timestamps than x. With heads, the points and the paths of
   # the tracks are animated together, over the time steps of both
-  n_timesteps <- if (heads) {
-    length(unique(unlist(lapply(detected$all, function(m) {
-      as.numeric(m$data[[m$time_col]])
-    }))))
-  } else {
-    length(unique(detected$data[[time_col]]))
-  }
+  n_timesteps <- length(unique(unlist(lapply(animated, function(m) {
+    as.numeric(m$data[[time_col]])
+  }))))
   # the layers of points, which show only the current position of each track
   # with heads (they get no wake)
   point_layers <- unname(which(vapply(
@@ -202,7 +251,13 @@ animate_map <- function(
   # unique value of the time column, interpolating between them. Its tracks
   # version gives the rows of each track the same id on every frame, which
   # the wake needs (see transition_time_tracks())
-  p_anim <- p + transition_time_tracks(time_sym)
+  # the label of each frame, from its time, and the time zone of the track
+  # times ("", i.e. the session's, if they have none), which gganimate drops
+  # from the time of the frames
+  times <- detected$data[[time_col]]
+  tz <- c(attr(times, "tzone"), "")[1]
+  label_fun <- frame_label_function(label_format, times)
+  p_anim <- p + transition_time_tracks(time_sym, label = label_fun, tz = tz)
 
   # --- Add the appropriate wake / shadow layer ---
   if (wake_length == 1) {
@@ -240,22 +295,10 @@ animate_map <- function(
   }
 
   # --- Add a dynamic frame-time label to the plot title ---
-  # gganimate evaluates the title string as a glue expression, so wrapping the
-  # format() call in {} causes it to be re-evaluated and updated on every frame.
-  # gganimate drops the time zone of frame_time, which would thus be formatted
-  # in the time zone of the session: format it in that of the track times ("",
-  # i.e. the session's, if they have none)
-  tz <- c(attr(detected$data[[time_col]], "tzone"), "")[1]
-  p_anim <- p_anim +
-    ggplot2::labs(
-      title = paste0(
-        "{format(frame_time, '",
-        label_format,
-        "', tz = '",
-        tz,
-        "')}"
-      )
-    )
+  # gganimate evaluates the title string as a glue expression on every frame,
+  # with the variables of the frame: the transition adds the label of each
+  # frame to them
+  p_anim <- p_anim + ggplot2::labs(title = "{frame_label}")
 
   # --- Draw the static layers once ---
   # gganimate draws every layer for every frame, also those that are the same
@@ -267,6 +310,41 @@ animate_map <- function(
   # the `nframes` argument of gganimate::animate() without having to recount.
   attr(p_anim, "n_timesteps") <- n_timesteps
   p_anim
+}
+
+
+#' Internal helper: the function that labels the frames of an animation
+#'
+#' @param label_format `NULL`, a format string (for [format()] with dates and
+#'   date-times, and for [sprintf()] with numbers) or a function of the time
+#'   of a frame (see [animate_map()]).
+#' @param times The times of the events of the track layer (to choose the
+#'   default format).
+#' @returns A function that takes the time of a frame and returns its label.
+#' @keywords internal
+#' @noRd
+frame_label_function <- function(label_format, times) {
+  if (is.function(label_format)) {
+    return(label_format)
+  }
+  if (
+    !is.null(label_format) &&
+      (!is.character(label_format) || length(label_format) != 1)
+  ) {
+    stop(
+      "label_format must be a single string or a function",
+      call. = FALSE
+    )
+  }
+  if (is.numeric(times)) {
+    if (is.null(label_format)) {
+      return(function(t) format(t))
+    }
+    return(function(t) sprintf(label_format, t))
+  }
+  label_format <- label_format %||%
+    if (inherits(times, "Date")) "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S"
+  function(t) format(t, label_format)
 }
 
 
@@ -432,7 +510,7 @@ tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
 
 #' Internal helper: `gganimate::transition_time()` for track layers
 #'
-#' A `transition_time()` with two changes:
+#' A `transition_time()` with three changes:
 #' \itemize{
 #'   \item{When every frame has its own time step (e.g. with `nframes` equal
 #'     to the number of time steps of regular tracks), each row is put on the
@@ -446,16 +524,24 @@ tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
 #'     track. transformr gives the first row of a track that starts after the
 #'     first frame an `NA` id, so the wake of `shadow_wake_build()`, which
 #'     keeps only the rows whose id is in the current frame, dropped it.}
+#'   \item{The variables of the frames include their label, `frame_label`
+#'     (see `label`).}
 #' }
 #'
 #' @param time_sym The time column, as a symbol.
+#' @param label A function that takes the time of a frame and returns its
+#'   label, added to the variables of the frames as `frame_label`, or `NULL`.
+#' @param tz The time zone of the times (dropped by gganimate), for `label`.
 #' @returns A `Transition` object, to add to a `ggplot`.
 #' @keywords internal
 #' @noRd
-transition_time_tracks <- function(time_sym) {
+transition_time_tracks <- function(time_sym, label = NULL, tz = "") {
   # take the parameters (e.g. the quosure of the time) of transition_time(),
   # so that the transition works as transition_time() does
   params <- gganimate::transition_time(time = !!time_sym)$params
+  # the function that labels the frames, and the time zone of the times
+  params$tidytracks_label <- label
+  params$tidytracks_tz <- tz
   ggplot2::ggproto(NULL, TransitionTimeTracks, params = params)
 }
 
@@ -463,6 +549,34 @@ transition_time_tracks <- function(time_sym) {
 TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
   "TransitionTimeTracks",
   gganimate::TransitionTime,
+  setup_params2 = function(self, data, params, row_vars) {
+    parent <- ggplot2::ggproto_parent(gganimate::TransitionTime, self)
+    params <- parent$setup_params2(data, params, row_vars)
+    label <- params$tidytracks_label
+    if (is.null(label)) {
+      return(params)
+    }
+    # the label of each frame (frame_label, for the title), from its time in
+    # the time zone of the tracks (gganimate drops it)
+    frame_time <- params$frame_info$frame_time
+    if (inherits(frame_time, "POSIXct")) {
+      attr(frame_time, "tzone") <- params$tidytracks_tz
+    }
+    params$frame_info$frame_label <- vapply(
+      seq_along(frame_time),
+      function(i) {
+        frame_label <- label(frame_time[i])
+        if (length(frame_label) != 1) {
+          cli::cli_abort(
+            "{.arg label_format} must give one label for each frame."
+          )
+        }
+        as.character(frame_label)
+      },
+      character(1)
+    )
+    params
+  },
   expand_panel = function(
     self,
     data,

@@ -8,6 +8,18 @@ x_late <- x
 x_late$date_time[x_late$bird_id == "B"] <-
   x_late$date_time[x_late$bird_id == "B"] + 600
 
+# the labels of the frames of an animation (in its title), with a frame per
+# time step
+frame_labels <- function(animation) {
+  animation$nframes <- attr(animation, "n_timesteps")
+  built <- ggplot2::ggplot_build(animation)
+  vapply(
+    seq_len(animation$nframes),
+    function(i) as.character(built$scene$get_frame(built, i)$plot$labels$title),
+    character(1)
+  )
+}
+
 # ===========================================================================
 # Tests for geom_event_path with drop_final_point = TRUE
 # ===========================================================================
@@ -310,11 +322,11 @@ test_that("full path wakes use shadow_mark", {
   expect_true(inherits(result$shadow, "ShadowMark"))
 })
 
-test_that("animate_map with path layer embeds label_format in title", {
-  fmt <- "%Y/%m/%d"
-  result <- animate_map(make_paths_map(x), label_format = fmt)
-  expect_true(grepl(fmt, result$labels$title, fixed = TRUE))
-  expect_true(grepl("frame_time", result$labels$title, fixed = TRUE))
+test_that("animate_map with path layer labels frames with label_format", {
+  fmt <- "%Y/%m/%d %H:%M"
+  labels <- frame_labels(animate_map(make_paths_map(x), label_format = fmt))
+  # the paths lack the final time step
+  expect_equal(labels, format(sort(unique(x$date_time))[1:9], fmt))
 })
 
 test_that("animate_map labels frames in the time zone of the tracks", {
@@ -503,11 +515,10 @@ test_that("point animation n_timesteps matches unique times", {
   expect_equal(attr(result, "n_timesteps"), length(unique(x$date_time)))
 })
 
-test_that("animate_map with point layer embeds label_format in title", {
+test_that("animate_map with point layer labels frames with label_format", {
   fmt <- "%b %e %H:%M"
-  result <- animate_map(make_points_map(x), label_format = fmt)
-  expect_true(grepl(fmt, result$labels$title, fixed = TRUE))
-  expect_true(grepl("frame_time", result$labels$title, fixed = TRUE))
+  labels <- frame_labels(animate_map(make_points_map(x), label_format = fmt))
+  expect_equal(labels, format(sort(unique(x$date_time)), fmt))
 })
 
 test_that("animate_map with point layer works when piped from a ggplot", {
@@ -643,6 +654,93 @@ test_that("heads must be TRUE or FALSE, and needs points", {
   expect_warning(
     animate_map(make_paths_map(x), heads = TRUE),
     "no effect without a geom_event_point"
+  )
+})
+
+# ===========================================================================
+# animate_map — another time column, and the labels of the frames
+# ===========================================================================
+
+# the minutes since the start of each track: x_late's tracks start together
+x_since <- x_late |>
+  dplyr::group_by(bird_id) |>
+  dplyr::mutate(
+    minutes = as.numeric(date_time - min(date_time), units = "mins")
+  ) |>
+  dplyr::ungroup()
+
+test_that("animate_map animates over another column", {
+  result <- animate_map(
+    make_points_map(x_since),
+    time = minutes,
+    wake_length = 1,
+    label_format = function(t) paste("Minute", round(t))
+  )
+  # the two tracks start together, on 10 time steps rather than 11
+  expect_equal(attr(result, "n_timesteps"), 10L)
+  expect_equal(rows_per_frame(result)[, 1], 2L * seq_len(10))
+  expect_equal(frame_labels(result), paste("Minute", seq(0, 90, by = 10)))
+  # the column can also be given as a string; numbers get sprintf() formats
+  result <- animate_map(
+    make_points_map(x_since),
+    time = "minutes",
+    label_format = "Minute %.0f"
+  )
+  expect_equal(frame_labels(result), paste("Minute", seq(0, 90, by = 10)))
+  # and format() by default (of each frame)
+  expect_equal(
+    frame_labels(animate_map(make_points_map(x_since), time = minutes)),
+    as.character(seq(0, 90, by = 10))
+  )
+})
+
+test_that("animate_map animates over a column of dates", {
+  x_days <- x
+  x_days$day <- as.Date("2023-01-01") + rep(0:9, 2)
+  result <- animate_map(make_points_map(x_days), time = day)
+  expect_equal(
+    frame_labels(result),
+    format(as.Date("2023-01-01") + 0:9, "%Y-%m-%d")
+  )
+  result <- animate_map(
+    make_points_map(x_days),
+    time = day,
+    label_format = "%d %b"
+  )
+  expect_equal(frame_labels(result)[1:2], c("01 Jan", "02 Jan"))
+})
+
+test_that("with heads and another time, the paths end at the points", {
+  rows <- rows_per_frame(
+    animate_map(
+      make_heads_map(x_since),
+      heads = TRUE,
+      wake_length = 1,
+      time = minutes
+    )
+  )
+  expect_equal(rows[, 2], rep(2L, 10))
+  expect_equal(rows[, 1], 2L * (seq_len(10) - 1L))
+})
+
+test_that("animate_map checks time and label_format", {
+  expect_error(
+    animate_map(make_paths_map(x), time = not_a_column),
+    "'not_a_column' is not"
+  )
+  expect_error(
+    animate_map(make_paths_map(x), time = bird_id),
+    "time must be a column of the events"
+  )
+  expect_error(
+    animate_map(make_paths_map(x), label_format = 1),
+    "label_format must be a single string or a function"
+  )
+  expect_error(
+    frame_labels(
+      animate_map(make_paths_map(x), label_format = function(t) c("a", "b"))
+    ),
+    "one label for each frame"
   )
 })
 
