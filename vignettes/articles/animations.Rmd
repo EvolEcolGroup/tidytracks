@@ -271,10 +271,7 @@ coloured), and set `points = "current"`: the points then show only where
 each bird is, at the head of its trail. With `wake_length = 1`, the trails do not fade.
 
 The label of each frame can be anything computed from its time, with a 
-function as `label_format`: here, the days since the start of tracking. 
-(With `time`, `animate_map()` can also follow another column of the events, 
-such as the days since each bird left the colony, so that all birds start 
-together.)
+function as `label_format`: here, the days since the start of tracking.
 
 ```{r anim_heads, message=FALSE, warning=FALSE}
 # the start of tracking, for the labels

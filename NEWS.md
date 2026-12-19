@@ -4,10 +4,9 @@
   points of `geom_event_point()` show only the current position of each
   track, at the head of its path drawn by `geom_event_path()` (e.g. big
   coloured points leaving thin grey trails)
-* new `time` argument of `animate_map()`: animate over another column of the
-  events, e.g. the days since each animal fledged, so that the tracks start
-  together; `label_format` can also be a function of the time of the frame
-  (e.g. for labels "Month 1", "Month 2") or, for numbers, a `sprintf()` format
+* new `time_label` argument of `animate_map()`: a column of the events that
+  labels the frames (e.g. "Month 1", "Month 2"); `label_format` can also be
+  a function of the time of the frame
 * `animate_map()`: layers with the time column of the animation (e.g. the
   extent of the sea ice each month) change under the tracks over time, as do
   rasters with a layer for each time drawn by the new `geom_spatraster_time()`

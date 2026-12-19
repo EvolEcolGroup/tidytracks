@@ -11,7 +11,7 @@ animate_map(
   wake_length = 0.5,
   label_format = NULL,
   points = c("wake", "current"),
-  time = NULL
+  time_label = NULL
 )
 }
 \arguments{
@@ -30,12 +30,13 @@ of the fading trail as a proportion of the total animation length. Default
 is \code{0.5}. Set to \code{1} to disable fading entirely: all past positions are
 shown at full opacity (a permanently growing path or dot trail).}
 
-\item{label_format}{The label of each frame, made from its time: a
-\link[base:format.POSIXct]{format()} string for date-times (in the time zone
-of the track times) and dates, a \code{\link[=sprintf]{sprintf()}} format for numbers, or a
-function that takes the time of a frame and returns its label. Default
-is \code{"\%Y-\%m-\%d \%H:\%M:\%S"} for date-times, \code{"\%Y-\%m-\%d"} for dates, and
-\code{\link[=format]{format()}} for numbers.}
+\item{label_format}{The label of each frame, made from its time (or from
+the value of \code{time_label}): a function that takes the time of a frame
+and returns its label, a \link[base:format.POSIXct]{format()} string for
+date-times (in the time zone of the track times) and dates, or a
+\code{\link[=sprintf]{sprintf()}} format for numbers and text. Default is
+\code{"\%Y-\%m-\%d \%H:\%M:\%S"} for date-times, \code{"\%Y-\%m-\%d"} for dates, and the
+values as they are for \code{time_label}.}
 
 \item{points}{How the points of \code{geom_event_point()} are animated:
 \code{"wake"} (the default), the points leave a fading wake, as the paths do;
@@ -43,10 +44,11 @@ is \code{"\%Y-\%m-\%d \%H:\%M:\%S"} for date-times, \code{"\%Y-\%m-\%d"} for dat
 wake (at the head of the trail drawn by \code{geom_event_path()}, if the plot
 has one).}
 
-\item{time}{Optional. The column of the events to animate over, unquoted
-or as a string: a date-time, a date or a number (e.g. the days since each
-animal fledged). Default is the time of the events (the time column of
-the \code{move2} object).}
+\item{time_label}{Optional. A column of the events, unquoted or as a
+string, whose values label the frames instead of their time (e.g.
+\code{"Month 1"}, \code{"Month 2"}): each frame takes the value of the latest time
+at or before it. It needs a single value for each time. The animation
+still steps over the time of the events.}
 }
 \value{
 A \code{gganim} object ready to pass to \code{gganimate::animate()}. The
@@ -104,15 +106,21 @@ the full trail (see the examples).
 All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 user in their \code{geom_event_path()} or \code{geom_event_point()} call.
 
-By default, the animation follows the time of the events, and each frame
-is labelled with its date and time. With \code{time}, it can follow any other
-column of the events: a date, or a number such as the days since each
-animal fledged (computed for each track), which then start together. The
-label of each frame is made by \code{label_format} from the time of the frame:
-a \link[base:format.POSIXct]{format()} string for date-times and dates, a
-\code{\link[=sprintf]{sprintf()}} format for numbers (e.g. \code{"Day \%.0f"}), or a function that
-takes the time of the frame and returns its label (e.g.
-\code{function(t) paste("Month", t \%/\% 30 + 1)}).
+The animation always steps over the time of the events (the time column
+of the \code{move2} object), and each frame is labelled with its date and time.
+The label can be changed in two ways:
+
+\itemize{
+\item{\code{label_format}, a function that takes the time of the frame and
+returns its label, e.g. the days since a date:
+\code{function(t) paste("Day", floor(as.numeric(t - start, units = "days")))}
+(or a \link[base:format.POSIXct]{format()} string, e.g. \code{"\%B \%Y"}).}
+\item{\code{time_label}, a column of the events that holds the label of each
+time, e.g. made with \code{dplyr::mutate()}. Each frame takes the label of
+the latest time at or before it. The column only labels the frames:
+it must have the same value for all the events at the same time (e.g.
+the months since a date, not since each animal fledged).}
+}
 
 If your animation looks very jittery, with individuals not moving smoothly,
 it could be because the individuals do not have matching timestamps. Use
@@ -158,21 +166,23 @@ map_squares <- ggplot() +
   geom_sf(data = squares, fill = "lightblue") +
   geom_event_path(data = example_tt, aes(colour = track_id))
 squares_anim <- animate_map(map_squares)
-# the tracks start together, with frames labelled by the minutes since the
-# start of each track
-tracks <- example_tt |>
-  dplyr::group_by(track_id) |>
-  dplyr::mutate(
-    minutes = as.numeric(date_time - min(date_time), units = "mins")
-  ) |>
-  dplyr::ungroup()
-map_aligned <- ggplot() +
-  geom_event_path(data = tracks, aes(colour = track_id))
-aligned_anim <- animate_map(
-  map_aligned,
-  time = minutes,
-  label_format = function(t) paste("Minute", round(t))
+# frames labelled by the minutes since the start of tracking: from a
+# function of the time of each frame...
+start <- min(example_tt$date_time)
+minute_label <- function(t) {
+  paste("Minute", round(as.numeric(t - start, units = "mins")))
+}
+minute_anim <- animate_map(map, label_format = minute_label)
+# ...or from a column of the events, with a label for each time
+tracks <- dplyr::mutate(
+  example_tt,
+  minute = paste(
+    "Minute", round(as.numeric(date_time - start, units = "mins"))
+  )
 )
+map_minutes <- ggplot() +
+  geom_event_path(data = tracks, aes(colour = track_id))
+minute_anim <- animate_map(map_minutes, time_label = minute)
 \donttest{
 # Render the animation - this can take a while on real datasets
 gganimate::animate(

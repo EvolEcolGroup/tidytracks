@@ -660,79 +660,101 @@ test_that("points must be wake or current, and current needs points", {
 })
 
 # ===========================================================================
-# animate_map — another time column, and the labels of the frames
+# animate_map — labels of the frames from a column (time_label)
 # ===========================================================================
 
-# the minutes since the start of each track: x_late's tracks start together
-x_since <- x_late |>
-  dplyr::group_by(bird_id) |>
+# a label for each time of x (minutes 0-90, every 10)
+x_step <- x |>
   dplyr::mutate(
-    minutes = as.numeric(date_time - min(date_time), units = "mins")
-  ) |>
-  dplyr::ungroup()
-
-test_that("animate_map animates over another column", {
-  result <- animate_map(
-    make_points_map(x_since),
-    time = minutes,
-    wake_length = 1,
-    label_format = function(t) paste("Minute", round(t))
+    minute = as.numeric(date_time - min(date_time), units = "mins"),
+    step = paste("Step", minute / 10 + 1)
   )
-  # the two tracks start together, on 10 time steps rather than 11
+
+test_that("animate_map labels the frames from a column", {
+  result <- animate_map(make_points_map(x_step), time_label = step)
+  expect_equal(frame_labels(result), paste("Step", 1:10))
+  # the animation still steps over the time of the events
   expect_equal(attr(result, "n_timesteps"), 10L)
-  expect_equal(rows_per_frame(result)[, 1], 2L * seq_len(10))
-  expect_equal(frame_labels(result), paste("Minute", seq(0, 90, by = 10)))
-  # the column can also be given as a string; numbers get sprintf() formats
-  result <- animate_map(
-    make_points_map(x_since),
-    time = "minutes",
-    label_format = "Minute %.0f"
-  )
-  expect_equal(frame_labels(result), paste("Minute", seq(0, 90, by = 10)))
-  # and format() by default (of each frame)
   expect_equal(
-    frame_labels(animate_map(make_points_map(x_since), time = minutes)),
-    as.character(seq(0, 90, by = 10))
+    rows_per_frame(result),
+    rows_per_frame(animate_map(make_points_map(x_step)))
+  )
+  # the column can be given as a string, and with paths (whose steps lack
+  # the final time)
+  expect_equal(
+    frame_labels(animate_map(make_paths_map(x_step), time_label = "step")),
+    paste("Step", 1:9)
   )
 })
 
-test_that("animate_map animates over a column of dates", {
-  x_days <- x
-  x_days$day <- as.Date("2023-01-01") + rep(0:9, 2)
-  result <- animate_map(make_points_map(x_days), time = day)
+test_that("label_format formats the values of time_label", {
   expect_equal(
-    frame_labels(result),
-    format(as.Date("2023-01-01") + 0:9, "%Y-%m-%d")
+    frame_labels(
+      animate_map(
+        make_points_map(x_step),
+        time_label = minute,
+        label_format = "Minute %d"
+      )
+    ),
+    paste("Minute", seq(0, 90, by = 10))
   )
-  result <- animate_map(
-    make_points_map(x_days),
-    time = day,
-    label_format = "%d %b"
+  expect_equal(
+    frame_labels(
+      animate_map(
+        make_points_map(x_step),
+        time_label = minute,
+        label_format = function(m) paste("Hour", m %/% 60 + 1)
+      )
+    ),
+    rep(c("Hour 1", "Hour 2"), each = 6)[1:10]
   )
-  expect_equal(frame_labels(result)[1:2], c("01 Jan", "02 Jan"))
 })
 
-test_that("with current points and another time, paths end at points", {
-  rows <- rows_per_frame(
-    animate_map(
-      make_trail_map(x_since),
-      points = "current",
-      wake_length = 1,
-      time = minutes
+test_that("tweened frames take the label of the latest time", {
+  result <- animate_map(make_points_map(x_step), time_label = step)
+  # the time steps are on frames 1, 3, ..., 19
+  result$nframes <- 19L
+  built <- ggplot2::ggplot_build(result)
+  expect_equal(
+    built$scene$frame_vars$frame_label,
+    paste("Step", c(rep(1:9, each = 2), 10))
+  )
+})
+
+test_that("time_label works with the current points", {
+  # x_late: the paths take the times their steps end at; the labels are
+  # those of the times of the events
+  x_late_step <- x_late |>
+    dplyr::mutate(
+      step = paste(
+        "Step",
+        as.numeric(date_time - min(date_time), units = "mins") / 10 + 1
+      )
     )
+  result <- animate_map(
+    make_trail_map(x_late_step),
+    points = "current",
+    time_label = step
   )
-  expect_equal(rows[, 2], rep(2L, 10))
-  expect_equal(rows[, 1], 2L * (seq_len(10) - 1L))
+  expect_equal(frame_labels(result), paste("Step", 1:11))
 })
 
-test_that("animate_map checks time and label_format", {
+test_that("animate_map checks time_label and label_format", {
   expect_error(
-    animate_map(make_paths_map(x), time = not_a_column),
-    "'not_a_column' is not"
+    animate_map(make_paths_map(x), time_label = not_a_column),
+    "time_label must be a column of the events: 'not_a_column' is not"
   )
+  # the minutes since the start of each track: x_late's tracks start ten
+  # minutes apart, so the tracks have different values at the same time
+  x_since <- x_late |>
+    dplyr::group_by(bird_id) |>
+    dplyr::mutate(
+      minutes = as.numeric(date_time - min(date_time), units = "mins")
+    ) |>
+    dplyr::ungroup()
   expect_error(
-    animate_map(make_paths_map(x), time = bird_id),
-    "time must be a column of the events"
+    animate_map(make_points_map(x_since), time_label = minutes),
+    "one value for each time: 'minutes' has different values at"
   )
   expect_error(
     animate_map(make_paths_map(x), label_format = 1),

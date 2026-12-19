@@ -49,15 +49,21 @@
 #' All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 #' user in their `geom_event_path()` or `geom_event_point()` call.
 #'
-#' By default, the animation follows the time of the events, and each frame
-#' is labelled with its date and time. With `time`, it can follow any other
-#' column of the events: a date, or a number such as the days since each
-#' animal fledged (computed for each track), which then start together. The
-#' label of each frame is made by `label_format` from the time of the frame:
-#' a [format()][base::format.POSIXct] string for date-times and dates, a
-#' [sprintf()] format for numbers (e.g. `"Day %.0f"`), or a function that
-#' takes the time of the frame and returns its label (e.g.
-#' `function(t) paste("Month", t %/% 30 + 1)`).
+#' The animation always steps over the time of the events (the time column
+#' of the `move2` object), and each frame is labelled with its date and time.
+#' The label can be changed in two ways:
+#'
+#' \itemize{
+#'   \item{`label_format`, a function that takes the time of the frame and
+#'     returns its label, e.g. the days since a date:
+#'     `function(t) paste("Day", floor(as.numeric(t - start, units = "days")))`
+#'     (or a [format()][base::format.POSIXct] string, e.g. `"%B %Y"`).}
+#'   \item{`time_label`, a column of the events that holds the label of each
+#'     time, e.g. made with `dplyr::mutate()`. Each frame takes the label of
+#'     the latest time at or before it. The column only labels the frames:
+#'     it must have the same value for all the events at the same time (e.g.
+#'     the months since a date, not since each animal fledged).}
+#' }
 #'
 #' If your animation looks very jittery, with individuals not moving smoothly,
 #' it could be because the individuals do not have matching timestamps. Use
@@ -82,22 +88,24 @@
 #'   of the fading trail as a proportion of the total animation length. Default
 #'   is `0.5`. Set to `1` to disable fading entirely: all past positions are
 #'   shown at full opacity (a permanently growing path or dot trail).
-#' @param label_format The label of each frame, made from its time: a
-#'   [format()][base::format.POSIXct] string for date-times (in the time zone
-#'   of the track times) and dates, a [sprintf()] format for numbers, or a
-#'   function that takes the time of a frame and returns its label. Default
-#'   is `"%Y-%m-%d %H:%M:%S"` for date-times, `"%Y-%m-%d"` for dates, and
-#'   [format()] for numbers.
+#' @param label_format The label of each frame, made from its time (or from
+#'   the value of `time_label`): a function that takes the time of a frame
+#'   and returns its label, a [format()][base::format.POSIXct] string for
+#'   date-times (in the time zone of the track times) and dates, or a
+#'   [sprintf()] format for numbers and text. Default is
+#'   `"%Y-%m-%d %H:%M:%S"` for date-times, `"%Y-%m-%d"` for dates, and the
+#'   values as they are for `time_label`.
 #'
 #' @param points How the points of `geom_event_point()` are animated:
 #'   `"wake"` (the default), the points leave a fading wake, as the paths do;
 #'   `"current"`, only the current point of each track is shown, without a
 #'   wake (at the head of the trail drawn by `geom_event_path()`, if the plot
 #'   has one).
-#' @param time Optional. The column of the events to animate over, unquoted
-#'   or as a string: a date-time, a date or a number (e.g. the days since each
-#'   animal fledged). Default is the time of the events (the time column of
-#'   the `move2` object).
+#' @param time_label Optional. A column of the events, unquoted or as a
+#'   string, whose values label the frames instead of their time (e.g.
+#'   `"Month 1"`, `"Month 2"`): each frame takes the value of the latest time
+#'   at or before it. It needs a single value for each time. The animation
+#'   still steps over the time of the events.
 #' @return A `gganim` object ready to pass to `gganimate::animate()`. The
 #'   number of unique time steps in the track layer data is attached as
 #'   `attr(result, "n_timesteps")` and can be passed directly to the `nframes`
@@ -137,21 +145,23 @@
 #'   geom_sf(data = squares, fill = "lightblue") +
 #'   geom_event_path(data = example_tt, aes(colour = track_id))
 #' squares_anim <- animate_map(map_squares)
-#' # the tracks start together, with frames labelled by the minutes since the
-#' # start of each track
-#' tracks <- example_tt |>
-#'   dplyr::group_by(track_id) |>
-#'   dplyr::mutate(
-#'     minutes = as.numeric(date_time - min(date_time), units = "mins")
-#'   ) |>
-#'   dplyr::ungroup()
-#' map_aligned <- ggplot() +
-#'   geom_event_path(data = tracks, aes(colour = track_id))
-#' aligned_anim <- animate_map(
-#'   map_aligned,
-#'   time = minutes,
-#'   label_format = function(t) paste("Minute", round(t))
+#' # frames labelled by the minutes since the start of tracking: from a
+#' # function of the time of each frame...
+#' start <- min(example_tt$date_time)
+#' minute_label <- function(t) {
+#'   paste("Minute", round(as.numeric(t - start, units = "mins")))
+#' }
+#' minute_anim <- animate_map(map, label_format = minute_label)
+#' # ...or from a column of the events, with a label for each time
+#' tracks <- dplyr::mutate(
+#'   example_tt,
+#'   minute = paste(
+#'     "Minute", round(as.numeric(date_time - start, units = "mins"))
+#'   )
 #' )
+#' map_minutes <- ggplot() +
+#'   geom_event_path(data = tracks, aes(colour = track_id))
+#' minute_anim <- animate_map(map_minutes, time_label = minute)
 #' \donttest{
 #' # Render the animation - this can take a while on real datasets
 #' gganimate::animate(
@@ -167,14 +177,15 @@ animate_map <- function(
   wake_length = 0.5,
   label_format = NULL,
   points = c("wake", "current"),
-  time = NULL
+  time_label = NULL
 ) {
-  # the column to animate over, as a string (NULL for the time of the events)
-  time_quo <- rlang::enquo(time)
-  time_name <- if (rlang::quo_is_null(time_quo)) {
+  # the column that labels the frames, as a string (NULL to label them with
+  # their time)
+  label_quo <- rlang::enquo(time_label)
+  label_col <- if (rlang::quo_is_null(label_quo)) {
     NULL
   } else {
-    rlang::as_name(time_quo)
+    rlang::as_name(label_quo)
   }
 
   # Capture the name of the move2 object as a string at call time, before any
@@ -208,12 +219,6 @@ animate_map <- function(
   # with the current points only, the points are the heads of the paths
   heads <- points == "current"
 
-  # with heads, the paths are drawn up to the points: each step from the time
-  # the animal reaches its end
-  if (heads) {
-    p <- paths_to_heads(p, time_col = time_name)
-  }
-
   # --- Detect the track layer to animate ---
   # Scan the plot's layer stack for a layer tagged by geom_event_path or
   # geom_event_point. Returns a list(type, data, time_col), or NULL if none
@@ -228,20 +233,22 @@ animate_map <- function(
   }
 
   # Pull the time column name and geometry type ("path" or "point") from the
-  # detection result, unless another column is given
-  time_col <- time_name %||% detected$time_col
+  # detection result
+  time_col <- detected$time_col
   # the track layers animated together: those of the points and the paths
   # with heads, otherwise the detected one
   animated <- if (heads) detected$all else list(detected)
-  for (m in animated) {
-    times <- m$data[[time_col]]
-    if (!inherits(times, c("POSIXct", "Date")) && !is.numeric(times)) {
-      stop(
-        "time must be a column of the events (a date-time, a date or a ",
-        "number): '", time_col, "' is not",
-        call. = FALSE
-      )
-    }
+  # the labels of the frames from a column: its value at each time of the
+  # events (before the paths are moved to the time their steps end at)
+  label_steps <- if (is.null(label_col)) {
+    NULL
+  } else {
+    time_label_steps(animated, time_col, label_col)
+  }
+  # with heads, the paths are drawn up to the points: each step from the time
+  # the animal reaches its end
+  if (heads) {
+    p <- paths_to_heads(p)
   }
 
   layer_type <- detected$type
@@ -287,7 +294,10 @@ animate_map <- function(
   # times ("", i.e. the session's, if they have none), which gganimate drops
   # from the time of the frames; and the windows of time of the layers that
   # change over time
-  label_fun <- frame_label_function(label_format, times)
+  label_fun <- frame_label_function(
+    label_format,
+    if (is.null(label_steps)) times else label_steps$values
+  )
   windows <- lapply(p$layers, function(layer) {
     attr(layer$data, "tidytracks_window")
   })
@@ -296,7 +306,8 @@ animate_map <- function(
       time_sym,
       label = label_fun,
       tz = tz,
-      windows = windows
+      windows = windows,
+      label_steps = label_steps
     )
 
   # --- Add the appropriate wake / shadow layer ---
@@ -436,6 +447,58 @@ split_timed_layers <- function(p, time_col, times, tz) {
 }
 
 
+#' Internal helper: the labels of the times of the events, from a column
+#'
+#' The value of the column `label_col` at each time of the events of the
+#' track layers animated (the rows of the points; the steps of the paths and
+#' the final events they drop), with an error if the column is missing or
+#' has several values at a time.
+#'
+#' @param layers The track layers animated, as given by
+#'   `tt_detect_layer_type()` (each a list with its `data`).
+#' @param time_col The name of the time column of the events.
+#' @param label_col The name of the column that labels the frames.
+#' @returns A list with `times`, the times of the events, sorted and unique,
+#'   as numbers, and `values`, the value of `label_col` at each time.
+#' @keywords internal
+#' @noRd
+time_label_steps <- function(layers, time_col, label_col) {
+  # the events of each layer: its rows, and the final events of the tracks
+  # that geom_event_path() drops
+  tables <- unlist(
+    lapply(layers, function(m) {
+      list(m$data, attr(m$data, "tidytracks_final_events"))
+    }),
+    recursive = FALSE
+  )
+  tables <- Filter(Negate(is.null), tables)
+  if (!all(vapply(tables, function(d) label_col %in% names(d), logical(1)))) {
+    stop(
+      "time_label must be a column of the events: '", label_col, "' is not",
+      call. = FALSE
+    )
+  }
+  event_times <- vctrs::vec_c(!!!lapply(tables, function(d) d[[time_col]]))
+  values <- vctrs::vec_c(!!!lapply(tables, function(d) d[[label_col]]))
+  # one value for each time
+  pairs <- !duplicated(data.frame(as.numeric(event_times), values))
+  event_times <- event_times[pairs]
+  values <- values[pairs]
+  times <- as.numeric(event_times)
+  if (anyDuplicated(times) > 0) {
+    stop(
+      "time_label must have one value for each time: '", label_col,
+      "' has different values at ", format(event_times[anyDuplicated(times)]),
+      ". Compute it from the time alone (e.g. the days since a fixed date, ",
+      "not since the start of each track).",
+      call. = FALSE
+    )
+  }
+  ordered <- order(times)
+  list(times = times[ordered], values = values[ordered])
+}
+
+
 #' Internal helper: the function that labels the frames of an animation
 #'
 #' @param label_format `NULL`, a format string (for [format()] with dates and
@@ -465,6 +528,13 @@ frame_label_function <- function(label_format, times) {
     }
     return(function(t) sprintf(label_format, t))
   }
+  # text (the values of time_label): as they are, or with a sprintf() format
+  if (!inherits(times, c("POSIXct", "Date"))) {
+    if (is.null(label_format)) {
+      return(function(t) as.character(t))
+    }
+    return(function(t) sprintf(label_format, as.character(t)))
+  }
   label_format <- label_format %||%
     if (inherits(times, "Date")) "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S"
   function(t) format(t, label_format)
@@ -475,25 +545,24 @@ frame_label_function <- function(label_format, times) {
 #'
 #' The steps of `geom_event_path()` have the time of the event they start
 #' from, so a path is drawn up to the next event of its track. With
-#' `animate_map(heads = TRUE)`, the paths end at the points of the current
-#' positions instead: their steps get the time of the event they end at, i.e.
-#' of the next step of their track, or, for the last step of a track, of its
-#' final event (which `geom_event_path()` keeps in an attribute).
+#' `animate_map(points = "current")`, the paths end at the points of the
+#' current positions instead: their steps get the time of the event they end
+#' at, i.e. of the next step of their track, or, for the last step of a
+#' track, of its final event (which `geom_event_path()` keeps in an
+#' attribute).
 #'
 #' @param p A `ggplot` object.
-#' @param time_col The name of the time column of the animation (`NULL` for
-#'   the time column of each layer).
 #' @returns `p`, with copies of its path layers whose time is the time of the
 #'   end of each step (the layers of `p` itself are not changed).
 #' @keywords internal
 #' @noRd
-paths_to_heads <- function(p, time_col = NULL) {
+paths_to_heads <- function(p) {
   p$layers <- lapply(p$layers, function(layer) {
     data <- layer$data
     if (!identical(attr(data, "tidytracks_geom"), "event_path")) {
       return(layer)
     }
-    col <- time_col %||% attr(data, "tidytracks_time_col")
+    col <- attr(data, "tidytracks_time_col")
     tracks <- data[[attr(data, "tidytracks_track_col")]]
     times <- data[[col]]
     if (is.null(tracks) || is.null(times)) {
@@ -538,13 +607,14 @@ paths_to_heads <- function(p, time_col = NULL) {
 #' layers are found and layer_name is NULL, a warning is issued and the first
 #' one in the plot's layer stack is used.
 #'
-#' With `heads = TRUE`, a path layer and a point layer of the same tracks (the
-#' same data name) are animated together, without a warning.
+#' With `heads = TRUE` (`animate_map(points = "current")`), a path layer and
+#' a point layer of the same tracks (the same data name) are animated
+#' together, without a warning.
 #'
 #' @param p  the plot
 #' @param layer_name name of layer
-#' @param heads Whether the points show the heads of the paths (see
-#'   [animate_map()]).
+#' @param heads Whether the points show the heads of the paths
+#'   (`animate_map(points = "current")`).
 #'
 #' @returns a list(type, data, time_col, all) where type is "path" or "point",
 #'   data is the matched layer's sf data frame, time_col is the name of the
@@ -665,7 +735,7 @@ tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
 #' @keywords internal
 #' @noRd
 transition_time_tracks <- function(time_sym, label = NULL, tz = "",
-                                   windows = NULL) {
+                                   windows = NULL, label_steps = NULL) {
   # take the parameters (e.g. the quosure of the time) of transition_time(),
   # so that the transition works as transition_time() does
   params <- gganimate::transition_time(time = !!time_sym)$params
@@ -675,6 +745,8 @@ transition_time_tracks <- function(time_sym, label = NULL, tz = "",
   # the window of time of each layer that changes over time (NULL for the
   # others)
   params$tidytracks_windows <- windows
+  # the times and values of the labels from a column (see time_label_steps())
+  params$tidytracks_label_steps <- label_steps
   ggplot2::ggproto(NULL, TransitionTimeTracks, params = params)
 }
 
@@ -695,10 +767,28 @@ TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
     if (inherits(frame_time, "POSIXct")) {
       attr(frame_time, "tzone") <- params$tidytracks_tz
     }
+    label_input <- frame_time
+    # or from the value of a column at the latest time at or before the frame:
+    # each time is on the frame gganimate puts the rows of that time on (as
+    # gganimate's get_times())
+    steps <- params$tidytracks_label_steps
+    if (!is.null(steps)) {
+      time_range <- range(as.numeric(frame_time))
+      step_frames <- if (diff(time_range) > 0) {
+        round(
+          1 + (params$nframes - 1) * (steps$times - time_range[1]) /
+            diff(time_range)
+        )
+      } else {
+        rep(1, length(steps$times))
+      }
+      latest <- findInterval(seq_along(frame_time), step_frames)
+      label_input <- steps$values[pmax(latest, 1L)]
+    }
     params$frame_info$frame_label <- vapply(
-      seq_along(frame_time),
+      seq_along(label_input),
       function(i) {
-        frame_label <- label(frame_time[i])
+        frame_label <- label(label_input[i])
         if (length(frame_label) != 1) {
           cli::cli_abort(
             "{.arg label_format} must give one label for each frame."

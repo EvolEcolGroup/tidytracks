@@ -34,10 +34,10 @@ each other (and tidyterra says so): the layer is meant for
 colour scale is shared by all of them, so that the same colour means the
 same value in every month.
 
-The times must be of the same kind as the time of the animation: dates or
-date-times for the time of the events (dates are taken at midnight in the
-time zone of the tracks), numbers for a numeric \code{time} of
-\code{\link[=animate_map]{animate_map()}}. Before its first time, the raster is not drawn.
+The times must be of the same kind as the time of the events: dates or
+date-times (dates are taken at midnight in the time zone of the tracks),
+or numbers if the events have numeric times. Before its first time, the
+raster is not drawn.
 
 This geometry needs the suggested package \code{tidyterra}.
 }
