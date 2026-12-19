@@ -99,7 +99,6 @@
 #'   from tracking data. Methods in Ecology and Evolution, 12, 2372-2378.
 #'   \doi{10.1111/2041-210X.13713}
 #' @export
-#' @importFrom foreach %do%
 #' @importFrom rlang :=
 #' @examples
 #' # First, add a sf point column to metadata giving nest location
@@ -242,9 +241,8 @@ tt_split_trips <- function(
     factor(ids, levels = unique(as.character(meta_ids)))
   )
 
-  i <- NULL # avoid global variable warning (i is used by foreach)
   # Loop through each track and split its events, in time order, into trips
-  trip_list <- foreach::foreach(i = seq_along(meta_ids)) %do% {
+  trip_list <- lapply(seq_along(meta_ids), function(i) {
     track_rows <- rows_by_track[[as.character(meta_ids[i])]]
     track_rows <- track_rows[order(times[track_rows])]
     trips <- split_one_track(
@@ -260,7 +258,7 @@ tt_split_trips <- function(
     )
     trips$track_rows <- track_rows
     trips
-  }
+  })
 
   # Assign the trip IDs back to the events they were computed for (events are
   # not required to be grouped by track or ordered by time)

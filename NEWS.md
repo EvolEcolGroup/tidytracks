@@ -1,5 +1,6 @@
 # tidytracks (development version)
 
+* tidytracks no longer imports foreach
 * the documentation of `event_flag_mcconnell()` says that its flags are the
   same as those of `trip::speedfilter()` (version 1.10.1 or later) also with
   longitudes and latitudes
