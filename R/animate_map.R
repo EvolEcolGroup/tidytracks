@@ -37,6 +37,12 @@
 #' \code{\link{tt_regular_time}} with `snap_times = TRUE` to ensure timestamps
 #' of all individuals match.
 #'
+#' Rendering with as many frames as time steps (`nframes =
+#' attr(result, "n_timesteps")`, with regular time steps) is also the fastest:
+#' each time step is then a frame of its own, and nothing needs tweening
+#' between time steps. With more frames, the tracks are tweened between time
+#' steps (by `gganimate::transition_time()`), which takes much longer to build.
+#'
 #' @param p A `ggplot` object containing the fully styled map, with the
 #'   `move2` tracking layer added using `geom_event_path` or
 #'   `geom_event_point`.
@@ -294,13 +300,21 @@ tt_detect_layer_type <- function(p, layer_name = NULL) {
 
 #' Internal helper: `gganimate::transition_time()` for track layers
 #'
-#' A `transition_time()` whose rows keep the same `.id` on every frame: the id
-#' of their group, i.e. of their track when tracks are coloured, or otherwise
-#' grouped, by track. gganimate tweens `sf` layers (such as those of
-#' `geom_event_path()` and `geom_event_point()`) with transformr, which gives
-#' the first row of a track that starts after the first frame an `NA` id, so
-#' the wake of [shadow_wake_build()], which keeps only the rows whose id is in
-#' the current frame, dropped it.
+#' A `transition_time()` with two changes:
+#' \itemize{
+#'   \item{When every frame has its own time step (e.g. with `nframes` equal
+#'     to the number of time steps of regular tracks), each row is put on the
+#'     frame of its time without tweening, which gives the same frames.
+#'     gganimate tweens `sf` layers (such as those of `geom_event_path()` and
+#'     `geom_event_point()`) with transformr, once per time step, which takes
+#'     most of the time of building an animation, although with a frame per
+#'     time step there is nothing to tween.}
+#'   \item{The rows keep the same `.id` on every frame: the id of their group,
+#'     i.e. of their track when tracks are coloured, or otherwise grouped, by
+#'     track. transformr gives the first row of a track that starts after the
+#'     first frame an `NA` id, so the wake of [shadow_wake_build()], which
+#'     keeps only the rows whose id is in the current frame, dropped it.}
+#' }
 #'
 #' @param time_sym The time column, as a symbol.
 #' @returns A `Transition` object, to add to a `ggplot`.
@@ -329,16 +343,44 @@ TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
     params,
     layer_index
   ) {
-    # tween the rows between time steps as transition_time() does
+    # the frame of the time of each row; NULL for static layers (without the
+    # time column), which are not expanded
+    row_time <- self$get_row_vars(data)
+    if (is.null(row_time)) {
+      return(data)
+    }
+    frame <- suppressWarnings(as.integer(row_time$time))
+    # if every frame has its own time step (e.g. with `nframes` equal to the
+    # number of time steps of regular tracks, as animate_map() advises), there
+    # is nothing to tween: put each row on the frame of its time, as the tween
+    # would, without tweening (with transformr for sf layers, the tween takes
+    # most of the time of building the animation)
+    steps <- sort(unique(frame[!is.na(frame)]))
+    if (identical(steps, seq_len(params$nframes))) {
+      # the group without the time, as in transition_time()
+      data$group <- paste0(row_time$before, row_time$after)
+      # rows whose time shares a frame with an earlier time have no frame (as
+      # in transition_time()), and are dropped
+      keep <- !is.na(frame)
+      data <- data[keep, , drop = FALSE]
+      frame <- frame[keep]
+      # the rows in the order of their frames (as the tween gives them)
+      data <- data[order(frame), , drop = FALSE]
+      frame <- sort(frame)
+      # the columns that the tween adds: the id of each row, and its phase
+      # (all rows are on the frame of their time step)
+      data$.id <- stable_group_id(data$group)
+      data$.phase <- rep("raw", nrow(data))
+      # append the frame to the group, as transition_time() does
+      data$group <- paste0(data$group, "<", frame, ">")
+      return(data)
+    }
+    # otherwise, tween the rows between time steps as transition_time() does
     parent <- ggplot2::ggproto_parent(gganimate::TransitionTime, self)
     data <- parent$expand_panel(
       data, type, id, match, ease, enter, exit, params, layer_index
     )
-    # static layers (without the time column) are not expanded, and have no
-    # id: leave them as they are
-    if (is.null(data$.id)) {
-      return(data)
-    }
+    # the id of the group of each row (see the documentation above)
     data$.id <- stable_group_id(data$group)
     data
   }

@@ -76,6 +76,11 @@ If your animation looks very jittery, with individuals not moving smoothly,
 it could be because the individuals do not have matching timestamps. Use
 \code{\link{tt_regular_time}} with \code{snap_times = TRUE} to ensure timestamps
 of all individuals match.
+
+Rendering with as many frames as time steps (\code{nframes = attr(result, "n_timesteps")}, with regular time steps) is also the fastest:
+each time step is then a frame of its own, and nothing needs tweening
+between time steps. With more frames, the tracks are tweened between time
+steps (by \code{gganimate::transition_time()}), which takes much longer to build.
 }
 \examples{
 # Create a map using example_tt dataset (print map if you want to check it)

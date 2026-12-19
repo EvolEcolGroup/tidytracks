@@ -23,6 +23,11 @@ make_test_tracks <- function(crs = 4326) {
 
 x <- make_test_tracks()
 
+# the same tracks, with track B starting one time step (10 minutes) after A
+x_late <- x
+x_late$date_time[x_late$bird_id == "B"] <-
+  x_late$date_time[x_late$bird_id == "B"] + 600
+
 # helpers: minimal ggplots using the tt geoms ----
 make_paths_map <- function(x) {
   ggplot2::ggplot() +
@@ -354,11 +359,8 @@ test_that("animate_map labels frames in the time zone of the tracks", {
 })
 
 test_that("the wake keeps the first step of tracks that start later", {
-  # track B starts one time step (10 minutes) after track A: its first step
-  # had no id, and was dropped from the wake of the next frames
-  x_late <- x
-  is_b <- x_late$bird_id == "B"
-  x_late$date_time[is_b] <- x_late$date_time[is_b] + 600
+  # the first step of track B, which starts after track A, had no id, and was
+  # dropped from the wake of the next frames
   result <- animate_map(make_paths_map(x_late), wake_length = 0.5)
   result$nframes <- attr(result, "n_timesteps")
   built <- ggplot2::ggplot_build(result)
@@ -370,6 +372,52 @@ test_that("the wake keeps the first step of tracks that start later", {
   # a wake of 5 frames; A has steps on frames 1-9, B on frames 2-10, and each
   # frame shows the steps within the wake of the tracks in the frame
   expect_equal(n_rows, c(1L, 3L, 5L, 7L, 9L, 11L, 12L, 12L, 12L, 6L))
+})
+
+test_that("animate_map does not tween when each time step has a frame", {
+  # gganimate tweens sf layers with transformr::tween_sf()
+  local_mocked_bindings(
+    tween_sf = function(...) stop("tweened"),
+    .package = "transformr"
+  )
+  result <- animate_map(make_paths_map(x_late))
+  result$nframes <- attr(result, "n_timesteps")
+  expect_no_error(ggplot2::ggplot_build(result))
+  # with more frames than time steps, the rows are tweened
+  result$nframes <- 2L * attr(result, "n_timesteps")
+  expect_error(ggplot2::ggplot_build(result), "tweened")
+})
+
+test_that("the frames of animate_map are those of transition_time", {
+  # the frames of the track layer, without the ids (the same for a track on
+  # every frame in animate_map()), the attributes added by tweenr, and the row
+  # names
+  frames_without_ids <- function(p, nframes) {
+    p$nframes <- nframes
+    lapply(ggplot2::ggplot_build(p)$data[[1]], function(frame) {
+      frame$.id <- NULL
+      attr(frame, "nframes") <- NULL
+      attr(frame, "max_id") <- NULL
+      rownames(frame) <- NULL
+      frame
+    })
+  }
+  for (map in list(make_paths_map(x_late), make_points_map(x_late))) {
+    n_timesteps <- attr(animate_map(map), "n_timesteps")
+    # without tweening (a frame per time step), and with tweening
+    for (nframes in c(n_timesteps, 2L * n_timesteps)) {
+      expect_equal(
+        frames_without_ids(
+          map + transition_time_tracks(rlang::sym("date_time")),
+          nframes
+        ),
+        frames_without_ids(
+          map + gganimate::transition_time(!!rlang::sym("date_time")),
+          nframes
+        )
+      )
+    }
+  }
 })
 
 test_that("animate_map with path layer works when piped from a ggplot", {
