@@ -374,6 +374,15 @@ test_that("the wake keeps the first step of tracks that start later", {
   expect_equal(n_rows, c(1L, 3L, 5L, 7L, 9L, 11L, 12L, 12L, 12L, 6L))
 })
 
+test_that("bind_frame_data binds frames as vctrs::vec_rbind", {
+  result <- animate_map(make_paths_map(x_late))
+  result$nframes <- attr(result, "n_timesteps")
+  frames <- ggplot2::ggplot_build(result)$data[[1]]
+  # also with a NULL (e.g. no wake) and a frame without rows
+  frames <- c(list(NULL, frames[[1]][0, ]), frames)
+  expect_identical(bind_frame_data(frames), vctrs::vec_rbind(!!!frames))
+})
+
 test_that("animate_map does not tween when each time step has a frame", {
   # gganimate tweens sf layers with transformr::tween_sf()
   local_mocked_bindings(

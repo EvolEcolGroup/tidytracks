@@ -6,8 +6,9 @@
 * the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
 * `animate_map()` renders animations faster: the layers that are the same on
-  every frame (e.g. a basemap) are drawn once, and with a frame per time step
-  (as advised) the tracks are no longer tweened between time steps
+  every frame (e.g. a basemap) are drawn once, the wake is built faster, and
+  with a frame per time step (as advised) the tracks are no longer tweened
+  between time steps
 * `animate_map()`: fix the wake of tracks that start after the first frame,
   which lost their first step
 

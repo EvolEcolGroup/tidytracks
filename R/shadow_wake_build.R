@@ -10,8 +10,8 @@
 # the positions of the elements whose alpha changes only (gganimate passes
 # those of all the elements); and gganimate's internal helpers are replaced:
 # vec_rbind0() by vctrs::vec_rbind() (without its handling of ordered factors
-# with different levels), unique0() by unique(), and mod_alpha() by inline
-# code.
+# with different levels; bind_frame_data() below binds the data of the
+# frames), unique0() by unique(), and mod_alpha() by inline code.
 
 #' CUSTOM VERSION of Show preceding frames with gradual falloff
 #'
@@ -160,7 +160,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
 
       # Stack the per-frame data frames into a single data frame for
       # vectorised tween operations below.
-      d <- vctrs::vec_rbind(!!!d)
+      d <- bind_frame_data(d)
 
       # --- Apply colour falloff ---
       # tween_at() interpolates from params$colour (target at tail,
@@ -328,7 +328,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
         # Prepend shadow rows (oldest first) to the current frame data.
         # gganimate renders rows in order, so the current frame's points
         # or segments are drawn on top of the wake.
-        d <- vctrs::vec_rbind(s, d[[1]])
+        d <- bind_frame_data(list(s, d[[1]]))
 
         # Reorder rows so that each group's (individual's) rows remain
         # contiguous and in their original draw order. Without this,
@@ -342,3 +342,59 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
     )
   }
 )
+
+#' Internal helper: bind the data of several frames
+#'
+#' Binds the rows of the data of several frames, as `vctrs::vec_rbind()` does,
+#' but faster with `sf` geometries. `vctrs::vec_rbind()` binds `sfc` columns
+#' with the vctrs methods of sf, which compare the coordinate reference
+#' systems of every pair of frames: for the 36 frames of a wake, this took
+#' ~8 ms, most of the time of the wake on each frame. The `sfc` columns are
+#' bound here as plain lists, and made `sfc` columns again once (with the
+#' coordinate reference system and precision of the first frame: the frames
+#' of a layer share them).
+#'
+#' @param frames A list of data frames (and `NULL`s, which are skipped), with
+#'   the same columns.
+#' @returns A data frame, the same as `vctrs::vec_rbind(!!!frames)`.
+#' @keywords internal
+#' @noRd
+bind_frame_data <- function(frames) {
+  # skip the frames without data (e.g. the wake of the first frame)
+  frames <- frames[!vapply(frames, is.null, logical(1))]
+  if (length(frames) == 0) {
+    return(vctrs::vec_rbind())
+  }
+  # the sfc (geometry) columns
+  first <- frames[[1]]
+  sfc_cols <- names(first)[vapply(first, inherits, logical(1), what = "sfc")]
+  # without sfc columns, or with frames whose columns differ, bind as usual
+  same_cols <- all(vapply(
+    frames,
+    function(frame) identical(names(frame), names(first)),
+    logical(1)
+  ))
+  if (length(sfc_cols) == 0 || !same_cols) {
+    return(vctrs::vec_rbind(!!!frames))
+  }
+  # bind the sfc columns as plain lists (of sfg geometries)
+  frames <- lapply(frames, function(frame) {
+    for (col in sfc_cols) {
+      geometries <- unclass(frame[[col]])
+      # drop the attributes of the sfc column (e.g. its bounding box)
+      attributes(geometries) <- NULL
+      frame[[col]] <- geometries
+    }
+    frame
+  })
+  bound <- vctrs::vec_rbind(!!!frames)
+  # make them sfc columns again (which also computes their bounding boxes)
+  for (col in sfc_cols) {
+    bound[[col]] <- sf::st_sfc(
+      bound[[col]],
+      crs = sf::st_crs(first[[col]]),
+      precision = sf::st_precision(first[[col]])
+    )
+  }
+  bound
+}
