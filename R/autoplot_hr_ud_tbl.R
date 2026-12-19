@@ -4,7 +4,10 @@
 #' tibble of UDs created by [hr_tt_kde()]. The UDs are identified by the
 #' columns before `method` (the grouping variables used to estimate them), or
 #' else by the first column of the tibble. The layout of the plots can be
-#' specified with the `layout` argument, and it is assembled with `patchwork`.
+#' specified with the `layout` argument: each UD is drawn in its own panel
+#' (a facet), titled with its id, on a shared colour scale. UDs with more than
+#' 500,000 cells are sampled on a regular grid of about 500,000 cells for
+#' plotting.
 #'
 #' @param object A tibble of utilisation distributions created by kde of class
 #'   `hr_tt_ud_tbl` as created with [hr_tt_kde()].
@@ -16,10 +19,8 @@
 #' @param layout A vector of length 2, the number of rows and columns in the
 #'   plot layout. If `NULL`, the layout is determined automatically.
 #' @param ... Not used.
-#' @return A patchwork plot object created with [patchwork::wrap_plots()]. When
-#'   one utilisation distribution is selected, the result is a single-panel
-#'   plot composition; when multiple utilisation distributions are selected,
-#'   the result is a multi-panel plot composition.
+#' @return A `ggplot` object, with one panel (facet) per utilisation
+#'   distribution.
 #' @importFrom ggplot2 autoplot
 #' @export
 #' @examples
@@ -83,18 +84,68 @@ autoplot.hr_tt_ud_tbl <- function(
     stop("layout must be a vector of length 2")
   }
 
-  # create a list of plots
-  plot_list <- lapply(object$ud, plot_raster)
-  p <- patchwork::wrap_plots(plot_list, nrow = layout[1], ncol = layout[2])
+  # the cells of each UD (at most max_cells, as plotted), with the id of the
+  # UD, in one table, so that each UD is drawn in its own panel
+  # the panels are in the order of the UDs in the tibble
+  panel_ids <- ids[ids %in% id_to_plot]
+  ud_cells <- lapply(seq_along(object$ud), function(i) {
+    raster_cells(object$ud[[i]], id = panel_ids[i])
+  })
+  p <- ggplot2::ggplot()
+  for (cells in ud_cells) {
+    cells$id <- factor(cells$id, levels = panel_ids)
+    # one layer per UD, so that UDs with different resolutions are each drawn
+    # with the size of their own cells
+    p <- p +
+      ggplot2::geom_raster(
+        data = cells,
+        mapping = ggplot2::aes(
+          x = .data$x,
+          y = .data$y,
+          fill = .data$value
+        )
+      )
+  }
+  # the UDs share their CRS (as in the tibbles of the hr_tt_* functions), and
+  # the axes are labelled with longitude and latitude; the coordinates of the
+  # cells are already in that CRS, so no default_crs is set, which keeps the
+  # coordinates linear (otherwise geom_raster() falls back to drawing each
+  # cell as a rectangle, many times slower)
+  ud_crs <- sf::st_crs(terra::crs(object$ud[[1]]))
+  p <- p +
+    ggplot2::facet_wrap(
+      ggplot2::vars(.data$id),
+      nrow = layout[1],
+      ncol = layout[2],
+      drop = FALSE
+    ) +
+    ggplot2::coord_sf(crs = ud_crs) +
+    ggplot2::labs(x = "longitude", y = "latitude", fill = "UD") +
+    ggplot2::theme_minimal()
 
   return(p)
 }
 
-plot_raster <- function(r) {
-  # Create the ggplot object using tidyterra
-  p <- ggplot2::ggplot() +
-    tidyterra::geom_spatraster(data = r) +
-    ggplot2::labs(x = "longitude", y = "latitude") +
-    ggplot2::theme_minimal()
-  return(p)
+#' The cells of a raster, as a table for plotting
+#'
+#' Internal function: a raster with more than `max_cells` cells is first
+#' sampled on a regular grid of about `max_cells` cells (as
+#' `tidyterra::geom_spatraster()` does by default), so that plotting a fine UD
+#' does not build a table with one row per cell.
+#'
+#' @param r A `SpatRaster` with one layer (a UD).
+#' @param id The id of the UD.
+#' @param max_cells The largest number of cells to plot.
+#' @returns A data frame with columns `x`, `y` (the centres of the cells),
+#'   `value` and `id`.
+#' @keywords internal
+#' @noRd
+raster_cells <- function(r, id, max_cells = 5e5) {
+  if (terra::ncell(r) > max_cells) {
+    r <- terra::spatSample(r, max_cells, method = "regular", as.raster = TRUE)
+  }
+  cells <- terra::as.data.frame(r, xy = TRUE, na.rm = TRUE)
+  names(cells) <- c("x", "y", "value")
+  cells$id <- rep(id, nrow(cells))
+  cells
 }

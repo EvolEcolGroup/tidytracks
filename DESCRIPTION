@@ -44,7 +44,6 @@ Imports:
   lwgeom,
   methods,
   MASS,
-  patchwork,
   Rcpp,
   rlang,
   s2,
@@ -52,7 +51,6 @@ Imports:
   stats,
   terra,
   tibble,
-  tidyterra,
   tweenr,
   vctrs
 Suggests:
@@ -73,6 +71,7 @@ Suggests:
     rnaturalearth,
     testthat (>= 3.0.0),
     tidyr,
+    tidyterra,
     trip,
     track2KBA,
     spelling

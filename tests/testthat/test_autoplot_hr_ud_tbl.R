@@ -8,10 +8,10 @@ test_that("autoplot selects the UDs of a grouped tibble", {
     dplyr::group_by(sex) %>%
     hr_tt_ud_sum()
   p <- ggplot2::autoplot(kde_by_sex, id_to_plot = "male")
-  expect_length(p, 1)
+  expect_length(p$layers, 1)
   # the panel shows the UD of the males (the second group)
   expect_equal(
-    ggplot2::layer_data(p[[1]])$value,
+    p$layers[[1]]$data$value,
     terra::values(kde_by_sex$ud[[2]])[, 1]
   )
 })
@@ -20,9 +20,9 @@ test_that("autoplot identifies the UDs by all the grouping variables", {
   # one UD per track, grouped by sex and track id: female_c, male_a, male_b
   kde <- hr_tt_kde(group_by_meta(example_proj, sex, track_id))
   p <- ggplot2::autoplot(kde, id_to_plot = "male_b")
-  expect_length(p, 1)
+  expect_length(p$layers, 1)
   expect_equal(
-    ggplot2::layer_data(p[[1]])$value,
+    p$layers[[1]]$data$value,
     terra::values(kde$ud[[3]])[, 1]
   )
   # an id must identify a UD

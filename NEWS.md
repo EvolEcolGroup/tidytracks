@@ -1,6 +1,10 @@
 # tidytracks (development version)
 
-* tidytracks no longer imports foreach, purrr, scales and tidyr
+* `autoplot()` of a table of UDs draws them as the panels of a single
+  `ggplot` (titled with the ids of the UDs, on a shared colour scale) rather
+  than as a patchwork, and samples UDs with more than 500,000 cells
+* tidytracks no longer imports foreach, patchwork, purrr, scales, tidyr and
+  tidyterra
 * the documentation of `event_flag_mcconnell()` says that its flags are the
   same as those of `trip::speedfilter()` (version 1.10.1 or later) also with
   longitudes and latitudes
