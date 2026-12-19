@@ -142,8 +142,10 @@ animate_map <- function(
 
   # --- Build the animated plot ---
   # transition_time() drives the animation: gganimate renders one frame per
-  # unique value of the time column, interpolating between them.
-  p_anim <- p + gganimate::transition_time(time = !!time_sym)
+  # unique value of the time column, interpolating between them. Its tracks
+  # version gives the rows of each track the same id on every frame, which
+  # the wake needs (see transition_time_tracks())
+  p_anim <- p + transition_time_tracks(time_sym)
 
   # --- Add the appropriate wake / shadow layer ---
   if (wake_length == 1) {
@@ -287,4 +289,77 @@ tt_detect_layer_type <- function(p, layer_name = NULL) {
   }
 
   matches[[1L]]
+}
+
+
+#' Internal helper: `gganimate::transition_time()` for track layers
+#'
+#' A `transition_time()` whose rows keep the same `.id` on every frame: the id
+#' of their group, i.e. of their track when tracks are coloured, or otherwise
+#' grouped, by track. gganimate tweens `sf` layers (such as those of
+#' `geom_event_path()` and `geom_event_point()`) with transformr, which gives
+#' the first row of a track that starts after the first frame an `NA` id, so
+#' the wake of [shadow_wake_build()], which keeps only the rows whose id is in
+#' the current frame, dropped it.
+#'
+#' @param time_sym The time column, as a symbol.
+#' @returns A `Transition` object, to add to a `ggplot`.
+#' @keywords internal
+#' @noRd
+transition_time_tracks <- function(time_sym) {
+  # take the parameters (e.g. the quosure of the time) of transition_time(),
+  # so that the transition works as transition_time() does
+  params <- gganimate::transition_time(time = !!time_sym)$params
+  ggplot2::ggproto(NULL, TransitionTimeTracks, params = params)
+}
+
+# transition_time() with the same id for the rows of a group on every frame
+TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
+  "TransitionTimeTracks",
+  gganimate::TransitionTime,
+  expand_panel = function(
+    self,
+    data,
+    type,
+    id,
+    match,
+    ease,
+    enter,
+    exit,
+    params,
+    layer_index
+  ) {
+    # tween the rows between time steps as transition_time() does
+    parent <- ggplot2::ggproto_parent(gganimate::TransitionTime, self)
+    data <- parent$expand_panel(
+      data, type, id, match, ease, enter, exit, params, layer_index
+    )
+    # static layers (without the time column) are not expanded, and have no
+    # id: leave them as they are
+    if (is.null(data$.id)) {
+      return(data)
+    }
+    data$.id <- stable_group_id(data$group)
+    data
+  }
+)
+
+#' Internal helper: the id of the group of the rows of a transition
+#'
+#' gganimate appends the frame of each row to its group, as `"<group><frame>"`
+#' (e.g. `"2<17>"`): the group without the frame is the same on every frame.
+#'
+#' @param group The `group` column of the expanded data of a layer.
+#' @returns An integer vector: the group (the ggplot2 group, which is unique
+#'   across panels), or, if it is not an integer, its index among the groups.
+#' @keywords internal
+#' @noRd
+stable_group_id <- function(group) {
+  # drop the frame, i.e. the final "<...>"
+  group <- sub("<[^<>]*>$", "", group)
+  id <- suppressWarnings(as.integer(group))
+  if (anyNA(id)) {
+    id <- match(group, unique(group))
+  }
+  id
 }

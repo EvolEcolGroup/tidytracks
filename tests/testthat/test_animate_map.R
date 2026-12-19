@@ -353,6 +353,25 @@ test_that("animate_map labels frames in the time zone of the tracks", {
   )
 })
 
+test_that("the wake keeps the first step of tracks that start later", {
+  # track B starts one time step (10 minutes) after track A: its first step
+  # had no id, and was dropped from the wake of the next frames
+  x_late <- x
+  is_b <- x_late$bird_id == "B"
+  x_late$date_time[is_b] <- x_late$date_time[is_b] + 600
+  result <- animate_map(make_paths_map(x_late), wake_length = 0.5)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  n_rows <- vapply(
+    seq_len(result$nframes),
+    function(i) nrow(built$scene$get_frame(built, i)$data[[1]]),
+    integer(1)
+  )
+  # a wake of 5 frames; A has steps on frames 1-9, B on frames 2-10, and each
+  # frame shows the steps within the wake of the tracks in the frame
+  expect_equal(n_rows, c(1L, 3L, 5L, 7L, 9L, 11L, 12L, 12L, 12L, 6L))
+})
+
 test_that("animate_map with path layer works when piped from a ggplot", {
   expect_s3_class(make_paths_map(x) |> animate_map(), "gganim")
 })

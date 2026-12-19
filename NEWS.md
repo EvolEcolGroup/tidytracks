@@ -5,6 +5,8 @@
   longitudes and latitudes
 * the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
+* `animate_map()`: fix the wake of tracks that start after the first frame,
+  which lost their first step
 
 # tidytracks 0.3.0
 
