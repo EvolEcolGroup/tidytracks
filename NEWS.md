@@ -1,5 +1,8 @@
 # tidytracks (development version)
 
+* new `heads` argument of `animate_map()`: the points of `geom_event_point()`
+  show only the current position of each track, at the head of its path drawn
+  by `geom_event_path()` (e.g. big coloured points leaving thin grey trails)
 * `autoplot()` of a table of UDs draws them as the panels of a single
   `ggplot` (titled with the ids of the UDs, on a shared colour scale) rather
   than as a patchwork, and samples UDs with more than 500,000 cells

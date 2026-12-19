@@ -16,6 +16,8 @@
 #'   Events without a location (empty points) are skipped, so that each step
 #'   joins consecutive events with a location.
 #'
+#'   Each step keeps the columns of the event it starts from.
+#'
 #' @param mapping Set of aesthetic mappings created by [ggplot2::aes()].
 #'   Variables from the *events* table and from the metadata (e.g. the sex of
 #'   each animal; see `meta_columns`) can be used for mapping, and to facet the
@@ -99,14 +101,21 @@ geom_event_path <- function(
   ) {
     stop("drop_final_point must be TRUE or FALSE")
   }
+  # the final events (one per track), kept so that animate_map(heads = TRUE)
+  # knows when each track reaches the end of its last step
+  final_events <- NULL
   if (drop_final_point) {
-    data_steps <- data_steps[sf::st_geometry_type(data_steps) == "LINESTRING", ]
+    is_step <- sf::st_geometry_type(data_steps) == "LINESTRING"
+    final_events <- sf::st_drop_geometry(data_steps[!is_step, ])
+    data_steps <- data_steps[is_step, ]
   }
 
   # Tag so animate_map() can identify this as a tidytracks track layer.
   attr(data_steps, "tidytracks_geom") <- "event_path"
   attr(data_steps, "tidytracks_data_name") <- data_name
   attr(data_steps, "tidytracks_time_col") <- colname_time(data)
+  attr(data_steps, "tidytracks_track_col") <- colname_track_id(data)
+  attr(data_steps, "tidytracks_final_events") <- final_events
 
   ggplot2::geom_sf(
     mapping = mapping,

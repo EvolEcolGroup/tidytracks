@@ -9,7 +9,8 @@ animate_map(
   p,
   layer_to_animate = NULL,
   wake_length = 0.5,
-  label_format = "\%Y-\%m-\%d \%H:\%M:\%S"
+  label_format = "\%Y-\%m-\%d \%H:\%M:\%S",
+  heads = FALSE
 )
 }
 \arguments{
@@ -32,6 +33,11 @@ shown at full opacity (a permanently growing path or dot trail).}
 \code{\link[base]{format.POSIXct}} format for the date-time label shown on
 each frame, in the time zone of the track times. Default is
 \code{"\%Y-\%m-\%d \%H:\%M:\%S"}.}
+
+\item{heads}{Logical. If \code{TRUE}, the points of \code{geom_event_point()} show
+only the current position of each track (the heads of the trails drawn
+by \code{geom_event_path()}), without a wake. Default is \code{FALSE}: the points
+have a wake, as the paths.}
 }
 \value{
 A \code{gganim} object ready to pass to \code{gganimate::animate()}. The
@@ -71,6 +77,13 @@ Setting \code{wake_length = 1} is a special case for both layer types: all past
 positions are shown at full opacity with no fading, producing a permanently
 growing path or dot trail.
 
+With \code{heads = TRUE}, the points of \code{geom_event_point()} show only the
+current position of each track, without a wake, while the paths of
+\code{geom_event_path()} keep theirs. Adding both layers of the same tracks then
+draws each animal as a point at the head of its trail: for example, a big
+point coloured by track over a thin grey path, with \code{wake_length = 1} for
+the full trail (see the examples).
+
 All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 user in their \code{geom_event_path()} or \code{geom_event_point()} call.
 
@@ -96,6 +109,11 @@ map <- ggplot() +
 map_anim <- animate_map(p = map, wake_length = 1)
 # This is a gganim object
 class(map_anim)
+# each animal as a big point, at the head of a full thin grey trail
+map_heads <- ggplot() +
+  geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
+  geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
+heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
 \donttest{
 # Render the animation - this can take a while on real datasets
 gganimate::animate(

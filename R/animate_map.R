@@ -31,6 +31,13 @@
 #' positions are shown at full opacity with no fading, producing a permanently
 #' growing path or dot trail.
 #'
+#' With `heads = TRUE`, the points of `geom_event_point()` show only the
+#' current position of each track, without a wake, while the paths of
+#' `geom_event_path()` keep theirs. Adding both layers of the same tracks then
+#' draws each animal as a point at the head of its trail: for example, a big
+#' point coloured by track over a thin grey path, with `wake_length = 1` for
+#' the full trail (see the examples).
+#'
 #' All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 #' user in their `geom_event_path()` or `geom_event_point()` call.
 #'
@@ -62,6 +69,10 @@
 #'   each frame, in the time zone of the track times. Default is
 #'   `"%Y-%m-%d %H:%M:%S"`.
 #'
+#' @param heads Logical. If `TRUE`, the points of `geom_event_point()` show
+#'   only the current position of each track (the heads of the trails drawn
+#'   by `geom_event_path()`), without a wake. Default is `FALSE`: the points
+#'   have a wake, as the paths.
 #' @return A `gganim` object ready to pass to `gganimate::animate()`. The
 #'   number of unique time steps in the track layer data is attached as
 #'   `attr(result, "n_timesteps")` and can be passed directly to the `nframes`
@@ -79,6 +90,11 @@
 #' map_anim <- animate_map(p = map, wake_length = 1)
 #' # This is a gganim object
 #' class(map_anim)
+#' # each animal as a big point, at the head of a full thin grey trail
+#' map_heads <- ggplot() +
+#'   geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
+#'   geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
+#' heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
 #' \donttest{
 #' # Render the animation - this can take a while on real datasets
 #' gganimate::animate(
@@ -92,7 +108,8 @@ animate_map <- function(
   p,
   layer_to_animate = NULL,
   wake_length = 0.5,
-  label_format = "%Y-%m-%d %H:%M:%S"
+  label_format = "%Y-%m-%d %H:%M:%S",
+  heads = FALSE
 ) {
   # Capture the name of the move2 object as a string at call time, before any
   # evaluation. This is used later to match against the "tidytracks_data_name"
@@ -121,12 +138,21 @@ animate_map <- function(
       "wake_length must be a single numeric value greater than 0 and at most 1"
     )
   }
+  if (!is.logical(heads) || length(heads) != 1 || is.na(heads)) {
+    stop("heads must be TRUE or FALSE")
+  }
+
+  # with heads, the paths are drawn up to the points: each step from the time
+  # the animal reaches its end
+  if (heads) {
+    p <- paths_to_heads(p, time_col = NULL)
+  }
 
   # --- Detect the track layer to animate ---
   # Scan the plot's layer stack for a layer tagged by geom_event_path or
   # geom_event_point. Returns a list(type, data, time_col), or NULL if none
   # found.
-  detected <- tt_detect_layer_type(p, layer_name = layer_name)
+  detected <- tt_detect_layer_type(p, layer_name = layer_name, heads = heads)
 
   if (is.null(detected)) {
     stop(
@@ -142,8 +168,31 @@ animate_map <- function(
   layer_type <- detected$type
   # Derive n_timesteps from the layer data itself: for path layers the final
   # event of each track is dropped by geom_event_path, so the layer may contain
-  # fewer unique timestamps than x.
-  n_timesteps <- length(unique(detected$data[[time_col]]))
+  # fewer unique timestamps than x. With heads, the points and the paths of
+  # the tracks are animated together, over the time steps of both
+  n_timesteps <- if (heads) {
+    length(unique(unlist(lapply(detected$all, function(m) {
+      as.numeric(m$data[[m$time_col]])
+    }))))
+  } else {
+    length(unique(detected$data[[time_col]]))
+  }
+  # the layers of points, which show only the current position of each track
+  # with heads (they get no wake)
+  point_layers <- unname(which(vapply(
+    p$layers,
+    function(layer) {
+      identical(attr(layer$data, "tidytracks_geom"), "event_point")
+    },
+    logical(1)
+  )))
+  if (heads && length(point_layers) == 0) {
+    warning(
+      "heads = TRUE has no effect without a geom_event_point() layer",
+      call. = FALSE
+    )
+  }
+  no_wake <- if (heads) point_layers else NULL
   # Convert the column name string to a symbol so it can be unquoted inside
   # the transition_time() call with !!.
   time_sym <- rlang::sym(time_col)
@@ -160,16 +209,23 @@ animate_map <- function(
     # Special case: retain all past positions at full opacity with no fading.
     # shadow_mark() is used here instead of shadow_wake() because it preserves
     # every previously rendered frame permanently without any falloff.
-    p_anim <- p_anim + gganimate::shadow_mark(past = TRUE, future = FALSE)
-  } else if (layer_type == "path") {
+    p_anim <- p_anim +
+      gganimate::shadow_mark(
+        past = TRUE,
+        future = FALSE,
+        exclude_layer = no_wake
+      )
+  } else if (layer_type == "path" || heads) {
     # Path wake: alpha fades out along the trail, but size stays constant —
-    # shrinking line width looks odd for segment-based paths.
+    # shrinking line width looks odd for segment-based paths. With heads, the
+    # wake is that of the paths: the points have none
     p_anim <- p_anim +
       shadow_wake_build(
         wake_length = wake_length,
         size = FALSE,
         alpha = TRUE,
-        wrap = FALSE
+        wrap = FALSE,
+        exclude_layer = no_wake
       )
   } else {
     # Point wake: both alpha and size shrink along the trail, giving a comet-
@@ -214,6 +270,60 @@ animate_map <- function(
 }
 
 
+#' Internal helper: draw the steps of the paths when the animals reach their end
+#'
+#' The steps of `geom_event_path()` have the time of the event they start
+#' from, so a path is drawn up to the next event of its track. With
+#' `animate_map(heads = TRUE)`, the paths end at the points of the current
+#' positions instead: their steps get the time of the event they end at, i.e.
+#' of the next step of their track, or, for the last step of a track, of its
+#' final event (which `geom_event_path()` keeps in an attribute).
+#'
+#' @param p A `ggplot` object.
+#' @param time_col The name of the time column of the animation (`NULL` for
+#'   the time column of each layer).
+#' @returns `p`, with copies of its path layers whose time is the time of the
+#'   end of each step (the layers of `p` itself are not changed).
+#' @keywords internal
+#' @noRd
+paths_to_heads <- function(p, time_col = NULL) {
+  p$layers <- lapply(p$layers, function(layer) {
+    data <- layer$data
+    if (!identical(attr(data, "tidytracks_geom"), "event_path")) {
+      return(layer)
+    }
+    col <- time_col %||% attr(data, "tidytracks_time_col")
+    tracks <- data[[attr(data, "tidytracks_track_col")]]
+    times <- data[[col]]
+    if (is.null(tracks) || is.null(times)) {
+      return(layer)
+    }
+    # the next step of the same track starts where each step ends
+    next_step <- seq_len(nrow(data)) + 1L
+    next_step[next_step > nrow(data)] <- NA_integer_
+    same_track <- (tracks[next_step] == tracks) %in% TRUE
+    next_step[!same_track] <- NA_integer_
+    ends <- times[next_step]
+    # the last step of a track ends at its final event
+    final <- attr(data, "tidytracks_final_events")
+    is_step <- sf::st_geometry_type(data) == "LINESTRING"
+    last <- !same_track & is_step
+    if (!is.null(final) && !is.null(final[[col]]) && any(last)) {
+      final_track <- final[[attr(data, "tidytracks_track_col")]]
+      ends[last] <- final[[col]][match(tracks[last], final_track)]
+    }
+    # keep the attributes (e.g. the tag of the geom) of the layer data
+    attrs <- attributes(data)
+    data[[col]] <- ends
+    attributes(data) <- attrs
+    # a copy of the layer, which is an environment: the layer of the user's
+    # plot is not changed
+    ggplot2::ggproto(NULL, layer, data = data)
+  })
+  p
+}
+
+
 #' Internal helper: detect whether the plot contains a path or point track
 #' layer.
 #'
@@ -227,15 +337,22 @@ animate_map <- function(
 #' layers are found and layer_name is NULL, a warning is issued and the first
 #' one in the plot's layer stack is used.
 #'
+#' With `heads = TRUE`, a path layer and a point layer of the same tracks (the
+#' same data name) are animated together, without a warning.
+#'
 #' @param p  the plot
 #' @param layer_name name of layer
+#' @param heads Whether the points show the heads of the paths (see
+#'   [animate_map()]).
 #'
-#' @returns a list(type, data, time_col) where type is "path" or "point", data
-#'   is the matched layer's sf data frame, and time_col is the name of the
-#'   POSIXct column. Returns NULL if no supported layer is found.
+#' @returns a list(type, data, time_col, all) where type is "path" or "point",
+#'   data is the matched layer's sf data frame, time_col is the name of the
+#'   POSIXct column, and all is the list of all the track layers found (each
+#'   a list(type, data, time_col)). Returns NULL if no supported layer is
+#'   found.
 #' @keywords internal
 #' @noRd
-tt_detect_layer_type <- function(p, layer_name = NULL) {
+tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
   matches <- list()
 
   # Iterate over every layer in the plot, looking for ones tagged by tidytracks.
@@ -289,12 +406,19 @@ tt_detect_layer_type <- function(p, layer_name = NULL) {
         call. = FALSE
       )
     }
-    return(named_matches[[1L]])
+    return(c(named_matches[[1L]], list(all = named_matches)))
   }
 
   # If multiple tidytracks layers exist and no name was given, warn and fall
   # back to the first one (i.e. the lowest layer in the plot stack).
-  if (length(matches) > 1L) {
+  # (unless they are the points and the paths of the same tracks, with heads)
+  same_tracks <- heads && length(matches) == 2L &&
+    setequal(vapply(matches, `[[`, character(1), "type"), c("path", "point")) &&
+    identical(
+      attr(matches[[1L]]$data, "tidytracks_data_name"),
+      attr(matches[[2L]]$data, "tidytracks_data_name")
+    )
+  if (length(matches) > 1L && !same_tracks) {
     warning(
       "Multiple `move2` track layers found in the map; ",
       "animating over the first one. Use `layer_to_animate` to specify which.",
@@ -302,7 +426,7 @@ tt_detect_layer_type <- function(p, layer_name = NULL) {
     )
   }
 
-  matches[[1L]]
+  c(matches[[1L]], list(all = matches))
 }
 
 
@@ -362,9 +486,12 @@ TransitionTimeTracks <- ggplot2::ggproto( # nolint: object_name_linter.
     # number of time steps of regular tracks, as animate_map() advises), there
     # is nothing to tween: put each row on the frame of its time, as the tween
     # would, without tweening (with transformr for sf layers, the tween takes
-    # most of the time of building the animation)
-    steps <- sort(unique(frame[!is.na(frame)]))
-    if (identical(steps, seq_len(params$nframes))) {
+    # most of the time of building the animation). The time steps are those
+    # of all the layers (e.g. the points and the paths of the same tracks,
+    # whose paths lack the final time step), given by setup_params()
+    steps <- sort(unique(unlist(params$row_id)))
+    steps <- steps[!is.na(steps)]
+    if (identical(as.integer(steps), seq_len(params$nframes))) {
       # the group without the time, as in transition_time()
       data$group <- paste0(row_time$before, row_time$after)
       # rows whose time shares a frame with an earlier time have no frame (as

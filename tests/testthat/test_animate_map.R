@@ -52,6 +52,18 @@ test_that("geom_event_path drops one row per track", {
   expect_equal(nrow(layer_data), nrow(x) - n_tracks)
 })
 
+test_that("geom_event_path keeps the final events it drops", {
+  p <- ggplot2::ggplot() + geom_event_path(data = x)
+  steps <- p$layers[[1]]$data
+  expect_identical(attr(steps, "tidytracks_track_col"), "bird_id")
+  final <- attr(steps, "tidytracks_final_events")
+  expect_equal(final$bird_id, c("A", "B"))
+  expect_equal(final$date_time, x$date_time[c(10, 20)])
+  # none are dropped with drop_final_point = FALSE
+  p <- ggplot2::ggplot() + geom_event_path(data = x, drop_final_point = FALSE)
+  expect_null(attr(p$layers[[1]]$data, "tidytracks_final_events"))
+})
+
 test_that("geom_event_path preserves track ID and time columns", {
   p <- ggplot2::ggplot() +
     geom_event_path(data = x, ggplot2::aes(colour = bird_id))
@@ -514,6 +526,124 @@ test_that("point animation supports a wake length of one", {
 test_that("full point wakes use shadow_mark", {
   result <- animate_map(make_points_map(x), wake_length = 1)
   expect_true(inherits(result$shadow, "ShadowMark"))
+})
+
+# ===========================================================================
+# animate_map — points at the heads of the paths (heads = TRUE)
+# ===========================================================================
+
+# the number of rows of each layer on each frame of an animation, one row per
+# frame and one column per layer
+rows_per_frame <- function(animation) {
+  animation$nframes <- attr(animation, "n_timesteps")
+  built <- ggplot2::ggplot_build(animation)
+  do.call(rbind, lapply(
+    seq_len(animation$nframes),
+    function(i) vapply(built$scene$get_frame(built, i)$data, nrow, integer(1))
+  ))
+}
+
+test_that("with heads, the points show only the current positions", {
+  # x_late: A has events at times 1-10, B at times 2-11, so the paths (layer
+  # 1) have steps that end at times 2-10 (A) and 3-11 (B)
+  rows <- rows_per_frame(
+    animate_map(make_heads_map(x_late), heads = TRUE, wake_length = 1)
+  )
+  expect_equal(nrow(rows), 11L)
+  # the points of the tracks with an event at the time of the frame
+  expect_equal(rows[, 2], c(1L, rep(2L, 9), 1L))
+  # the paths with all their steps up to the points
+  expect_equal(rows[, 1], c(0L, 1L, 3L, 5L, 7L, 9L, 11L, 13L, 15L, 17L, 18L))
+  # a shorter wake: the paths fade, the points still have no wake
+  rows <- rows_per_frame(
+    animate_map(make_heads_map(x_late), heads = TRUE, wake_length = 0.3)
+  )
+  expect_equal(rows[, 2], c(1L, rep(2L, 9), 1L))
+  expect_true(all(rows[, 1] <= 2L * 4L))
+})
+
+test_that("with heads, the paths end at the points", {
+  map <- make_heads_map(x)
+  result <- animate_map(map, heads = TRUE)
+  # the steps of the paths have the time of the event they end at
+  steps <- result$layers[[1]]$data
+  expect_equal(steps$date_time, x$date_time[c(2:10, 12:20)])
+  # the layers of the user's plot are not changed
+  expect_equal(
+    map$layers[[1]]$data$date_time[map$layers[[1]]$data$bird_id == "A"],
+    x$date_time[x$bird_id == "A"][-10]
+  )
+  expect_identical(attr(steps, "tidytracks_geom"), "event_path")
+})
+
+test_that("without heads, the points have a wake", {
+  rows <- rows_per_frame(animate_map(make_points_map(x), wake_length = 1))
+  expect_equal(rows[, 1], 2L * seq_len(10))
+})
+
+test_that("with heads, the points and paths of the same tracks are animated", {
+  result <- expect_no_warning(animate_map(make_heads_map(x), heads = TRUE))
+  # over the time steps of both layers (the paths lack the final one)
+  expect_equal(attr(result, "n_timesteps"), length(unique(x$date_time)))
+  # the points get no wake, and the paths the wake of paths
+  expect_equal(result$shadow$exclude_layer, 2L)
+  expect_null(result$shadow$params$size)
+  # without heads, as before
+  expect_warning(animate_map(make_heads_map(x)), "Multiple")
+})
+
+test_that("with heads, each time step has a frame without tweening", {
+  # gganimate tweens sf layers with transformr::tween_sf(); the paths lack
+  # the final time step, which is a frame of the points
+  local_mocked_bindings(
+    tween_sf = function(...) stop("tweened"),
+    .package = "transformr"
+  )
+  result <- animate_map(make_heads_map(x_late), heads = TRUE)
+  result$nframes <- attr(result, "n_timesteps")
+  expect_no_error(ggplot2::ggplot_build(result))
+})
+
+test_that("with heads, the frames are those of transition_time", {
+  # the frames of all the layers, without the ids, the attributes added by
+  # tweenr, and the row names
+  frames_without_ids <- function(p, nframes) {
+    p$nframes <- nframes
+    lapply(ggplot2::ggplot_build(p)$data, function(layer) {
+      lapply(layer, function(frame) {
+        frame$.id <- NULL
+        attr(frame, "nframes") <- NULL
+        attr(frame, "max_id") <- NULL
+        rownames(frame) <- NULL
+        frame
+      })
+    })
+  }
+  map <- make_heads_map(x_late)
+  n_timesteps <- attr(animate_map(map, heads = TRUE), "n_timesteps")
+  for (nframes in c(n_timesteps, 2L * n_timesteps)) {
+    expect_equal(
+      frames_without_ids(
+        map + transition_time_tracks(rlang::sym("date_time")),
+        nframes
+      ),
+      frames_without_ids(
+        map + gganimate::transition_time(!!rlang::sym("date_time")),
+        nframes
+      )
+    )
+  }
+})
+
+test_that("heads must be TRUE or FALSE, and needs points", {
+  expect_error(
+    animate_map(make_paths_map(x), heads = NA),
+    "heads must be TRUE or FALSE"
+  )
+  expect_warning(
+    animate_map(make_paths_map(x), heads = TRUE),
+    "no effect without a geom_event_point"
+  )
 })
 
 test_that("point animation handles events without a location", {
