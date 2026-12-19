@@ -652,39 +652,41 @@ add_spike <- function(track, trip, displacement, bearing, spread = 10) {
 # kb_19, kb_27 and kb_43 share the eastern ground, kb_42 forages at the
 # western ground close to the colony, and kb_17 at the northern ground;
 # kb_45 and the other males have areas of their own.
+# All the birds start within ~5 hours of each other (3-4 January 2022), to
+# keep the date range minimal and realistic for one tracking dataset.
 shags <- list(
   sim_bird("kb_17", "male", dt, "2022-01-04 00:09:13", 0.01, area_at("north"), list(
     rest_for(3.5), trip_to(5), rest_for(5), trip_to(4, type = "leave")
   )),
   # one of the trips of kb_19 goes to another ground
-  sim_bird("kb_19", "male", dt, "2022-01-04 00:07:13", 0.01, area_at("east"), list(
+  sim_bird("kb_19", "male", dt, "2022-01-03 23:07:13", 0.01, area_at("east"), list(
     rest_for(2.5), trip_to(5), rest_for(4), trip_to(5, area = "alt"), rest_for(2.5)
   ), alt = area_at("west")),
   add_spike(
-    sim_bird("kb_27", "female", dt, "2022-01-04 00:22:39", 0.01, area_at("east"), list(
+    sim_bird("kb_27", "female", dt, "2022-01-03 23:22:39", 0.01, area_at("east"), list(
       rest_for(2.5), trip_to(4.5), rest_for(2.5), trip_to(5),
       rest_for(2.5), trip_to(4.5), rest_for(2)
     )),
     trip = 1, displacement = 43, bearing = 20
   ),
-  sim_bird("kb_29", "male", dt, "2022-01-05 00:08:28", 0.01, area_own(22, 340), list(
+  sim_bird("kb_29", "male", dt, "2022-01-03 22:08:28", 0.01, area_own(22, 340), list(
     trip_to(2.5, type = "at_sea"), rest_for(3.5), trip_to(5.5),
     rest_for(3.5), trip_to(4, type = "leave")
   )),
-  sim_bird("kb_38", "male", dt, "2022-12-30 17:06:56", 0.03, NULL, list(
+  sim_bird("kb_38", "male", dt, "2022-01-04 01:06:56", 0.03, NULL, list(
     rest_for(10)
   )),
-  sim_bird("kb_40", "male", dt, "2023-01-04 15:53:19", 0.2, area_own(60, 20), list(
+  sim_bird("kb_40", "male", dt, "2022-01-03 22:53:19", 0.2, area_own(60, 20), list(
     rest_for(4),
     trip_to(4, type = "leave", n_bouts = 1, out_speed = 50, main_first = TRUE)
   )),
   add_spike(
-    sim_bird("kb_42", "female", dt, "2022-12-30 17:29:32", 0.015, area_at("west"), list(
+    sim_bird("kb_42", "female", dt, "2022-01-03 22:29:32", 0.015, area_at("west"), list(
       rest_for(4), trip_to(4, n_bouts = 3), rest_for(4)
     )),
     trip = 1, displacement = 35, bearing = 0
   ),
-  sim_bird("kb_43", "female", dt, "2022-12-30 16:48:55", 0.01, area_at("east"), list(
+  sim_bird("kb_43", "female", dt, "2022-01-04 00:48:55", 0.01, area_at("east"), list(
     rest_for(2.5), trip_to(4.5), rest_for(2.5), trip_to(4.5),
     rest_for(2.5), trip_to(5), rest_for(2.5),
     # a slow flight steadily away from the colony, to a farther area, long
@@ -697,7 +699,7 @@ shags <- list(
   # speed: the article "Reading and cleaning data" makes it faster (as with a
   # tailwind), so that McConnell's filter removes part of it, and the gap
   # this leaves does not cross land (see make_reading_cleaning_data.R)
-  sim_bird("kb_45", "female", dt, "2022-12-30 17:51:16", 0.01,
+  sim_bird("kb_45", "female", dt, "2022-01-04 01:51:16", 0.01,
     area_own(30, 35, straight = TRUE), list(
     rest_for(2.5),
     trip_to(4.5, n_bouts = 2, out_speed = 46, back_speed = 48, speed_sd = 4,
