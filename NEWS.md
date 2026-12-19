@@ -11,6 +11,8 @@
   between time steps
 * `animate_map()`: fix the wake of tracks that start after the first frame,
   which lost their first step
+* the animations article uses a basemap stored with it rather than one
+  downloaded with basemaps, which is no longer suggested
 
 # tidytracks 0.3.0
 

@@ -289,8 +289,8 @@ It is cropped from the 1:50m "Ocean Bottom" raster of
 [Natural Earth](https://www.naturalearthdata.com/) (public domain), which
 shows ocean depth with colours and relief shading. We have already projected it 
 to the south polar projection of our map (`my_crs`) at a low resolution, which
-makes the animation much faster to render, as the basemap is redrawn for every 
-frame. The code to create it is in 
+makes the animation faster to render: `ggplot2` would otherwise have to 
+reproject a larger raster. The code to create it is in 
 `vignettes/articles/code/southern_ocean_bathymetry.R` in the tidytracks 
 repository, in case you want to change the extent, projection or resolution.
 

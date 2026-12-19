@@ -13,10 +13,12 @@
 # The raster is projected here, once, to the south polar projection used by
 # the maps of the article (my_crs in animations.Rmd), at a resolution that
 # matches that of the animations (they are about 570 pixels wide, and the
-# raster is a disc that covers most of that: 400 columns is plenty). An
-# animation redraws the basemap for every frame, and ggplot2 reprojects a
-# raster that is not in the projection of the map every time it builds the
-# plot, so doing it once here makes the animation about twice as fast.
+# raster is a disc that covers most of that: 400 columns is plenty).
+# ggplot2 reprojects a raster that is not in the projection of the map every
+# time it builds the plot, and a larger raster takes longer to draw: with the
+# cropped raster in longitude and latitude instead, the third animation of the
+# article took about 15% longer to render (tidytracks 0.3.0.9003, December
+# 2026; animate_map() draws the basemap only once, not for every frame).
 # If you change my_crs in the article, change it here too.
 #
 # Run from the directory of the article (vignettes/articles), with terra
