@@ -3,6 +3,23 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): CI of #135 and #136; BMP frames dropped
+
+- **PR #135:** R CMD check passes on all five platforms, Windows included,
+  with png frames drawn by cairo there (`c3d6270`).
+- **PR #136:** the lint job failed: the article now defines a function, so
+  `object_usage_linter` loaded `av`, whose ffmpeg libraries the lint job
+  does not install. `.lintr` no longer runs that linter on
+  `vignettes/articles` (`e56c81e`); all checks now pass but codecov/patch.
+- **codecov/patch** fails on both PRs (88.8% and 94.2% of the new lines
+  covered, against targets of 95.1% and 94.8%); no ruleset requires it.
+- **BMP frames (Andrea asked):** 4% faster to draw, but av makes every
+  frame a keyframe, so the video is 40 times larger; dropped
+  (`animation_speed.md`, `animation_speed/bench_device.R`, `7541ba1`).
+- **win-builder, second run** (`8303711`, `cran-fixes-2026-12-19`): 558 s
+  (727 s before the fixes), 1 NOTE; move2utils was not yet on our
+  r-universe (its build started an hour after the check).
+
 ## 2026-12-19 (laptopX1gen14): Windows renders 2.6 times faster with cairo
 
 - **Andrea:** the article's year-long animation took over 7 minutes on

@@ -5,7 +5,7 @@ Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 on 2026-12-11, with the PRs merged since; r-universe and the website on
 2026-12-16 (laptopX1gen14); faster animations and fewer dependencies (PR
 #133) on 2026-12-19; PR #135, Lizzie's animation options and CRAN on the
-evening of 2026-12-19.
+evening of 2026-12-19, and their CI that night.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -69,7 +69,10 @@ to 27 s on four cores (laptop, indicative). Lizzie's three wishes are on
 review: points at the heads of thin trails (`points = "current"`), labels
 from a column (`time_label`) or a function ("Day 3"), and layers that
 change under the tracks, shown at the closest time as in moveVis (e.g.
-monthly sea ice; `geom_spatraster_time()` for rasters).
+monthly sea ice; `geom_spatraster_time()` for rasters). On Windows, frames
+are drawn with cairo (2.6 times faster than R's default device); both PRs
+pass R CMD check on all platforms. BMP frames were tried and dropped (4%
+faster to draw, but 40 times larger videos).
 Details in `animation_speed.md` and `animation_options.md`.
 
 **Next steps**
@@ -83,13 +86,15 @@ Details in `animation_speed.md` and `animation_options.md`.
 **Status.** A CRAN check of `5e01e91` gives 0 errors and 0 warnings, only
 notes. win-builder took 727 s, over CRAN's limit of 10 minutes; seven fixes,
 mostly skipping the slowest tests on CRAN, are on the local branch
-`cran-fixes-2026-12-19` (expected ~545 s; a second run is awaiting its
-email). move2utils is now built by our r-universe and named in
-`Additional_repositories`. The version and the NEWS heading change when
-`dev` merges into `main` (Andrea).
+`cran-fixes-2026-12-19`, and its second run took 558 s, with 1 NOTE (new
+submission, version, `Remotes`, move2utils). That leaves only ~40 s of
+margin, before `animation_options` adds tests. move2utils is named in
+`Additional_repositories`; our r-universe started building it at 22:07 on
+19 Dec, after win-builder looked. The version and the NEWS heading change
+when `dev` merges into `main` (Andrea).
 
 **Next steps**
-- [ ] **P2** [decide] Push `cran-fixes-2026-12-19` and open a PR into `dev` (after #135)? Recommended: yes, once the second win-builder run is under 10 minutes.
+- [ ] **P2** [decide] Push `cran-fixes-2026-12-19` and open a PR into `dev` (after #135)? Recommended: yes (win-builder 558 s, under the limit), adding a skip on CRAN of `test_hr_tt_akde.R` for more margin.
 - [ ] **P2** [claude] Write `cran-comments.md`; drop `Remotes` once pak installs move2utils from r-universe; run R-hub once `rhub.yaml` is on `main`.
 
 ## Duplicated time stamps (PR #115, merged)

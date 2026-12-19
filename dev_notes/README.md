@@ -28,8 +28,9 @@ package's data stay in `data-raw/`.
   (script and data in `duplicates/`).
 - [animation_speed.md](animation_speed.md): why `animate_map()`
   animations were slow, what made them faster (no tweening with a frame per
-  time step, static layers drawn once, the wake fix), the benchmark (scripts
-  in `animation_speed/`), and the planned parallel renderer.
+  time step, static layers drawn once, the wake fix), the benchmarks
+  (scripts in `animation_speed/`), the parallel renderer, png frames with
+  cairo on Windows, and BMP frames (tried, dropped).
 - [animation_options.md](animation_options.md): Lizzie's three options of
   `animate_map()` (`points = "current"`, labels from `time_label` or a
   function, layers that change over time with `geom_spatraster_time()`):

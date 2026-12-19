@@ -8,7 +8,8 @@ release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14);
 task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); tasks
 16-20 and the animation branches on 2026-12-19 (laptopX1gen14); tasks
 18, 20 and 21 (PR #135, Lizzie's options, CRAN) on the evening of
-2026-12-19 (laptopX1gen14). "Local"
+2026-12-19, and their CI and the BMP benchmark that night
+(laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
@@ -281,8 +282,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
   `dev` was merged in (`504aff3`), and bumped to 0.3.0.9004 (`5e01e91`);
   R CMD check: 0 errors, 0 warnings. Then `c3d6270`: png frames with cairo
   on Windows (2.6 times faster; it comes after the bump, as the branch was
-  under review). Check that CI passes on Windows (the tests compare frames
-  with gganimate's, with the same type on both). The steps below are done;
+  under review). CI passes on all five platforms, Windows included (the
+  tests compare frames with gganimate's, with the same type on both), but
+  codecov/patch (88.8% of the new lines covered, target 95.1%; not
+  required by the ruleset). The steps below are done;
   left: the review and the merge (merge commit), then the website of `dev`
   without the purrr pin (task 16).
 
@@ -328,8 +331,13 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Checked:** the animation tests (each changed test fails on the code
   before the review), the two-worker test of a changing layer on the
   installed branch, lint, spelling, the examples, frames looked at, the
-  article rendered (58 s; its animation checked frame by frame). R CMD
-  check: see the PR.
+  article rendered (58 s; its animation checked frame by frame). CI
+  passes on all platforms but codecov/patch (94.2%, target 94.8%), after
+  `e56c81e`: `.lintr` no longer runs `object_usage_linter` on
+  `vignettes/articles` (it loaded `av`, whose ffmpeg libraries the lint
+  job lacks).
+- **BMP frames instead of PNG** (Andrea asked, 19 Dec): dropped, see
+  `animation_speed.md`.
 - **Done when:** merged; the PR description answers Lizzie's notes point
   by point.
 
@@ -342,15 +350,23 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Branch** `cran-fixes-2026-12-19` (local, from `5e01e91`): 7 commits,
   listed in `progress.md`. Not pushed: ask Andrea.
 - **win-builder:** 727 s before the fixes (limit 600 s; tests 318 s,
-  examples 80 s); a second run of `8303711` is waiting for its email.
+  examples 80 s); 558 s on `8303711`, with the fixes (tests 161 s,
+  examples 73 s, vignettes 38 s, R code 34 s, manual 24 s). Status: 1
+  NOTE (new submission; the version; `Remotes`; move2utils in
+  `Additional_repositories` "not available": r-universe only started
+  building it at 22:07 UTC, after the check at 21:00).
   Locally, without move2utils (as on CRAN), the tests took 70.7 s; the
   skips save ~37 s of it (akde_pop 27.3 s, render_animation 11.1 to 4.3 s,
   ctmm_tt_fit 5.9 to 3.4 s): ~545 s expected on win-builder (about 4.5
-  times slower). If still over, skip `test_hr_tt_akde.R` (5.2 s here) and
-  `test_animate_map.R` (3.4 s) on CRAN.
+  times slower). It came out at 558 s: ~40 s of margin, less once
+  `animation_options` adds its tests. Skip `test_hr_tt_akde.R` (5.2 s
+  here, ~25 s there) on CRAN too, and perhaps `test_animate_map.R`
+  (3.4 s), then run win-builder again.
 - **Left:**
-  - check that pak installs move2utils from `Additional_repositories`
-    once r-universe has built it, then drop `Remotes` (a NOTE);
+  - check that r-universe built move2utils (run
+    <https://github.com/r-universe/evolecolgroup/actions/runs/50545797239>,
+    started 22:07 UTC on 19 Dec) and that pak installs it from
+    `Additional_repositories`, then drop `Remotes` (a NOTE);
   - `cran-comments.md` (and `^cran-comments\.md$` in `.Rbuildignore`):
     new submission; move2utils in `Additional_repositories`; the
     deprecated aliases (`?tidytracks-deprecated`) have no examples;
