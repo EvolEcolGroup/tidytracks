@@ -86,7 +86,7 @@ Details in `animation_speed.md` and `animation_options.md`.
 **Status.** A CRAN check of `5e01e91` gives 0 errors and 0 warnings, only
 notes. win-builder took 727 s, over CRAN's limit of 10 minutes; seven fixes,
 mostly skipping the slowest tests on CRAN, are on the local branch
-`cran-fixes-2026-12-19`, and its second run took 558 s, with 1 NOTE (new
+`cran-fixes-2026-12-19` (pushed), and its second run took 558 s, with 1 NOTE (new
 submission, version, `Remotes`, move2utils). That leaves only ~40 s of
 margin, before `animation_options` adds tests. move2utils is named in
 `Additional_repositories`; our r-universe started building it at 22:07 on
@@ -94,7 +94,8 @@ margin, before `animation_options` adds tests. move2utils is named in
 when `dev` merges into `main` (Andrea).
 
 **Next steps**
-- [ ] **P2** [decide] Push `cran-fixes-2026-12-19` and open a PR into `dev` (after #135)? Recommended: yes (win-builder 558 s, under the limit), adding a skip on CRAN of `test_hr_tt_akde.R` for more margin.
+- [x] **P2** [decide] Push `cran-fixes-2026-12-19`, with `test_hr_tt_akde.R` skipped on CRAN? *Done: pushed 19 Dec, at Andrea's request.*
+- [ ] **P2** [claude] Once #135 is merged, open the PR of `cran-fixes-2026-12-19` into `dev` (version bump last), then run win-builder again.
 - [ ] **P2** [claude] Write `cran-comments.md`; drop `Remotes` once pak installs move2utils from r-universe; run R-hub once `rhub.yaml` is on `main`.
 
 ## Duplicated time stamps (PR #115, merged)

@@ -19,6 +19,8 @@ correction as a new entry.
 - **win-builder, second run** (`8303711`, `cran-fixes-2026-12-19`): 558 s
   (727 s before the fixes), 1 NOTE; move2utils was not yet on our
   r-universe (its build started an hour after the check).
+- **Andrea:** push `cran-fixes-2026-12-19` (done, with `test_hr_tt_akde.R`
+  skipped on CRAN), and open its PR into `dev` once #135 is merged.
 
 ## 2026-12-19 (laptopX1gen14): Windows renders 2.6 times faster with cairo
 

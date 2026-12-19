@@ -31,7 +31,7 @@ documents listed in `README.md`.
 | `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit; `dev` merged in, 0.3.0.9004 | `animate_map_speed` | yes | no (PR #135 into `dev`, task 18) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 closed; in #135) |
 | `animation_options` | Lizzie's three options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`, merged again at `c3d6270`) | yes | no (PR #136 into `render_animation`, task 20) |
-| `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | no (ask Andrea) | no (task 21) |
+| `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | yes (19 Dec, Andrea) | no (PR into `dev` once #135 is merged, task 21) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -341,14 +341,19 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Done when:** merged; the PR description answers Lizzie's notes point
   by point.
 
-### 21. **P2** [decide] CRAN submission: push `cran-fixes-2026-12-19`?
+### 21. **P2** [claude] CRAN submission: the PR of `cran-fixes-2026-12-19`
 
 - **Andrea (19 Dec):** prepare for CRAN off the animation work; the version
   and the NEWS heading change when merging into `main`; add R-hub;
   move2utils on our r-universe until it is on CRAN (done, `b0b39d3` in
   `EvolEcolGroup/evolecolgroup.r-universe.dev`).
-- **Branch** `cran-fixes-2026-12-19` (local, from `5e01e91`): 7 commits,
-  listed in `progress.md`. Not pushed: ask Andrea.
+- **Branch** `cran-fixes-2026-12-19` (from `5e01e91`): 7 commits, listed
+  in `progress.md`, plus `test_hr_tt_akde.R` skipped on CRAN (Andrea, 19
+  Dec). Pushed at Andrea's request; it merges cleanly into
+  `render_animation`, `animation_options` and `dev` (checked 19 Dec).
+- **Andrea (19 Dec):** open its PR into `dev` once #135 is merged, with a
+  version bump as its last commit (after #136's, if that merges first);
+  then run win-builder again on `dev`.
 - **win-builder:** 727 s before the fixes (limit 600 s; tests 318 s,
   examples 80 s); 558 s on `8303711`, with the fixes (tests 161 s,
   examples 73 s, vignettes 38 s, R code 34 s, manual 24 s). Status: 1
@@ -359,9 +364,9 @@ The next steps of `summary.md`, in the same order and with the same labels.
   skips save ~37 s of it (akde_pop 27.3 s, render_animation 11.1 to 4.3 s,
   ctmm_tt_fit 5.9 to 3.4 s): ~545 s expected on win-builder (about 4.5
   times slower). It came out at 558 s: ~40 s of margin, less once
-  `animation_options` adds its tests. Skip `test_hr_tt_akde.R` (5.2 s
-  here, ~25 s there) on CRAN too, and perhaps `test_animate_map.R`
-  (3.4 s), then run win-builder again.
+  `animation_options` adds its tests. `test_hr_tt_akde.R` (5-6 s here,
+  ~25 s there) is now skipped on CRAN too; if still tight,
+  `test_animate_map.R` (3.4 s).
 - **Left:**
   - check that r-universe built move2utils (run
     <https://github.com/r-universe/evolecolgroup/actions/runs/50545797239>,
