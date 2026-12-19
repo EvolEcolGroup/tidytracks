@@ -1,4 +1,8 @@
 skip_if_not_installed("ctmm")
+# fitting the models and estimating the population UDs takes about two
+# minutes on CRAN's Windows machine, whose whole check must take less than
+# ten
+skip_on_cran()
 
 # fit the models and estimate the UDs once, as fitting is slow: Cilla, Gabs
 # and Mvubu share an area in the south, Pepper, Queen and Toni an area in the

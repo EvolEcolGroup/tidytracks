@@ -37,6 +37,8 @@ test_that("ctmm_tt_fit returns one model per track, in metadata order", {
 })
 
 test_that("ctmm_tt_fit fits the requested model", {
+  # several fits: slow on CRAN's Windows machine
+  skip_on_cran()
   x <- ctmm_example_tt(n = 60, tracks = "Cilla")
   expect_match(
     suppressMessages(ctmm_tt_fit(x, model = "ou"))$model_name,
@@ -116,6 +118,8 @@ test_that("ctmm_tt_fit selects the best model with model = 'auto'", {
 })
 
 test_that("ctmm_tt_fit passes the fitting method to ctmm", {
+  # several fits: slow on CRAN's Windows machine
+  skip_on_cran()
   x <- ctmm_example_tt(n = 60, tracks = "Cilla")
   fit_method <- function(...) {
     suppressMessages(ctmm_tt_fit(x, ...))$model[[1]]$method

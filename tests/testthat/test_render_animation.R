@@ -27,16 +27,36 @@ frames_of <- function(render, animation, ...) {
 }
 
 test_that("render_animation draws the same frames as gganimate::animate", {
-  for (map in list(make_paths_map(tracks_late), make_points_map(tracks_late))) {
-    animation <- animate_map(map)
+  # paths, with a frame per time step: also on CRAN, where it catches changes
+  # in gganimate when CRAN checks its reverse dependencies
+  animation <- animate_map(make_paths_map(tracks_late))
+  n_timesteps <- attr(animation, "n_timesteps")
+  expect_identical(
+    frames_of(render_animation, animation, nframes = n_timesteps),
+    frames_of(gganimate::animate, animation, nframes = n_timesteps)
+  )
+  # the other cases render many frames, which is slow on CRAN's Windows
+  # machine
+  skip_on_cran()
+  maps <- list(
+    paths = make_paths_map(tracks_late),
+    points = make_points_map(tracks_late)
+  )
+  for (type in names(maps)) {
+    animation <- animate_map(maps[[type]])
     n_timesteps <- attr(animation, "n_timesteps")
-    # a frame per time step, tweened frames, and pauses with rewind
-    for (args in list(
+    # a frame per time step (for paths, tested above), tweened frames, and
+    # pauses with rewind
+    cases <- list(
       list(nframes = n_timesteps),
       list(nframes = 2L * n_timesteps),
       list(nframes = n_timesteps + 6L, start_pause = 2, end_pause = 1,
            rewind = TRUE)
-    )) {
+    )
+    if (type == "paths") {
+      cases <- cases[-1]
+    }
+    for (args in cases) {
       expect_identical(
         rlang::inject(frames_of(render_animation, animation, !!!args)),
         rlang::inject(frames_of(gganimate::animate, animation, !!!args))
