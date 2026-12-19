@@ -1,4 +1,7 @@
 skip_if_not_installed("ctmm")
+# fitting the models and estimating the UDs takes about 25 seconds on CRAN's
+# Windows machine, whose whole check must take less than ten minutes
+skip_on_cran()
 
 # fit the models once, as fitting is slow
 x <- ctmm_example_tt(n = 100)
