@@ -268,17 +268,37 @@ rm(map, map_anim2)
 To show each bird as a point that leaves a trail behind it, add both layers 
 of the tracks, the paths (here thin and grey) and the points (big and 
 coloured), and set `points = "current"`: the points then show only where 
-each bird is, at the head of its trail. With `wake_length = 1`, the trails do not fade.
+each bird is, at the head of its trail. With `wake_length = 1`, the trails 
+do not fade.
 
-The label of each frame can be anything computed from its time, with a 
-function as `label_format`: here, the days since the start of tracking.
+### labels of the frames
+
+By default, each frame is labelled with its date and time, which 
+`label_format` can format (e.g. `label_format = "%B %d"` above). Other 
+labels, such as the days since the start of tracking, can be given in two 
+ways.
+
+The first is a column of the events with the label of each time, made with 
+`dplyr::mutate()`, given to `animate_map()` as `time_label`. The animation 
+still steps over the time of the events (`date_time`): the column only 
+labels the frames, so it must have the same value for all the birds at the 
+same time (e.g. the days since a fixed date, not since each bird left the 
+colony).
 
 ```{r anim_heads, message=FALSE, warning=FALSE}
 # the start of tracking, for the labels
 start <- min(df_sub$date_time)
+# add a column with the label of each time
+df_trail <- df_sub %>%
+  dplyr::mutate(
+    # the days since the start: 1, 2...
+    day_no = floor(as.numeric(date_time - start, units = "days")) + 1,
+    day_label = paste("Day", day_no) # the label, e.g. "Day 3"
+  )
+# make the map: thin grey trails, and big coloured points
 map <- ggplot() +
-  geom_event_path(data = df_sub, col = "grey40", linewidth = 0.3) + # trails
-  geom_event_point(data = df_sub, aes(col = bird_id), size = 3) + # birds
+  geom_event_path(data = df_trail, col = "grey40", linewidth = 0.3) + # trails
+  geom_event_point(data = df_trail, aes(col = bird_id), size = 3) + # birds
   geom_sf(data = land, fill = "grey50", col = NA) + # land polygons
   geom_sf(data = colony, pch = 24, fill = "yellow") + # add colony layer
   coord_sf(
@@ -286,13 +306,12 @@ map <- ggplot() +
     xlim = range(st_coordinates(st_transform(df_sub, my_crs))[, "X"]),
     ylim = range(st_coordinates(st_transform(df_sub, my_crs))[, "Y"])
   )
+# add animation: the points at the heads of full trails, labelled by day
 map_anim3 <- animate_map(
   p = map,
   points = "current",
   wake_length = 1,
-  label_format = function(t) {
-    paste("Day", floor(as.numeric(t - start, units = "days")) + 1)
-  }
+  time_label = day_label
 )
 ```
 
@@ -307,9 +326,31 @@ render_animation(
 )
 ```
 
+The second is a function, given as `label_format`: it takes the time of a 
+frame (a date-time, here called `t`) and returns its label. Write the 
+function first, and try it on a time, before giving it to `animate_map()`: 
+this gives the same labels as the column above.
+
+```{r label_function, collapse=TRUE}
+# a function that turns the time of a frame into its label
+label_by_day <- function(t) {
+  day_no <- floor(as.numeric(t - start, units = "days")) + 1 # day 1, 2...
+  paste("Day", day_no) # the label, e.g. "Day 3"
+}
+# try it: 60 hours after the start of tracking is on day 3
+label_by_day(start + lubridate::hours(60))
+# use it to label the frames
+map_anim3b <- animate_map(
+  p = map,
+  points = "current",
+  wake_length = 1,
+  label_format = label_by_day
+)
+```
+
 ```{r include=FALSE}
 # clean up from this section
-rm(map, map_anim3, start)
+rm(map, map_anim3, map_anim3b, start, df_trail, label_by_day)
 ```
 
 
