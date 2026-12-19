@@ -3,6 +3,19 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): six dependencies dropped (PR #133)
+
+- **Branch `trim_dependencies`** (worktree `~/git/tidytracks_trimdeps`),
+  PR #133 into `dev`, 0.3.0.9003: foreach, purrr, scales, tidyr, patchwork
+  and tidyterra leave Imports (24 to 18; 12 fewer packages to install).
+  tidyr and tidyterra go to Suggests (articles).
+- **Decided (Andrea):** replace them; sample UDs above 500,000 cells in
+  `autoplot()`, which is now a faceted ggplot rather than a patchwork.
+- **Kept:** cli, lifecycle, tweenr (installed anyway), MASS (recommended),
+  geodist, lwgeom, gganimate.
+- **Checks:** identical `isopleth_table()` results on 27 test calls;
+  `set_alpha()` identical to `scales::alpha()`; R CMD check clean.
+
 ## 2026-12-16 (laptopX1gen14): r-universe in the README; purrr pinned for the website
 
 - **README:** how to install from r-universe, above `pak`: `d910acc` pushed

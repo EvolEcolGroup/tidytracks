@@ -3,10 +3,24 @@
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
 on 2026-12-11, with the PRs merged since; r-universe and the website on
-2026-12-16 (laptopX1gen14).
+2026-12-16 (laptopX1gen14); fewer dependencies (PR #133) on 2026-12-19.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
+
+## Fewer dependencies (PR #133, 19 Dec)
+
+**Status.** PR #133 (`trim_dependencies` into `dev`, 0.3.0.9003) removes
+six packages from Imports (24 to 18): foreach, purrr, scales, tidyr,
+patchwork and tidyterra, each used for one or two simple functions. A fresh
+install needs 12 fewer packages. tidyr and tidyterra move to Suggests for
+the articles. `autoplot()` of UDs is now one faceted ggplot (titled panels,
+shared colour scale, UDs above 500,000 cells sampled) rather than a
+patchwork. R CMD check: 0 errors, 0 warnings. `speed_up_anim_article` also
+bumps to 0.3.0.9003: the second of the two to merge needs a new bump.
+
+**Next steps**
+- [ ] **P2** [review] Review and merge PR #133: the new `autoplot()` look (`man/autoplot.hr_tt_ud_tbl.Rd`, or the example), and the `unnest()` replacement in `isopleth_table()`. Then delete `trim_dependencies` and its worktree.
 
 ## Release 0.3.0 (released 11 Dec)
 
