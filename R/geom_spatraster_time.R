@@ -3,8 +3,8 @@
 #' @description This function plots a `SpatRaster` with a layer for each time
 #'   (e.g. the concentration of sea ice each month) with
 #'   [tidyterra::geom_spatraster()], and tags each of its layers with its
-#'   time, so that [animate_map()] shows, on each frame, the layer of the
-#'   latest time at or before the time of the frame.
+#'   time, so that [animate_map()] shows, on each frame, the layer of the time
+#'   closest to the time of the frame (as moveVis does).
 #' @details On a static plot, all the layers of the raster are drawn on top of
 #'   each other (and tidyterra says so): the layer is meant for
 #'   [animate_map()]. There, each layer of the raster is drawn once, and the
@@ -13,8 +13,9 @@
 #'
 #'   The times must be of the same kind as the time of the events: dates or
 #'   date-times (dates are taken at midnight in the time zone of the tracks),
-#'   or numbers if the events have numeric times. Before its first time, the
-#'   raster is not drawn.
+#'   or numbers if the events have numeric times. Date each layer by the
+#'   middle of the period it covers (e.g. the 15th of the month for monthly
+#'   means), so that it is shown during that period.
 #'
 #'   This geometry needs the suggested package `tidyterra`.
 #'

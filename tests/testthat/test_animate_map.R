@@ -782,12 +782,12 @@ test_that("a layer with the time column changes over time", {
     # a static layer for each square, without the time column
     expect_length(result$layers, 4L)
     expect_false("date_time" %in% names(result$layers[[1]]$data))
-    # each square is shown from its time to the next (the paths have steps
-    # at minutes 0-80), without a wake
+    # each square (at minutes 0, 30 and 60) is shown on the frames closest
+    # to its time (the paths have steps at minutes 0-80), without a wake
     rows <- rows_per_frame(result)
-    expect_equal(rows[, 1], rep(c(1L, 0L, 0L), each = 3))
-    expect_equal(rows[, 2], rep(c(0L, 1L, 0L), each = 3))
-    expect_equal(rows[, 3], rep(c(0L, 0L, 1L), each = 3))
+    expect_equal(rows[, 1], c(1L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L))
+    expect_equal(rows[, 2], c(0L, 0L, 1L, 1L, 1L, 0L, 0L, 0L, 0L))
+    expect_equal(rows[, 3], c(0L, 0L, 0L, 0L, 0L, 1L, 1L, 1L, 1L))
   }
   # the layer of the user's plot is not changed
   expect_equal(nrow(map$layers[[1]]$data), 3L)
@@ -810,9 +810,12 @@ test_that("a layer that changes over time follows tweened frames", {
     },
     integer(1)
   )
-  # the latest square at or before the time of each frame
+  # the square closest in time to each frame
   minutes <- as.numeric(frame_time - min(frame_time), units = "mins")
-  expect_equal(shown, findInterval(minutes, c(0, 30, 60)))
+  expect_equal(
+    shown,
+    apply(abs(outer(minutes, c(0, 30, 60), "-")), 1, which.min)
+  )
 })
 
 test_that("a layer that changes over time is drawn once for each time", {
@@ -850,15 +853,22 @@ test_that("a layer that changes over time is drawn once for each time", {
 })
 
 test_that("a layer that changes over time can have dates", {
-  # dates, at midnight in the time zone of the tracks: the first square from
-  # the start, the second from the next day (after the tracks)
-  squares <- make_timed_squares(as.Date("2023-01-01") + 0:1)
+  # dates, at midnight in the time zone of the tracks: the tracks (on the
+  # first hour of 1 January) are closest to the second square
+  squares <- make_timed_squares(as.Date("2022-12-31") + 0:1)
   map <- ggplot2::ggplot() +
     ggplot2::geom_sf(data = squares) +
     geom_event_path(data = x, ggplot2::aes(colour = bird_id))
   rows <- rows_per_frame(animate_map(map))
-  expect_equal(rows[, 1], rep(1L, 9))
-  expect_equal(rows[, 2], rep(0L, 9))
+  expect_equal(rows[, 1], rep(0L, 9))
+  expect_equal(rows[, 2], rep(1L, 9))
+  # times all before the tracks: the last one is the closest
+  squares <- make_timed_squares(as.Date("2022-12-30") + 0:1)
+  map <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = squares) +
+    geom_event_path(data = x, ggplot2::aes(colour = bird_id))
+  rows <- rows_per_frame(animate_map(map))
+  expect_equal(rows[, 2], rep(1L, 9))
   # numbers do not go with date-times
   squares <- make_timed_squares(c(0, 30))
   map <- ggplot2::ggplot() +

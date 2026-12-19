@@ -54,8 +54,8 @@ test_that("animate_map shows the layer of the raster of each frame", {
     },
     integer(1)
   )
-  # the paths have steps at minutes 0-80
-  expect_equal(shown, rep(1:3, each = 3))
+  # the layer closest in time (the paths have steps at minutes 0-80)
+  expect_equal(shown, c(1L, 1L, 2L, 2L, 2L, 3L, 3L, 3L, 3L))
   # with the values of that layer, on a colour scale shared by all
   frame_5 <- built$scene$get_frame(built, 5)$data[[2]]
   expect_equal(sort(frame_5$value), 17:32)

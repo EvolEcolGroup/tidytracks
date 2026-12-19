@@ -119,6 +119,7 @@ linewidth
 lon
 lwgeom
 magrittr
+moveVis
 movebank
 multilines
 multipolygon

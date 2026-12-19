@@ -17,11 +17,12 @@
 #'
 #' Other layers can change under the tracks over time, e.g. the extent of the
 #' sea ice each month: layers whose data have the time column of the
-#' animation (with dates or date-times, e.g. the first day of each month),
-#' and rasters with a layer for each time drawn by [geom_spatraster_time()].
-#' Each frame shows their rows (or raster layer) of the latest time at or
-#' before the time of the frame, without a wake; each of their times is drawn
-#' once.
+#' animation (with dates or date-times), and rasters with a layer for each
+#' time drawn by [geom_spatraster_time()]. Each frame shows their rows (or
+#' raster layer) of the time closest to the time of the frame (as moveVis
+#' does), without a wake; each of their times is drawn once. Date each of
+#' them by the middle of the period it covers (e.g. the 15th of the month for
+#' monthly sea ice), so that it is shown during that period.
 #'
 #' The track data layer must be added to the `ggplot` with either
 #' \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
@@ -260,7 +261,7 @@ animate_map <- function(
     as.numeric(m$data[[time_col]])
   }))))
   # the layers that change over time (e.g. monthly sea ice) become one static
-  # layer for each of their times, shown from that time to the next
+  # layer for each of their times, shown on the frames closest to that time
   times <- detected$data[[time_col]]
   tz <- c(attr(times, "tzone"), "")[1]
   p <- split_timed_layers(p, time_col, times, tz)
@@ -371,11 +372,13 @@ animate_map <- function(
 #' or a time for each row in the attribute `tidytracks_times` (as the layers
 #' of [geom_spatraster_time()]). It is replaced by one copy for each of its
 #' times, with the rows of that time and without the time column, which is
-#' thus static (drawn once, see `cache_static_layers()`), and shown from its
-#' time to the next time of the layer (the last one to the end): its window,
-#' `c(from, to)`, in the attribute `tidytracks_window` of its data, as a
-#' number (the seconds of a date-time, the days of a date). The transition
-#' empties the data of a layer on the frames outside its window.
+#' thus static (drawn once, see `cache_static_layers()`), and shown on the
+#' frames whose time is closer to its time than to the other times of the
+#' layer (as moveVis does): from the midpoint with the previous time to the
+#' midpoint with the next (the first from the start, the last to the end).
+#' This is its window, `c(from, to)`, in the attribute `tidytracks_window` of
+#' its data, as numbers (the seconds of a date-time, the days of a date). The
+#' transition empties the data of a layer on the frames outside its window.
 #'
 #' @param p A `ggplot` object.
 #' @param time_col The name of the time column of the animation.
@@ -433,10 +436,12 @@ split_timed_layers <- function(p, time_col, times, tz) {
         slice[[time_col]] <- NULL
       }
       attr(slice, "tidytracks_times") <- NULL
-      # shown from its time to the next one (the last one to the end)
+      # shown on the frames closest to its time: from the midpoint with the
+      # previous time to the midpoint with the next (the first from the
+      # start, the last to the end)
       attr(slice, "tidytracks_window") <- c(
-        steps[k],
-        if (k < length(steps)) steps[k + 1] else Inf
+        if (k > 1) (steps[k - 1] + steps[k]) / 2 else -Inf,
+        if (k < length(steps)) (steps[k] + steps[k + 1]) / 2 else Inf
       )
       # a copy of the layer, which is an environment
       ggplot2::ggproto(NULL, layer, data = slice)

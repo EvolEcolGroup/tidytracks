@@ -74,11 +74,12 @@ such as a raster basemap.
 
 Other layers can change under the tracks over time, e.g. the extent of the
 sea ice each month: layers whose data have the time column of the
-animation (with dates or date-times, e.g. the first day of each month),
-and rasters with a layer for each time drawn by \code{\link[=geom_spatraster_time]{geom_spatraster_time()}}.
-Each frame shows their rows (or raster layer) of the latest time at or
-before the time of the frame, without a wake; each of their times is drawn
-once.
+animation (with dates or date-times), and rasters with a layer for each
+time drawn by \code{\link[=geom_spatraster_time]{geom_spatraster_time()}}. Each frame shows their rows (or
+raster layer) of the time closest to the time of the frame (as moveVis
+does), without a wake; each of their times is drawn once. Date each of
+them by the middle of the period it covers (e.g. the 15th of the month for
+monthly sea ice), so that it is shown during that period.
 
 The track data layer must be added to the \code{ggplot} with either
 \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
