@@ -5,6 +5,9 @@
   longitudes and latitudes
 * the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
+* new `render_animation()` renders an animation as `gganimate::animate()`
+  does, but draws its frames on several cores (also on Windows) with a
+  future plan (`future` is suggested)
 * `animate_map()` renders animations faster: the layers that are the same on
   every frame (e.g. a basemap) are drawn once, the wake is built faster, and
   with a frame per time step (as advised) the tracks are no longer tweened

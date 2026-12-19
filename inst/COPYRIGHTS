@@ -4,13 +4,15 @@ compatible with the GPL; their copyright notices and licences are
 reproduced below, as these licences require.
 
 ========================================================================
-R/shadow_wake_build.R
+R/shadow_wake_build.R and R/render_animation.R
 ========================================================================
 
 shadow_wake_build() and ShadowWakeBuild are adapted from shadow_wake() and
 ShadowWake (R/shadow-wake.R) of the R package gganimate, version 1.0.11
-(https://gganimate.com), by Thomas Lin Pedersen and David Robinson,
-distributed under the MIT licence:
+(https://gganimate.com), by Thomas Lin Pedersen and David Robinson, and
+render_animation() and its helpers from animate.gganim(), prepare_args(),
+draw_frames(), plot_dims() and render_frame() (R/animate.R) of the same
+package, distributed under the MIT licence:
 
 MIT License
 
