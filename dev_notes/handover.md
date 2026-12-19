@@ -6,7 +6,9 @@ Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
 14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
 release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14);
 task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); tasks
-16-20 and the animation branches on 2026-12-19 (laptopX1gen14). "Local"
+16-20 and the animation branches on 2026-12-19 (laptopX1gen14); tasks
+18, 20 and 21 (PR #135, Lizzie's options, CRAN) on the evening of
+2026-12-19 (laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
@@ -24,9 +26,11 @@ documents listed in `README.md`.
 | `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
-| `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (no PR yet: after #134) |
-| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit | `animate_map_speed` | yes | no (PR into `dev`, task 18) |
-| `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land, bump to 0.3.0.9003; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 into `speed_up_anim_article`) |
+| `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (in PR #135) |
+| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit; `dev` merged in, 0.3.0.9004 | `animate_map_speed` | yes | no (PR #135 into `dev`, task 18) |
+| `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 closed; in #135) |
+| `animation_options` | Lizzie's three options of `animate_map()` (heads, `time` and labels, layers that change over time, `geom_spatraster_time()`) and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`) | yes | no (PR into `render_animation`, task 20) |
+| `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | no (ask Andrea) | no (task 21) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -271,7 +275,13 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Version:** #133 merged first at 0.3.0.9003, so the
   `speed_up_anim_article` PR must bump to 0.3.0.9004.
 
-### 18. **P2** [claude] One PR of `render_animation` into `dev` (after #133)
+### 18. **P2** [review] Review and merge PR #135 (`render_animation` into `dev`)
+
+- **Opened 19 Dec**, Lizzie reviewing; #134 closed with a link to it.
+  `dev` was merged in (`504aff3`), and the bump to 0.3.0.9004 is the last
+  commit (`5e01e91`); R CMD check: 0 errors, 0 warnings. The steps below
+  are done; left: the review and the merge (merge commit), then the website
+  of `dev` without the purrr pin (task 16).
 
 - **Andrea (19 Dec):** `trim_dependencies` (#133, another session) merges
   first. Then merge `dev` into `render_animation`, and open one PR into
@@ -294,6 +304,47 @@ The next steps of `summary.md`, in the same order and with the same labels.
   at most ~20% faster (medium land in the first animation), ~5% in the
   year-long one. Frames need only look similar (Andrea, 19 Dec). Details in
   `dev_notes/animation_speed.md` ("Open questions").
+
+### 20. **P2** [review] Review and merge Lizzie's animation options (`animation_options`)
+
+- **What:** Lizzie's three wishes (19 Dec): `animate_map(heads = TRUE)`
+  (big points at the heads of thin trails), `time =` (another column, e.g.
+  days since fledging) with `label_format` as a function ("Month 1"), and
+  layers that change over time (a column named as the time column of the
+  tracks, or `geom_spatraster_time()` for a raster with `terra::time()`).
+  One commit each, with tests, roxygen and NEWS, then the article section.
+  Design: `dev_notes/animation_options.md`.
+- **PR:** into `render_animation` (Andrea's plan), so it joins #135. If
+  #135 merges first, GitHub moves the PR to `dev`: then add a version bump
+  as its last commit.
+- **Checked:** the animation tests (88, with the two-worker test of a
+  changing layer on the installed branch), lint, spelling, the examples,
+  frames looked at, the article rendered (58 s). R CMD check: see the PR.
+- **Done when:** merged; tell Lizzie the syntax (the PR description).
+
+### 21. **P2** [decide] CRAN submission: push `cran-fixes-2026-12-19`?
+
+- **Andrea (19 Dec):** prepare for CRAN off the animation work; the version
+  and the NEWS heading change when merging into `main`; add R-hub;
+  move2utils on our r-universe until it is on CRAN (done, `b0b39d3` in
+  `EvolEcolGroup/evolecolgroup.r-universe.dev`).
+- **Branch** `cran-fixes-2026-12-19` (local, from `5e01e91`): 7 commits,
+  listed in `progress.md`. Not pushed: ask Andrea.
+- **win-builder:** 727 s before the fixes (limit 600 s; tests 318 s,
+  examples 80 s); a second run of `8303711` is waiting for its email.
+  Locally, without move2utils (as on CRAN), the tests took 70.7 s; the
+  skips save ~37 s of it (akde_pop 27.3 s, render_animation 11.1 to 4.3 s,
+  ctmm_tt_fit 5.9 to 3.4 s): ~545 s expected on win-builder (about 4.5
+  times slower). If still over, skip `test_hr_tt_akde.R` (5.2 s here) and
+  `test_animate_map.R` (3.4 s) on CRAN.
+- **Left:**
+  - check that pak installs move2utils from `Additional_repositories`
+    once r-universe has built it, then drop `Remotes` (a NOTE);
+  - `cran-comments.md` (and `^cran-comments\.md$` in `.Rbuildignore`):
+    new submission; move2utils in `Additional_repositories`; the
+    deprecated aliases (`?tidytracks-deprecated`) have no examples;
+  - R-hub runs only once `rhub.yaml` is on `main`;
+  - the version and NEWS heading at the merge into `main`.
 
 ## Desktop queue
 

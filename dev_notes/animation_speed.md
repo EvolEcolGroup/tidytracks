@@ -222,7 +222,15 @@ workers would load the installed tidytracks).
   is fine (Andrea, 19 Dec: they need only look similar), and a vector device
   (svg) would get a raster background: worth it only for raster devices,
   which are what gganimate's renderers use. Gain: at most ~20% (medium land
-  in the first animation), ~5% in the year-long one.
+  in the first animation), ~5% in the year-long one. With the layers that
+  change over time (`animation_options.md`), it would need one image per
+  window of time.
+- B skips the tween when the frames of all the rows, over all the tracks,
+  are every frame. A track with a gap in its steps (no event at a time when
+  other tracks have one) then has no row of its own on that frame, where
+  `transition_time()` would have tweened it across the gap. Frames need
+  only look similar (Andrea, 19 Dec), and the wake hides it for paths;
+  points would blink. Worth checking per track?
 
 - gganimate's own `shadow_wake()` has the same `.id` filter, so it drops
   the same wake rows with sf layers: worth reporting upstream?

@@ -3,6 +3,42 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): Lizzie's three animation options
+
+- **Branch `animation_options`** (from `render_animation` at `5e01e91`;
+  PR into `render_animation`): `animate_map(heads = TRUE)` (`709a4bc`),
+  `time =` and `label_format` as a function (`ceb2602`), layers that change
+  over time and `geom_spatraster_time()` (`f4c4840`), and an article
+  section, points leaving a trail labelled "Day n" (`a40377f`).
+- **Decided (Andrea):** a new argument for heads; both a `time` column and
+  a label function; any layer with the time column changes, plus a raster
+  helper; the branch name.
+- Tests for each (each fails without its change); frames looked at; the
+  article renders (58 s). Design in `animation_options.md`.
+
+## 2026-12-19 (laptopX1gen14): CRAN preparation (branch `cran-fixes-2026-12-19`, local)
+
+- **Andrea:** prepare for CRAN off the animation branch; the version and
+  NEWS heading wait for the merge into `main`.
+- **Checks** of `5e01e91` (`--as-cran`): 0 errors, 0 warnings, notes only
+  (new submission, `Remotes`, move2utils not on CRAN, Rd links to it).
+- **win-builder** (R-devel): 727 s, over CRAN's 10 minutes; tests 318 s.
+- **Fixes**, 7 commits on `cran-fixes-2026-12-19` (not pushed): the R-hub
+  workflow; `Additional_repositories`; no Rd links to move2utils; the
+  slowest tests skipped on CRAN; a `\donttest{}` example; codecov URL.
+- **r-universe:** move2utils added to `EvolEcolGroup/evolecolgroup.r-universe.dev`
+  (`b0b39d3`), at Andrea's request, until it is on CRAN.
+- A second win-builder run, of `8303711`, was sent (results by email).
+
+## 2026-12-19 (laptopX1gen14): PR #135, all the animation work into `dev`
+
+- After #133 merged: `dev` merged into `render_animation` (`504aff3`),
+  bumped to 0.3.0.9004 (`5e01e91`, last); R CMD check fixes (pkgload in a
+  test, gifski and magick suggested, WORDLIST, a global, an Rd link).
+- **PR #135** (`render_animation` into `dev`; Lizzie reviewing) carries
+  Lizzie's article commit, the faster `animate_map()` and
+  `render_animation()`; #134 closed with a link to it.
+
 ## 2026-12-19 (laptopX1gen14): six dependencies dropped (PR #133)
 
 - **Branch `trim_dependencies`** (worktree `~/git/tidytracks_trimdeps`),
