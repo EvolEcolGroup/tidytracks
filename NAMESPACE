@@ -114,7 +114,6 @@ importFrom(rlang,
   ":=",
   .data
 )
-importFrom(scales,alpha)
 importFrom(tweenr,tween_at)
 importFrom(units,as_units)
 importFrom(vctrs,vec_rbind)
