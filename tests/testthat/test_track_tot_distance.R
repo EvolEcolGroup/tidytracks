@@ -91,3 +91,10 @@ test_that("track_tot_distance returns values in the order of the metadata", {
     tolerance = 1e-6
   )
 })
+
+test_that("track_tot_distance gives no distances without tracks", {
+  distance <- track_tot_distance(example_tt[0, ], units = as_units("km"))
+  expect_s3_class(distance, "units")
+  expect_length(distance, 0)
+  expect_equal(units::deparse_unit(distance), "km")
+})

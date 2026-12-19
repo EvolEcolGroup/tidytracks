@@ -99,7 +99,6 @@ export(tt_thin_time)
 export(tt_write_data)
 importFrom(Rcpp,sourceCpp)
 importFrom(dplyr,"%>%")
-importFrom(foreach,"%do%")
 importFrom(ggplot2,
   autoplot,
   ggproto
@@ -115,7 +114,6 @@ importFrom(rlang,
   ":=",
   .data
 )
-importFrom(scales,alpha)
 importFrom(tweenr,tween_at)
 importFrom(units,as_units)
 importFrom(vctrs,vec_rbind)

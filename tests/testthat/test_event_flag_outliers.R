@@ -346,3 +346,10 @@ test_that("event_flag_outliers requires coordinates in metres or degrees", {
     "x must have a geographic coordinate reference system, or a projected"
   )
 })
+
+test_that("event_flag_outliers and tt_clean_outliers accept no events", {
+  skip_if_not_installed("move2utils")
+  # an object without events is ordered in time, and has no outliers
+  expect_identical(event_flag_outliers(example_tt[0, ]), logical(0))
+  expect_equal(nrow(tt_clean_outliers(example_tt[0, ])), 0)
+})

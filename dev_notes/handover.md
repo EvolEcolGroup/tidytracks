@@ -5,7 +5,7 @@
 Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
 14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
 release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14);
-task 16 and the branches on origin on 2026-12-16 (laptopX1gen14). "Local"
+task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); task 17 on 2026-12-19 (laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
@@ -15,6 +15,7 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
+| `trim_dependencies` | drops foreach, purrr, scales, tidyr, patchwork and tidyterra from Imports (PR #133); worktree `~/git/tidytracks_trimdeps` on laptopX1gen14 | `dev` (`75e60e8`) | deleted on origin after the merge | yes (#133, 19 Dec) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
@@ -230,6 +231,37 @@ The next steps of `summary.md`, in the same order and with the same labels.
   repository; drop `basemaps` from Suggests; then remove the pin. Keep the
   Esri credit in mind (task 3).
 - **Done when:** the website builds without the pin, on `dev` and `main`.
+
+### 17. **P2** [review] Review and merge PR #133 (fewer dependencies) (done)
+
+- **Merged** into `dev` on 19 Dec (merge commit), at Andrea's request.
+- **Left:** a move2 report (below); remove the worktree
+  `~/git/tidytracks_trimdeps` on laptopX1gen14 and the local branch.
+- **Empty objects, upstream:** move2 0.6.0's `mt_time_lags()`
+  (`event_interval()`), `mt_azimuth()`, `mt_track_lines()`
+  (`track_lines()`), `to_move()` and `mt_is_time_ordered()` fail on an
+  object without events ("Not all tracks are grouped"). tidytracks works
+  around it in `event_azimuth()` and `check_time_ordered()`; the re-exports
+  still fail. Andrea to report it (with the upstream reports of task 9).
+
+
+- **What it does:** one commit per package. foreach loops become
+  `lapply()`; purrr calls become `Map()`/`lapply()`; tidyr's `unite()` becomes
+  `paste()`, and its `unnest()` in `isopleth_table()` (`R/hr_tt_ud_iso.R`)
+  becomes repeated rows bound to `vctrs::vec_rbind()`; `scales::alpha()`
+  becomes `set_alpha()` (`R/shadow_wake_build.R`);
+  `autoplot.hr_tt_ud_tbl()` is a faceted ggplot with `geom_raster()` and
+  `coord_sf()`, without patchwork and tidyterra.
+- **Checked:** `isopleth_table()` gives `identical()` results on the 27
+  calls of the home-range tests; `set_alpha()` matches `scales::alpha()` on
+  603 colours; `autoplot()` of three UDs of 167 million cells takes 2.2 s
+  (2.8 s before); R CMD check clean (0 errors, 0 warnings).
+- **Gotcha:** `coord_sf()` must not get `default_crs`: with it, ggplot2
+  draws `geom_raster()` as one rectangle per cell (33 s instead of 2 s).
+- **Not done:** no before/after benchmark of `tt_split_trips()` or the
+  home-range functions (`lapply()` has less overhead than foreach).
+- **Version:** #133 merged first at 0.3.0.9003, so the
+  `speed_up_anim_article` PR must bump to 0.3.0.9004.
 
 ## Desktop queue
 

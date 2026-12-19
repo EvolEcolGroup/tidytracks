@@ -43,6 +43,10 @@ track_duration <- function(x, units = as_units(1, "days")) {
   # tt_order_time()). Reorder to match the metadata.
   track_order <- as.character(show_meta(x)[[colname_track_id(x)]])
   tot_duration <- tot_duration[track_order]
+  # without tracks, there are no durations (rather than NULL)
+  if (is.null(tot_duration)) {
+    tot_duration <- as.difftime(numeric(0), units = "secs")
+  }
 
   # Convert the duration (difftime) to the specified units
   tot_duration <- units::as_units(tot_duration, units)

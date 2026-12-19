@@ -55,6 +55,7 @@ hr_tt_ud_sum.list <- function(x) {
   if (!all(vapply(x, inherits, logical(1), "SpatRaster"))) {
     stop("x must be a list of SpatRaster objects")
   }
+  stopifnot_has_uds(x)
   # sum the rasters with terra
   sum_raster <- sum(terra::rast(x))
   # normalise the sum raster to sum to 1. This assumes that all
@@ -72,6 +73,7 @@ hr_tt_ud_sum.list <- function(x) {
 
 hr_tt_ud_sum.tbl_df <- function(x) {
   stopifnot_hr_tt_ud_table(x) # nolint: object_usage_linter.
+  stopifnot_has_uds(x)
   # Work with a plain list locally while preserving a loaded object's packing.
   x <- unwrap_ud_column(x) # nolint: object_usage_linter.
 
@@ -143,6 +145,22 @@ stopifnot_hr_tt_ud_table <- function(x) {
   }
 }
 
+#' Check that there are UDs
+#'
+#' Internal function: an empty list or table of UDs (e.g. after filtering out
+#' all its rows) has nothing to sum, draw or plot, and would otherwise fail
+#' with an error from terra or sf that does not say why.
+#'
+#' @param x A list or table of UDs.
+#' @returns `NULL`, invisibly, if `x` has at least one UD.
+#' @keywords internal
+#' @noRd
+stopifnot_has_uds <- function(x) {
+  if (NROW(x) == 0) {
+    stop("x has no UDs")
+  }
+  invisible(NULL)
+}
 
 # deprecated function for backward compatibility
 #' @rdname tidytracks-deprecated

@@ -73,6 +73,11 @@ track_summary_stats <- function(
     # remove these trip_na events from x
     x <- x[!event_track_id(x) %in% trip_na_ids, ]
   }
+  # without events (e.g. after filtering, or when all the events are outside
+  # trips), there is nothing to summarise
+  if (nrow(x) == 0) {
+    stop("x has no events (outside the trip_na trips) to summarise")
+  }
   .group_var <- colname_track_id(x)
   # the track ids in the order of the metadata, and the index of the track of
   # each event among them; all the statistics are computed for all the
