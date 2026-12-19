@@ -84,7 +84,7 @@ colony <- data.frame(colony = "Bird Island", lon = -38.03, lat = -54) %>%
 
 # read countries from rnaturalearth at medium res
 library(rnaturalearth)
-land <- ne_countries(scale = "small", returnclass = "sf")
+land <- ne_countries(scale = "medium", returnclass = "sf")
 ```
 
 ### subset data to test
