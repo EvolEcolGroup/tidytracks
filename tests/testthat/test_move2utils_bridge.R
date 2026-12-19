@@ -42,6 +42,8 @@ test_that("move2utils_args turns off plots and narration by default", {
 
 test_that("check_time_ordered requires events ordered by time", {
   expect_null(check_time_ordered(example_tt))
+  # an object without events is ordered
+  expect_null(check_time_ordered(example_tt[0, ]))
   # times not in order within a track
   expect_error(
     check_time_ordered(example_tt[c(2, 1, 3:15), ]),

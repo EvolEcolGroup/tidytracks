@@ -8,6 +8,10 @@
 * fix uninformative errors on empty input: `hr_tt_kde()` without events with
   a location, and `hr_tt_ud_iso()`, `hr_tt_ud_sum()` and `autoplot()` with
   a table without UDs, now say so
+* fix errors on a move2 object without events: `event_azimuth()`,
+  `track_duration()` and `track_tot_distance()` return empty vectors, the
+  functions that need events ordered in time no longer say they are not, and
+  `track_summary_stats()` says that there are no events
 * the documentation of `event_flag_mcconnell()` says that its flags are the
   same as those of `trip::speedfilter()` (version 1.10.1 or later) also with
   longitudes and latitudes

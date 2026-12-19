@@ -21,3 +21,10 @@ test_that("event_azimuth gives NA for events without a location", {
     as_units(rep(NA_real_, nrow(x_empty)), "degrees")
   )
 })
+
+test_that("event_azimuth gives no azimuths without events", {
+  azimuth <- event_azimuth(example_tt[0, ])
+  expect_s3_class(azimuth, "units")
+  expect_length(azimuth, 0)
+  expect_equal(units::deparse_unit(azimuth), "°")
+})
