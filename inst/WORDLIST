@@ -110,3 +110,7 @@ tidyverse
 ud
 unprojected
 variograms
+foreach
+purrr
+tidyr
+tidyterra
