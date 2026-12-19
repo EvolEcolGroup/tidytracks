@@ -26,6 +26,10 @@ package's data stay in `data-raw/`.
   `tt_remove_duplicates()`, the decisions (names, `TRUE` = duplicate,
   located events win) and the benchmark against `move2::mt_unique()`
   (script and data in `duplicates/`).
+- [animation_speed.md](animation_speed.md): why `animate_map()`
+  animations were slow, what made them faster (no tweening with a frame per
+  time step, static layers drawn once, the wake fix), the benchmark (scripts
+  in `animation_speed/`), and the planned parallel renderer.
 - [mcp_cpp.md](mcp_cpp.md): a parked design for computing the MCPs in C++
   (about 10x faster on many tracks), and why it was parked.
 

@@ -3,7 +3,7 @@
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
 on 2026-12-11, with the PRs merged since; r-universe and the website on
-2026-12-16 (laptopX1gen14).
+2026-12-16; faster animations on 2026-12-19 (laptopX1gen14).
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -35,7 +35,25 @@ failed. The pkgdown workflow now pins purrr to 1.2.2 (#127), and both sites
 build. Readers who run the article with purrr 1.3.0 still get the error.
 
 **Next steps**
-- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin.
+- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin. *Resolved by Lizzie's `433ab1b` (stored basemap, pin removed), once `speed_up_anim_article` is in `dev`.*
+
+## Faster animations (PR #134, open)
+
+**Status.** `animate_map()` animations render about twice as fast: the
+article's year-long animation (730 frames) took 145 s, now 75 s
+(laptop, indicative). With a frame per time step the tracks are no longer
+tweened (transformr's `tween_sf()` was ~90% of building an animation), and
+static layers such as the basemap are drawn once. On the way, a wake bug
+(also on `dev`) is fixed: tracks that start after the first frame lost
+their first step. PR #134 (`animate_map_speed`) goes into Lizzie's
+`speed_up_anim_article` (her stored basemap, `basemaps` and the purrr pin
+gone), which then goes into `dev`; the article is back to 12-hour steps and
+medium-scale land (Andrea). R CMD check: 0 errors, 0 warnings. Details in
+`dev_notes/animation_speed.md`.
+
+**Next steps**
+- [ ] **P2** [review] Review PR #134 (Lizzie asked to review), then merge `speed_up_anim_article` into `dev`; `trim_dependencies` also bumps to 0.3.0.9003, so the second to merge re-bumps.
+- [ ] **P2** [decide] Parallel rendering (`render_animation()`, multicore on Windows too): futures through Suggests (recommended) or base `parallel`? Then a Claude session writes it, with tests that catch gganimate changes.
 
 ## Duplicated time stamps (PR #115, merged)
 
