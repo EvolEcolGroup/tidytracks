@@ -17,8 +17,9 @@
 # ggplot2 reprojects a raster that is not in the projection of the map every
 # time it builds the plot, and a larger raster takes longer to draw: with the
 # cropped raster in longitude and latitude instead, the third animation of the
-# article took about 15% longer to render (tidytracks 0.3.0.9003, December
-# 2026; animate_map() draws the basemap only once, not for every frame).
+# article (with daily steps) took about 15% longer to render (tidytracks
+# 0.3.0.9003, December 2026; animate_map() draws the basemap only once, not
+# for every frame).
 # If you change my_crs in the article, change it here too.
 #
 # Run from the directory of the article (vignettes/articles), with terra

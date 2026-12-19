@@ -315,20 +315,6 @@ land_so <- suppressWarnings(
 sf_use_s2(use_s2)
 ```
 
-### reduce the number of frames
-
-This animation covers a whole year, so it has many frames. We can halve them 
-by using a 24 hour interval instead of a 12 hour one, which makes little 
-difference to such a large-scale map.
-
-```{r daily_data, collapse=TRUE}
-df_daily <- tt_regular_time(
-  x = df,
-  interval = as_units(24, "hour"),
-  snap_times = TRUE
-)
-```
-
 ### make map
 
 Now assemble our map. We can add the raster layer using the `tidyterra`
@@ -356,7 +342,7 @@ map <- ggplot() +
   geom_spatraster_rgb(data = bmap) + # basemap
   geom_sf(data = land_so, fill = "grey50", col = NA) + # land polygons
   geom_event_path(
-    data = df_daily, aes(col = bird_id), size = 2, # tracks
+    data = df, aes(col = bird_id), size = 2, # tracks
     lineend = "round"
   ) +
   scale_colour_manual(values = track_colours) + # track colours
