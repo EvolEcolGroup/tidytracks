@@ -29,7 +29,7 @@ documents listed in `README.md`.
 | `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (in PR #135) |
 | `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit; `dev` merged in, 0.3.0.9004 | `animate_map_speed` | yes | no (PR #135 into `dev`, task 18) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 closed; in #135) |
-| `animation_options` | Lizzie's three options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`) | yes | no (PR into `render_animation`, task 20) |
+| `animation_options` | Lizzie's three options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`, merged again at `c3d6270`) | yes | no (PR #136 into `render_animation`, task 20) |
 | `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | no (ask Andrea) | no (task 21) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -278,10 +278,13 @@ The next steps of `summary.md`, in the same order and with the same labels.
 ### 18. **P2** [review] Review and merge PR #135 (`render_animation` into `dev`)
 
 - **Opened 19 Dec**, Lizzie reviewing; #134 closed with a link to it.
-  `dev` was merged in (`504aff3`), and the bump to 0.3.0.9004 is the last
-  commit (`5e01e91`); R CMD check: 0 errors, 0 warnings. The steps below
-  are done; left: the review and the merge (merge commit), then the website
-  of `dev` without the purrr pin (task 16).
+  `dev` was merged in (`504aff3`), and bumped to 0.3.0.9004 (`5e01e91`);
+  R CMD check: 0 errors, 0 warnings. Then `c3d6270`: png frames with cairo
+  on Windows (2.6 times faster; it comes after the bump, as the branch was
+  under review). Check that CI passes on Windows (the tests compare frames
+  with gganimate's, with the same type on both). The steps below are done;
+  left: the review and the merge (merge commit), then the website of `dev`
+  without the purrr pin (task 16).
 
 - **Andrea (19 Dec):** `trim_dependencies` (#133, another session) merges
   first. Then merge `dev` into `render_animation`, and open one PR into
@@ -318,9 +321,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
   time became closest time, as moveVis; Andrea's choices), with the
   article teaching both ways of labelling. Design and decisions:
   `dev_notes/animation_options.md`.
-- **PR:** into `render_animation` (Andrea's plan), so it joins #135. If
-  #135 merges first, GitHub moves the PR to `dev`: then add a version bump
-  as its last commit.
+- **PR #136** into `render_animation` (Andrea's plan), so it joins #135,
+  Lizzie reviewing; `render_animation` merged in (`ef3a557`). If #135
+  merges first, GitHub moves the PR to `dev`: then add a version bump as
+  its last commit.
 - **Checked:** the animation tests (each changed test fails on the code
   before the review), the two-worker test of a changing layer on the
   installed branch, lint, spelling, the examples, frames looked at, the

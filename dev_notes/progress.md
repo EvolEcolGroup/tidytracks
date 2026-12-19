@@ -3,6 +3,21 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): Windows renders 2.6 times faster with cairo
+
+- **Andrea:** the article's year-long animation took over 7 minutes on
+  Windows without futures (79 s here).
+- **Cause:** the default Windows `png()` device copies and blends the
+  whole plot region for each semi-transparent line (R's `devWindows.c`);
+  the wake is hundreds per frame. Andrea's timings per frame: 0.48 s
+  default, 0.18 s cairo, 0.28 s ragg.
+- **Decided (Andrea):** `render_animation()` uses `type = "cairo"` for png
+  on Windows unless a type is given (`c3d6270` on `render_animation`, PR
+  #135, after the bump, not force-pushed); merged into `animation_options`
+  (`ef3a557`). Details in `animation_speed.md`.
+- PR #136 (`animation_options` into `render_animation`) opened, Lizzie
+  reviewing.
+
 ## 2026-12-19 (laptopX1gen14): the animation options after Lizzie's review
 
 - **Lizzie read the design** and asked: clearer names for the current
