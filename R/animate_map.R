@@ -320,7 +320,7 @@ tt_detect_layer_type <- function(p, layer_name = NULL) {
 #'   \item{The rows keep the same `.id` on every frame: the id of their group,
 #'     i.e. of their track when tracks are coloured, or otherwise grouped, by
 #'     track. transformr gives the first row of a track that starts after the
-#'     first frame an `NA` id, so the wake of [shadow_wake_build()], which
+#'     first frame an `NA` id, so the wake of `shadow_wake_build()`, which
 #'     keeps only the rows whose id is in the current frame, dropped it.}
 #' }
 #'
