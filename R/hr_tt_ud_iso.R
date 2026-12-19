@@ -62,6 +62,7 @@ hr_tt_ud_iso.tbl_df <- function(
   ci_level = 0.95
 ) {
   stopifnot_hr_tt_ud_table(x) # nolint: object_usage_linter.
+  stopifnot_has_uds(x) # nolint: object_usage_linter.
   # Work with a plain list locally while preserving a loaded object's packing.
   x <- unwrap_ud_column(x) # nolint: object_usage_linter.
 

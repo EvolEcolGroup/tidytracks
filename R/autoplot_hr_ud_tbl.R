@@ -37,6 +37,7 @@ autoplot.hr_tt_ud_tbl <- function(
 ) {
   # Work with a plain list locally while preserving a loaded object's packing.
   object <- hr_tt_ud_unwrap(object) # nolint: object_usage_linter.
+  stopifnot_has_uds(object) # nolint: object_usage_linter.
   ## Get appropriate ids to plot
   # the ids of the UDs are the labels of their keys, i.e. of the columns
   # before `method` (the grouping variables of the hr_tt_* functions), or of

@@ -333,6 +333,19 @@ test_that("hr_tt_kde ignores events without a location", {
     hr_tt_kde(boar_tt_empty, res = as_units(50, "m")),
     "each group must contain at least one event with a location"
   )
+  # nor can x without any location, or without events
+  sf::st_geometry(boar_tt_empty) <- sf::st_sfc(
+    rep(list(sf::st_point()), nrow(boar_tt_empty)),
+    crs = sf::st_crs(boar_tt)
+  )
+  expect_error(
+    hr_tt_kde(boar_tt_empty, res = as_units(50, "m")),
+    "x has no events with a location"
+  )
+  expect_error(
+    hr_tt_kde(boar_tt[0, ], res = as_units(50, "m")),
+    "x has no events with a location"
+  )
 })
 
 test_that("hr_tt_kde handles groups with a single location", {

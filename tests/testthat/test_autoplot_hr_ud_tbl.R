@@ -25,6 +25,8 @@ test_that("autoplot identifies the UDs by all the grouping variables", {
     p$layers[[1]]$data$value,
     terra::values(kde$ud[[3]])[, 1]
   )
+  # a table without UDs has nothing to plot
+  expect_error(ggplot2::autoplot(kde[0, ]), "x has no UDs")
   # an id must identify a UD
   expect_error(
     ggplot2::autoplot(kde, id_to_plot = "male"),

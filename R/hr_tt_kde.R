@@ -229,6 +229,9 @@ hr_tt_kde <- function(
   xy <- sf::st_coordinates(x)
   # events with an empty geometry have no location to contribute to the KDE
   located <- stats::complete.cases(xy)
+  if (!any(located)) {
+    stop("x has no events with a location")
+  }
   xy <- xy[located, , drop = FALSE]
   group_index <- group_index[located]
   if (!all(group_unique %in% group_index)) {
