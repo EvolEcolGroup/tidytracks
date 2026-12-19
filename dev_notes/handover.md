@@ -15,7 +15,7 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `trim_dependencies` | drops foreach, purrr, scales, tidyr, patchwork and tidyterra from Imports (PR #133); worktree `~/git/tidytracks_trimdeps` on laptopX1gen14 | `dev` (`75e60e8`) | yes | no (PR #133) |
+| `trim_dependencies` | drops foreach, purrr, scales, tidyr, patchwork and tidyterra from Imports (PR #133); worktree `~/git/tidytracks_trimdeps` on laptopX1gen14 | `dev` (`75e60e8`) | deleted on origin after the merge | yes (#133, 19 Dec) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
@@ -232,7 +232,18 @@ The next steps of `summary.md`, in the same order and with the same labels.
   Esri credit in mind (task 3).
 - **Done when:** the website builds without the pin, on `dev` and `main`.
 
-### 17. **P2** [review] Review and merge PR #133 (fewer dependencies)
+### 17. **P2** [review] Review and merge PR #133 (fewer dependencies) (done)
+
+- **Merged** into `dev` on 19 Dec (merge commit), at Andrea's request.
+- **Left:** a move2 report (below); remove the worktree
+  `~/git/tidytracks_trimdeps` on laptopX1gen14 and the local branch.
+- **Empty objects, upstream:** move2 0.6.0's `mt_time_lags()`
+  (`event_interval()`), `mt_azimuth()`, `mt_track_lines()`
+  (`track_lines()`), `to_move()` and `mt_is_time_ordered()` fail on an
+  object without events ("Not all tracks are grouped"). tidytracks works
+  around it in `event_azimuth()` and `check_time_ordered()`; the re-exports
+  still fail. Andrea to report it (with the upstream reports of task 9).
+
 
 - **What it does:** one commit per package. foreach loops become
   `lapply()`; purrr calls become `Map()`/`lapply()`; tidyr's `unite()` becomes
@@ -249,8 +260,8 @@ The next steps of `summary.md`, in the same order and with the same labels.
   draws `geom_raster()` as one rectangle per cell (33 s instead of 2 s).
 - **Not done:** no before/after benchmark of `tt_split_trips()` or the
   home-range functions (`lapply()` has less overhead than foreach).
-- **Then:** whichever of #133 and the `speed_up_anim_article` PR merges
-  second needs a new version bump; delete the branch and the worktree.
+- **Version:** #133 merged first at 0.3.0.9003, so the
+  `speed_up_anim_article` PR must bump to 0.3.0.9004.
 
 ## Desktop queue
 

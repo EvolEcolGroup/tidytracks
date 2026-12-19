@@ -13,8 +13,16 @@ correction as a new entry.
   `autoplot()`, which is now a faceted ggplot rather than a patchwork.
 - **Kept:** cli, lifecycle, tweenr (installed anyway), MASS (recommended),
   geodist, lwgeom, gganimate.
-- **Checks:** identical `isopleth_table()` results on 27 test calls;
-  `set_alpha()` identical to `scales::alpha()`; R CMD check clean.
+- **Tests** compare each replacement with the original (`unnest()`,
+  `unite()`, `scales::alpha()`), including grouped, empty and NA cases
+  (Andrea: test all options with unit tests, not by reading the code).
+- **Bugs fixed (Andrea: fix what you spot before the release):** a column
+  named like an isopleth column now errors in `hr_tt_ud_iso()`; clear
+  errors for empty UD tables and `hr_tt_kde()` without locations; objects
+  without events in `event_azimuth()`, `track_duration()`,
+  `track_tot_distance()`, `track_summary_stats()` and the time-order check.
+- **Merged** into `dev` (merge commit) at Andrea's request; R CMD check
+  clean.
 
 ## 2026-12-16 (laptopX1gen14): r-universe in the README; purrr pinned for the website
 

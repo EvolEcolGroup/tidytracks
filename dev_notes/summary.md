@@ -8,7 +8,7 @@ tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
 
-## Fewer dependencies (PR #133, 19 Dec)
+## Fewer dependencies (PR #133, merged 19 Dec)
 
 **Status.** PR #133 (`trim_dependencies` into `dev`, 0.3.0.9003) removes
 six packages from Imports (24 to 18): foreach, purrr, scales, tidyr,
@@ -16,11 +16,16 @@ patchwork and tidyterra, each used for one or two simple functions. A fresh
 install needs 12 fewer packages. tidyr and tidyterra move to Suggests for
 the articles. `autoplot()` of UDs is now one faceted ggplot (titled panels,
 shared colour scale, UDs above 500,000 cells sampled) rather than a
-patchwork. R CMD check: 0 errors, 0 warnings. `speed_up_anim_article` also
-bumps to 0.3.0.9003: the second of the two to merge needs a new bump.
+patchwork. Each replacement is tested against the function it replaces.
+Bugs fixed on the way: clear errors for empty tables of UDs and for
+`hr_tt_kde()` without locations; move2 objects without events in
+`event_azimuth()`, `track_duration()`, `track_tot_distance()`,
+`track_summary_stats()` and the time-order check. Merged into `dev` by
+Claude at Andrea's request; `speed_up_anim_article` must now re-bump.
 
 **Next steps**
-- [ ] **P2** [review] Review and merge PR #133: the new `autoplot()` look (`man/autoplot.hr_tt_ud_tbl.Rd`, or the example), and the `unnest()` replacement in `isopleth_table()`. Then delete `trim_dependencies` and its worktree.
+- [x] **P2** [review] Merge PR #133. *Done: merged 19 Dec, at Andrea's request.*
+- [ ] **P3** [andrea] Report to move2 (0.6.0): `mt_time_lags()`, `mt_azimuth()`, `mt_track_lines()`, `to_move()` and `mt_is_time_ordered()` fail on an object without events with "Not all tracks are grouped".
 
 ## Release 0.3.0 (released 11 Dec)
 
