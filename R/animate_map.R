@@ -450,21 +450,29 @@ cache_static_layers <- function(p) {
 #' drawn as usual. Since these are all the inputs of `draw_geom()`, the frames
 #' are the same as without the cache, whichever layer is wrapped.
 #'
+#' The grobs are kept in the `layout` of the built plot (in a field named
+#' after the layer, see `grob_cache_name()`), not in the layer: they are
+#' dropped with the built plot when the animation is rendered, rather than
+#' kept with the animation (whose layers would otherwise hold the last build,
+#' and be saved with it by `saveRDS()`).
+#'
 #' @param layer A `ggplot2` layer.
 #' @returns The wrapped layer.
 #' @keywords internal
 #' @noRd
 cache_layer_grobs <- function(layer) {
-  # the inputs and grobs of the previous call (used by draw_geom() below)
-  cache <- new.env(parent = emptyenv()) # nolint: object_usage_linter.
+  # the field of the layout that keeps the grobs of this layer
+  field <- grob_cache_name() # nolint: object_usage_linter.
   ggplot2::ggproto(
     NULL,
     layer,
     draw_geom = function(self, data, layout) {
+      # the grobs drawn for this build, with their inputs
+      cache <- get0(field, envir = layout, inherits = FALSE)
       # identical() compares objects that are the same (as the data of a static
       # layer on every frame) without comparing their contents
       if (
-        identical(cache$layout, layout) &&
+        !is.null(cache) &&
           identical(cache$panel_params, layout$panel_params) &&
           identical(cache$data, data)
       ) {
@@ -472,11 +480,25 @@ cache_layer_grobs <- function(layer) {
       }
       # draw the layer as usual, and keep its grobs for the next frame
       grobs <- ggplot2::ggproto_parent(layer, self)$draw_geom(data, layout)
-      cache$layout <- layout
-      cache$panel_params <- layout$panel_params
-      cache$data <- data
-      cache$grobs <- grobs
+      assign(
+        field,
+        list(panel_params = layout$panel_params, data = data, grobs = grobs),
+        envir = layout
+      )
       grobs
     }
   )
+}
+
+#' Internal helper: a new name for the cache of a layer
+#'
+#' The caches of `cache_layer_grobs()` are fields of the layout of the built
+#' plot (an environment), named `tidytracks_grobs_` followed by a string
+#' unique in the session, one per wrapped layer.
+#'
+#' @returns A string.
+#' @keywords internal
+#' @noRd
+grob_cache_name <- function() {
+  paste0("tidytracks_grobs_", basename(tempfile(pattern = "")))
 }

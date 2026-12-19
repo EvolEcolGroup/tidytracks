@@ -486,6 +486,23 @@ test_that("frames with static layers are the same as without the cache", {
   )
 })
 
+test_that("the grobs of the static layers are kept with the build", {
+  map <- make_paths_map(x) +
+    ggplot2::geom_sf(
+      data = sf::st_sf(geometry = sf::st_buffer(sf::st_geometry(x)[1], 20000))
+    )
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  size_built <- length(serialize(result, NULL))
+  grDevices::pdf(NULL)
+  built$scene$plot_frame(built, 1)
+  grDevices::dev.off()
+  # the grobs are in the layout of the build, and the animation is unchanged
+  expect_true(any(grepl("^tidytracks_grobs_", ls(built$layout))))
+  expect_identical(length(serialize(result, NULL)), size_built)
+})
+
 test_that("animate_map with path layer works when piped from a ggplot", {
   expect_s3_class(make_paths_map(x) |> animate_map(), "gganim")
 })
