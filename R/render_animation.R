@@ -617,6 +617,8 @@ draw_frames_parallel <- function(built, frames, files, device, dev_args,
   ))
   draw_block <- draw_frames_worker
   futures <- lapply(blocks, function(block) {
+    block_frames <- frames[block]
+    block_files <- files[block]
     future::future(
       draw_block(
         built_raw, block_frames, block_files, device, dev_args, dims, theme,
@@ -625,8 +627,8 @@ draw_frames_parallel <- function(built, frames, files, device, dev_args,
       globals = list(
         draw_block = draw_block,
         built_raw = built_raw,
-        block_frames = frames[block],
-        block_files = files[block],
+        block_frames = block_frames,
+        block_files = block_files,
         device = device,
         dev_args = dev_args,
         dims = dims,
