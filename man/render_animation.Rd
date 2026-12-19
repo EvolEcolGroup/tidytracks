@@ -71,8 +71,9 @@ them in four R sessions running in the background, on any operating
 system. The animation is built in this session, then each worker gets a
 copy of it and draws a block of consecutive frames into a temporary folder
 of this R session, so the workers must run on this computer (as with
-\code{multisession} and \code{multicore}). Without \code{future}, or with its default plan (\code{sequential}),
-the frames are drawn one after the other in this session.
+\code{multisession} and \code{multicore}). Without \code{future}, or with its default
+plan (\code{sequential}), the frames are drawn one after the other in this
+session.
 
 Starting the workers and copying the animation to them takes a second or
 two (more with large basemaps), so drawing in parallel pays off for
