@@ -3,10 +3,11 @@
 How long `animate_map()` animations take to render, where the time goes,
 and what was changed to make them faster (December 2026: branch
 `animate_map_speed`, with a PR into Lizzie's `speed_up_anim_article`, which
-has her changes to the animations article). The code is in `R/animate_map.R` (`transition_time_tracks()`,
-`cache_static_layers()`) and `R/shadow_wake_build.R` (`bind_frame_data()`).
-A parallel renderer is planned as a separate PR (see "Planned: parallel
-rendering").
+has her changes to the animations article). The code is in
+`R/animate_map.R` (`transition_time_tracks()`, `cache_static_layers()`) and
+`R/shadow_wake_build.R` (`bind_frame_data()`). The parallel renderer,
+`render_animation()`, is on the branch `render_animation`, stacked on
+`animate_map_speed` (see "Parallel rendering").
 
 ## Where the time goes
 
@@ -132,61 +133,96 @@ Earlier measurements (prototypes and single commits):
 
 Laptop timings are indicative.
 
-## Planned: parallel rendering
+## Parallel rendering: `render_animation()` (branch `render_animation`)
 
-A new exported `render_animation()` (separate PR) would build once and draw
-the frames on several cores, then encode them with a gganimate renderer.
-Andrea (19 Dec): it must be multicore on Windows (the main users). Checked:
-a built animation (terra basemap included), serialised, draws frames in
-another R session with tidytracks loaded; it is 101 MB serialised for ex 3,
-to be shrunk before sending it to workers. Backend: futures through
-Suggests (`future.apply`, the user's `future::plan()`, `multisession` on
-Windows; sequential without it), recommended over base `parallel`
-(new workers on every render, fragile forking on macOS and in RStudio,
-`detectCores()` overcounting on clusters): decided by Andrea, 19 Dec. foreach is
-being removed from the dependencies (`trim_dependencies`), so D does not
-use it.
+`render_animation()` (`R/render_animation.R`) renders an animation as
+`gganimate::animate()` does, with the same arguments and defaults (except
+`nframes`, which defaults to the number of time steps), but draws the frames
+with the workers of the current future plan. Andrea (19 Dec): it must be
+multicore on Windows (the main users), with tests that catch changes in
+gganimate; futures rather than base `parallel`; frames need only look
+similar to before, not be byte-identical (the package is alpha), though
+they are byte-identical so far.
 
-Design: `render_animation(map_anim, nframes, fps, duration, width, height,
-units, res, device, renderer = gganimate::av_renderer())`.
-1. Build once (`ggplot2::ggplot_build()` of the gganim object); fix the
-   panel sizes from a reference frame (~20 lines adapted from gganimate's
-   internal `plot_dims()`, MIT, credited as for `shadow_wake_build()`).
-2. Split the frames into one contiguous chunk per worker; each worker opens
-   the device per frame, calls `built$scene$plot_frame(built, i, widths =,
-   heights =)` and closes it, into `tempdir()/frame%04d.png`.
-3. Encode with the renderer (`renderer(files, fps)`, gganimate's public
-   API) and return its result, so that knitr embeds it as it does
-   `gganimate::animate()`'s.
+How it works:
+1. Arguments as gganimate's internal `prepare_args()` (options
+   `gganimate.*` too; knitr chunk options are not read); the frames to draw,
+   pauses and rewind as in `animate.gganim()`.
+2. Build once in the main session (`ggplot_build()` of the gganim, after
+   setting `nframes`); check that the scene has what is used
+   (`scene_is_supported()`), else warn and call `gganimate::animate()`.
+3. Dimensions of the reference frame (`frame_dims()`, adapted from
+   gganimate's `plot_dims()` and `render_frame()`).
+4. One worker: draw in the session (`draw_animation_frames()`, as
+   gganimate's `draw_frames()`). Several: split the frames into one block
+   of consecutive frames per worker; empty the grob caches of the static
+   layers (`clear_grob_caches()`); serialise the built animation once;
+   send it with the ggplot2 theme and the options `ggplot2.*` and
+   `gganimate.*` to each worker in a `future::future()` with explicit
+   globals; each worker unserialises it and draws its block into the main
+   session's temporary folder (so the workers must be on this computer).
+5. The renderer puts the files together; the result carries `frame_vars`.
 
-Expected (laptop, ex 3 with daily steps): 4 workers ~11–12 s, 6 workers
-~8–9 s, against 36.6 s on one core; break-even ~10–15 s of sequential
-rendering (worker start-up and sending the built object).
+Decisions (19 Dec):
 
-Tests, to catch changes in gganimate (Andrea, 19 Dec):
-1. contract tests on what D uses: `ggplot_build()` of a gganim gives
-   `data`, `layout`, `plot` and `scene`; `scene$plot_frame()` takes
-   `(plot, i, widths, heights)`; `scene$frame_vars` has one row per frame;
-   renderers are `function(frames, fps)`;
-2. frames of `render_animation()` byte-identical (PNG md5, same device and
-   size) to `gganimate::animate()`'s, for paths, points and a raster
-   basemap, with `nframes` below and above the number of time steps;
-3. 2 workers give the same frames as 1 (`skip_on_cran()`);
-4. a scene without `plot_frame` (mocked) falls back to
-   `gganimate::animate()` with a warning;
-5. a weekly GitHub Actions run of the animation tests against gganimate's
-   development version, which also covers A and B (their tests compare our
-   frames with `transition_time()`'s).
+| decision | alternatives | why | who |
+|---|---|---|---|
+| futures through Suggests (`future` only) | base `parallel` (PSOCK/FORK); `future.apply`; foreach (being removed) | the user's plan (multisession on Windows), workers that stay running, no forking (fragile on macOS and in RStudio), no `detectCores()` overcount; one suggested package | Andrea |
+| send the built animation | the plot before building, rebuilt by each worker (half the size: 48 vs 109 MB for the year-long animation) | tidyterra's layer keeps a terra raster (a C++ pointer), which cannot be copied to another session and is needed to build | Claude |
+| serialise once, send the raw vector | the built animation as a global | `future` serialises each global again for each worker, one after the other, and measures its size (2.8 s per worker by default; 0.5 s with `future.globals.maxSize = Inf`); the main session also waited while each fresh worker loaded its packages | Claude |
+| grob cache in the layout of the build (in PR #134) | in the layer | the animation kept the last build after rendering (twice the size when saved), and the cache would have been sent to the workers | Claude |
+| weekly workflow against gganimate's development version (`.github/workflows/gganimate-devel.yaml`) | CRAN gganimate only | breaking changes show up before they reach CRAN; scheduled runs use the default branch | Andrea |
+
+Overheads, year-long animation with daily steps (364 frames), 4 workers,
+laptopX1gen14 (19 Dec, indicative): build and reference frame 1.2 s;
+serialising 0.5 s; sending 0.3-0.4 s per worker; unserialising 0.4 s
+(in parallel); a fresh worker loads tidytracks and its dependencies (~5 s,
+once per plan). Drawing in parallel is ~40% slower per frame than on one
+core: the laptop has 4 performance cores (4.7-4.8 GHz) and 4 efficiency
+cores (3.5 GHz), and the busy cores share a 55 W budget (~4.2 GHz).
+
+Whole renders of the article's year-long animation (12-hour steps, the
+pre-projected basemap, medium land: 730 frames) with `render_animation()`,
+laptopX1gen14 pinned to its 4 performance cores (`taskset -c 0-3`, the
+workers inherit it), other sessions paused, 19 Dec 2026, commit `87f2ccd`
+(installed, -O2); each run in its own process, in the order 1 4 2 2 4 1
+workers; "fresh": the first render of a new plan (starts the workers),
+"running": the next one. Medians (min-max) of 2 runs: indicative.
+
+| workers | fresh | running | speed-up (running) |
+|---|---|---|---|
+| 1 (no plan) | 78.6 s (78.5-78.6) | | |
+| 2 | 46.0 s (44.9-47.1) | 44.6 s (43.0-46.2) | 1.8x |
+| 4 | 31.6 s (30.3-32.9) | 27.4 s (25.4-29.4) | 2.9x |
+
+Script: `dev_notes/animation_speed/bench_parallel.R`. Before PR #134 this
+animation took 145 s (small land) on one core.
+
+Tests (`tests/testthat/test_render_animation.R`): the same frames as
+`gganimate::animate()` (paths, points, tweening, pauses with rewind); the
+defaults; the parts of gganimate's scene used (fails if gganimate changes
+them); the fallback; two workers with a raster basemap and a theme set in
+the session (skipped on CRAN and under `devtools::load_all()`, whose
+workers would load the installed tidytracks).
 
 ## Open questions
+
+- Load balancing on hybrid processors: blocks of equal size end at
+  different times on performance and efficiency cores; smaller blocks would
+  each send the whole animation again.
+- Start loading the packages on fresh workers while the main session
+  builds (saves up to ~1 s on the first render).
+- A progress bar (e.g. with progressr) for long renders.
 
 - Draw all the static layers into one background image, once per
   animation, and draw only that image on each frame? Detailed land and
   large basemaps would then cost almost nothing per frame (the cache of
   grobs still leaves their drawing into each frame, e.g. +26% for
-  medium-scale land). The frames would no longer be byte-identical, and a
-  vector device (svg) would get a raster background: worth it only for
-  raster devices, which are what gganimate's renderers use.
+  medium-scale land). The frames would no longer be byte-identical, which
+  is fine (Andrea, 19 Dec: they need only look similar), and a vector device
+  (svg) would get a raster background: worth it only for raster devices,
+  which are what gganimate's renderers use. Gain: at most ~20% (medium land
+  in the first animation), ~5% in the year-long one.
 
 - gganimate's own `shadow_wake()` has the same `.id` filter, so it drops
   the same wake rows with sf layers: worth reporting upstream?

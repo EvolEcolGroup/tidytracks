@@ -37,23 +37,20 @@ build. Readers who run the article with purrr 1.3.0 still get the error.
 **Next steps**
 - [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin. *Resolved by Lizzie's `433ab1b` (stored basemap, pin removed), once `speed_up_anim_article` is in `dev`.*
 
-## Faster animations (PR #134, open)
+## Faster animations and parallel rendering (one PR after #133)
 
-**Status.** `animate_map()` animations render about twice as fast: the
-article's year-long animation (730 frames) took 145 s, now 75 s
-(laptop, indicative). With a frame per time step the tracks are no longer
-tweened (transformr's `tween_sf()` was ~90% of building an animation), and
-static layers such as the basemap are drawn once. On the way, a wake bug
-(also on `dev`) is fixed: tracks that start after the first frame lost
-their first step. PR #134 (`animate_map_speed`) goes into Lizzie's
-`speed_up_anim_article` (her stored basemap, `basemaps` and the purrr pin
-gone), which then goes into `dev`; the article is back to 12-hour steps and
-medium-scale land (Andrea). R CMD check: 0 errors, 0 warnings. Details in
+**Status.** `animate_map()` animations render about twice as fast on one
+core, and `render_animation()` draws the frames on several cores, Windows
+included (futures): the article's year-long animation took 145 s, now 79 s
+on one core and 27 s on four (laptop, indicative). A wake bug (also on
+`dev`) is fixed. All on branch `render_animation`, which also has Lizzie's
+article commit and #134; it goes into `dev` as one PR after #133
+(Andrea). Tests pass; frames are byte-identical to gganimate's. Details in
 `dev_notes/animation_speed.md`.
 
 **Next steps**
-- [ ] **P2** [review] Review PR #134 (Lizzie asked to review), then merge `speed_up_anim_article` into `dev`; `trim_dependencies` also bumps to 0.3.0.9003, so the second to merge re-bumps.
-- [ ] **P2** [claude] Write parallel rendering (`render_animation()`, multicore on Windows too) with futures through Suggests (Andrea, 19 Dec), with tests that catch gganimate changes.
+- [ ] **P2** [claude] After #133 merges: merge `dev` into `render_animation` (bump to 0.3.0.9004; tidyterra becomes suggested), check, open the PR into `dev` with Lizzie as reviewer, close #134.
+- [ ] **P3** [decide] Draw the static layers into one background image (at most ~20% faster with detailed land)?
 
 ## Duplicated time stamps (PR #115, merged)
 

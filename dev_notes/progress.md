@@ -3,6 +3,18 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): `render_animation()`, parallel with futures
+
+- **Branch `render_animation`** (on `animate_map_speed`): `render_animation()`
+  draws the frames with the workers of a future plan (Andrea: futures,
+  Windows included); the built animation is serialised once and sent to
+  each worker. Year-long animation 78.6 s on one core, 27.4 s on four
+  (laptop P-cores); frames byte-identical to gganimate's. Tests against
+  gganimate changes, and a weekly workflow with gganimate's dev version.
+- **#134 changed:** the grob cache lives in the build's layout (`2a9d5da`).
+- **Decided (Andrea):** frames need only look similar; #133 merges first,
+  then one PR of `render_animation` into `dev`, Lizzie reviewing.
+
 ## 2026-12-19 (laptopX1gen14): faster `animate_map()`; wake fix (PR #134)
 
 - **Profile** of the article's animations: transformr tweening ~90% of the

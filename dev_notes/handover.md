@@ -24,6 +24,7 @@ documents listed in `README.md`.
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
 | `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (no PR yet: after #134) |
+| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit | `animate_map_speed` | yes | no (PR into `dev` after #133, task 17) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land, bump to 0.3.0.9003; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 into `speed_up_anim_article`) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -238,30 +239,29 @@ The next steps of `summary.md`, in the same order and with the same labels.
   the pin removed). Done once that branch is in `dev` (task 17) and the
   website builds.
 
-### 17. **P2** [review] Review PR #134, then merge `speed_up_anim_article` into `dev`
+### 17. **P2** [claude] After #133 merges: one PR of `render_animation` into `dev`
 
-- **What:** #134 (`animate_map_speed` into `speed_up_anim_article`): no
-  tweening with a frame per time step, static layers drawn once, faster
-  wake, the wake fix, the article back to 12-hour steps and medium land
-  (Andrea), bump to 0.3.0.9003. Lizzie is asked to review. Details and
-  numbers: `dev_notes/animation_speed.md`.
-- **Then:** a PR of `speed_up_anim_article` into `dev` (merge commit).
-- **Version clash:** `trim_dependencies` (another session) also bumps to
-  0.3.0.9003 and adds NEWS lines at the top: whichever merges second needs
-  a new bump (0.3.0.9004) and a NEWS merge.
-- **Done when:** both merged; the website of `dev` builds without the pin
-  (task 16).
+- **Andrea (19 Dec):** `trim_dependencies` (#133, another session) merges
+  first. Then merge `dev` into `render_animation`, and open one PR into
+  `dev` with all the animation work: Lizzie's article commit (`433ab1b`),
+  the faster `animate_map()` (#134, then closed with a link), and
+  `render_animation()`. Lizzie as reviewer. The description is drafted
+  from #134's and the renderer's (sections 1-3).
+- **At the merge:** bump to 0.3.0.9004 (#133 takes .9003) and merge the
+  NEWS items; #133 drops tidyterra from Imports: make the tidyterra parts
+  conditional (`skip_if_not_installed("tidyterra")` in the two-worker test
+  of `test_render_animation.R`; the article and the benchmark scripts use
+  it too); check the comments of `R/render_animation.R` that name it.
+- **Then:** `devtools::test()`, R CMD check, lint; push; open the PR.
+- **Done when:** the PR is merged; the website of `dev` builds without the
+  purrr pin (task 16).
 
-### 18. **P2** [claude] Parallel rendering (D) with futures (decided)
+### 18. **P3** [decide] Background image for static layers?
 
-- **Question:** for `render_animation()` (frames drawn on several cores,
-  Windows included), futures through Suggests (`future.apply`, the user's
-  `future::plan()`) or base `parallel` (no new dependency)? Recommended:
-  futures (persistent workers, no forking, no `detectCores()` overcount).
-  **Andrea, 19 Dec: futures.**
-- **Then [claude]:** a branch stacked on `animate_map_speed`; the design, the
-  expected speed-up and the tests to catch changes in gganimate are in
-  `dev_notes/animation_speed.md` ("Planned: parallel rendering").
+- Draw the static layers under the tracks into one image per animation:
+  at most ~20% faster (medium land in the first animation), ~5% in the
+  year-long one. Frames need only look similar (Andrea, 19 Dec). Details in
+  `dev_notes/animation_speed.md` ("Open questions").
 
 ## Desktop queue
 
