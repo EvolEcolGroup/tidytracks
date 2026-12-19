@@ -812,14 +812,14 @@ record of the same track, to understand why they are duplicated:</p>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;POINT [°]&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> kb_17   2022-01-04 <span style="color: #949494;">12:21:45</span> (-68.06945 -67.57082)</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> kb_17   2022-01-04 <span style="color: #949494;">12:21:45</span> (-68.06945 -67.57082)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> kb_19   2022-01-04 <span style="color: #949494;">03:51:28</span> (-67.77999 -67.55789)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> kb_19   2022-01-04 <span style="color: #949494;">03:51:28</span> (-67.77999 -67.55789)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> kb_19   2022-01-04 <span style="color: #949494;">08:05:39</span>    (-67.85411 -67.55)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> kb_19   2022-01-04 <span style="color: #949494;">08:05:39</span>    (-67.85411 -67.55)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> kb_19   2022-01-04 <span style="color: #949494;">16:48:51</span> (-68.21336 -67.54956)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> kb_19   2022-01-04 <span style="color: #949494;">16:48:51</span> (-68.21336 -67.54956)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> kb_27   2022-01-04 <span style="color: #949494;">05:36:36</span>  (-67.71358 -67.5605)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> kb_27   2022-01-04 <span style="color: #949494;">05:36:36</span>  (-67.71358 -67.5605)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> kb_19   2022-01-04 <span style="color: #949494;">02:51:28</span> (-67.77999 -67.55789)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> kb_19   2022-01-04 <span style="color: #949494;">02:51:28</span> (-67.77999 -67.55789)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> kb_19   2022-01-04 <span style="color: #949494;">07:05:39</span>    (-67.85411 -67.55)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> kb_19   2022-01-04 <span style="color: #949494;">07:05:39</span>    (-67.85411 -67.55)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> kb_19   2022-01-04 <span style="color: #949494;">15:48:51</span> (-68.21336 -67.54956)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> kb_19   2022-01-04 <span style="color: #949494;">15:48:51</span> (-68.21336 -67.54956)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> kb_27   2022-01-04 <span style="color: #949494;">04:36:36</span>  (-67.71358 -67.5605)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> kb_27   2022-01-04 <span style="color: #949494;">04:36:36</span>  (-67.71358 -67.5605)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span>
 <span><span class="co">#&gt; Track features:</span></span>
 <span><span class="co">#&gt;   bird_id    sex colony_lon colony_lat logger_model</span></span>
@@ -1182,17 +1182,17 @@ speeds along this stretch before and after interpolation:</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>speed_interpolated <span class="op">=</span> <span class="fu"><a href="../reference/event_speed.html">event_speed</a></span><span class="op">(</span><span class="va">.</span>, units <span class="op">=</span> <span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">as_units</a></span><span class="op">(</span><span class="st">"km/h"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
 <span>    <span class="va">bird_id</span> <span class="op">==</span> <span class="st">"kb_45"</span>,</span>
-<span>    <span class="va">date_time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 01:44"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
-<span>    <span class="va">date_time</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-12-31 02:05"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span>
+<span>    <span class="va">date_time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-01-04 09:44"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
+<span>    <span class="va">date_time</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2022-01-04 10:05"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span>drop_geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">date_time</span>, <span class="va">outlier</span>, <span class="va">speed</span>, <span class="va">speed_interpolated</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             date_time outlier           speed speed_interpolated</span></span>
-<span><span class="co">#&gt; 1 2022-12-31 01:44:43   FALSE 79.99439 [km/h]    79.96942 [km/h]</span></span>
-<span><span class="co">#&gt; 2 2022-12-31 01:49:40    TRUE 79.98423 [km/h]    79.96991 [km/h]</span></span>
-<span><span class="co">#&gt; 3 2022-12-31 01:54:39    TRUE 79.99213 [km/h]    79.97040 [km/h]</span></span>
-<span><span class="co">#&gt; 4 2022-12-31 01:59:38    TRUE 79.96942 [km/h]    79.97088 [km/h]</span></span>
-<span><span class="co">#&gt; 5 2022-12-31 02:04:36   FALSE 17.98189 [km/h]    17.98189 [km/h]</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 2022-01-04 09:44:43   FALSE 79.99439 [km/h]    79.96942 [km/h]</span></span>
+<span><span class="co">#&gt; 2 2022-01-04 09:49:40    TRUE 79.98423 [km/h]    79.96991 [km/h]</span></span>
+<span><span class="co">#&gt; 3 2022-01-04 09:54:39    TRUE 79.99213 [km/h]    79.97040 [km/h]</span></span>
+<span><span class="co">#&gt; 4 2022-01-04 09:59:38    TRUE 79.96942 [km/h]    79.97088 [km/h]</span></span>
+<span><span class="co">#&gt; 5 2022-01-04 10:04:36   FALSE 17.98189 [km/h]    17.98189 [km/h]</span></span></code></pre></div>
 <p>These events are not spikes: the bird was flying back to the colony
 at a steady 80 km/h. Interpolation did not make it any slower, as the
 valid events on either side of the run are about 26.5 km and 20 minutes
