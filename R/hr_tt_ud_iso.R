@@ -90,11 +90,12 @@ hr_tt_ud_iso.tbl_df <- function(
   # adding the confidence intervals drops the attributes of the isopleths)
   not_drawn <- lapply(iso, attr, "not_drawn")
   if (with_ci) {
-    iso <- purrr::map2(
+    # the confidence intervals of the areas, from the ctmm UD of each group
+    iso <- Map(
+      akde_iso_area_ci, # nolint: object_usage_linter.
       iso,
       x$ud_ctmm,
-      akde_iso_area_ci, # nolint: object_usage_linter.
-      ci_level = ci_level
+      MoreArgs = list(ci_level = ci_level)
     )
     x$ud_ctmm <- NULL
   }

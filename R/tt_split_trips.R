@@ -268,7 +268,7 @@ tt_split_trips <- function(
   }
   x$trip_id <- trip_ids
   # now get the trip meta and update the track meta accordingly
-  trip_meta <- purrr::map_depth(trip_list, 1, "trip_meta") %>%
+  trip_meta <- lapply(trip_list, "[[", "trip_meta") %>%
     dplyr::bind_rows()
   # replace the track_id col name with the appropriate name for x
   trip_meta <- trip_meta %>%

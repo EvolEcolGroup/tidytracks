@@ -45,7 +45,6 @@ Imports:
   methods,
   MASS,
   patchwork,
-  purrr,
   Rcpp,
   rlang,
   s2,
