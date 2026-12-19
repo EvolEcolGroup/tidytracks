@@ -39,7 +39,11 @@ animation, e.g. \code{\link[gganimate:av_renderer]{gganimate::av_renderer()}} or
 
 \item{device}{The device to use for rendering the single frames: \code{"png"}
 (the default), \code{"ragg_png"}, \code{"jpeg"}, \code{"tiff"}, \code{"bmp"}, \code{"svg"},
-\code{"svglite"}, or \code{"current"} (see Details).}
+\code{"svglite"}, or \code{"current"} (see Details). On Windows, \code{"png"} draws
+with cairo (\code{type = "cairo"}) unless \code{type} is given: the default
+Windows device of R draws semi-transparent lines, such as a fading
+wake, several times more slowly (\code{type = "windows"} gives the frames of
+\code{\link[gganimate:animate]{gganimate::animate()}}).}
 
 \item{ref_frame}{The frame to use for fixing dimensions of the plot, e.g.
 the space available for axis text. Negative values count backwards (-1
