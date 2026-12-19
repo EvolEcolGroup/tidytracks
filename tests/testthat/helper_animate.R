@@ -42,8 +42,8 @@ make_points_map <- function(x) {
 }
 
 # the points of the tracks at the heads of their paths (thin and grey), as
-# with animate_map(heads = TRUE)
-make_heads_map <- function(x) {
+# with animate_map(points = "current")
+make_trail_map <- function(x) {
   ggplot2::ggplot() +
     geom_event_path(data = x, colour = "grey60", linewidth = 0.3) +
     geom_event_point(

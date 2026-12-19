@@ -1,8 +1,9 @@
 # tidytracks (development version)
 
-* new `heads` argument of `animate_map()`: the points of `geom_event_point()`
-  show only the current position of each track, at the head of its path drawn
-  by `geom_event_path()` (e.g. big coloured points leaving thin grey trails)
+* new `points` argument of `animate_map()`: with `points = "current"`, the
+  points of `geom_event_point()` show only the current position of each
+  track, at the head of its path drawn by `geom_event_path()` (e.g. big
+  coloured points leaving thin grey trails)
 * new `time` argument of `animate_map()`: animate over another column of the
   events, e.g. the days since each animal fledged, so that the tracks start
   together; `label_format` can also be a function of the time of the frame

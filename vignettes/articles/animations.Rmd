@@ -267,8 +267,8 @@ rm(map, map_anim2)
 
 To show each bird as a point that leaves a trail behind it, add both layers 
 of the tracks, the paths (here thin and grey) and the points (big and 
-coloured), and set `heads = TRUE`: the points then show only where each bird 
-is, at the head of its trail. With `wake_length = 1`, the trails do not fade.
+coloured), and set `points = "current"`: the points then show only where 
+each bird is, at the head of its trail. With `wake_length = 1`, the trails do not fade.
 
 The label of each frame can be anything computed from its time, with a 
 function as `label_format`: here, the days since the start of tracking. 
@@ -291,7 +291,7 @@ map <- ggplot() +
   )
 map_anim3 <- animate_map(
   p = map,
-  heads = TRUE,
+  points = "current",
   wake_length = 1,
   label_format = function(t) {
     paste("Day", floor(as.numeric(t - start, units = "days")) + 1)

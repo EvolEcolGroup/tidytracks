@@ -10,7 +10,7 @@ animate_map(
   layer_to_animate = NULL,
   wake_length = 0.5,
   label_format = NULL,
-  heads = FALSE,
+  points = c("wake", "current"),
   time = NULL
 )
 }
@@ -37,10 +37,11 @@ function that takes the time of a frame and returns its label. Default
 is \code{"\%Y-\%m-\%d \%H:\%M:\%S"} for date-times, \code{"\%Y-\%m-\%d"} for dates, and
 \code{\link[=format]{format()}} for numbers.}
 
-\item{heads}{Logical. If \code{TRUE}, the points of \code{geom_event_point()} show
-only the current position of each track (the heads of the trails drawn
-by \code{geom_event_path()}), without a wake. Default is \code{FALSE}: the points
-have a wake, as the paths.}
+\item{points}{How the points of \code{geom_event_point()} are animated:
+\code{"wake"} (the default), the points leave a fading wake, as the paths do;
+\code{"current"}, only the current point of each track is shown, without a
+wake (at the head of the trail drawn by \code{geom_event_path()}, if the plot
+has one).}
 
 \item{time}{Optional. The column of the events to animate over, unquoted
 or as a string: a date-time, a date or a number (e.g. the days since each
@@ -93,8 +94,8 @@ Setting \code{wake_length = 1} is a special case for both layer types: all past
 positions are shown at full opacity with no fading, producing a permanently
 growing path or dot trail.
 
-With \code{heads = TRUE}, the points of \code{geom_event_point()} show only the
-current position of each track, without a wake, while the paths of
+With \code{points = "current"}, the points of \code{geom_event_point()} show only
+the current position of each track, without a wake, while the paths of
 \code{geom_event_path()} keep theirs. Adding both layers of the same tracks then
 draws each animal as a point at the head of its trail: for example, a big
 point coloured by track over a thin grey path, with \code{wake_length = 1} for
@@ -136,10 +137,10 @@ map_anim <- animate_map(p = map, wake_length = 1)
 # This is a gganim object
 class(map_anim)
 # each animal as a big point, at the head of a full thin grey trail
-map_heads <- ggplot() +
+map_trail <- ggplot() +
   geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
   geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
-heads_anim <- animate_map(map_heads, heads = TRUE, wake_length = 1)
+trail_anim <- animate_map(map_trail, points = "current", wake_length = 1)
 # a layer that changes under the tracks: a square every half hour, with
 # the times in a column named as the time column of the tracks
 squares <- sf::st_sf(
