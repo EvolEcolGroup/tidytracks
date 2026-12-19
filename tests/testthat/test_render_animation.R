@@ -121,9 +121,12 @@ test_that("render_animation draws the same frames on two workers", {
   skip_if_not_installed("future")
   skip_if_not_installed("tidyterra")
   # the workers load the installed tidytracks, not the one loaded by
-  # load_all() of devtools
+  # load_all() of devtools (which marks the namespace with .__DEVTOOLS__,
+  # as pkgload::is_dev_package() checks; pkgload is not a dependency)
   skip_if(
-    isNamespaceLoaded("pkgload") && pkgload::is_dev_package("tidytracks"),
+    exists(
+      ".__DEVTOOLS__", envir = asNamespace("tidytracks"), inherits = FALSE
+    ),
     "the workers would not load the tidytracks being tested"
   )
   # a raster basemap (from tidyterra, whose layer keeps a terra raster, which
