@@ -390,6 +390,17 @@ isopleth_table <- function(x, iso, not_drawn = lapply(iso, attr, "not_drawn")) {
   # the isopleths of all UDs in one table (vctrs combines their geometries,
   # checking that they share a CRS), as a tibble with an sfc column
   iso_rows <- tibble::as_tibble(vctrs::vec_rbind(!!!iso))
+  # a column of x named like a column of the isopleths (e.g. area) would be
+  # ambiguous in the result (bind_cols() would rename both)
+  clashes <- intersect(names(x_rows), names(iso_rows))
+  if (length(clashes) > 0) {
+    stop(
+      "x cannot have columns named like the columns of the isopleths (",
+      paste0("\"", names(iso_rows), "\"", collapse = ", "),
+      "); rename ", paste0("\"", clashes, "\"", collapse = ", "), " first",
+      call. = FALSE
+    )
+  }
   res_tbl <- dplyr::bind_cols(x_rows, iso_rows)
   # a grouped x (e.g. from hr_tt_ud_sum()) gives a table with the same groups
   if (dplyr::is_grouped_df(x)) {

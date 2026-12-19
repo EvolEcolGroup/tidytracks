@@ -97,6 +97,12 @@ test_that("hr_tt_ud_iso validates input tables, raster layers, and levels", {
     hr_tt_ud_iso(boar_kde$ud[[1]], levels = 1.1),
     "levels should be between 0 and 1"
   )
+  # a column named like a column of the isopleths would be ambiguous
+  boar_kde$area <- 1
+  expect_error(
+    hr_tt_ud_iso(boar_kde, levels = 0.5),
+    "rename \"area\" first"
+  )
 })
 
 test_that("hr_tt_ud_iso returns empty isopleths without contours", {
