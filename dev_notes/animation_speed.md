@@ -143,7 +143,7 @@ to be shrunk before sending it to workers. Backend: futures through
 Suggests (`future.apply`, the user's `future::plan()`, `multisession` on
 Windows; sequential without it), recommended over base `parallel`
 (new workers on every render, fragile forking on macOS and in RStudio,
-`detectCores()` overcounting on clusters); Andrea to confirm. foreach is
+`detectCores()` overcounting on clusters): decided by Andrea, 19 Dec. foreach is
 being removed from the dependencies (`trim_dependencies`), so D does not
 use it.
 

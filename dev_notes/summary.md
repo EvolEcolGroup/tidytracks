@@ -53,7 +53,7 @@ medium-scale land (Andrea). R CMD check: 0 errors, 0 warnings. Details in
 
 **Next steps**
 - [ ] **P2** [review] Review PR #134 (Lizzie asked to review), then merge `speed_up_anim_article` into `dev`; `trim_dependencies` also bumps to 0.3.0.9003, so the second to merge re-bumps.
-- [ ] **P2** [decide] Parallel rendering (`render_animation()`, multicore on Windows too): futures through Suggests (recommended) or base `parallel`? Then a Claude session writes it, with tests that catch gganimate changes.
+- [ ] **P2** [claude] Write parallel rendering (`render_animation()`, multicore on Windows too) with futures through Suggests (Andrea, 19 Dec), with tests that catch gganimate changes.
 
 ## Duplicated time stamps (PR #115, merged)
 

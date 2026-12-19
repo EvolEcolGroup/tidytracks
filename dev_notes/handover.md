@@ -252,13 +252,14 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Done when:** both merged; the website of `dev` builds without the pin
   (task 16).
 
-### 18. **P2** [decide] Parallel rendering (D): futures or base `parallel`?
+### 18. **P2** [claude] Parallel rendering (D) with futures (decided)
 
 - **Question:** for `render_animation()` (frames drawn on several cores,
   Windows included), futures through Suggests (`future.apply`, the user's
   `future::plan()`) or base `parallel` (no new dependency)? Recommended:
   futures (persistent workers, no forking, no `detectCores()` overcount).
-- **Then [claude]:** a branch from `dev` after task 17; the design, the
+  **Andrea, 19 Dec: futures.**
+- **Then [claude]:** a branch stacked on `animate_map_speed`; the design, the
   expected speed-up and the tests to catch changes in gganimate are in
   `dev_notes/animation_speed.md` ("Planned: parallel rendering").
 
