@@ -11,7 +11,9 @@
 #' exactly right as a static plot. They then pipe it into this function to add
 #' animation. Layers whose data do not contain the `track datetime` column (such
 #' as a bathymetry raster or land polygons) are automatically kept static across
-#' all frames by gganimate.
+#' all frames by gganimate. They are drawn once, for the first frame, and
+#' reused on the others, which makes rendering much faster with large layers
+#' such as a raster basemap.
 #'
 #' The track data layer must be added to the `ggplot` with either
 #' \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
@@ -198,6 +200,12 @@ animate_map <- function(
         "')}"
       )
     )
+
+  # --- Draw the static layers once ---
+  # gganimate draws every layer for every frame, also those that are the same
+  # on every frame (e.g. a raster basemap, which can take most of the time of
+  # each frame): draw them once, and reuse their grobs on the other frames
+  p_anim <- cache_static_layers(p_anim)
 
   # Attach the frame count as an attribute so callers can pass it directly to
   # the `nframes` argument of gganimate::animate() without having to recount.
@@ -404,4 +412,71 @@ stable_group_id <- function(group) {
     id <- match(group, unique(group))
   }
   id
+}
+
+#' Internal helper: draw the layers of an animation that do not change once
+#'
+#' gganimate draws every layer of a plot for every frame, also the layers that
+#' are the same on every frame, such as a basemap. For a raster with many
+#' cells, ggplot2 removes the missing values, transforms the coordinates and
+#' builds the matrix of colours of every cell again for every frame.
+#' `cache_static_layers()` wraps every layer other than the track layers (of
+#' `geom_event_path()` and `geom_event_point()`) so that it is drawn once and
+#' its grobs reused on the next frames, as long as it would be drawn the same
+#' (see `cache_layer_grobs()`).
+#'
+#' @param p A `ggplot` (or `gganim`) object.
+#' @returns `p`, with its layers wrapped.
+#' @keywords internal
+#' @noRd
+cache_static_layers <- function(p) {
+  p$layers <- lapply(p$layers, function(layer) {
+    # the track layers change on every frame: they are drawn as they are
+    if (!is.null(attr(layer$data, "tidytracks_geom"))) {
+      return(layer)
+    }
+    cache_layer_grobs(layer)
+  })
+  p
+}
+
+#' Internal helper: reuse the grobs of a layer drawn from the same inputs
+#'
+#' Wraps a layer in a child `ggproto` object whose `draw_geom()` returns the
+#' grobs of its previous call when it is called with the same inputs: the same
+#' built plot (`layout`, a new one for each build of the animation), the same
+#' panel parameters (e.g. the limits of the axes, which change with
+#' `gganimate::view_follow()`) and the same data. Otherwise, the layer is
+#' drawn as usual. Since these are all the inputs of `draw_geom()`, the frames
+#' are the same as without the cache, whichever layer is wrapped.
+#'
+#' @param layer A `ggplot2` layer.
+#' @returns The wrapped layer.
+#' @keywords internal
+#' @noRd
+cache_layer_grobs <- function(layer) {
+  # the inputs and grobs of the previous call (used by draw_geom() below)
+  cache <- new.env(parent = emptyenv()) # nolint: object_usage_linter.
+  ggplot2::ggproto(
+    NULL,
+    layer,
+    draw_geom = function(self, data, layout) {
+      # identical() compares objects that are the same (as the data of a static
+      # layer on every frame) without comparing their contents
+      if (
+        identical(cache$layout, layout) &&
+          identical(cache$panel_params, layout$panel_params) &&
+          identical(cache$data, data)
+      ) {
+        return(cache$grobs)
+      }
+      # draw the layer as usual, and keep its grobs for the next frame
+      grobs <- ggplot2::ggproto_parent(layer, self)$draw_geom(data, layout)
+      cache$layout <- layout
+      cache$panel_params <- layout$panel_params
+      cache$data <- data
+      cache$grobs <- grobs
+      grobs
+    }
+  )
 }

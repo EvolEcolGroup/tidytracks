@@ -420,6 +420,63 @@ test_that("the frames of animate_map are those of transition_time", {
   }
 })
 
+test_that("animate_map draws the static layers once", {
+  n_draws <- 0
+  # a static layer whose geom counts how many times it is drawn
+  geom_counted <- ggplot2::ggproto(
+    "GeomCounted",
+    ggplot2::GeomPoint,
+    draw_panel = function(...) {
+      n_draws <<- n_draws + 1
+      ggplot2::GeomPoint$draw_panel(...)
+    }
+  )
+  map <- make_paths_map(x) +
+    ggplot2::layer(
+      geom = geom_counted,
+      stat = "identity",
+      position = "identity",
+      data = data.frame(lon = 0.5, lat = 0.5),
+      mapping = ggplot2::aes(x = .data$lon, y = .data$lat)
+    )
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  grDevices::pdf(NULL)
+  for (i in seq_len(result$nframes)) {
+    built$scene$plot_frame(built, i)
+  }
+  grDevices::dev.off()
+  expect_equal(n_draws, 1)
+})
+
+test_that("frames with static layers are the same as without the cache", {
+  skip_if_not(capabilities("png"))
+  # a static polygon (without times), 20 km around the first location
+  polygon <- sf::st_sf(geometry = sf::st_buffer(sf::st_geometry(x)[1], 20000))
+  map <- make_paths_map(x) +
+    ggplot2::geom_sf(data = polygon, fill = "grey50")
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  # the same animation, with the layers of the map (without the cache)
+  uncached <- result
+  uncached$layers <- map$layers
+  png_files <- c(tempfile(fileext = ".png"), tempfile(fileext = ".png"))
+  on.exit(unlink(png_files))
+  for (k in 1:2) {
+    built <- ggplot2::ggplot_build(list(result, uncached)[[k]])
+    grDevices::png(png_files[k])
+    # a frame after the first, which reuses the grobs of the static layer
+    built$scene$plot_frame(built, 1)
+    built$scene$plot_frame(built, 5)
+    grDevices::dev.off()
+  }
+  expect_identical(
+    unname(tools::md5sum(png_files[1])),
+    unname(tools::md5sum(png_files[2]))
+  )
+})
+
 test_that("animate_map with path layer works when piped from a ggplot", {
   expect_s3_class(make_paths_map(x) |> animate_map(), "gganim")
 })

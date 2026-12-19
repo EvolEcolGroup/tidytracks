@@ -51,7 +51,9 @@ basemap, polygon overlays, track data, themes, limits) and gets it looking
 exactly right as a static plot. They then pipe it into this function to add
 animation. Layers whose data do not contain the \verb{track datetime} column (such
 as a bathymetry raster or land polygons) are automatically kept static across
-all frames by gganimate.
+all frames by gganimate. They are drawn once, for the first frame, and
+reused on the others, which makes rendering much faster with large layers
+such as a raster basemap.
 
 The track data layer must be added to the \code{ggplot} with either
 \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
