@@ -1,5 +1,5 @@
 #' Quantify the home range using dynamic Brownian bridges (wraps
-#' [move2utils][move2utils::move2utils-package])
+#' `move2utils`)
 #'
 #' These functions estimate the utilisation distribution (UD) of each track
 #' with a dynamic Brownian bridge movement model (dBBMM, Kranstauber et al.
@@ -9,9 +9,9 @@
 #' estimated along the track in a sliding window (so that, e.g., resting and
 #' travelling contribute differently). dBGB further splits the motion variance
 #' into components parallel and orthogonal to the direction of movement. They
-#' are wrappers around [move2utils::mt_dbbmm_variance()] and
-#' [move2utils::mt_dbbmm_ud()] (or [move2utils::mt_dbgb_variance()] and
-#' [move2utils::mt_dbgb_ud()]), which require the suggested package
+#' are wrappers around `move2utils::mt_dbbmm_variance()` and
+#' `move2utils::mt_dbbmm_ud()` (or `move2utils::mt_dbgb_variance()` and
+#' `move2utils::mt_dbgb_ud()`), which require the suggested package
 #' `move2utils` (install it with
 #' `remotes::install_github("move2universe/move2utils")`).
 #'
@@ -83,8 +83,8 @@
 #'   is used (a fraction of the shortest interval between events).
 #' @param levels A vector of levels for the isopleths, as numbers between 0
 #'   and 1. If `NULL` (the default), the full UDs are returned.
-#' @param ... Further arguments passed to [move2utils::mt_dbbmm_variance()] or
-#'   [move2utils::mt_dbgb_variance()] (e.g. `parallel` and `cores`).
+#' @param ... Further arguments passed to `move2utils::mt_dbbmm_variance()` or
+#'   `move2utils::mt_dbgb_variance()` (e.g. `parallel` and `cores`).
 #' @returns Either a `tibble` of class `hr_tt_ud_tbl`, or, if `levels` is not
 #'   `NULL`, an `sf` tibble of class `hr_tt_poly_tbl` (as returned by
 #'   [hr_tt_ud_iso()]), with columns:

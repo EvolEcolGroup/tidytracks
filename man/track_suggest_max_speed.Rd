@@ -3,7 +3,7 @@
 \name{track_suggest_max_speed}
 \alias{track_suggest_max_speed}
 \title{Suggest a maximum speed for each track (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 track_suggest_max_speed(
   x,
@@ -18,7 +18,7 @@ track_suggest_max_speed(
 \item{method}{The method used to find the break, one of "auto" (the
 default; an entropy-based method, falling back to a broken-stick method
 validated with a dip test), "entropy" or "gap". See
-\code{\link[move2utils:mt_suggest_speed_cap]{move2utils::mt_suggest_speed_cap()}}.}
+\code{move2utils::mt_suggest_speed_cap()}.}
 
 \item{threshold}{A numeric value passed to the method used to find the
 break. The default \code{NULL} uses the default of \code{move2utils}.}
@@ -37,13 +37,13 @@ speeds of plausible steps from those of outliers, by looking for a break in
 the distribution of the (log) speeds of the steps between consecutive
 events. The suggestion can be used as \code{max_speed} in
 \code{\link[=event_flag_mcconnell]{event_flag_mcconnell()}} and \code{\link[=tt_clean_mcconnell]{tt_clean_mcconnell()}}. It is a wrapper around
-\code{\link[move2utils:mt_suggest_speed_cap]{move2utils::mt_suggest_speed_cap()}}, applied to each track separately,
+\code{move2utils::mt_suggest_speed_cap()}, applied to each track separately,
 which requires the suggested package \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }
 \details{
 The suggestion is purely data-driven: check it against what is known about
-the species (see also \code{\link[move2utils:v_phys_estimate]{move2utils::v_phys_estimate()}}). No suggestion
+the species (see also \code{move2utils::v_phys_estimate()}). No suggestion
 (\code{NA}) is given when no break is found, e.g. when a track has no outliers,
 or when it has fewer than 10 steps with a positive speed. Events without a
 location are ignored. \code{x} must be ordered by time within each track (see
@@ -51,7 +51,7 @@ location are ignored. \code{x} must be ordered by time within each track (see
 (\code{move2utils} takes projected coordinates to be in metres).
 
 To inspect the distribution of speeds of a track, or to obtain a single
-suggestion pooling all tracks, use \code{\link[move2utils:mt_suggest_speed_cap]{move2utils::mt_suggest_speed_cap()}}
+suggestion pooling all tracks, use \code{move2utils::mt_suggest_speed_cap()}
 directly.
 }
 \examples{

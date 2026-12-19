@@ -3,7 +3,7 @@
 \name{event_ud_level}
 \alias{event_ud_level}
 \title{Find the isopleth level of each event in a UD (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 event_ud_level(x, ud)
 }
@@ -23,7 +23,7 @@ proportion of the UD in the cells with a density at least as high as the
 cell of the event. Values near 0 indicate events in the core of the UD;
 values near 1 indicate events in its periphery (e.g. an event with a value
 of 0.6 lies outside the 50\% home range but inside the 95\% one). It is a
-wrapper around \code{\link[move2utils:ud_outer_probability]{move2utils::ud_outer_probability()}}, which requires the
+wrapper around \code{move2utils::ud_outer_probability()}, which requires the
 suggested package \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }

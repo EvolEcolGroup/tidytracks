@@ -3,7 +3,7 @@
 \name{tt_clean_outliers}
 \alias{tt_clean_outliers}
 \title{Clean a \code{move2} object of outliers (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 tt_clean_outliers(
   x,

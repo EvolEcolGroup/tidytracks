@@ -1,5 +1,5 @@
 #' Find the isopleth level of each event in a UD (wraps
-#' [move2utils][move2utils::move2utils-package])
+#' `move2utils`)
 #'
 #' This function returns, for each event, the level of the smallest isopleth
 #' of a utilisation distribution (UD) that contains its location, i.e. the
@@ -7,7 +7,7 @@
 #' cell of the event. Values near 0 indicate events in the core of the UD;
 #' values near 1 indicate events in its periphery (e.g. an event with a value
 #' of 0.6 lies outside the 50% home range but inside the 95% one). It is a
-#' wrapper around [move2utils::ud_outer_probability()], which requires the
+#' wrapper around `move2utils::ud_outer_probability()`, which requires the
 #' suggested package `move2utils` (install it with
 #' `remotes::install_github("move2universe/move2utils")`).
 #'

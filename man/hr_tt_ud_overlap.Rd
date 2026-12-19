@@ -46,7 +46,7 @@ Distance). The Earth Mover's Distances are distances, in the units of the
 projection of the UDs, where zero indicates identical UDs. \code{"earth_mover"}
 computes the exact distance with the suggested package \code{emdist}.
 \code{"earth_mover_sinkhorn"} uses the entropy-regularised Sinkhorn algorithm
-of \code{\link[move2utils:emd]{move2utils::emd()}}, which is much faster for large grids, with values
+of \code{move2utils::emd()}, which is much faster for large grids, with values
 typically within a few percent of the exact distance; it requires the
 suggested package \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}). Default is

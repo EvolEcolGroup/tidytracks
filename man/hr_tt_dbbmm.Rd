@@ -4,7 +4,7 @@
 \alias{hr_tt_dbbmm}
 \alias{hr_tt_dbgb}
 \title{Quantify the home range using dynamic Brownian bridges (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 hr_tt_dbbmm(
   x,
@@ -65,8 +65,8 @@ is used (a fraction of the shortest interval between events).}
 \item{levels}{A vector of levels for the isopleths, as numbers between 0
 and 1. If \code{NULL} (the default), the full UDs are returned.}
 
-\item{...}{Further arguments passed to \code{\link[move2utils:mt_dbbmm_variance]{move2utils::mt_dbbmm_variance()}} or
-\code{\link[move2utils:mt_dbgb_variance]{move2utils::mt_dbgb_variance()}} (e.g. \code{parallel} and \code{cores}).}
+\item{...}{Further arguments passed to \code{move2utils::mt_dbbmm_variance()} or
+\code{move2utils::mt_dbgb_variance()} (e.g. \code{parallel} and \code{cores}).}
 }
 \value{
 Either a \code{tibble} of class \code{hr_tt_ud_tbl}, or, if \code{levels} is not
@@ -100,9 +100,9 @@ model the movement between consecutive locations, with a motion variance
 estimated along the track in a sliding window (so that, e.g., resting and
 travelling contribute differently). dBGB further splits the motion variance
 into components parallel and orthogonal to the direction of movement. They
-are wrappers around \code{\link[move2utils:mt_dbbmm_variance]{move2utils::mt_dbbmm_variance()}} and
-\code{\link[move2utils:mt_dbbmm_ud]{move2utils::mt_dbbmm_ud()}} (or \code{\link[move2utils:mt_dbgb_variance]{move2utils::mt_dbgb_variance()}} and
-\code{\link[move2utils:mt_dbgb_ud]{move2utils::mt_dbgb_ud()}}), which require the suggested package
+are wrappers around \code{move2utils::mt_dbbmm_variance()} and
+\code{move2utils::mt_dbbmm_ud()} (or \code{move2utils::mt_dbgb_variance()} and
+\code{move2utils::mt_dbgb_ud()}), which require the suggested package
 \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }

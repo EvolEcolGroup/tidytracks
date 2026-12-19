@@ -3,7 +3,7 @@
 \name{event_flag_corridor}
 \alias{event_flag_corridor}
 \title{Flag the steps that are part of movement corridors (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 event_flag_corridor(
   x,
@@ -35,7 +35,7 @@ track is \code{FALSE}).
 \description{
 This function detects corridors: places where animals move fast, in a
 consistent direction (either way along the corridor). It is a wrapper
-around \code{\link[move2utils:mt_corridor]{move2utils::mt_corridor()}}, which requires the suggested package
+around \code{move2utils::mt_corridor()}, which requires the suggested package
 \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }

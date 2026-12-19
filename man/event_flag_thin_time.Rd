@@ -3,7 +3,7 @@
 \name{event_flag_thin_time}
 \alias{event_flag_thin_time}
 \title{Flag events to keep when thinning tracks to a time interval (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 event_flag_thin_time(
   x,
@@ -35,7 +35,7 @@ This function selects, within each track, the largest subset of events such
 that consecutive selected events are separated by \code{interval} (plus or minus
 \code{tolerance}). Unlike \code{\link[=tt_regular_time]{tt_regular_time()}}, which interpolates new locations
 on a regular time grid, this keeps a subset of the original events. It is a
-wrapper around \code{\link[move2utils:mt_thin_time]{move2utils::mt_thin_time()}}, which requires the suggested
+wrapper around \code{move2utils::mt_thin_time()}, which requires the suggested
 package \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }

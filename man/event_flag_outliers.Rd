@@ -2,7 +2,7 @@
 % Please edit documentation in R/event_flag_outliers.R
 \name{event_flag_outliers}
 \alias{event_flag_outliers}
-\title{Flag outliers (wraps \link[move2utils:move2utils-package]{move2utils})}
+\title{Flag outliers (wraps \code{move2utils})}
 \usage{
 event_flag_outliers(
   x,
@@ -35,19 +35,19 @@ Most methods choose their thresholds from the data, so, unlike
 \details{
 The available methods are:
 \itemize{
-\item "clean_track" (the default): \code{\link[move2utils:mt_clean_track]{move2utils::mt_clean_track()}}, which
+\item "clean_track" (the default): \code{move2utils::mt_clean_track()}, which
 combines the methods below and iterates until no more outliers are found;
 it is the recommended starting point.
-\item "speed_cap": \code{\link[move2utils:mt_flag_speed_cap]{move2utils::mt_flag_speed_cap()}}, which flags events on
+\item "speed_cap": \code{move2utils::mt_flag_speed_cap()}, which flags events on
 either side of an implausibly fast step, with a cap chosen from the data
 or given as \code{v_max} (with \code{threshold_type = "hard"}).
-\item "detour": \code{\link[move2utils:mt_flag_outliers_detour]{move2utils::mt_flag_outliers_detour()}}, which flags events
+\item "detour": \code{move2utils::mt_flag_outliers_detour()}, which flags events
 for which the path to and from the neighbouring events is much longer
 than the direct distance between them (e.g. out-and-back spikes).
-\item "bridge": \code{\link[move2utils:mt_flag_outliers_bridge]{move2utils::mt_flag_outliers_bridge()}}, which flags events
+\item "bridge": \code{move2utils::mt_flag_outliers_bridge()}, which flags events
 that are far from where a Brownian bridge between the neighbouring events
 would put them.
-\item "probability": \code{\link[move2utils:mt_flag_outliers]{move2utils::mt_flag_outliers()}}, which flags events
+\item "probability": \code{move2utils::mt_flag_outliers()}, which flags events
 with an improbable combination of speed, turning angle and their changes.
 }
 

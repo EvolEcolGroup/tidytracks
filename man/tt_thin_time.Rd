@@ -3,7 +3,7 @@
 \name{tt_thin_time}
 \alias{tt_thin_time}
 \title{Thin tracks to a time interval (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 tt_thin_time(x, interval, tolerance = NULL, criterion = c("closest", "first"))
 }
@@ -30,7 +30,7 @@ that consecutive kept events are separated by \code{interval} (plus or minus
 \code{tolerance}), and removes the other events. Unlike \code{\link[=tt_regular_time]{tt_regular_time()}},
 which interpolates new locations on a regular time grid, this keeps a subset
 of the original events. It is a wrapper around
-\code{\link[move2utils:mt_thin_time]{move2utils::mt_thin_time()}}, which requires the suggested package
+\code{move2utils::mt_thin_time()}, which requires the suggested package
 \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}). See
 \code{\link[=event_flag_thin_time]{event_flag_thin_time()}} for details, and to flag the events to keep

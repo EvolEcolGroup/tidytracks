@@ -1,5 +1,5 @@
 #' Clean a `move2` object of outliers (wraps
-#' [move2utils][move2utils::move2utils-package])
+#' `move2utils`)
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils` (see [event_flag_outliers()] for the methods), and

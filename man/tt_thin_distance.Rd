@@ -3,7 +3,7 @@
 \name{tt_thin_distance}
 \alias{tt_thin_distance}
 \title{Thin tracks by distance travelled (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 tt_thin_distance(
   x,
@@ -37,7 +37,7 @@ The \code{move2} object \code{x} with only the kept events.
 \description{
 This function keeps, within each track, events spaced by the distance
 travelled along the track, and removes the other events. It is a wrapper
-around \code{\link[move2utils:mt_thin_distance]{move2utils::mt_thin_distance()}}, which requires the suggested
+around \code{move2utils::mt_thin_distance()}, which requires the suggested
 package \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}). See
 \code{\link[=event_flag_thin_distance]{event_flag_thin_distance()}} for details of the methods, and to flag the

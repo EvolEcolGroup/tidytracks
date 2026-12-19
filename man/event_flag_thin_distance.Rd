@@ -3,7 +3,7 @@
 \name{event_flag_thin_distance}
 \alias{event_flag_thin_distance}
 \title{Flag events to keep when thinning tracks by distance (wraps
-\link[move2utils:move2utils-package]{move2utils})}
+\code{move2utils})}
 \usage{
 event_flag_thin_distance(
   x,
@@ -38,7 +38,7 @@ events to keep.
 \description{
 This function selects, within each track, events spaced by the distance
 travelled along the track. It is a wrapper around
-\code{\link[move2utils:mt_thin_distance]{move2utils::mt_thin_distance()}}, which requires the suggested package
+\code{move2utils::mt_thin_distance()}, which requires the suggested package
 \code{move2utils} (install it with
 \code{remotes::install_github("move2universe/move2utils")}).
 }

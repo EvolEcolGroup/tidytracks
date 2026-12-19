@@ -1,17 +1,17 @@
 #' Suggest a maximum speed for each track (wraps
-#' [move2utils][move2utils::move2utils-package])
+#' `move2utils`)
 #'
 #' This function suggests, for each track, a maximum speed that separates the
 #' speeds of plausible steps from those of outliers, by looking for a break in
 #' the distribution of the (log) speeds of the steps between consecutive
 #' events. The suggestion can be used as `max_speed` in
 #' [event_flag_mcconnell()] and [tt_clean_mcconnell()]. It is a wrapper around
-#' [move2utils::mt_suggest_speed_cap()], applied to each track separately,
+#' `move2utils::mt_suggest_speed_cap()`, applied to each track separately,
 #' which requires the suggested package `move2utils` (install it with
 #' `remotes::install_github("move2universe/move2utils")`).
 #'
 #' The suggestion is purely data-driven: check it against what is known about
-#' the species (see also [move2utils::v_phys_estimate()]). No suggestion
+#' the species (see also `move2utils::v_phys_estimate()`). No suggestion
 #' (`NA`) is given when no break is found, e.g. when a track has no outliers,
 #' or when it has fewer than 10 steps with a positive speed. Events without a
 #' location are ignored. `x` must be ordered by time within each track (see
@@ -19,14 +19,14 @@
 #' (`move2utils` takes projected coordinates to be in metres).
 #'
 #' To inspect the distribution of speeds of a track, or to obtain a single
-#' suggestion pooling all tracks, use [move2utils::mt_suggest_speed_cap()]
+#' suggestion pooling all tracks, use `move2utils::mt_suggest_speed_cap()`
 #' directly.
 #'
 #' @param x A `move2` object.
 #' @param method The method used to find the break, one of "auto" (the
 #'   default; an entropy-based method, falling back to a broken-stick method
 #'   validated with a dip test), "entropy" or "gap". See
-#'   [move2utils::mt_suggest_speed_cap()].
+#'   `move2utils::mt_suggest_speed_cap()`.
 #' @param threshold A numeric value passed to the method used to find the
 #'   break. The default `NULL` uses the default of `move2utils`.
 #' @param units The units of the returned speeds, as a `units` object (e.g.

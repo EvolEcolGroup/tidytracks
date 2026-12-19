@@ -1,4 +1,4 @@
-#' Flag outliers (wraps [move2utils][move2utils::move2utils-package])
+#' Flag outliers (wraps `move2utils`)
 #'
 #' This function detects outlying locations with one of the methods of the
 #' package `move2utils`, which requires the suggested package `move2utils`
@@ -7,19 +7,19 @@
 #' [event_flag_mcconnell()], they do not require a maximum speed.
 #'
 #' The available methods are:
-#' * "clean_track" (the default): [move2utils::mt_clean_track()], which
+#' * "clean_track" (the default): `move2utils::mt_clean_track()`, which
 #'   combines the methods below and iterates until no more outliers are found;
 #'   it is the recommended starting point.
-#' * "speed_cap": [move2utils::mt_flag_speed_cap()], which flags events on
+#' * "speed_cap": `move2utils::mt_flag_speed_cap()`, which flags events on
 #'   either side of an implausibly fast step, with a cap chosen from the data
 #'   or given as `v_max` (with `threshold_type = "hard"`).
-#' * "detour": [move2utils::mt_flag_outliers_detour()], which flags events
+#' * "detour": `move2utils::mt_flag_outliers_detour()`, which flags events
 #'   for which the path to and from the neighbouring events is much longer
 #'   than the direct distance between them (e.g. out-and-back spikes).
-#' * "bridge": [move2utils::mt_flag_outliers_bridge()], which flags events
+#' * "bridge": `move2utils::mt_flag_outliers_bridge()`, which flags events
 #'   that are far from where a Brownian bridge between the neighbouring events
 #'   would put them.
-#' * "probability": [move2utils::mt_flag_outliers()], which flags events
+#' * "probability": `move2utils::mt_flag_outliers()`, which flags events
 #'   with an improbable combination of speed, turning angle and their changes.
 #'
 #' Further arguments are passed to the `move2utils` function through `...`

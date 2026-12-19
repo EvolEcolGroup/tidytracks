@@ -58,7 +58,7 @@
 #'   projection of the UDs, where zero indicates identical UDs. `"earth_mover"`
 #'   computes the exact distance with the suggested package `emdist`.
 #'   `"earth_mover_sinkhorn"` uses the entropy-regularised Sinkhorn algorithm
-#'   of [move2utils::emd()], which is much faster for large grids, with values
+#'   of `move2utils::emd()`, which is much faster for large grids, with values
 #'   typically within a few percent of the exact distance; it requires the
 #'   suggested package `move2utils` (install it with
 #'   `remotes::install_github("move2universe/move2utils")`). Default is

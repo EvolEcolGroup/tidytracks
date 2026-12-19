@@ -1,11 +1,11 @@
 #' Flag events to keep when thinning tracks to a time interval (wraps
-#' [move2utils][move2utils::move2utils-package])
+#' `move2utils`)
 #'
 #' This function selects, within each track, the largest subset of events such
 #' that consecutive selected events are separated by `interval` (plus or minus
 #' `tolerance`). Unlike [tt_regular_time()], which interpolates new locations
 #' on a regular time grid, this keeps a subset of the original events. It is a
-#' wrapper around [move2utils::mt_thin_time()], which requires the suggested
+#' wrapper around `move2utils::mt_thin_time()`, which requires the suggested
 #' package `move2utils` (install it with
 #' `remotes::install_github("move2universe/move2utils")`).
 #'
