@@ -375,3 +375,66 @@ test_that("raster_xy_matrix and xy_matrix_values convert between layouts", {
     terra::values(r, mat = FALSE)
   )
 })
+
+test_that("isopleth_table() combines UDs and isopleths as tidyr::unnest()", {
+  skip_if_not_installed("tidyr")
+  # the implementation with tidyr::unnest() that isopleth_table() replaced
+  unnest_table <- function(x, iso) {
+    x$iso <- iso
+    res <- tidyr::unnest(x, dplyr::any_of("iso"))
+    res <- sf::st_as_sf(res, sf_column_name = "geometry")
+    if (nrow(res) > 0) {
+      res$area <- sf::st_area(res)
+      res$area[sf::st_is_empty(res)] <- NA
+    }
+    class(res) <- c("hr_tt_poly_tbl", class(res))
+    res
+  }
+  boar_tt <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
+  boar_kde <- hr_tt_kde(boar_tt, res = as_units(50, "m"))
+  # the isopleths of the four UDs, and the table without the UDs
+  iso <- lapply(
+    boar_kde$ud,
+    raster_isopleths,
+    levels = c(0.5, 0.95),
+    crs_cache = new.env()
+  )
+  x <- boar_kde
+  x$ud <- NULL
+
+  # an ungrouped table
+  expect_identical(isopleth_table(x, iso), unnest_table(x, iso))
+  # a grouped table keeps its groups
+  x_grouped <- dplyr::group_by(x, name)
+  expect_identical(
+    isopleth_table(x_grouped, iso),
+    unnest_table(x_grouped, iso)
+  )
+  # and their .drop, with a group without UDs
+  x_factor <- x
+  x_factor$sex <- factor(c("f", "f", "m", "m"), levels = c("f", "m", "u"))
+  x_factor <- dplyr::group_by(x_factor, sex, .drop = FALSE)
+  expect_identical(
+    isopleth_table(x_factor, iso),
+    unnest_table(x_factor, iso)
+  )
+  # a key column of locations (e.g. from group_by_meta())
+  x_sfc <- x
+  x_sfc$centre <- sf::st_sfc(lapply(1:4, function(i) sf::st_point(c(i, i))))
+  expect_identical(isopleth_table(x_sfc, iso), unnest_table(x_sfc, iso))
+  # a UD without isopleths has no rows
+  iso_one_empty <- iso
+  iso_one_empty[[2]] <- iso_one_empty[[2]][0, ]
+  expect_identical(
+    isopleth_table(x, iso_one_empty),
+    unnest_table(x, iso_one_empty)
+  )
+  expect_equal(nrow(isopleth_table(x, iso_one_empty)), 6)
+  # nor does a table whose UDs have no isopleths
+  iso_all_empty <- lapply(iso, function(i) i[0, ])
+  expect_identical(
+    isopleth_table(x, iso_all_empty),
+    unnest_table(x, iso_all_empty)
+  )
+  expect_equal(nrow(isopleth_table(x, iso_all_empty)), 0)
+})
