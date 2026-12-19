@@ -381,10 +381,24 @@ isopleth_table <- function(x, iso, not_drawn = lapply(iso, attr, "not_drawn")) {
     not_drawn,
     labels = hr_group_labels(x[key_columns]) # nolint: object_usage_linter.
   )
-  # assigned directly rather than with mutate(), which would evaluate it
-  # within each group of a grouped x (e.g. from hr_tt_ud_sum())
-  x$iso <- iso
-  res_tbl <- tidyr::unnest(x, dplyr::any_of("iso"))
+  # one row of x for each isopleth of its UD (a UD without isopleths has no
+  # rows), followed by the columns of its isopleths
+  rows <- rep(seq_len(nrow(x)), times = vapply(iso, nrow, integer(1)))
+  # x is ungrouped (and loses its hr_tt_ud_tbl class) before its rows are
+  # repeated; the groups are rebuilt below
+  x_rows <- tibble::as_tibble(dplyr::ungroup(x))[rows, , drop = FALSE]
+  # the isopleths of all UDs in one table (vctrs combines their geometries,
+  # checking that they share a CRS), as a tibble with an sfc column
+  iso_rows <- tibble::as_tibble(vctrs::vec_rbind(!!!iso))
+  res_tbl <- dplyr::bind_cols(x_rows, iso_rows)
+  # a grouped x (e.g. from hr_tt_ud_sum()) gives a table with the same groups
+  if (dplyr::is_grouped_df(x)) {
+    res_tbl <- dplyr::group_by(
+      res_tbl,
+      !!!rlang::syms(dplyr::group_vars(x)),
+      .drop = dplyr::group_by_drop_default(x)
+    )
+  }
   # the geometry is named, as a key of the UDs may be an sfc column (e.g. from
   # group_by_meta())
   res_tbl <- sf::st_as_sf(res_tbl, sf_column_name = "geometry")
