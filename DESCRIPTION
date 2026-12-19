@@ -78,6 +78,7 @@ Suggests:
     trip,
     track2KBA,
     spelling
+Additional_repositories: https://evolecolgroup.r-universe.dev
 Remotes:
     move2universe/move2utils
 LinkingTo:
