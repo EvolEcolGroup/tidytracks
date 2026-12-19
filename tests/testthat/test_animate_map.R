@@ -1,51 +1,12 @@
 skip_if_not_installed("gganimate")
 
-# helper: build a minimal move2 object ----
-make_test_tracks <- function(crs = 4326) {
-  times <- seq(
-    as.POSIXct("2023-01-01 00:00:00", tz = "UTC"),
-    by = "10 mins",
-    length.out = 10
-  )
-  df <- data.frame(
-    bird_id = rep(c("A", "B"), each = 10),
-    date_time = rep(times, 2),
-    x = c(seq(0, 1, length.out = 10), seq(0.5, 1.5, length.out = 10)),
-    y = c(seq(0, 1, length.out = 10), seq(0.5, 1.5, length.out = 10))
-  )
-  sf_df <- sf::st_as_sf(df, coords = c("x", "y"), crs = crs)
-  move2::mt_as_move2(
-    sf_df,
-    track_id_column = "bird_id",
-    time_column = "date_time"
-  )
-}
-
+# the tracks of the tests (make_test_tracks() is in helper_animate.R)
 x <- make_test_tracks()
 
 # the same tracks, with track B starting one time step (10 minutes) after A
 x_late <- x
 x_late$date_time[x_late$bird_id == "B"] <-
   x_late$date_time[x_late$bird_id == "B"] + 600
-
-# helpers: minimal ggplots using the tt geoms ----
-make_paths_map <- function(x) {
-  ggplot2::ggplot() +
-    geom_event_path(
-      data = x,
-      ggplot2::aes(colour = .data$bird_id),
-      linewidth = 2
-    )
-}
-
-make_points_map <- function(x) {
-  ggplot2::ggplot() +
-    geom_event_point(
-      data = x,
-      ggplot2::aes(colour = .data$bird_id),
-      size = 3
-    )
-}
 
 # ===========================================================================
 # Tests for geom_event_path with drop_final_point = TRUE
@@ -494,13 +455,18 @@ test_that("the grobs of the static layers are kept with the build", {
   result <- animate_map(map)
   result$nframes <- attr(result, "n_timesteps")
   built <- ggplot2::ggplot_build(result)
-  size_built <- length(serialize(result, NULL))
+  # (serialize() warns under devtools::load_all(), about the package's
+  # environment)
+  size_built <- suppressWarnings(length(serialize(result, NULL)))
   grDevices::pdf(NULL)
   built$scene$plot_frame(built, 1)
   grDevices::dev.off()
   # the grobs are in the layout of the build, and the animation is unchanged
   expect_true(any(grepl("^tidytracks_grobs_", ls(built$layout))))
-  expect_identical(length(serialize(result, NULL)), size_built)
+  expect_identical(
+    suppressWarnings(length(serialize(result, NULL))),
+    size_built
+  )
 })
 
 test_that("animate_map with path layer works when piped from a ggplot", {
