@@ -198,6 +198,30 @@ workers; "fresh": the first render of a new plan (starts the workers),
 Script: `dev_notes/animation_speed/bench_parallel.R`. Before PR #134 this
 animation took 145 s (small land) on one core.
 
+**Windows: the png device (19 Dec).** The year-long animation took over
+7 minutes on a Windows machine without futures, against 79 s here. The
+default `png()` device of R on Windows (`type = "windows"`, GDI) has no
+semi-transparency of its own: for each semi-transparent line or polygon it
+copies the whole clipping region to a second bitmap, draws there, and
+blends the whole region back (`GA_Polyline()` and `DRAW2` in R's
+`src/library/grDevices/src/devWindows.c`). With `wake_length = 0.1` over
+730 frames, a frame has up to ~730 fading segments. Seconds per frame on
+that machine (20 mid-year frames, 540x400, timed by Andrea):
+
+| device | s per frame |
+|---|---|
+| `png()`, `type = "windows"` (default) | 0.481 |
+| `png(type = "cairo")` | 0.184 |
+| `ragg::agg_png()` | 0.276 |
+
+Decision (Andrea, 19 Dec): on Windows, `render_animation()` gives the png
+device `type = "cairo"` unless the user sets a type
+(`default_png_type()`); frames then differ from gganimate's default ones,
+which is fine (they need only look similar). Linux uses cairo already,
+which is why ragg gave nothing here. `gganimate::animate()` (the first two
+animations of the article) still uses the Windows device unless given
+`type = "cairo"`.
+
 Tests (`tests/testthat/test_render_animation.R`): the same frames as
 `gganimate::animate()` (paths, points, tweening, pauses with rewind); the
 defaults; the parts of gganimate's scene used (fails if gganimate changes

@@ -7,18 +7,20 @@ tracks_late$date_time[tracks_late$bird_id == "B"] <-
   tracks_late$date_time[tracks_late$bird_id == "B"] + 600
 
 # renders an animation into small png files, and returns the md5 sums of the
-# frames and the variables of the frames (without the paths of the files)
+# frames and the variables of the frames (without the paths of the files); on
+# Windows, with cairo, as render_animation() by default
 frames_of <- function(render, animation, ...) {
   dir <- tempfile()
   on.exit(unlink(dir, recursive = TRUE))
-  result <- render(
+  result <- rlang::inject(render(
     animation,
     ...,
     renderer = gganimate::file_renderer(dir, overwrite = TRUE),
     device = "png",
+    !!!default_png_type("png", list()),
     width = 200,
     height = 200
-  )
+  ))
   vars <- attr(result, "frame_vars")
   list(
     md5 = unname(tools::md5sum(unlist(result))),
@@ -100,6 +102,42 @@ test_that("gganimate's scene provides what render_animation uses", {
   expect_s3_class(dims$heights, "unit")
   # renderers take the files of the frames and the frame rate
   expect_named(formals(gganimate::file_renderer()), c("frames", "fps"))
+})
+
+test_that("png frames are drawn with cairo on Windows", {
+  expect_identical(
+    default_png_type("png", list(), windows = TRUE, cairo = TRUE),
+    list(type = "cairo")
+  )
+  # unless a type is given, the device is not png, or R has no cairo
+  expect_identical(
+    default_png_type(
+      "png", list(type = "windows"), windows = TRUE, cairo = TRUE
+    ),
+    list(type = "windows")
+  )
+  expect_identical(
+    default_png_type("ragg_png", list(), windows = TRUE, cairo = TRUE),
+    list()
+  )
+  expect_identical(
+    default_png_type("png", list(), windows = TRUE, cairo = FALSE),
+    list()
+  )
+  expect_identical(
+    default_png_type("png", list(), windows = FALSE, cairo = TRUE),
+    list()
+  )
+  # render_animation() passes it on
+  animation <- animate_map(make_paths_map(tracks))
+  args <- render_args(
+    animation, NULL, NULL, NULL, NULL, NULL, "png", NULL, NULL, NULL, NULL,
+    width = 100
+  )
+  expect_identical(
+    args$dev_args,
+    default_png_type("png", list(width = 100))
+  )
 })
 
 test_that("render_animation falls back on gganimate::animate", {

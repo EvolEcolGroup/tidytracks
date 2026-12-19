@@ -68,7 +68,11 @@
 #'   [gganimate::gifski_renderer()] (the default, if gifski is installed).
 #' @param device The device to use for rendering the single frames: `"png"`
 #'   (the default), `"ragg_png"`, `"jpeg"`, `"tiff"`, `"bmp"`, `"svg"`,
-#'   `"svglite"`, or `"current"` (see Details).
+#'   `"svglite"`, or `"current"` (see Details). On Windows, `"png"` draws
+#'   with cairo (`type = "cairo"`) unless `type` is given: the default
+#'   Windows device of R draws semi-transparent lines, such as a fading
+#'   wake, several times more slowly (`type = "windows"` gives the frames of
+#'   [gganimate::animate()]).
 #' @param ref_frame The frame to use for fixing dimensions of the plot, e.g.
 #'   the space available for axis text. Negative values count backwards (-1
 #'   is the last frame) (default 1).
@@ -310,7 +314,39 @@ render_args <- function(
     getOption("gganimate.dev_args", list()),
     list(...)
   )
+  args$dev_args <- default_png_type(args$device, args$dev_args)
   args
+}
+
+#' Internal helper: draw png frames with cairo on Windows
+#'
+#' R's default png device on Windows (`type = "windows"`) has no
+#' semi-transparency of its own: for each semi-transparent line or polygon,
+#' it copies the whole plot region to a second bitmap, draws there, and
+#' blends the whole region back (`GA_Polyline()` and `DRAW2` in R's
+#' `devWindows.c`). A fading wake is hundreds of such lines on each frame:
+#' with the article's year-long animation, a frame took 0.48 s with it, and
+#' 0.18 s with cairo (0.28 s with ragg; Windows, 19 Dec 2026). So on
+#' Windows, the png device gets `type = "cairo"`, unless the user gives a
+#' type, or R has no cairo.
+#'
+#' @param device The name of the device.
+#' @param dev_args The arguments of the device.
+#' @param windows Whether R runs on Windows.
+#' @param cairo Whether R has cairo.
+#' @returns `dev_args`, with `type = "cairo"` added if needed.
+#' @keywords internal
+#' @noRd
+default_png_type <- function(
+  device,
+  dev_args,
+  windows = .Platform$OS.type == "windows",
+  cairo = capabilities("cairo")
+) {
+  if (windows && device == "png" && is.null(dev_args$type) && isTRUE(cairo)) {
+    dev_args$type <- "cairo"
+  }
+  dev_args
 }
 
 #' Internal helper: gganimate's default renderer
