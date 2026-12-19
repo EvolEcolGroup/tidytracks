@@ -3,6 +3,22 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): the animation options after Lizzie's review
+
+- **Lizzie read the design** and asked: clearer names for the current
+  points; the time animated over is always the events' time, with a
+  column for labels only; teach label functions in the article; compare
+  rasters with moveVis.
+- **Decided (Andrea):** `points = c("wake", "current")` (Lizzie's option
+  1b) replaces `heads`; `time_label` replaces `time` (aligning the animals
+  on their own start is dropped); changing layers show the time closest to
+  each frame, as moveVis does (no fading).
+- **Commits** on `animation_options`: `50d20b1` (points), `228f44f`
+  (time_label), `70821bf` (closest time), `45618e8` (article: a column
+  `day_label` made with `day_no`, then a named function `label_by_day`,
+  Andrea's names). Each changed test fails on the code before the review.
+- `animation_options.md` rewritten (decisions, moveVis compared).
+
 ## 2026-12-19 (laptopX1gen14): Lizzie's three animation options
 
 - **Branch `animation_options`** (from `render_animation` at `5e01e91`;

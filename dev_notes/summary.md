@@ -65,10 +65,11 @@ reviewing) makes `animate_map()` animations about twice as fast on one
 core, and adds `render_animation()`, which draws the frames on several
 cores, Windows included: the article's year-long animation went from 145 s
 to 27 s on four cores (laptop, indicative). Lizzie's three wishes are on
-`animation_options`, with a PR into `render_animation`: points at the heads
-of thin trails (`heads = TRUE`), animation along another column with
-labels from a function ("Month 1"), and layers that change under the
-tracks (e.g. monthly sea ice; `geom_spatraster_time()` for rasters).
+`animation_options`, with a PR into `render_animation`, revised after her
+review: points at the heads of thin trails (`points = "current"`), labels
+from a column (`time_label`) or a function ("Day 3"), and layers that
+change under the tracks, shown at the closest time as in moveVis (e.g.
+monthly sea ice; `geom_spatraster_time()` for rasters).
 Details in `animation_speed.md` and `animation_options.md`.
 
 **Next steps**

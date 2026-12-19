@@ -31,9 +31,10 @@ package's data stay in `data-raw/`.
   time step, static layers drawn once, the wake fix), the benchmark (scripts
   in `animation_speed/`), and the planned parallel renderer.
 - [animation_options.md](animation_options.md): Lizzie's three options of
-  `animate_map()` (points at the heads of trails, `time` and labels from a
+  `animate_map()` (`points = "current"`, labels from `time_label` or a
   function, layers that change over time with `geom_spatraster_time()`):
-  syntax, decisions and how they work (branch `animation_options`).
+  syntax, decisions (with Lizzie's review), moveVis compared, how they work
+  (branch `animation_options`).
 - [mcp_cpp.md](mcp_cpp.md): a parked design for computing the MCPs in C++
   (about 10x faster on many tracks), and why it was parked.
 

@@ -1,16 +1,22 @@
-# Animation options: heads, other times and labels, layers that change
+# Animation options: current points, labels, layers that change
 
 Three ways to animate maps that Lizzie asked for (19 Dec 2026), added to
 `animate_map()` on the branch `animation_options` (from `render_animation`,
-PR #135): points at the heads of their trails (`heads`), animation along
-another column and labels from a function (`time`, `label_format`), and
-layers that change under the tracks over time (e.g. monthly sea ice), with
-`geom_spatraster_time()` for rasters. The code is in `R/animate_map.R`
-(`paths_to_heads()`, `frame_label_function()`, `split_timed_layers()`,
-`TransitionTimeTracks$setup_params2()` and `$get_frame_data()`),
-`R/geom_event_path.R` (the attributes of the final events) and
-`R/geom_spatraster_time.R`. The speed work it builds on is in
-`animation_speed.md`.
+PR #135), and revised after Lizzie read the first version (same day):
+
+- points at the heads of their trails (`points = "current"`);
+- labels from a column (`time_label`) or from a function (`label_format`);
+- layers that change under the tracks over time (e.g. monthly sea ice),
+  with `geom_spatraster_time()` for rasters.
+
+The code is in:
+- `R/animate_map.R`: `paths_to_heads()`, `time_label_steps()`,
+  `frame_label_function()`, `split_timed_layers()`, and
+  `TransitionTimeTracks$setup_params2()` and `$get_frame_data()`;
+- `R/geom_event_path.R`: the attributes of the final events;
+- `R/geom_spatraster_time.R`.
+
+The speed work it builds on is in `animation_speed.md`.
 
 ## What users write
 
@@ -19,18 +25,21 @@ layers that change under the tracks over time (e.g. monthly sea ice), with
 map <- ggplot() +
   geom_event_path(data = tracks, colour = "grey60", linewidth = 0.3) +
   geom_event_point(data = tracks, aes(colour = bird_id), size = 4)
-animate_map(map, heads = TRUE, wake_length = 1)
+animate_map(map, points = "current", wake_length = 1)
 
-# 2. labels from a function; or animate along another column
-start <- min(tracks$date_time)
-animate_map(map, label_format = function(t) {
+# 2. labels: a column with one label per time...
+tracks <- dplyr::mutate(tracks,
+  day_no = floor(as.numeric(date_time - start, units = "days")) + 1,
+  day_label = paste("Day", day_no))
+animate_map(map, time_label = day_label)
+# ...or a function of the time of the frame
+label_by_day <- function(t) {
   paste("Day", floor(as.numeric(t - start, units = "days")) + 1)
-})
-animate_map(map, time = days_since_fledging,
-  label_format = function(t) paste("Month", t %/% 30 + 1))
+}
+animate_map(map, label_format = label_by_day)
 
 # 3. layers that change over time: a column named as the tracks' time
-# column, or a raster with terra::time()
+# column, or a raster with terra::time(); dated at the middle of each period
 map <- ggplot() +
   geom_sf(data = ice, fill = "white") +            # column date_time
   geom_spatraster_time(data = ice_concentration) + # one layer per month
@@ -42,35 +51,61 @@ animate_map(map)
 
 | decision | alternatives considered | why | date | decided by |
 |---|---|---|---|---|
-| Heads: a new argument `heads` of `animate_map()` | a new geom that draws both; a `heads` argument of `geom_event_point()` | the user keeps the two layers they know, and styles each | 2026-12-19 | Andrea |
-| With heads, the paths are animated by the time of the event each segment ends at | by their start time, as without heads | a segment carries the time it starts from, so the trail ran one step ahead of the points | 2026-12-19 | Claude |
+| Current points: an argument of `animate_map()`, `points = c("wake", "current")` | a new geom that draws both; first `heads = TRUE`; `current_point_only = TRUE` | the user keeps the two layers they know; Lizzie found `heads` unclear, and offered the two names | 2026-12-19 | Andrea (Lizzie's review) |
+| With current points, the paths are animated by the time of the event each segment ends at | by their start time | a segment carries the time it starts from, so the trail ran one step ahead of the points | 2026-12-19 | Claude |
 | The end times come from the attributes of the layer data (`tidytracks_track_col`, `tidytracks_final_events`) | a new column `tidytracks_time_end` | a column changed the columns of the layer (tests of `meta_columns`) and only served the move2 time column | 2026-12-19 | Claude |
-| Labels: both a `time` column and a function as `label_format` | only one of them | "Month 1" since fledging needs the birds aligned (`time`); calendar labels need only a function | 2026-12-19 | Andrea |
-| `label_format = NULL` by default: `"%Y-%m-%d %H:%M:%S"` for date-times, `"%Y-%m-%d"` for dates, `format()` for numbers | keep the date-time string | one default per kind of time | 2026-12-19 | Claude |
-| The label is a frame variable, `frame_label`, computed in `setup_params2()`, with the time zone of the tracks put back | a glue string with `format()` in the title | works for functions, and gganimate drops the time zone of `frame_time` | 2026-12-19 | Claude |
-| Layers that change: any layer other than the tracks with the animation's time column, plus `geom_spatraster_time()` | only a raster helper | sf polygons of sea ice (one row per month) are as common as rasters | 2026-12-19 | Andrea |
-| Each time of such a layer becomes a static copy of the layer, shown in its window `[t_k, t_k+1)` | animate the layer with gganimate (tweened, in the wake); one dynamic layer | static copies are drawn once (the grob cache), are not tweened, and stay out of the wake | 2026-12-19 | Claude (plan) |
-| Dates of a changing layer are midnight in the tracks' time zone | UTC | months start where the tracks are | 2026-12-19 | Claude |
+| The animation always steps over the move2 time; a column only labels the frames (`time_label`) | first `time`, which animated along another column (aligning the animals on their own start); both | Lizzie: the time animated over is always the events' time, and the argument's name must say the column is only for the label; aligning is dropped | 2026-12-19 | Andrea (Lizzie's review) |
+| `time_label` needs one value per time, else an error | take the first value | a per-animal label ("since fledging") has no single value per frame: say so | 2026-12-19 | Claude |
+| Each label time goes on the frame gganimate puts its rows on (the rounding of `get_times()`) | the latest time at or before the frame time | the frame times are evenly spaced and floating point: a label could lag its rows | 2026-12-19 | Claude |
+| A function as `label_format` too, taught in the article (a named function, tried first) | an inline function | Lizzie: inline functions are new syntax to many users | 2026-12-19 | Andrea, Lizzie |
+| `label_format = NULL` by default: `"%Y-%m-%d %H:%M:%S"` for date-times, `"%Y-%m-%d"` for dates, the values as they are for `time_label` | keep the date-time string | one default per kind of label | 2026-12-19 | Claude |
+| The label is a frame variable, `frame_label`, computed in `setup_params2()`, with the time zone of the tracks put back | a glue string with `format()` in the title | works for functions and columns, and gganimate drops the time zone of `frame_time` | 2026-12-19 | Claude |
+| Layers that change: any layer other than the tracks with the animation's time column, plus `geom_spatraster_time()` | only a raster helper | sf polygons of sea ice (one row per month) are as common as rasters; Lizzie agreed, and asked to compare with moveVis | 2026-12-19 | Andrea |
+| Each time of such a layer becomes a static copy of the layer, shown in its window | animate the layer with gganimate (tweened, in the wake); one dynamic layer | static copies are drawn once (the grob cache), are not tweened, and stay out of the wake | 2026-12-19 | Claude (plan) |
+| Each frame shows the time closest to it (windows between midpoints), as moveVis | first the latest time at or before the frame; an argument for both | as moveVis; no blank frames before the first time; layers are dated at the middle of their period | 2026-12-19 | Andrea (Lizzie's review) |
+| No fading between rasters | moveVis's `fade_raster` | a new raster on every frame: no cache, much slower | 2026-12-19 | Claude (open question) |
+| Dates of a changing layer are midnight in the tracks' time zone | UTC | days start where the tracks are | 2026-12-19 | Claude |
+
+## moveVis, for comparison
+
+`moveVis::frames_spatial(m, r, r_type, fade_raster = FALSE, crop_raster =
+TRUE, ...)` (version on GitHub, 19 Dec 2026) takes the rasters as a
+`SpatRasterDataset` with `terra::time()` (POSIXct). Each frame gets the
+raster closest in time (`which.min(abs(difftime(...)))`, internal
+`.rFrames()`), or, with `fade_raster = TRUE`, a raster interpolated for
+each frame (written to disk in batches if asked). Rasters are cropped to
+the frame extent first. Every frame is a separate ggplot. We follow its
+closest-time rule. Fading and cropping are open questions.
 
 ## How it works
 
-**Heads.** `paths_to_heads()` gives each segment of every `event_path`
-layer the value of the time column of the next row of its track; the last
-segment of a track takes it from the final event that `geom_event_path()`
-dropped (`drop_final_point`), kept in the attribute
+**Current points.** `paths_to_heads()` gives each segment of every
+`event_path` layer the value of the time column of the next row of its
+track; the last segment of a track takes it from the final event that
+`geom_event_path()` dropped (`drop_final_point`), kept in the attribute
 `tidytracks_final_events`. The layers are copied
 (`ggplot2::ggproto(NULL, layer, data = ...)`), so the user's plot is not
 changed. The point layers go to the shadow's `exclude_layer`, so they show
 only the current frame; the paths keep the wake (`size = FALSE`), and
-`wake_length = 1` gives the full trail. With heads, a point layer and a
-path layer of the same data give no "several layers" warning.
+`wake_length = 1` gives the full trail. A point layer and a path layer of
+the same data give no "several layers" warning.
 
-**Time and labels.** `time` is captured with `rlang::enquo()`, so a bare
-name or a string both work; it must be a date-time, a date or a number in
-every animated layer. `frame_label_function()` turns `label_format` into a
-function (a string becomes `format()` or `sprintf()`), which
-`TransitionTimeTracks$setup_params2()` applies to each `frame_time` (after
-restoring the time zone); the title is `"{frame_label}"`.
+**Labels.**
+- `time_label` is captured with `rlang::enquo()`, so a bare name or a
+  string both work.
+- `time_label_steps()` gathers the (time, value) pairs of the animated
+  layers: the rows of the points, and the steps of the paths with the
+  final events they drop. It runs before `paths_to_heads()` moves the
+  paths to their end times. It checks one value per time, and returns the
+  sorted times and their values.
+- `setup_params2()` puts each time on the frame
+  `round(1 + (nframes - 1) * (t - min) / diff(range))`, as gganimate's
+  `get_times()` does for rows. Each frame takes the value of the latest
+  time on or before it (`findInterval()`).
+- `frame_label_function()` turns `label_format` into a function: a string
+  becomes `format()` for times, or `sprintf()` for numbers and text.
+  `setup_params2()` applies it to each frame's time or value, after putting
+  the time zone back; the title is `"{frame_label}"`.
 
 **Layers that change.** `split_timed_layers()`, called by `animate_map()`
 before anything else counts the layers:
@@ -85,15 +120,16 @@ before anything else counts the layers:
 - replaces it by one copy per time, with that time's rows and without the
   time column, so that gganimate sees a static layer;
 - puts the window `c(from, to)` in the attribute `tidytracks_window` of the
-  copy's data (the last `to` is `Inf`).
+  copy's data: from the midpoint with the previous time to the midpoint
+  with the next, `-Inf` for the first and `Inf` for the last.
 
 `animate_map()` passes the windows, by layer, to `transition_time_tracks()`.
 `TransitionTimeTracks$get_frame_data()` calls gganimate's, then empties the
 data of each copy (`d[0, ]`) on the frames whose `frame_time` is outside
-its window (with a small tolerance for the rounding of frame times), and in
-the shadow's calls (several frames at once: the copies have no wake).
-ggplot2 draws empty data as a `zeroGrob`, and the grob cache of each copy
-keeps its full drawing, so each time is drawn once per animation.
+its window (`from <= t < to`, with a small tolerance), and in the shadow's
+calls (several frames at once: the copies have no wake). ggplot2 draws
+empty data as a `zeroGrob`, and the grob cache of each copy keeps its full
+drawing, so each time is drawn once per animation.
 
 `geom_spatraster_time()` calls `tidyterra::geom_spatraster()` on the whole
 raster, which gives one layer with a row per raster layer (a list column
@@ -103,20 +139,19 @@ split, its colour scale is trained over all the times.
 
 ## Numbers
 
-None timed. The article's new section (60 frames, heads) renders in about
-the time of the paths animation; the whole article took 58 s
-(laptopX1gen14, 19 Dec, `a40377f`, four workers for the third animation).
+None timed. The whole article took 58 s with its new section
+(laptopX1gen14, 19 Dec, `45618e8`, four workers for the third animation).
 
 ## Open questions
 
+- Fade between the layers of a raster, as moveVis's `fade_raster`? It
+  needs a raster per frame, which the grob cache cannot keep.
+- Crop rasters to the limits of the plot before drawing them (moveVis's
+  `crop_raster`)? Users can crop them themselves.
 - The background image of all the static layers (`animation_speed.md`,
   "Open questions") would need one image per window of the layers that
   change.
-- A changing layer whose times are a relative `time` (e.g. days since
-  fledging) has no meaning, since each bird has its own start: such layers
-  go with calendar time only. Not checked: a numeric `time` with a numeric
-  column of the same name in another layer is split as usual.
-- With heads, the shortcut B of `animation_speed.md` (no tweening when
-  each time step has its own frame) looks at the frames of all the
+- With current points, the shortcut B of `animation_speed.md` (no tweening
+  when each time step has its own frame) looks at the frames of all the
   animated layers together; see the open question there on tracks with
   gaps.

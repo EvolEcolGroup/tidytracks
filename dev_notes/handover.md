@@ -29,7 +29,7 @@ documents listed in `README.md`.
 | `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (in PR #135) |
 | `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit; `dev` merged in, 0.3.0.9004 | `animate_map_speed` | yes | no (PR #135 into `dev`, task 18) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 closed; in #135) |
-| `animation_options` | Lizzie's three options of `animate_map()` (heads, `time` and labels, layers that change over time, `geom_spatraster_time()`) and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`) | yes | no (PR into `render_animation`, task 20) |
+| `animation_options` | Lizzie's three options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`) | yes | no (PR into `render_animation`, task 20) |
 | `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | no (ask Andrea) | no (task 21) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -307,20 +307,27 @@ The next steps of `summary.md`, in the same order and with the same labels.
 
 ### 20. **P2** [review] Review and merge Lizzie's animation options (`animation_options`)
 
-- **What:** Lizzie's three wishes (19 Dec): `animate_map(heads = TRUE)`
-  (big points at the heads of thin trails), `time =` (another column, e.g.
-  days since fledging) with `label_format` as a function ("Month 1"), and
-  layers that change over time (a column named as the time column of the
-  tracks, or `geom_spatraster_time()` for a raster with `terra::time()`).
-  One commit each, with tests, roxygen and NEWS, then the article section.
-  Design: `dev_notes/animation_options.md`.
+- **What:** Lizzie's three wishes (19 Dec): `animate_map(points =
+  "current")` (big points at the heads of thin trails), `time_label` (a
+  column of labels, e.g. "Day 3") and `label_format` as a function, and
+  layers that change over time, shown at the time closest to each frame (a
+  column named as the time column of the tracks, or
+  `geom_spatraster_time()` for a raster with `terra::time()`). Built one
+  commit each, then revised after Lizzie read them (`heads` became
+  `points`, `time`, which aligned the animals, became `time_label`, latest
+  time became closest time, as moveVis; Andrea's choices), with the
+  article teaching both ways of labelling. Design and decisions:
+  `dev_notes/animation_options.md`.
 - **PR:** into `render_animation` (Andrea's plan), so it joins #135. If
   #135 merges first, GitHub moves the PR to `dev`: then add a version bump
   as its last commit.
-- **Checked:** the animation tests (88, with the two-worker test of a
-  changing layer on the installed branch), lint, spelling, the examples,
-  frames looked at, the article rendered (58 s). R CMD check: see the PR.
-- **Done when:** merged; tell Lizzie the syntax (the PR description).
+- **Checked:** the animation tests (each changed test fails on the code
+  before the review), the two-worker test of a changing layer on the
+  installed branch, lint, spelling, the examples, frames looked at, the
+  article rendered (58 s; its animation checked frame by frame). R CMD
+  check: see the PR.
+- **Done when:** merged; the PR description answers Lizzie's notes point
+  by point.
 
 ### 21. **P2** [decide] CRAN submission: push `cran-fixes-2026-12-19`?
 
