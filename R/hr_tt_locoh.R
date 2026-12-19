@@ -221,11 +221,10 @@ hr_tt_locoh <- function(
     factor(group_index, levels = seq_along(group_labels))
   )
 
-  group_id <- NULL # hack to avoid it being flagged as global in checks
   # one result per group, in the order in which they are returned (rather
   # than in the order in which the groups appear in x), as for the values of
   # n; all groups have locations
-  geometry <- foreach::foreach(group_id = seq_along(group_labels)) %do% {
+  geometry <- lapply(seq_along(group_labels), function(group_id) {
     # Create the home range for each level (without a CRS, which is set
     # for all groups at once below)
     locoh_one_group(
@@ -235,7 +234,7 @@ hr_tt_locoh <- function(
       levels = levels,
       buffer = buffer
     )
-  }
+  })
 
   # the isopleths of all groups, and their areas, computed in one call
   geometry <- sf::st_sfc(unlist(geometry, recursive = FALSE))

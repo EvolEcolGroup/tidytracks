@@ -49,7 +49,6 @@
 #' @family shadows
 #'
 #' @importFrom ggplot2 ggproto
-#' @importFrom scales alpha
 #' @importFrom tweenr tween_at
 #' @importFrom vctrs vec_rbind
 #' @keywords internal
@@ -93,6 +92,41 @@ shadow_wake_build <- function(
       exclude_phase = exclude_phase
     )
   )
+}
+
+#' Set the opacity of colours
+#'
+#' Internal function: replaces the alpha channel of `colour` with `alpha`, as
+#' `set_alpha()` does (colours that are `NA` stay `NA`, and an `NA` alpha
+#' keeps the alpha of the colour).
+#'
+#' @param colour A character vector of colours (names or hex strings).
+#' @param alpha A numeric vector of opacities, between 0 and 1, recycled to
+#'   the length of `colour`.
+#' @returns A character vector of hex colours, `#RRGGBB` when opaque and
+#'   `#RRGGBBAA` otherwise.
+#' @keywords internal
+#' @noRd
+set_alpha <- function(colour, alpha) {
+  # red, green, blue and alpha of each colour, from 0 to 255 (an NA colour
+  # gives transparent white, and is set back to NA below)
+  rgba <- grDevices::col2rgb(colour, alpha = TRUE)
+  alpha <- rep_len(alpha, length(colour))
+  # an NA alpha keeps the alpha of the colour
+  keep <- is.na(alpha)
+  alpha[keep] <- rgba["alpha", keep] / 255
+  out <- grDevices::rgb(
+    rgba["red", ],
+    rgba["green", ],
+    rgba["blue", ],
+    alpha = round(alpha * 255),
+    maxColorValue = 255
+  )
+  # opaque colours are written without their alpha (as by set_alpha())
+  opaque <- round(alpha * 255) == 255
+  out[opaque] <- substr(out[opaque], 1, 7)
+  out[is.na(colour)] <- NA
+  out
 }
 
 # modified ggproto to go with the new shadow wake
@@ -234,7 +268,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
           col_sub <- d$colour[no_alpha]
           cur_alpha <- grDevices::col2rgb(col_sub, alpha = TRUE)["alpha", ] /
             255
-          d$colour[no_alpha] <- scales::alpha(
+          d$colour[no_alpha] <- set_alpha(
             col_sub,
             tweenr::tween_at(params$alpha, cur_alpha, i_sub, params$falloff)
           )
@@ -243,7 +277,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
           fill_sub <- d$fill[no_alpha]
           cur_alpha <- grDevices::col2rgb(fill_sub, alpha = TRUE)["alpha", ] /
             255
-          d$fill[no_alpha] <- scales::alpha(
+          d$fill[no_alpha] <- set_alpha(
             fill_sub,
             tweenr::tween_at(params$alpha, cur_alpha, i_sub, params$falloff)
           )
@@ -251,7 +285,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
         if (!is.null(d$edge_colour)) {
           ec_sub <- d$edge_colour[no_alpha]
           cur_alpha <- grDevices::col2rgb(ec_sub, alpha = TRUE)["alpha", ] / 255
-          d$edge_colour[no_alpha] <- scales::alpha(
+          d$edge_colour[no_alpha] <- set_alpha(
             ec_sub,
             tweenr::tween_at(params$alpha, cur_alpha, i_sub, params$falloff)
           )
@@ -259,7 +293,7 @@ ShadowWakeBuild <- ggplot2::ggproto(   # nolint: object_name_linter.
         if (!is.null(d$edge_fill)) {
           ef_sub <- d$edge_fill[no_alpha]
           cur_alpha <- grDevices::col2rgb(ef_sub, alpha = TRUE)["alpha", ] / 255
-          d$edge_fill[no_alpha] <- scales::alpha(
+          d$edge_fill[no_alpha] <- set_alpha(
             ef_sub,
             tweenr::tween_at(params$alpha, cur_alpha, i_sub, params$falloff)
           )

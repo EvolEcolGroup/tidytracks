@@ -125,15 +125,14 @@ hr_tt_mcp <- function(x, levels = c(0.5, 0.95)) {
     factor(group_index, levels = seq_along(group_labels))
   )
 
-  group_id <- NULL # hack to avoid it being flagged as global in checks
   # one result per group, in the order in which they are returned (rather
   # than in the order in which the groups appear in x); all groups have
   # locations
-  geometry <- foreach::foreach(group_id = seq_along(group_labels)) %do% {
+  geometry <- lapply(seq_along(group_labels), function(group_id) {
     # Create MCP for each level (without a CRS, which is set for all groups
     # at once below)
     mcp_one_group(xy[group_rows[[group_id]], , drop = FALSE], levels)
-  }
+  })
 
   # Create a tibble with the results of all groups in one go (creating a
   # tibble for each group and combining them takes much longer when there

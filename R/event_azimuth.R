@@ -14,12 +14,13 @@
 #' event_azimuth(example_tt)
 event_azimuth <- function(x, units = "degrees") {
   # move2::mt_azimuth() returns radians if no units are given, and gives an
-  # error for events without a location (empty geometry)
+  # error for events without a location (empty geometry), and for an object
+  # without events (in move2 0.6.0), which gets an empty vector below
   located <- !sf::st_is_empty(x)
-  if (all(located)) {
+  if (all(located) && nrow(x) > 0) {
     return(move2::mt_azimuth(x, units = units))
   }
-  # without any location, there is no azimuth
+  # without any location (or without events), there is no azimuth
   if (!any(located)) {
     return(units::set_units(
       units::as_units(rep(NA_real_, nrow(x)), "rad"),

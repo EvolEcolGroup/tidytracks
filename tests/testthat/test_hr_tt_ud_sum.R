@@ -45,3 +45,16 @@ test_that("hr_tt_ud_sum sums UDs estimated with different bandwidths", {
     "all UDs should have the same extent and resolution"
   )
 })
+
+test_that("hr_tt_ud_sum needs UDs to sum", {
+  boar_tt <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
+  boar_kde <- hr_tt_kde(boar_tt, res = as_units(50, "m"))
+  expect_error(hr_tt_ud_sum(boar_kde[0, ]), "x has no UDs")
+  expect_error(hr_tt_ud_sum(list()), "x has no UDs")
+  # a group without UDs, kept with .drop = FALSE
+  boar_kde$sex <- factor(c("f", "f", "m", "m"), levels = c("f", "m", "u"))
+  expect_error(
+    hr_tt_ud_sum(dplyr::group_by(boar_kde, sex, .drop = FALSE)),
+    "x has no UDs"
+  )
+})

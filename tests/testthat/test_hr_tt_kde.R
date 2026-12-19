@@ -23,17 +23,14 @@ test_that("hr_tt_kde works with multiple tracks", {
   # test autoplot for the hr_tt_ud_tbl object
   p <- autoplot(boar_kde)
   expect_true(inherits(p, "ggplot"))
-  expect_true(inherits(p, "patchwork"))
-  # it should have 4 elements
-  expect_equal(length(p), 4)
-  # plot just two plots
+  # one layer (and panel) per UD
+  expect_length(p$layers, 4)
+  # plot just two UDs
   p2 <- autoplot(boar_kde, id_to_plot = c(1, 3))
-  # it should have 2 elements
-  expect_equal(length(p2), 2)
+  expect_length(p2$layers, 2)
   # now plot just one
   p3 <- autoplot(boar_kde, id_to_plot = 2)
-  # it should have 1 element
-  expect_equal(length(p3), 1)
+  expect_length(p3$layers, 1)
 
   # use a tt that is not grouped
   boar_tt2 <- readRDS(file.path(test_path("testdata"), "wildboar_tt.rds"))
@@ -335,6 +332,19 @@ test_that("hr_tt_kde ignores events without a location", {
   expect_error(
     hr_tt_kde(boar_tt_empty, res = as_units(50, "m")),
     "each group must contain at least one event with a location"
+  )
+  # nor can x without any location, or without events
+  sf::st_geometry(boar_tt_empty) <- sf::st_sfc(
+    rep(list(sf::st_point()), nrow(boar_tt_empty)),
+    crs = sf::st_crs(boar_tt)
+  )
+  expect_error(
+    hr_tt_kde(boar_tt_empty, res = as_units(50, "m")),
+    "x has no events with a location"
+  )
+  expect_error(
+    hr_tt_kde(boar_tt[0, ], res = as_units(50, "m")),
+    "x has no events with a location"
   )
 })
 

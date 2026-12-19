@@ -119,6 +119,7 @@ test_that("render_animation falls back on gganimate::animate", {
 test_that("render_animation draws the same frames on two workers", {
   skip_on_cran()
   skip_if_not_installed("future")
+  skip_if_not_installed("tidyterra")
   # the workers load the installed tidytracks, not the one loaded by
   # load_all() of devtools
   skip_if(

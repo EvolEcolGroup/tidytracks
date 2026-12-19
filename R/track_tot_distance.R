@@ -41,6 +41,10 @@ track_tot_distance <- function(x, units = as_units("m")) {
     )
   )
 
+  # without tracks, there are no distances (rather than NULL)
+  if (is.null(tot_distance)) {
+    tot_distance <- units::as_units(numeric(0), "m")
+  }
   # Convert the distance to the specified units
   tot_distance <- units::set_units(tot_distance, units, mode = "standard")
 

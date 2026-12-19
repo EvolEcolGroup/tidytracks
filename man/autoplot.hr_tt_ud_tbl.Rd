@@ -22,17 +22,18 @@ plot layout. If \code{NULL}, the layout is determined automatically.}
 \item{...}{Not used.}
 }
 \value{
-A patchwork plot object created with \code{\link[patchwork:wrap_plots]{patchwork::wrap_plots()}}. When
-one utilisation distribution is selected, the result is a single-panel
-plot composition; when multiple utilisation distributions are selected,
-the result is a multi-panel plot composition.
+A \code{ggplot} object, with one panel (facet) per utilisation
+distribution.
 }
 \description{
 This autoplot function can be used to plot all or a subset of UDs from a
 tibble of UDs created by \code{\link[=hr_tt_kde]{hr_tt_kde()}}. The UDs are identified by the
 columns before \code{method} (the grouping variables used to estimate them), or
 else by the first column of the tibble. The layout of the plots can be
-specified with the \code{layout} argument, and it is assembled with \code{patchwork}.
+specified with the \code{layout} argument: each UD is drawn in its own panel
+(a facet), titled with its id, on a shared colour scale. UDs with more than
+500,000 cells are sampled on a regular grid of about 500,000 cells for
+plotting.
 }
 \examples{
 # project example_tt (in longitude/latitude) to an equal-area projection

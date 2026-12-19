@@ -6,7 +6,7 @@ Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
 14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
 release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14);
 task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); tasks
-16-18 and the animation branches on 2026-12-19 (laptopX1gen14). "Local"
+16-20 and the animation branches on 2026-12-19 (laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
@@ -16,6 +16,7 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
+| `trim_dependencies` | drops foreach, purrr, scales, tidyr, patchwork and tidyterra from Imports (PR #133); worktree `~/git/tidytracks_trimdeps` on laptopX1gen14 | `dev` (`75e60e8`) | deleted on origin after the merge | yes (#133, 19 Dec) |
 | `move2utilsbug` | two draft move2utils bug reports, now copied to `dev_notes/` | `main` | yes | no (no PR) |
 | `fpt` | Lizzie: first passage time; reviewed in `codereview_fpt` | `dev` | yes | no |
 | `codereview_fpt` | review of `fpt`: fixes, speed-up, new defaults, article; report in `dev_notes/code_review_fpt_2026-11.md` | `fpt` | yes | no (PR #101) |
@@ -24,7 +25,7 @@ documents listed in `README.md`.
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
 | `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (no PR yet: after #134) |
-| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit | `animate_map_speed` | yes | no (PR into `dev` after #133, task 17) |
+| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit | `animate_map_speed` | yes | no (PR into `dev`, task 18) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land, bump to 0.3.0.9003; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 into `speed_up_anim_article`) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -236,10 +237,41 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Done when:** the website builds without the pin, on `dev` and `main`.
 - **Resolved by Lizzie's `433ab1b`** (19 Dec, branch
   `speed_up_anim_article`: a stored basemap, `basemaps` out of Suggests,
-  the pin removed). Done once that branch is in `dev` (task 17) and the
+  the pin removed). Done once that branch is in `dev` (task 18) and the
   website builds.
 
-### 17. **P2** [claude] After #133 merges: one PR of `render_animation` into `dev`
+### 17. **P2** [review] Review and merge PR #133 (fewer dependencies) (done)
+
+- **Merged** into `dev` on 19 Dec (merge commit), at Andrea's request.
+- **Left:** a move2 report (below); remove the worktree
+  `~/git/tidytracks_trimdeps` on laptopX1gen14 and the local branch.
+- **Empty objects, upstream:** move2 0.6.0's `mt_time_lags()`
+  (`event_interval()`), `mt_azimuth()`, `mt_track_lines()`
+  (`track_lines()`), `to_move()` and `mt_is_time_ordered()` fail on an
+  object without events ("Not all tracks are grouped"). tidytracks works
+  around it in `event_azimuth()` and `check_time_ordered()`; the re-exports
+  still fail. Andrea to report it (with the upstream reports of task 9).
+
+
+- **What it does:** one commit per package. foreach loops become
+  `lapply()`; purrr calls become `Map()`/`lapply()`; tidyr's `unite()` becomes
+  `paste()`, and its `unnest()` in `isopleth_table()` (`R/hr_tt_ud_iso.R`)
+  becomes repeated rows bound to `vctrs::vec_rbind()`; `scales::alpha()`
+  becomes `set_alpha()` (`R/shadow_wake_build.R`);
+  `autoplot.hr_tt_ud_tbl()` is a faceted ggplot with `geom_raster()` and
+  `coord_sf()`, without patchwork and tidyterra.
+- **Checked:** `isopleth_table()` gives `identical()` results on the 27
+  calls of the home-range tests; `set_alpha()` matches `scales::alpha()` on
+  603 colours; `autoplot()` of three UDs of 167 million cells takes 2.2 s
+  (2.8 s before); R CMD check clean (0 errors, 0 warnings).
+- **Gotcha:** `coord_sf()` must not get `default_crs`: with it, ggplot2
+  draws `geom_raster()` as one rectangle per cell (33 s instead of 2 s).
+- **Not done:** no before/after benchmark of `tt_split_trips()` or the
+  home-range functions (`lapply()` has less overhead than foreach).
+- **Version:** #133 merged first at 0.3.0.9003, so the
+  `speed_up_anim_article` PR must bump to 0.3.0.9004.
+
+### 18. **P2** [claude] One PR of `render_animation` into `dev` (after #133)
 
 - **Andrea (19 Dec):** `trim_dependencies` (#133, another session) merges
   first. Then merge `dev` into `render_animation`, and open one PR into
@@ -256,7 +288,7 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Done when:** the PR is merged; the website of `dev` builds without the
   purrr pin (task 16).
 
-### 18. **P3** [decide] Background image for static layers?
+### 19. **P3** [decide] Background image for static layers?
 
 - Draw the static layers under the tracks into one image per animation:
   at most ~20% faster (medium land in the first animation), ~5% in the

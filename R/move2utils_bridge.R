@@ -208,6 +208,11 @@ check_time_ordered <- function(x) {
   # fixed by tt_order_time(), so they get the same error. callers check that x
   # is a move2 object first, so no other error is expected here
   # duplicated times are allowed (the default of mt_is_time_ordered())
+  # an object without events is ordered (mt_is_time_ordered() gives an error
+  # for it, in move2 0.6.0)
+  if (nrow(x) == 0) {
+    return(invisible(NULL))
+  }
   ordered <- tryCatch(
     move2::mt_is_time_ordered(x),
     error = function(e) FALSE
