@@ -60,8 +60,11 @@ buffalo_sub <- buffalo_tt \%>\%
   dplyr::group_by(track) \%>\%
   dplyr::slice_head(n = 100) \%>\%
   dplyr::ungroup()
+\donttest{
+# fitting takes a few seconds
 buffalo_fit <- ctmm_tt_fit(buffalo_sub, model = "ou")
 ctmm_tt_summary(buffalo_fit)
+}
 \dontshow{\}) # examplesIf}
 }
 \references{

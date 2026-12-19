@@ -51,8 +51,11 @@
 #'   dplyr::group_by(track) %>%
 #'   dplyr::slice_head(n = 100) %>%
 #'   dplyr::ungroup()
+#' \donttest{
+#' # fitting takes a few seconds
 #' buffalo_fit <- ctmm_tt_fit(buffalo_sub, model = "ou")
 #' ctmm_tt_summary(buffalo_fit)
+#' }
 ctmm_tt_summary <- function(x, level = 0.95) {
   check_ctmm_installed()
   stopifnot_ctmm_tt_fit_tbl(x)
