@@ -69,6 +69,7 @@ Suggests:
     move2utils,
     quadprog,
     rnaturalearth,
+    scales,
     testthat (>= 3.0.0),
     tidyr,
     tidyterra,
