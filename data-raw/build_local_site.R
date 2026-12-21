@@ -125,9 +125,3 @@ gh_hits <- vapply(
   function(f) any(grepl("evolecolgroup", readLines(f, warn = FALSE), ignore.case = TRUE)),
   logical(1)
 )
-if (any(gh_hits)) {
-  message(
-    "Note: ", sum(gh_hits), " HTML/JSON file(s) still reference 'evolecolgroup' ",
-    "(from DESCRIPTION / README.md). Re-run this script after anonymising those files."
-  )
-}
