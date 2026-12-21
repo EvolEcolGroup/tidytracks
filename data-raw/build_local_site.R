@@ -112,16 +112,3 @@ message(
     total_mb
   )
 )
-
-# Helpful reminder for anonymisation: check if repository links appear in HTML
-html_files <- list.files(
-  site_dir,
-  pattern = "\\.(html|json)$",
-  recursive = TRUE,
-  full.names = TRUE
-)
-gh_hits <- vapply(
-  html_files,
-  function(f) any(grepl("evolecolgroup", readLines(f, warn = FALSE), ignore.case = TRUE)),
-  logical(1)
-)
