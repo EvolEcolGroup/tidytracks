@@ -5,7 +5,8 @@ Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 on 2026-12-11, with the PRs merged since; r-universe and the website on
 2026-12-16 (laptopX1gen14); faster animations and fewer dependencies (PR
 #133) on 2026-12-19; PR #135, Lizzie's animation options and CRAN on the
-evening of 2026-12-19, and their CI that night.
+evening of 2026-12-19, and their CI that night; `animate_map()` timestamp
+warnings on 2026-12-21.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -67,9 +68,11 @@ cores, Windows included: the article's year-long animation went from 145 s
 to 27 s on four cores (laptop, indicative). Lizzie's three wishes are on
 `animation_options`, with a PR into `render_animation`, revised after her
 review: points at the heads of thin trails (`points = "current"`), labels
-from a column (`time_label`) or a function ("Day 3"), and layers that
+from a column (`time_label`) or a function ("Day 3"), layers that
 change under the tracks, shown at the closest time as in moveVis (e.g.
-monthly sea ice; `geom_spatraster_time()` for rasters). On Windows, frames
+monthly sea ice; `geom_spatraster_time()` for rasters), and warnings when
+track timestamps are irregular or poorly shared across concurrent tracks
+(< 75% of overlapping timestamps). On Windows, frames
 are drawn with cairo (2.6 times faster than R's default device); both PRs
 pass R CMD check on all platforms. BMP frames were tried and dropped (4%
 faster to draw, but 40 times larger videos).

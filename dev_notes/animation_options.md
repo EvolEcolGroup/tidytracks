@@ -7,13 +7,18 @@ PR #135), and revised after Lizzie read the first version (same day):
 - points at the heads of their trails (`points = "current"`);
 - labels from a column (`time_label`) or from a function (`label_format`);
 - layers that change under the tracks over time (e.g. monthly sea ice),
-  with `geom_spatraster_time()` for rasters.
+  with `geom_spatraster_time()` for rasters;
+- warnings when track timestamps are not regular or when fewer than 75% of
+  overlapping timestamps are shared between individuals (21 Dec, Lizzie's
+  follow-up suggestion).
 
 The code is in:
 - `R/animate_map.R`: `paths_to_heads()`, `time_label_steps()`,
-  `frame_label_function()`, `split_timed_layers()`, and
+  `frame_label_function()`, `split_timed_layers()`,
+  `check_animation_timestamps()`, and
   `TransitionTimeTracks$setup_params2()` and `$get_frame_data()`;
 - `R/geom_event_path.R`: the attributes of the final events;
+- `R/geom_event_point.R`: the `tidytracks_track_col` attribute;
 - `R/geom_spatraster_time.R`.
 
 The speed work it builds on is in `animation_speed.md`.
@@ -65,6 +70,9 @@ animate_map(map)
 | Each frame shows the time closest to it (windows between midpoints), as moveVis | first the latest time at or before the frame; an argument for both | as moveVis; no blank frames before the first time; layers are dated at the middle of their period | 2026-12-19 | Andrea (Lizzie's review) |
 | No fading between rasters | moveVis's `fade_raster` | a new raster on every frame: no cache, much slower | 2026-12-19 | Claude (open question) |
 | Dates of a changing layer are midnight in the tracks' time zone | UTC | days start where the tracks are | 2026-12-19 | Claude |
+| Regularity check allows integer multiples of the median step | strict equality of all steps | tracks from `tt_regular_time(..., max_time_lag = ...)` or with dropped empty fixes stay on the regular grid and should not warn | 2026-12-21 | Claude |
+| Shared-timestamp check measures overlap among concurrent timestamps only, threshold 75% | fraction of all timestamps; 50% threshold | partially overlapping tracks (e.g. buffalo after `snap_times = TRUE`) share only ~22% of all timestamps but 100% of overlapping ones; 75% catches one unaligned track among ten (50%) while passing aligned tracks with gaps (e.g. wanderer with `max_time_lag = 24h`, 95%) | 2026-12-21 | Claude |
+| Single combined warning when both checks fail | two separate `warning()` calls | raw multi-track datasets trigger both; one message pointing to `tt_regular_time(..., snap_times = TRUE)` is clearer and cleaner to test | 2026-12-21 | Claude |
 
 ## moveVis, for comparison
 
@@ -136,6 +144,25 @@ raster, which gives one layer with a row per raster layer (a list column
 of single-layer `SpatRaster`s) and one empty layer that sets the CRS, and
 tags the first with `tidytracks_times`. As a single layer before the
 split, its colour scale is trained over all the times.
+
+**Timestamp warnings.** `check_animation_timestamps()`, called by
+`animate_map()` right after detecting the track layer:
+
+- reconstructs all located events of the detected layer (combining `data`
+  with `tidytracks_final_events` for path layers, so the last step of each
+  track is checked too); `geom_event_point()` now also sets
+  `tidytracks_track_col`;
+- checks within-track regularity by testing whether every consecutive time
+  difference is a positive integer multiple of the median positive
+  difference (within floating-point tolerance), catching jitter, irregular
+  cadences and duplicates while allowing gaps from `max_time_lag` or
+  missing locations;
+- for multiple tracks, uses a sweep line (`O(N log N)`) over each track's
+  `[start, end]` span to find timestamps where at least two tracks overlap,
+  and checks whether at least 75% of those overlapping timestamps are
+  present in two or more tracks;
+- emits a single warning pointing to `tt_regular_time()` (and
+  `snap_times = TRUE` whenever tracks overlap).
 
 ## Numbers
 

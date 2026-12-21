@@ -9,6 +9,7 @@ task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); tasks
 16-20 and the animation branches on 2026-12-19 (laptopX1gen14); tasks
 18, 20 and 21 (PR #135, Lizzie's options, CRAN) on the evening of
 2026-12-19, and their CI and the BMP benchmark that night
+(laptopX1gen14); timestamp warnings on `animation_options` on 2026-12-21
 (laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
@@ -30,7 +31,7 @@ documents listed in `README.md`.
 | `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (in PR #135) |
 | `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit; `dev` merged in, 0.3.0.9004 | `animate_map_speed` | yes | no (PR #135 into `dev`, task 18) |
 | `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 closed; in #135) |
-| `animation_options` | Lizzie's three options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`, merged again at `c3d6270`) | yes | no (PR #136 into `render_animation`, task 20) |
+| `animation_options` | Lizzie's options of `animate_map()` (`points = "current"`, `time_label` and label functions, layers that change over time, `geom_spatraster_time()`, timestamp regularity and overlap warnings), revised after her review, and an article section; `dev_notes/animation_options.md`; no version bump | `render_animation` (`5e01e91`, merged again at `c3d6270`) | yes | no (PR #136 into `render_animation`, task 20) |
 | `cran-fixes-2026-12-19` | fixes for CRAN (R-hub workflow, `Additional_repositories`, no Rd links to move2utils, tests skipped on CRAN, a `\donttest{}` example, codecov URL) | `render_animation` (`5e01e91`) | yes (19 Dec, Andrea) | no (PR into `dev` once #135 is merged, task 21) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -331,7 +332,11 @@ The next steps of `summary.md`, in the same order and with the same labels.
 - **Checked:** the animation tests (each changed test fails on the code
   before the review), the two-worker test of a changing layer on the
   installed branch, lint, spelling, the examples, frames looked at, the
-  article rendered (58 s; its animation checked frame by frame). CI
+  article rendered (58 s; its animation checked frame by frame). On 21 Dec,
+  added `check_animation_timestamps()` (`6923efc`): warns on irregular
+  within-track timestamps or when fewer than 75% of overlapping timestamps
+  are shared across tracks; `devtools::check(vignettes = FALSE)` gives 0
+  errors, 0 warnings, 0 lints, 0 spelling issues. CI
   passes on all platforms but codecov/patch (94.2%, target 94.8%), after
   `e56c81e`: `.lintr` no longer runs `object_usage_linter` on
   `vignettes/articles` (it loaded `av`, whose ffmpeg libraries the lint

@@ -3,6 +3,22 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-21 (laptopX1gen14): `animate_map()` timestamp warnings on `animation_options`
+
+- **Lizzie's follow-up suggestion** (integrated into `animation_options`,
+  `6923efc`): `animate_map()` now warns if within-track timestamps do not
+  lie on a regular time grid (allowing integer-multiple gaps from
+  `max_time_lag` or dropped empty fixes), or if multiple tracks share
+  fewer than 75% of timestamps where tracks overlap, pointing to
+  `tt_regular_time(..., snap_times = TRUE)`.
+- `geom_event_point()` now also stamps `tidytracks_track_col`; both
+  failures emit a single combined warning.
+- **Checked:** new tests verified to fail before the change and pass
+  after (205 animation tests pass); verified on raw, snapped and unsnapped
+  wanderer, shag and buffalo datasets; 0 lints (`lint_package()`), 0
+  spelling issues, `devtools::check(vignettes = FALSE)` 0 errors, 0
+  warnings. Updated `animation_options.md`.
+
 ## 2026-12-19 (laptopX1gen14): CI of #135 and #136; BMP frames dropped
 
 - **PR #135:** R CMD check passes on all five platforms, Windows included,
