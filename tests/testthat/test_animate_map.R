@@ -884,3 +884,105 @@ test_that("point animation handles events without a location", {
   # building the frames tweens the points between time steps
   expect_no_error(ggplot2::ggplot_build(result))
 })
+
+# ===========================================================================
+# animate_map — warnings for irregular or unaligned timestamps
+# ===========================================================================
+
+test_that("geom_event_point retains tidytracks_track_col attribute", {
+  p <- make_points_map(x)
+  expect_identical(attr(p$layers[[1]]$data, "tidytracks_track_col"), "bird_id")
+})
+
+test_that("animate_map warns on non-regular timestamps", {
+  # single track with an irregular step (the last step is 15 min, not 10 min)
+  x_one <- x |> dplyr::filter(bird_id == "A")
+  x_irreg <- x_one
+  x_irreg$date_time[10] <- x_irreg$date_time[10] + 300
+  # caught for both path layers (where the final event is stored separately)
+  # and point layers
+  expect_warning(
+    animate_map(make_paths_map(x_irreg)),
+    "not regular.*tt_regular_time\\(\\)"
+  )
+  expect_warning(
+    animate_map(make_points_map(x_irreg)),
+    "not regular.*tt_regular_time\\(\\)"
+  )
+  # duplicate timestamps within a track also warn
+  x_dup <- x_one
+  x_dup$date_time[4] <- x_dup$date_time[3]
+  expect_warning(animate_map(make_points_map(x_dup)), "not regular")
+})
+
+test_that("animate_map does not warn on regular grids with gaps", {
+  # dropping a fix leaves a 20-minute gap (an exact multiple of 10 minutes),
+  # as produced by tt_regular_time(..., max_time_lag = ...)
+  x_gap <- x |>
+    dplyr::filter(bird_id == "A") |>
+    dplyr::slice(-4)
+  expect_no_warning(animate_map(make_paths_map(x_gap)))
+  expect_no_warning(animate_map(make_points_map(x_gap)))
+})
+
+test_that("animate_map warns when concurrent tracks share few timestamps", {
+  # regular tracks shifted by 5 minutes (as without snap_times = TRUE):
+  # 0% of overlapping timestamps are shared
+  x_shifted <- x
+  x_shifted$date_time[x_shifted$bird_id == "B"] <-
+    x_shifted$date_time[x_shifted$bird_id == "B"] + 300
+  expect_warning(
+    animate_map(make_paths_map(x_shifted)),
+    "0% of timestamps where tracks overlap.*snap_times = TRUE"
+  )
+  expect_warning(
+    animate_map(make_points_map(x_shifted)),
+    "0% of timestamps where tracks overlap.*snap_times = TRUE"
+  )
+  expect_warning(
+    animate_map(make_trail_map(x_shifted), points = "current"),
+    "0% of timestamps where tracks overlap.*snap_times = TRUE"
+  )
+})
+
+test_that("animate_map does not warn on aligned or non-overlapping tracks", {
+  # aligned tracks starting at different times (100% of overlapping times
+  # shared)
+  expect_no_warning(animate_map(make_paths_map(x_late)))
+  expect_no_warning(animate_map(make_points_map(x_late)))
+  # regular tracks that do not overlap in time at all
+  x_disjoint <- x
+  x_disjoint$date_time[x_disjoint$bird_id == "B"] <-
+    x_disjoint$date_time[x_disjoint$bird_id == "B"] + 7200
+  expect_no_warning(animate_map(make_paths_map(x_disjoint)))
+  expect_no_warning(animate_map(make_points_map(x_disjoint)))
+})
+
+test_that("animate_map combines both timestamp warnings into one", {
+  # raw-like multi-track data: irregular steps and unaligned timestamps
+  x_both <- x
+  x_both$date_time[x_both$bird_id == "A"] <-
+    x_both$date_time[x_both$bird_id == "A"] +
+    c(0, 12, 5, 29, 3, 41, 7, 19, 2, 0)
+  x_both$date_time[x_both$bird_id == "B"] <-
+    x_both$date_time[x_both$bird_id == "B"] + 300 +
+    c(0, 17, 4, 23, 8, 31, 11, 2, 14, 0)
+  # emits a single warning mentioning both regularity and shared timestamps
+  expect_warning(
+    animate_map(make_paths_map(x_both)),
+    "not regular.*shared between individuals.*snap_times = TRUE"
+  )
+  # irregular concurrent tracks that still share 100% of timestamps warn only
+  # about regularity, while recommending snap_times = TRUE
+  x_irreg_shared <- x
+  x_irreg_shared$date_time[c(5, 15)] <- x_irreg_shared$date_time[c(5, 15)] + 120
+  expect_warning(
+    animate_map(make_points_map(x_irreg_shared)),
+    "^Track timestamps are not regular\\. .*snap_times = TRUE"
+  )
+})
+
+test_that("single-event tracks produce no timestamp warnings", {
+  x_single <- x |> dplyr::slice(c(1, 11))
+  expect_no_warning(animate_map(make_points_map(x_single)))
+})

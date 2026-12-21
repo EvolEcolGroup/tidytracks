@@ -11,6 +11,9 @@
   extent of the sea ice each month) change under the tracks over time, as do
   rasters with a layer for each time drawn by the new `geom_spatraster_time()`;
   each frame shows the time closest to it
+* `animate_map()` now warns if track timestamps are not regular, or if fewer
+  than 75% of overlapping timestamps are shared across multiple tracks,
+  pointing to `tt_regular_time(..., snap_times = TRUE)`
 * `autoplot()` of a table of UDs draws them as the panels of a single
   `ggplot` (titled with the ids of the UDs, on a shared colour scale) rather
   than as a patchwork, and samples UDs with more than 500,000 cells

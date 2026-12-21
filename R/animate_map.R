@@ -67,9 +67,12 @@
 #' }
 #'
 #' If your animation looks very jittery, with individuals not moving smoothly,
-#' it could be because the individuals do not have matching timestamps. Use
-#' \code{\link{tt_regular_time}} with `snap_times = TRUE` to ensure timestamps
-#' of all individuals match.
+#' it could be because timestamps are not regular or individuals do not have
+#' matching timestamps. `animate_map()` warns if within-track timestamps do not
+#' lie on a regular time grid, or if fewer than 75% of timestamps where tracks
+#' overlap are shared between individuals. Use \code{\link{tt_regular_time}}
+#' with `snap_times = TRUE` to regularise timestamps and align them across
+#' concurrent tracks.
 #'
 #' Rendering with as many frames as time steps (`nframes =
 #' attr(result, "n_timesteps")`, with regular time steps) is also the fastest:
@@ -236,6 +239,8 @@ animate_map <- function(
   # Pull the time column name and geometry type ("path" or "point") from the
   # detection result
   time_col <- detected$time_col
+  # Warn if timestamps are irregular or poorly shared across concurrent tracks
+  check_animation_timestamps(detected$data, time_col)
   # the track layers animated together: those of the points and the paths
   # with heads, otherwise the detected one
   animated <- if (heads) detected$all else list(detected)
@@ -703,6 +708,147 @@ tt_detect_layer_type <- function(p, layer_name = NULL, heads = FALSE) {
   }
 
   c(matches[[1L]], list(all = matches))
+}
+
+
+#' Internal helper: warn if track timestamps are irregular or poorly shared
+#'
+#' Animations step linearly over the unique timestamps of the track layer, so
+#' irregular intervals within tracks or unaligned timestamps across concurrent
+#' tracks produce jerky animations. Warns when:
+#' \itemize{
+#'   \item{Within-track time steps are not positive integer multiples of the
+#'     median time step (allowing gaps from `max_time_lag` or dropped empty
+#'     locations, while catching jitter, irregular sampling, incompatible
+#'     cadences and duplicates).}
+#'   \item{Among multiple tracks, fewer than `min_shared` of the timestamps
+#'     where at least two tracks overlap in time are shared by two or more
+#'     tracks.}
+#' }
+#'
+#' @param data The data frame of the detected track layer (as tagged by
+#'   `geom_event_path()` or `geom_event_point()`).
+#' @param time_col The name of the time column of the events.
+#' @param min_shared Minimum fraction of overlapping timestamps that must be
+#'   shared by at least two tracks before warning. Default `0.75`.
+#' @returns `invisible(NULL)`, called for its warning side effect.
+#' @keywords internal
+#' @noRd
+check_animation_timestamps <- function(data, time_col, min_shared = 0.75) {
+  track_col <- attr(data, "tidytracks_track_col") %||%
+    attr(data, "track_id_column")
+  if (
+    is.null(track_col) ||
+      !(track_col %in% names(data)) ||
+      !(time_col %in% names(data))
+  ) {
+    return(invisible(NULL))
+  }
+
+  # reconstruct all located events of the layer, including the final event of
+  # each track dropped by geom_event_path()
+  times <- data[[time_col]]
+  tracks <- data[[track_col]]
+  final <- attr(data, "tidytracks_final_events")
+  if (
+    !is.null(final) &&
+      time_col %in% names(final) &&
+      track_col %in% names(final)
+  ) {
+    times <- vctrs::vec_c(times, final[[time_col]])
+    tracks <- vctrs::vec_c(tracks, final[[track_col]])
+  }
+
+  t_num <- as.numeric(times)
+  keep <- !is.na(t_num) & !is.na(tracks)
+  if (sum(keep) < 2L) {
+    return(invisible(NULL))
+  }
+  t_num <- t_num[keep]
+  track_ids <- as.character(tracks[keep])
+  by_track <- lapply(split(t_num, track_ids), sort)
+
+  # 1. check whether within-track intervals lie on a regular time grid
+  # (allowing integer multiples of the step so gaps from max_time_lag or
+  # missing locations do not trigger a false warning)
+  diffs <- unlist(lapply(by_track, diff), use.names = FALSE)
+  irregular <- FALSE
+  if (length(diffs) > 0L) {
+    pos_diffs <- diffs[diffs > 0]
+    if (length(pos_diffs) == 0L) {
+      # only duplicate timestamps within tracks
+      irregular <- TRUE
+    } else {
+      step <- stats::median(pos_diffs)
+      # tolerance larger than floating-point rounding of POSIXct differences
+      tol <- max(1e-6 * step, 1e-13 * max(1, max(abs(t_num))))
+      multiples <- round(diffs / step)
+      irregular <- any(multiples < 1 | abs(diffs - multiples * step) > tol)
+    }
+  }
+
+  # 2. for multiple tracks, check the fraction of overlapping timestamps
+  # shared by at least two tracks
+  has_overlap <- FALSE
+  low_shared <- FALSE
+  shared_frac <- NA_real_
+  if (length(by_track) > 1L) {
+    u_list <- lapply(by_track, unique)
+    all_u <- unlist(u_list, use.names = FALSE)
+    u_t <- sort(unique(all_u))
+    m <- length(u_t)
+    # sweep line: count how many tracks' [start, end] spans cover each
+    # timestamp
+    starts <- vapply(u_list, `[`, numeric(1), 1L)
+    ends <- vapply(u_list, function(v) v[length(v)], numeric(1))
+    s_idx <- match(starts, u_t)
+    e_idx <- match(ends, u_t)
+    n_active <- cumsum(
+      tabulate(s_idx, m + 1L) - tabulate(e_idx + 1L, m + 1L)
+    )[seq_len(m)]
+    concurrent <- n_active >= 2L
+    has_overlap <- any(concurrent)
+    if (has_overlap) {
+      n_present <- tabulate(match(all_u, u_t), m)
+      shared_frac <- mean(n_present[concurrent] >= 2L)
+      low_shared <- shared_frac < min_shared
+    }
+  }
+
+  # emit a single clear warning explaining whichever check(s) failed
+  if (irregular && low_shared) {
+    warning(
+      "Track timestamps are not regular, and only ",
+      round(100 * shared_frac),
+      "% of timestamps where tracks overlap are shared between individuals. ",
+      "Animations work best after regularising and aligning timestamps with ",
+      "`tt_regular_time(..., snap_times = TRUE)`.",
+      call. = FALSE
+    )
+  } else if (irregular) {
+    hint <- if (has_overlap) {
+      "`tt_regular_time(..., snap_times = TRUE)`."
+    } else {
+      "`tt_regular_time()`."
+    }
+    warning(
+      "Track timestamps are not regular. ",
+      "Animations work best after regularising timestamps with ",
+      hint,
+      call. = FALSE
+    )
+  } else if (low_shared) {
+    warning(
+      "Only ",
+      round(100 * shared_frac),
+      "% of timestamps where tracks overlap are shared between individuals. ",
+      "Animations of multiple concurrent tracks work best when timestamps ",
+      "are aligned with `tt_regular_time(..., snap_times = TRUE)`.",
+      call. = FALSE
+    )
+  }
+
+  invisible(NULL)
 }
 
 

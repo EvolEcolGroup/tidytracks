@@ -75,6 +75,7 @@ geom_event_point <- function(
   attr(data, "tidytracks_geom") <- "event_point"
   attr(data, "tidytracks_data_name") <- data_name
   attr(data, "tidytracks_time_col") <- colname_time(data)
+  attr(data, "tidytracks_track_col") <- colname_track_id(data)
 
   ggplot2::geom_sf(
     mapping = mapping,

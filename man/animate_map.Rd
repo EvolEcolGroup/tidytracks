@@ -124,9 +124,12 @@ the months since a date, not since each animal fledged).}
 }
 
 If your animation looks very jittery, with individuals not moving smoothly,
-it could be because the individuals do not have matching timestamps. Use
-\code{\link{tt_regular_time}} with \code{snap_times = TRUE} to ensure timestamps
-of all individuals match.
+it could be because timestamps are not regular or individuals do not have
+matching timestamps. \code{animate_map()} warns if within-track timestamps do not
+lie on a regular time grid, or if fewer than 75\% of timestamps where tracks
+overlap are shared between individuals. Use \code{\link{tt_regular_time}}
+with \code{snap_times = TRUE} to regularise timestamps and align them across
+concurrent tracks.
 
 Rendering with as many frames as time steps (\code{nframes = attr(result, "n_timesteps")}, with regular time steps) is also the fastest:
 each time step is then a frame of its own, and nothing needs tweening
