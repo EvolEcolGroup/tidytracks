@@ -11,6 +11,36 @@ installs on any platform:
 | macOS (Intel) | `bin/macos-x86_64/tidytracks_<version>.tgz` | Pre-built binary (no Xcode tools required) |
 | Linux (or any OS from source) | `bin/source/tidytracks_<version>.tar.gz` | Source tarball |
 
+## Quick install with `pak` (recommended)
+
+Install directly from the anonymised repository with one command; `pak`
+installs the required CRAN dependencies automatically. If needed, first run
+`install.packages("pak")`.
+
+```r
+# Windows
+pak::pak("url::https://anonymous.4open.science/api/repo/tidytracks-3AEB/file/bin/windows/tidytracks_0.3.0.zip")
+
+# macOS (Apple Silicon: M1–M4)
+pak::pak("url::https://anonymous.4open.science/api/repo/tidytracks-3AEB/file/bin/macos-arm64/tidytracks_0.3.0.tgz")
+
+# macOS (Intel)
+pak::pak("url::https://anonymous.4open.science/api/repo/tidytracks-3AEB/file/bin/macos-x86_64/tidytracks_0.3.0.tgz")
+
+# Linux (or source install on any OS)
+pak::pak("url::https://anonymous.4open.science/api/repo/tidytracks-3AEB/file/bin/source/tidytracks_0.3.0.tar.gz")
+```
+
+The binary packages were built with R 4.6. If installation fails on another
+version of R, use the source package instead (this needs Rtools on Windows, or
+the Xcode command line tools on macOS).
+
+Then open the bundled documentation website with
+`tidytracks::tt_browse_site()` (see section 3).
+
+Alternatively, to install from a downloaded copy of this repository, follow
+the steps below.
+
 ## 1. Install CRAN dependencies
 
 Because `install.packages(..., repos = NULL)` installs a local archive without
