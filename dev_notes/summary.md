@@ -3,7 +3,8 @@
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
 on 2026-12-11, with the PRs merged since; r-universe and the website on
-2026-12-16 (laptopX1gen14); fewer dependencies (PR #133) on 2026-12-19.
+2026-12-16 (laptopX1gen14); faster animations and fewer dependencies (PR
+#133) on 2026-12-19.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -54,7 +55,22 @@ failed. The pkgdown workflow now pins purrr to 1.2.2 (#127), and both sites
 build. Readers who run the article with purrr 1.3.0 still get the error.
 
 **Next steps**
-- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin.
+- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin. *Resolved by Lizzie's `433ab1b` (stored basemap, pin removed), once `speed_up_anim_article` is in `dev`.*
+
+## Faster animations and parallel rendering (one PR after #133)
+
+**Status.** `animate_map()` animations render about twice as fast on one
+core, and `render_animation()` draws the frames on several cores, Windows
+included (futures): the article's year-long animation took 145 s, now 79 s
+on one core and 27 s on four (laptop, indicative). A wake bug (also on
+`dev`) is fixed. All on branch `render_animation`, which also has Lizzie's
+article commit and #134; it goes into `dev` as one PR after #133
+(Andrea). Tests pass; frames are byte-identical to gganimate's. Details in
+`dev_notes/animation_speed.md`.
+
+**Next steps**
+- [ ] **P2** [claude] After #133 merges: merge `dev` into `render_animation` (bump to 0.3.0.9004; tidyterra becomes suggested), check, open the PR into `dev` with Lizzie as reviewer, close #134.
+- [ ] **P3** [decide] Draw the static layers into one background image (at most ~20% faster with detailed land)?
 
 ## Duplicated time stamps (PR #115, merged)
 

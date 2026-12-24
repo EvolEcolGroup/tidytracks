@@ -70,6 +70,7 @@ reference:
     contents:
         - starts_with("geom_")
         - animate_map
+        - render_animation
         - autoplot.hr_tt_ud_tbl
   - title: "Home range"
     desc: "Estimate home range and habitat use from movement data. Functions marked \"wraps\" call the methods of [ctmm](https://github.com/ctmm-initiative/ctmm) or [move2utils](https://move2universe.github.io/move2utils/) (suggested packages); the others are implemented in tidytracks."

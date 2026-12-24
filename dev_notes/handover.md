@@ -5,7 +5,8 @@
 Updated 2026-12-01 (manica01); task 13 on 2026-12-04 and 2026-12-07; task
 14 and its branches on 2026-12-03, 2026-12-08 and 2026-12-10; task 15 (the
 release, done) on 2026-12-11, with the PRs merged since (tasks 4, 5, 13, 14);
-task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); task 17 on 2026-12-19 (laptopX1gen14). "Local"
+task 16 and the branches on origin on 2026-12-16 (laptopX1gen14); tasks
+16-20 and the animation branches on 2026-12-19 (laptopX1gen14). "Local"
 branches and worktrees are those on manica01; the laptop has only `dev`,
 `main` and `for_anonim`. For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
@@ -23,6 +24,9 @@ documents listed in `README.md`.
 | `iso8601_review` | review of `add_iso8601_dttm`; report in `dev_notes/code_review_iso8601_2026-12.md` | `add_iso8601_dttm` (`ed1e4f3`) | deleted on origin; local | yes (#116, 11 Dec) |
 | `read_dttm_refactor` | the two branches above, plus the split into `R/read_date_times.R`; worktree `~/git/tidytracks_iso8601` | `iso8601_review` | deleted on origin; local, with its worktree | yes (#116, 11 Dec, `64e3e9c`) |
 | `add_logo_and_sim_script` | Lizzie: logo, favicons, shag simulation script | `dev` | deleted on origin; local | yes (#117, 11 Dec, `c1955e9`) |
+| `speed_up_anim_article` | Lizzie: the animations article without `basemaps` (a pre-projected basemap in `vignettes/articles/data/`), purrr pin removed (`433ab1b`) | `dev` (`d55b833`) | yes | no (no PR yet: after #134) |
+| `render_animation` | `render_animation()` (parallel frames with futures), tests, the article section, the weekly gganimate-devel workflow; contains `animate_map_speed` and Lizzie's commit | `animate_map_speed` | yes | no (PR into `dev`, task 18) |
+| `animate_map_speed` | faster `animate_map()` and the wake fix, the article back to 12-hour steps and medium land, bump to 0.3.0.9003; `dev_notes/animation_speed.md` | `speed_up_anim_article` (`433ab1b`) | yes | no (PR #134 into `speed_up_anim_article`) |
 | `for_anonim` | `main` plus a workflow that builds Windows, macOS and source packages into `bin/` (another session's), without `dev_notes/` (removed in `24d84c4`) | `main` (`9cc0a38` merged in, 11 Dec) | yes | — (not meant to be merged) |
 | `get_data_ready_vignette` | Paul: vignette text (January 2026) | — | no longer on origin (16 Dec) | not recorded |
 | `tt_and_move2_diffs` | Holly: wording (September 2026) | — | no longer on origin (16 Dec) | not recorded |
@@ -231,6 +235,10 @@ The next steps of `summary.md`, in the same order and with the same labels.
   repository; drop `basemaps` from Suggests; then remove the pin. Keep the
   Esri credit in mind (task 3).
 - **Done when:** the website builds without the pin, on `dev` and `main`.
+- **Resolved by Lizzie's `433ab1b`** (19 Dec, branch
+  `speed_up_anim_article`: a stored basemap, `basemaps` out of Suggests,
+  the pin removed). Done once that branch is in `dev` (task 18) and the
+  website builds.
 
 ### 17. **P2** [review] Review and merge PR #133 (fewer dependencies) (done)
 
@@ -262,6 +270,30 @@ The next steps of `summary.md`, in the same order and with the same labels.
   home-range functions (`lapply()` has less overhead than foreach).
 - **Version:** #133 merged first at 0.3.0.9003, so the
   `speed_up_anim_article` PR must bump to 0.3.0.9004.
+
+### 18. **P2** [claude] One PR of `render_animation` into `dev` (after #133)
+
+- **Andrea (19 Dec):** `trim_dependencies` (#133, another session) merges
+  first. Then merge `dev` into `render_animation`, and open one PR into
+  `dev` with all the animation work: Lizzie's article commit (`433ab1b`),
+  the faster `animate_map()` (#134, then closed with a link), and
+  `render_animation()`. Lizzie as reviewer. The description is drafted
+  from #134's and the renderer's (sections 1-3).
+- **At the merge:** bump to 0.3.0.9004 (#133 takes .9003) and merge the
+  NEWS items; #133 drops tidyterra from Imports: make the tidyterra parts
+  conditional (`skip_if_not_installed("tidyterra")` in the two-worker test
+  of `test_render_animation.R`; the article and the benchmark scripts use
+  it too); check the comments of `R/render_animation.R` that name it.
+- **Then:** `devtools::test()`, R CMD check, lint; push; open the PR.
+- **Done when:** the PR is merged; the website of `dev` builds without the
+  purrr pin (task 16).
+
+### 19. **P3** [decide] Background image for static layers?
+
+- Draw the static layers under the tracks into one image per animation:
+  at most ~20% faster (medium land in the first animation), ~5% in the
+  year-long one. Frames need only look similar (Andrea, 19 Dec). Details in
+  `dev_notes/animation_speed.md` ("Open questions").
 
 ## Desktop queue
 

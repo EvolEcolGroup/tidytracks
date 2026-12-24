@@ -1,46 +1,12 @@
 skip_if_not_installed("gganimate")
 
-# helper: build a minimal move2 object ----
-make_test_tracks <- function(crs = 4326) {
-  times <- seq(
-    as.POSIXct("2023-01-01 00:00:00", tz = "UTC"),
-    by = "10 mins",
-    length.out = 10
-  )
-  df <- data.frame(
-    bird_id = rep(c("A", "B"), each = 10),
-    date_time = rep(times, 2),
-    x = c(seq(0, 1, length.out = 10), seq(0.5, 1.5, length.out = 10)),
-    y = c(seq(0, 1, length.out = 10), seq(0.5, 1.5, length.out = 10))
-  )
-  sf_df <- sf::st_as_sf(df, coords = c("x", "y"), crs = crs)
-  move2::mt_as_move2(
-    sf_df,
-    track_id_column = "bird_id",
-    time_column = "date_time"
-  )
-}
-
+# the tracks of the tests (make_test_tracks() is in helper_animate.R)
 x <- make_test_tracks()
 
-# helpers: minimal ggplots using the tt geoms ----
-make_paths_map <- function(x) {
-  ggplot2::ggplot() +
-    geom_event_path(
-      data = x,
-      ggplot2::aes(colour = .data$bird_id),
-      linewidth = 2
-    )
-}
-
-make_points_map <- function(x) {
-  ggplot2::ggplot() +
-    geom_event_point(
-      data = x,
-      ggplot2::aes(colour = .data$bird_id),
-      size = 3
-    )
-}
+# the same tracks, with track B starting one time step (10 minutes) after A
+x_late <- x
+x_late$date_time[x_late$bird_id == "B"] <-
+  x_late$date_time[x_late$bird_id == "B"] + 600
 
 # ===========================================================================
 # Tests for geom_event_path with drop_final_point = TRUE
@@ -350,6 +316,156 @@ test_that("animate_map labels frames in the time zone of the tracks", {
   expect_equal(
     as.character(first_frame$plot$labels$title),
     format(min(x_tz$date_time), fmt)
+  )
+})
+
+test_that("the wake keeps the first step of tracks that start later", {
+  # the first step of track B, which starts after track A, had no id, and was
+  # dropped from the wake of the next frames
+  result <- animate_map(make_paths_map(x_late), wake_length = 0.5)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  n_rows <- vapply(
+    seq_len(result$nframes),
+    function(i) nrow(built$scene$get_frame(built, i)$data[[1]]),
+    integer(1)
+  )
+  # a wake of 5 frames; A has steps on frames 1-9, B on frames 2-10, and each
+  # frame shows the steps within the wake of the tracks in the frame
+  expect_equal(n_rows, c(1L, 3L, 5L, 7L, 9L, 11L, 12L, 12L, 12L, 6L))
+})
+
+test_that("bind_frame_data binds frames as vctrs::vec_rbind", {
+  result <- animate_map(make_paths_map(x_late))
+  result$nframes <- attr(result, "n_timesteps")
+  frames <- ggplot2::ggplot_build(result)$data[[1]]
+  # also with a NULL (e.g. no wake) and a frame without rows
+  frames <- c(list(NULL, frames[[1]][0, ]), frames)
+  expect_identical(bind_frame_data(frames), vctrs::vec_rbind(!!!frames))
+})
+
+test_that("animate_map does not tween when each time step has a frame", {
+  # gganimate tweens sf layers with transformr::tween_sf()
+  local_mocked_bindings(
+    tween_sf = function(...) stop("tweened"),
+    .package = "transformr"
+  )
+  result <- animate_map(make_paths_map(x_late))
+  result$nframes <- attr(result, "n_timesteps")
+  expect_no_error(ggplot2::ggplot_build(result))
+  # with more frames than time steps, the rows are tweened
+  result$nframes <- 2L * attr(result, "n_timesteps")
+  expect_error(ggplot2::ggplot_build(result), "tweened")
+})
+
+test_that("the frames of animate_map are those of transition_time", {
+  # the frames of the track layer, without the ids (the same for a track on
+  # every frame in animate_map()), the attributes added by tweenr, and the row
+  # names
+  frames_without_ids <- function(p, nframes) {
+    p$nframes <- nframes
+    lapply(ggplot2::ggplot_build(p)$data[[1]], function(frame) {
+      frame$.id <- NULL
+      attr(frame, "nframes") <- NULL
+      attr(frame, "max_id") <- NULL
+      rownames(frame) <- NULL
+      frame
+    })
+  }
+  for (map in list(make_paths_map(x_late), make_points_map(x_late))) {
+    n_timesteps <- attr(animate_map(map), "n_timesteps")
+    # without tweening (a frame per time step), and with tweening
+    for (nframes in c(n_timesteps, 2L * n_timesteps)) {
+      expect_equal(
+        frames_without_ids(
+          map + transition_time_tracks(rlang::sym("date_time")),
+          nframes
+        ),
+        frames_without_ids(
+          map + gganimate::transition_time(!!rlang::sym("date_time")),
+          nframes
+        )
+      )
+    }
+  }
+})
+
+test_that("animate_map draws the static layers once", {
+  n_draws <- 0
+  # a static layer whose geom counts how many times it is drawn
+  geom_counted <- ggplot2::ggproto(
+    "GeomCounted",
+    ggplot2::GeomPoint,
+    draw_panel = function(...) {
+      n_draws <<- n_draws + 1
+      ggplot2::GeomPoint$draw_panel(...)
+    }
+  )
+  map <- make_paths_map(x) +
+    ggplot2::layer(
+      geom = geom_counted,
+      stat = "identity",
+      position = "identity",
+      data = data.frame(lon = 0.5, lat = 0.5),
+      mapping = ggplot2::aes(x = .data$lon, y = .data$lat)
+    )
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  grDevices::pdf(NULL)
+  for (i in seq_len(result$nframes)) {
+    built$scene$plot_frame(built, i)
+  }
+  grDevices::dev.off()
+  expect_equal(n_draws, 1)
+})
+
+test_that("frames with static layers are the same as without the cache", {
+  skip_if_not(capabilities("png"))
+  # a static polygon (without times), 20 km around the first location
+  polygon <- sf::st_sf(geometry = sf::st_buffer(sf::st_geometry(x)[1], 20000))
+  map <- make_paths_map(x) +
+    ggplot2::geom_sf(data = polygon, fill = "grey50")
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  # the same animation, with the layers of the map (without the cache)
+  uncached <- result
+  uncached$layers <- map$layers
+  png_files <- c(tempfile(fileext = ".png"), tempfile(fileext = ".png"))
+  on.exit(unlink(png_files))
+  for (k in 1:2) {
+    built <- ggplot2::ggplot_build(list(result, uncached)[[k]])
+    grDevices::png(png_files[k])
+    # a frame after the first, which reuses the grobs of the static layer
+    built$scene$plot_frame(built, 1)
+    built$scene$plot_frame(built, 5)
+    grDevices::dev.off()
+  }
+  expect_identical(
+    unname(tools::md5sum(png_files[1])),
+    unname(tools::md5sum(png_files[2]))
+  )
+})
+
+test_that("the grobs of the static layers are kept with the build", {
+  map <- make_paths_map(x) +
+    ggplot2::geom_sf(
+      data = sf::st_sf(geometry = sf::st_buffer(sf::st_geometry(x)[1], 20000))
+    )
+  result <- animate_map(map)
+  result$nframes <- attr(result, "n_timesteps")
+  built <- ggplot2::ggplot_build(result)
+  # (serialize() warns under devtools::load_all(), about the package's
+  # environment)
+  size_built <- suppressWarnings(length(serialize(result, NULL)))
+  grDevices::pdf(NULL)
+  built$scene$plot_frame(built, 1)
+  grDevices::dev.off()
+  # the grobs are in the layout of the build, and the animation is unchanged
+  expect_true(any(grepl("^tidytracks_grobs_", ls(built$layout))))
+  expect_identical(
+    suppressWarnings(length(serialize(result, NULL))),
+    size_built
   )
 })
 

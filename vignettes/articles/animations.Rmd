@@ -47,7 +47,8 @@ df
 
 Animation works best with regular time steps and, if you have multiple 
 individuals, matching timestamps across individuals that were tracked 
-concurrently. Therefore we regularise our timestamps if we haven't already:
+concurrently. Therefore we regularise our timestamps if we haven't already,
+and use `snap_times = TRUE` to align the times.
 
 ```{r interpolate, collapse=TRUE}
 df <- tt_regular_time(
@@ -269,48 +270,49 @@ rm(map, map_anim2)
 ## example 3: map with raster
 
 In this example we're going to add a basemap as a `spatRaster` object using 
-the package `terra`. We'll download a raster using the `basemaps` package, 
-but you can also load in your own raster (for example, from a `geotiff` or 
-`netCDF` file) using `terra::rast()` and add it to the map using 
+the package `terra`. We'll use a bathymetry raster of the Southern Ocean that
+we have prepared in advance, but you can load in any raster (for example, from
+a `geotiff` or `netCDF` file) using `terra::rast()` and add it to the map using 
 `tidyterra::geom_spatraster`.
 
 ```{r, message=FALSE, warning=FALSE}
-# load packages for acquiring, loading, and plotting rasters
-library(basemaps)
+# load packages for loading and plotting rasters
 library(terra)
 library(tidyterra)
 ```
 
 ### get basemap
 
-To download using `basemaps`, you need to ask for a defined spatial extent 
-(in longitude/latitude) - usually we want the bounding box of our data so we 
-can define the extent programmatically, but sometimes you may want to define 
-it manually, or add a buffer around your data.
+The raster is a three-band (red, green, blue) image covering the whole 
+Southern Ocean up to 15 degrees north of the northernmost location in our data. 
+It is cropped from the 1:50m "Ocean Bottom" raster of 
+[Natural Earth](https://www.naturalearthdata.com/) (public domain), which
+shows ocean depth with colours and relief shading. We have already projected it 
+to the south polar projection of our map (`my_crs`) at a low resolution, which
+makes the animation faster to render: `ggplot2` would otherwise have to 
+reproject a larger raster. The code to create it is in 
+`vignettes/articles/code/southern_ocean_bathymetry.R` in the tidytracks 
+repository, in case you want to change the extent, projection or resolution.
 
-```{r make_bbox, collapse=TRUE}
-# option 1: make a rectangle as the bounding box of all the data (in lon/lat)
-rect <- st_as_sfc(st_bbox(df))
-
-# option 2: specify the rectangle manually. I want the whole Southern Ocean
-# and up to the northern extent of my data (plus a 15 degree buffer)
-rect_coords <- c(
-  xmin = -180, # define the corners
-  xmax = 180,
-  ymin = -90,
-  ymax = max(st_coordinates(df)[, "Y"]) + 15
-) # add buffer
-# convert to an sfc object and set the CRS
-rect <- st_as_sfc(st_bbox(rect_coords)) %>%
-  st_set_crs(4326)
-rect
+```{r load_bmap, collapse=TRUE}
+# load the basemap as a terra spatRaster
+bmap <- rast("data/southern_ocean_bathymetry.tif")
+bmap
 ```
 
-Now we have the extent `rect`, let's download the basemap.
+This raster fills the land with a flat blue colour, so we will mask it with the 
+land polygons that we loaded earlier, cropped to the area covered by the 
+raster (south of 15 degrees south).
 
-```{r download_bmap, warning=FALSE, collapse=TRUE}
-# download basemap as a terra spatRaster
-bmap <- basemap_terra(rect, map_service = "esri", map_type = "world_ocean_base")
+```{r crop_land, collapse=TRUE}
+# temporarily switch off spherical geometry so the crop works better
+use_s2 <- sf_use_s2(FALSE)
+# crop land polygons to the area covered by the basemap raster
+land_so <- suppressWarnings(
+  st_crop(land, c(xmin = -180, xmax = 180, ymin = -90, ymax = -15))
+)
+# switch spherical geometry back on again
+sf_use_s2(use_s2)
 ```
 
 ### make map
@@ -338,6 +340,7 @@ track_colours <- c(
 # assemble map
 map <- ggplot() +
   geom_spatraster_rgb(data = bmap) + # basemap
+  geom_sf(data = land_so, fill = "grey50", col = NA) + # land polygons
   geom_event_path(
     data = df, aes(col = bird_id), size = 2, # tracks
     lineend = "round"
@@ -355,7 +358,7 @@ map <- map +
       colour = "white"
     )
   )
-map
+print(map)
 ```
 
 ### animate
@@ -366,25 +369,47 @@ suggested number of frames.
 This time we'll add the animation by piping the `ggplot` to `animate_map` - 
 both ways of using the function work.
 
-```{r animate_raster_map, message=FALSE, warning=FALSE, fig.width=5.7, fig.height=5}
+```{r animate_raster_map}
 # add animation to the map, this time with pipe
 map_anim <- map %>%
   animate_map(
     wake_length = 0.1,
     label_format = "%B %Y"
   )
+```
+
+### render on several cores
+
+This animation covers a whole year, with 730 frames, which take a minute or
+two to draw one after the other. `render_animation()` renders an animation as
+`gganimate::animate()` does, with the same arguments, but draws its frames on
+several cores at once if you first set a
+[future](https://future.futureverse.org) plan with several workers: here,
+four R sessions running in the background (this works on Windows too).
+Without a plan, it draws the frames one after the other. By default, it
+renders a frame per time step.
+
+```{r render_raster_map, message=FALSE, warning=FALSE, fig.width=5.7, fig.height=5}
+# draw the frames in four R sessions running in the background
+future::plan(future::multisession, workers = 4)
 
 # render the animation
-gganimate::animate(
-  plot = map_anim,
-  nframes = attr(map_anim, "n_timesteps"),
+render_animation(
+  map_anim,
   duration = 20,
   renderer = av_renderer(),
   # optionally, specify width and height of output animation
   width = 568, height = 500,
   units = "px", res = 96
 )
+
+# stop the background sessions
+future::plan(future::sequential)
 ```
+
+Starting the workers takes a few seconds, so this pays off for animations
+that take more than about 15 seconds to render. The workers stay running
+until the plan is changed, so the next animations start faster.
 
 
 

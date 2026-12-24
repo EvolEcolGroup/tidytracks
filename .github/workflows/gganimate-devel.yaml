@@ -1,0 +1,55 @@
+# Runs the animation tests (animate_map() and render_animation(), which use
+# internals of gganimate) against the development version of gganimate on
+# GitHub, every week, so that changes in gganimate that break them show up
+# before they reach CRAN. Scheduled runs use the default branch; run it on
+# another branch from the Actions tab (workflow_dispatch).
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+name: gganimate-devel.yaml
+
+permissions: read-all
+
+jobs:
+  gganimate-devel:
+    runs-on: ubuntu-latest
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      MAKEFLAGS: -j2
+      NOT_CRAN: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+          Ncpus: 4
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            github::thomasp85/gganimate
+            any::future
+            any::testthat
+          needs: check
+
+      - name: Install tidytracks
+        run: R CMD INSTALL --install-tests .
+
+      - name: Run the animation tests
+        run: |
+          library(testthat)
+          library(tidytracks)
+          cat("gganimate", format(packageVersion("gganimate")), "\n")
+          test_dir(
+            "tests/testthat",
+            filter = "animate_map|render_animation",
+            package = "tidytracks",
+            load_package = "installed",
+            stop_on_failure = TRUE
+          )
+        shell: Rscript {0}

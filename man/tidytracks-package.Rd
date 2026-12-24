@@ -32,7 +32,7 @@ Authors:
 
 Other contributors:
 \itemize{
-  \item Thomas Lin Pedersen (code adapted from gganimate in shadow_wake_build()) [copyright holder]
+  \item Thomas Lin Pedersen (code adapted from gganimate in shadow_wake_build() and render_animation()) [copyright holder]
   \item Bart Kranstauber (code adapted from move2 in filter_by_meta() and printing) [copyright holder]
   \item Kamran Safi (code adapted from move2 in filter_by_meta() and printing) [copyright holder]
   \item Anne K. Scharf (code adapted from move2 in filter_by_meta() and printing) [copyright holder]

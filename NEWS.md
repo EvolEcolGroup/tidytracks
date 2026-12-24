@@ -22,6 +22,19 @@
   transforms the locations of all tracks at once
 * `tt_regular_time()` keeps additional geometry columns (before, they were
   dropped) and list columns (before, they gave an error)
+* new `render_animation()` renders an animation as `gganimate::animate()`
+  does, but draws its frames on several cores (also on Windows) with a
+  future plan (`future` is suggested; so are `gifski` and `magick`, the
+  default renderers of gganimate); on Windows, the `png` device draws with
+  cairo, 2.6 times faster with fading wakes than the default device of R
+* `animate_map()` renders animations faster: the layers that are the same on
+  every frame (e.g. a basemap) are drawn once, the wake is built faster, and
+  with a frame per time step (as advised) the tracks are no longer tweened
+  between time steps
+* `animate_map()`: fix the wake of tracks that start after the first frame,
+  which lost their first step
+* the animations article uses a basemap stored with it rather than one
+  downloaded with basemaps, which is no longer suggested
 
 # tidytracks 0.3.0
 

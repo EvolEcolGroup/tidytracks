@@ -24,6 +24,32 @@ correction as a new entry.
 - **Merged** into `dev` (merge commit) at Andrea's request; R CMD check
   clean.
 
+## 2026-12-19 (laptopX1gen14): `render_animation()`, parallel with futures
+
+- **Branch `render_animation`** (on `animate_map_speed`): `render_animation()`
+  draws the frames with the workers of a future plan (Andrea: futures,
+  Windows included); the built animation is serialised once and sent to
+  each worker. Year-long animation 78.6 s on one core, 27.4 s on four
+  (laptop P-cores); frames byte-identical to gganimate's. Tests against
+  gganimate changes, and a weekly workflow with gganimate's dev version.
+- **#134 changed:** the grob cache lives in the build's layout (`2a9d5da`).
+- **Decided (Andrea):** frames need only look similar; #133 merges first,
+  then one PR of `render_animation` into `dev`, Lizzie reviewing.
+
+## 2026-12-19 (laptopX1gen14): faster `animate_map()`; wake fix (PR #134)
+
+- **Profile** of the article's animations: transformr tweening ~90% of the
+  build; static layers (the raster basemap) redrawn on every frame.
+- **Branch `animate_map_speed`**, PR #134 into Lizzie's
+  `speed_up_anim_article` (Andrea): no tweening with a frame per time step,
+  static layers drawn once, faster wake binding, fix of the wake of tracks
+  that start late; bump to 0.3.0.9003. Year-long animation 145 s → 75 s,
+  as on `dev` 208 s → 82 s (laptop). R CMD check: 0 errors, 0 warnings.
+- **Decided (Andrea):** back to 12-hour steps and medium land in the
+  article; the parallel renderer (D) in a later PR, multicore on Windows,
+  with tests against gganimate changes; backend still to choose.
+- **Topic document:** `animation_speed.md` (new).
+
 ## 2026-12-16 (laptopX1gen14): r-universe in the README; purrr pinned for the website
 
 - **README:** how to install from r-universe, above `pak`: `d910acc` pushed
