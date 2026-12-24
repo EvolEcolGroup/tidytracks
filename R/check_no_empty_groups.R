@@ -13,8 +13,11 @@
 check_no_empty_groups <- function(x) {
   empty <- dplyr::group_size(x) == 0
   if (any(empty)) {
-    group_labels <- tidyr::unite(dplyr::group_keys(x), col = "group_labels") %>%
-      dplyr::pull(1)
+    # the values of the grouping variables of each group, separated by "_"
+    group_labels <- do.call(
+      paste,
+      c(unname(as.list(dplyr::group_keys(x))), sep = "_")
+    )
     group_vars <- dplyr::group_vars(x)
     # quote names that are not syntactic, so that the call can be copied
     non_syntactic <- make.names(group_vars) != group_vars

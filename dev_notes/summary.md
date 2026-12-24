@@ -2,23 +2,59 @@
 
 Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
-on 2026-12-11, with the PRs merged since.
+on 2026-12-11, with the PRs merged since; r-universe and the website on
+2026-12-16 (laptopX1gen14); fewer dependencies (PR #133) on 2026-12-19.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
 
-## Release 0.3.0 (PR #118, then `dev` into `main`)
+## Fewer dependencies (PR #133, merged 19 Dec)
 
-**Status.** PR #118 (`release_0_3_0` into `dev`, 11 Dec) sets the version
-to 0.3.0, gives NEWS a "Breaking changes" section, and points the README's
-install line at the release. It also records `main` as merged into `dev`
-(no file changes: `dev` already held all of `main`), so `dev` into `main`
-no longer conflicts. Both merges must be merge commits, not squashes, or
-the branches diverge again.
+**Status.** PR #133 (`trim_dependencies` into `dev`, 0.3.0.9003) removes
+six packages from Imports (24 to 18): foreach, purrr, scales, tidyr,
+patchwork and tidyterra, each used for one or two simple functions. A fresh
+install needs 12 fewer packages. tidyr and tidyterra move to Suggests for
+the articles. `autoplot()` of UDs is now one faceted ggplot (titled panels,
+shared colour scale, UDs above 500,000 cells sampled) rather than a
+patchwork. Each replacement is tested against the function it replaces.
+Bugs fixed on the way: clear errors for empty tables of UDs and for
+`hr_tt_kde()` without locations; move2 objects without events in
+`event_azimuth()`, `track_duration()`, `track_tot_distance()`,
+`track_summary_stats()` and the time-order check. Merged into `dev` by
+Claude at Andrea's request; `speed_up_anim_article` must now re-bump.
 
 **Next steps**
-- [ ] **P1** [review] Merge PR #118 into `dev` (merge commit); then Claude opens `dev` into `main`; Andrea approves and merges it (merge commit), once CI passes on all platforms.
-- [ ] **P2** [claude] After `main` is merged: tag `v0.3.0` (GitHub release), then a PR into `dev` with version 0.3.0.9000 and a new "development version" section in NEWS.
+- [x] **P2** [review] Merge PR #133. *Done: merged 19 Dec, at Andrea's request.*
+- [ ] **P3** [andrea] Report to move2 (0.6.0): `mt_time_lags()`, `mt_azimuth()`, `mt_track_lines()`, `to_move()` and `mt_is_time_ordered()` fail on an object without events with "Not all tracks are grouped".
+
+## Release 0.3.0 (released 11 Dec)
+
+**Status.** 0.3.0 is on `main` (#119, `9cc0a38`) and tagged `v0.3.0`
+(GitHub release, notes from NEWS); `dev` is at 0.3.0.9000 (#120). #118
+recorded `main` as merged into `dev` (no file changes), and #118 and #119
+were merge commits, so the two share `94473c4` and the next `dev` into
+`main` merges cleanly: keep merging with merge commits, never squashes. `for_anonim` has
+`main` merged in (`b89d9b5`), and `dev_notes/` removed (`24d84c4`); its
+binaries in `bin/` are another session's. Both websites were rebuilt
+after the release.
+
+**Next steps**
+- [x] **P1** [review] Merge PR #118 into `dev`, then `dev` into `main` (merge commits). *Done: #118 and #119, 11 Dec; #119 merged by Claude at Andrea's request, bypassing the required review, without waiting for CI.*
+- [x] **P2** [claude] Tag `v0.3.0`, then bump `dev` to 0.3.0.9000. *Done: release `v0.3.0`; #120, 11 Dec.*
+
+## r-universe and the website build (16 Dec)
+
+**Status.** tidytracks is on r-universe
+(<https://evolecolgroup.r-universe.dev/tidytracks>), which builds `main`
+(0.3.0), with binaries for Windows and macOS. The README of `main` and `dev`
+gives it as the first way to install (#126), and both websites show it.
+purrr 1.3.0 (CRAN, 15 Dec) removed `lift_dl()`, which `slippymath` still
+calls (used by `basemaps` in the animations article), so every website build
+failed. The pkgdown workflow now pins purrr to 1.2.2 (#127), and both sites
+build. Readers who run the article with purrr 1.3.0 still get the error.
+
+**Next steps**
+- [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin.
 
 ## Duplicated time stamps (PR #115, merged)
 
@@ -116,7 +152,7 @@ rows with a warning) are merged into `dev`, and so is #99 (`dev_notes/`).
 `isopleths.md`.
 
 **Next steps**
-- [ ] **P3** [cleanup] Delete `inbound` on origin; check, then delete, the local branches that were squash-merged (`attribution` by #102, deleted on origin; `kde_locoh_fast` by #94, whose content is all in `dev`; `kde_fast`, `locoh`, `locoh_fast`, `benchmark-sizes`).
+- [ ] **P3** [cleanup] On manica01 (`inbound` is already gone from origin): check, then delete, the local branches that were squash-merged (`attribution` by #102, deleted on origin; `kde_locoh_fast` by #94, whose content is all in `dev`; `kde_fast`, `locoh`, `locoh_fast`, `benchmark-sizes`).
 
 ## First passage time: review of `fpt` (branch `codereview_fpt`)
 

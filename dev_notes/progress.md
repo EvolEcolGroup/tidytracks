@@ -3,6 +3,63 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-19 (laptopX1gen14): six dependencies dropped (PR #133)
+
+- **Branch `trim_dependencies`** (worktree `~/git/tidytracks_trimdeps`),
+  PR #133 into `dev`, 0.3.0.9003: foreach, purrr, scales, tidyr, patchwork
+  and tidyterra leave Imports (24 to 18; 12 fewer packages to install).
+  tidyr and tidyterra go to Suggests (articles).
+- **Decided (Andrea):** replace them; sample UDs above 500,000 cells in
+  `autoplot()`, which is now a faceted ggplot rather than a patchwork.
+- **Kept:** cli, lifecycle, tweenr (installed anyway), MASS (recommended),
+  geodist, lwgeom, gganimate.
+- **Tests** compare each replacement with the original (`unnest()`,
+  `unite()`, `scales::alpha()`), including grouped, empty and NA cases
+  (Andrea: test all options with unit tests, not by reading the code).
+- **Bugs fixed (Andrea: fix what you spot before the release):** a column
+  named like an isopleth column now errors in `hr_tt_ud_iso()`; clear
+  errors for empty UD tables and `hr_tt_kde()` without locations; objects
+  without events in `event_azimuth()`, `track_duration()`,
+  `track_tot_distance()`, `track_summary_stats()` and the time-order check.
+- **Merged** into `dev` (merge commit) at Andrea's request; R CMD check
+  clean.
+
+## 2026-12-16 (laptopX1gen14): r-universe in the README; purrr pinned for the website
+
+- **README:** how to install from r-universe, above `pak`: `d910acc` pushed
+  directly to `main` (Andrea asked; admin bypass), #126 into `dev` (its
+  ruleset has no bypass, so a direct push is refused).
+- **Website:** both builds then failed, because purrr 1.3.0 (15 Dec) removed
+  `lift_dl()`, which `slippymath` calls (through `basemaps`, animations
+  article). purrr pinned to 1.2.2 in `pkgdown.yaml`: #127 into `dev`,
+  `971a509` on `main`. Both sites rebuilt, and show the instructions.
+- **Decided (Andrea):** no version bump for README-only changes; pin purrr.
+- **Not logged before:** #122 and #123 (authors of adapted code as `cph`),
+  #124 and #125 (McConnell docs), merged into `main` and `dev` on 15 Dec.
+
+## 2026-12-11 (manica01): websites rebuilt; `dev_notes/` removed from `for_anonim`
+
+- **Websites:** the deploying pkgdown runs (pushes to `main` and `dev`,
+  releases) share one concurrency group, so a newer waiting run cancelled
+  the older one: the builds of `main` (`9cc0a38`) and of the release were
+  cancelled. The build of `dev` (`3df4e39`, 0.3.0.9000, into `dev/`) ran,
+  then the `main` build was rerun (attempt 2) to rebuild the root.
+- **`for_anonim`:** `dev_notes/` removed (`24d84c4`, `[skip ci]`; still in
+  the history). Author names, the email, the `EvolEcolGroup` links and the
+  Beal et al. reference stay (Andrea: leave them).
+- **New `.claude/CLAUDE.md`:** the release procedure, merge commits only,
+  and the pkgdown concurrency gotcha.
+- **Claude may not cancel CI runs** (the auto-mode classifier refused);
+  Andrea cancelled the leftover runs of the merged PRs #119 and #120.
+
+## 2026-12-11 (manica01): 0.3.0 released; `dev` at 0.3.0.9000
+
+- **Done:** #118 merged into `dev` (all 11 checks passed); #119 (`dev` into
+  `main`, `9cc0a38`) merged with a merge commit, bypassing the required
+  review, before CI finished (Andrea asked); GitHub release `v0.3.0` on
+  `9cc0a38`; #120 bumps `dev` to 0.3.0.9000. `for_anonim`: `main` merged
+  in (`b89d9b5`; the binaries are another session's).
+
 ## 2026-12-11 (manica01): logo (PR #117) and release 0.3.0 prepared (PR #118)
 
 - **PR #117** (Lizzie's `add_logo_and_sim_script` into `dev`): new logo and

@@ -1,13 +1,25 @@
 # tidytracks (development version)
 
-## New features and changes
-
+* `autoplot()` of a table of UDs draws them as the panels of a single
+  `ggplot` (titled with the ids of the UDs, on a shared colour scale) rather
+  than as a patchwork, and samples UDs with more than 500,000 cells
+* tidytracks no longer imports foreach, patchwork, purrr, scales, tidyr and
+  tidyterra
+* fix uninformative errors on empty input: `hr_tt_kde()` without events with
+  a location, and `hr_tt_ud_iso()`, `hr_tt_ud_sum()` and `autoplot()` with
+  a table without UDs, now say so
+* fix errors on a move2 object without events: `event_azimuth()`,
+  `track_duration()` and `track_tot_distance()` return empty vectors, the
+  functions that need events ordered in time no longer say they are not, and
+  `track_summary_stats()` says that there are no events
+* the documentation of `event_flag_mcconnell()` says that its flags are the
+  same as those of `trip::speedfilter()` (version 1.10.1 or later) also with
+  longitudes and latitudes
+* the authors of the code adapted from gganimate and move2 are listed as
+  copyright holders (`cph`) rather than contributors (`ctb`)
 * `tt_regular_time()` is much faster for many tracks (same results; e.g. 0.2
   rather than 5.7 seconds for 200 projected tracks of 50 events), as it
   transforms the locations of all tracks at once
-
-## Bug fixes
-
 * `tt_regular_time()` keeps additional geometry columns (before, they were
   dropped) and list columns (before, they gave an error)
 

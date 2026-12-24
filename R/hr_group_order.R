@@ -71,8 +71,12 @@ hr_group_labels <- function(keys) {
       ]
     }
   }
-  tidyr::unite(keys, col = "group_labels") %>%
-    dplyr::pull(1)
+  # the values of the columns of each row, separated by "_" (as from
+  # tidyr::unite()); a table without columns gives empty labels
+  if (ncol(keys) == 0) {
+    return(rep("", nrow(keys)))
+  }
+  do.call(paste, c(unname(as.list(keys)), sep = "_"))
 }
 
 #' Add the keys of the groups to the results of the hr_tt_* functions

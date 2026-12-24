@@ -229,6 +229,9 @@ hr_tt_kde <- function(
   xy <- sf::st_coordinates(x)
   # events with an empty geometry have no location to contribute to the KDE
   located <- stats::complete.cases(xy)
+  if (!any(located)) {
+    stop("x has no events with a location")
+  }
   xy <- xy[located, , drop = FALSE]
   group_index <- group_index[located]
   if (!all(group_unique %in% group_index)) {
@@ -354,8 +357,7 @@ hr_tt_kde <- function(
   # hr_tt_ud_iso())
   iso_levels <- sort(levels)
 
-  group_id <- NULL # hack to avoid it being flagged as global in checks
-  uds <- foreach::foreach(group_id = group_unique) %do% {
+  uds <- lapply(group_unique, function(group_id) {
     # Filter the data for the current group
     xy_sub <- xy[group_index == group_id, , drop = FALSE]
     grid <- grids[[grid_of_group[group_id]]]
@@ -400,7 +402,7 @@ hr_tt_kde <- function(
       )
       iso_sf(iso, iso_levels, grid$iso_crs) # nolint: object_usage_linter.
     }
-  }
+  })
 
   # one row per group; the bandwidth and the resolution are returned with the
   # units of the coordinates

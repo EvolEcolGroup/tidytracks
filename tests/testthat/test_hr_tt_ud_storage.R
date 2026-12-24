@@ -53,7 +53,10 @@ test_that("hr_tt_ud_saveRDS writes a usable wrapped copy", {
     hr_tt_ud_iso(saved_kde, levels = 0.5),
     hr_tt_ud_iso(boar_kde, levels = 0.5)
   )
-  expect_equal(length(autoplot(saved_kde)), length(autoplot(boar_kde)))
+  expect_equal(
+    length(autoplot(saved_kde)$layers),
+    length(autoplot(boar_kde)$layers)
+  )
 
   saved_grouped <- saved_kde %>%
     dplyr::mutate(sex = c("male", "female", "female", "male")) %>%

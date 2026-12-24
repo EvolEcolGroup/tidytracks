@@ -4,6 +4,11 @@ test_that("track_summary_stats gives the correct errors", {
     track_summary_stats(x = data.frame(a = 1:10, b = 11:20)),
     "x must be a move2 object"
   )
+  # an object without events has nothing to summarise
+  expect_error(
+    track_summary_stats(example_tt[0, ]),
+    "x has no events"
+  )
 })
 
 test_that("track_summary_stats correctly computes track summaries", {

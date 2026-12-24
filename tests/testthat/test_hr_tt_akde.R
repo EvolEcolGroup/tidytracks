@@ -204,7 +204,7 @@ test_that("hr_tt_akde UDs work with the other hr_tt_ functions", {
     terra::values(hr_tt_ud_unwrap(loaded)$ud[[1]]),
     terra::values(akde$ud[[1]])
   )
-  expect_s3_class(ggplot2::autoplot(akde), "patchwork")
+  expect_s3_class(ggplot2::autoplot(akde), "ggplot")
 })
 
 test_that("hr_tt_akde matches the models to the tracks", {

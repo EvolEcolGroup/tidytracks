@@ -67,3 +67,10 @@ test_that("track_duration returns values in the order of the metadata", {
     as_units(4 / 3, "hours")
   )
 })
+
+test_that("track_duration gives no durations without tracks", {
+  duration <- track_duration(example_tt[0, ])
+  expect_s3_class(duration, "units")
+  expect_length(duration, 0)
+  expect_equal(units::deparse_unit(duration), "d")
+})
