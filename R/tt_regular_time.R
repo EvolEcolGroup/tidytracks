@@ -149,37 +149,113 @@ tt_regular_time <- function(
 
   # Collect move2 metadata
   input_crs <- sf::st_crs(x)
-  has_crs <- !is.na(input_crs)
   time_col <- colname_time(x)
   track_col <- colname_track_id(x)
   geom_col <- attr(x, "sf_column")
-  track_ids <- unique(move2::mt_track_id(x))
+  event_ids <- move2::mt_track_id(x)
+  track_ids <- unique(event_ids)
+  track_labels <- as.character(track_ids)
   track_data <- move2::mt_track_data(x)
 
-  # Resample each track independently
-  results <- lapply(track_ids, function(tid) {
-    track <- x[as.character(move2::mt_track_id(x)) == as.character(tid), ]
+  # Events with a location (those with an empty geometry are ignored), sorted
+  # by track and time
+  track_index <- match(as.character(event_ids), track_labels)
+  located <- which(!sf::st_is_empty(x))
+  located <- located[
+    order(track_index[located], as.numeric(move2::mt_time(x))[located])
+  ]
+  n_located <- tabulate(track_index[located], nbins = length(track_ids))
+  if (any(n_located < 2L)) {
+    short <- which(n_located < 2L)[1L]
+    stop(
+      "Each track must have at least 2 observations with a location to ",
+      "interpolate. Track '",
+      track_labels[short],
+      "' has only ",
+      n_located[short],
+      " row(s) with a location.",
+      call. = FALSE
+    )
+  }
+
+  # Everything that depends on the CRS or on the geometries is done once for
+  # all tracks: subsetting a move2 object, looking up the parameters of a CRS
+  # and transforming locations all take a while, however few the locations, so
+  # they would dominate the time taken by many short tracks.
+  path <- .path_coords(sf::st_geometry(x)[located], input_crs)
+  # (the distances between the last event of a track and the first event of
+  # the next are not used)
+  seg_len <- .path_lengths(path$xy, path$spherical)
+  times <- move2::mt_time(x)[located]
+  t_sec <- as.numeric(times)
+  # the events of each track, as indices of the located events
+  events <- split(
+    seq_along(located),
+    factor(track_index[located], levels = seq_along(track_ids))
+  )
+
+  # Find the new times of each track, and where they fall along its path
+  resampled <- lapply(seq_along(track_ids), function(i) {
+    ev <- events[[i]]
     .resample_one_track(
-      track = track,
+      t_sec = t_sec[ev],
+      seg_len = seg_len[ev[-length(ev)]],
       interval_sec = interval_sec,
       max_lag_sec = max_lag_sec,
       snap_times = snap_times,
-      has_crs = has_crs,
-      input_crs = input_crs,
-      time_col = time_col,
-      track_col = track_col,
-      geom_col = geom_col
+      track_label = track_labels[i]
     )
   })
 
-  # Recombine and restore move2 structure
-  valid_results <- Filter(Negate(is.null), results)
-  if (length(valid_results) == 0L) {
+  # Tracks without any new location (e.g. all inside large gaps) are dropped
+  keep <- !vapply(resampled, is.null, logical(1))
+  if (!any(keep)) {
     empty_track_data <- track_data[0, , drop = FALSE]
     return(move2::mt_set_track_data(x[0, , drop = FALSE], empty_track_data))
   }
+  resampled <- resampled[keep]
+  events <- events[keep]
+  new_times <- lapply(resampled, `[[`, "time")
+  first_event <- vapply(events, `[`, integer(1), 1L, USE.NAMES = FALSE)
+  # the segments of the path, and the last observation at or before each new
+  # time, counted along all the located events rather than within each track
+  offset <- rep(first_event, lengths(new_times)) - 1L
+  segment <- unlist(lapply(resampled, `[[`, "segment")) + offset
+  previous <- unlist(lapply(resampled, `[[`, "previous")) + offset
+  frac <- unlist(lapply(resampled, `[[`, "frac"))
 
-  combined <- do.call(rbind, valid_results)
+  # Put together the resampled tracks
+  attr_cols <- setdiff(names(x), c(time_col, track_col, geom_col))
+  new_cols <- c(
+    stats::setNames(
+      # keep the time zone of the input (including "", the local time zone)
+      list(.POSIXct(unlist(new_times), tz = attr(times, "tzone"))),
+      time_col
+    ),
+    # keep the type of the track ids (e.g. factor or integer), as in the
+    # track data
+    stats::setNames(list(event_ids[located][previous]), track_col),
+    lapply(stats::setNames(attr_cols, attr_cols), function(col) {
+      .resample_attribute(
+        x[[col]][located],
+        t_sec = t_sec,
+        events = events,
+        new_times = new_times,
+        previous = previous
+      )
+    }),
+    # keep the name of the geometry column of the input
+    stats::setNames(
+      list(.interpolate_path(path, segment, frac, input_crs)),
+      geom_col
+    )
+  )
+  combined <- sf::st_sf(
+    vctrs::new_data_frame(new_cols, n = length(previous)),
+    sf_column_name = geom_col
+  )
+
+  # Restore move2 structure
   out <- move2::mt_as_move2(
     combined,
     time_column = time_col,
@@ -242,54 +318,33 @@ tt_regular_time <- function(
 }
 
 
-#' Resample a single-track move2 slice onto a regular time grid
+#' Find the regular times of a track, and where they fall along its path
 #'
-#' @param track        A single-track move2/sf object (already subset).
+#' @param t_sec        Times of the locations of the track in seconds (sorted,
+#'   at least two).
+#' @param seg_len      Lengths of the segments between consecutive locations
+#'   (as returned by \code{.path_lengths}).
 #' @param interval_sec Resampling interval in seconds (plain numeric).
 #' @param max_lag_sec  Maximum interpolation gap in seconds (plain numeric,
 #'   may be \code{Inf}).
 #' @param snap_times   Logical; if \code{TRUE} the grid starts at the first
 #'   whole-interval boundary strictly after the track's first observation.
-#' @param has_crs      Logical; does the object carry a CRS?
-#' @param input_crs    CRS object from \code{sf::st_crs}.
-#' @param time_col,track_col,geom_col Column name strings.
-#' @return An \code{sf} data frame, or \code{NULL} when all grid points fall
-#'   inside large gaps.
+#' @param track_label  The track id, used in error messages.
+#' @return A list with, for each new location: \code{time}, in seconds;
+#'   \code{segment} and \code{frac}, its position along the path (as returned
+#'   by \code{.locate_on_path}); and \code{previous}, the index of the last
+#'   observation at or before it. \code{NULL} when there are no new locations
+#'   (e.g. all grid points fall inside large gaps).
 #' @keywords internal
 #' @noRd
 .resample_one_track <- function(
-  track,
+  t_sec,
+  seg_len,
   interval_sec,
   max_lag_sec,
-  snap_times = FALSE,
-  has_crs,
-  input_crs,
-  time_col,
-  track_col,
-  geom_col
+  snap_times,
+  track_label
 ) {
-  track_label <- as.character(move2::mt_track_id(track)[1L])
-  # events without a location (empty geometry) are ignored
-  track <- track[!sf::st_is_empty(track), ]
-  track <- track[order(move2::mt_time(track)), ]
-
-  if (nrow(track) < 2L) {
-    stop(
-      "Each track must have at least 2 observations with a location to ",
-      "interpolate. Track '",
-      track_label,
-      "' has only ",
-      nrow(track),
-      " row(s) with a location.",
-      call. = FALSE
-    )
-  }
-
-  times <- move2::mt_time(track)
-  t_sec <- as.numeric(times)
-  # keep the time zone of the input (including "", the local time zone)
-  tz <- attr(times, "tzone")
-
   t_start <- if (isTRUE(snap_times)) {
     # First whole-interval boundary strictly after the track's first timestamp.
     # ceiling division: floor(t / interval) * interval + interval
@@ -304,151 +359,140 @@ tt_regular_time <- function(
 
   t_new <- seq(t_start, t_sec[length(t_sec)], by = interval_sec)
 
-  # Projected tracks are interpolated along the spherical path in WGS 84, so
-  # the positions of the points along the path have to be measured on that
-  # same path (fractions of the projected, Euclidean path differ from it)
-  is_projected <- has_crs && !.is_geographic(input_crs)
-  path <- if (is_projected) sf::st_transform(track, 4326L) else track
-  path_crs <- if (is_projected) sf::st_crs(4326L) else input_crs
-
-  seg_len <- .path_lengths(path, has_crs, path_crs)
   cum_len <- c(0, cumsum(seg_len))
   total_len <- cum_len[length(cum_len)]
 
   if (total_len == 0) {
     stop(
       "All locations in track '",
-      unique(as.character(move2::mt_track_id(track))),
+      track_label,
       "' are coincident; cannot interpolate a stationary track.",
       call. = FALSE
     )
   }
 
-  space_frac <- cum_len / total_len
-
-  s_norm <- stats::approx(
-    x = t_sec,
-    y = space_frac,
-    xout = t_new,
-    method = "linear",
-    rule = 1L
-  )$y
-
   if (is.finite(max_lag_sec)) {
-    gap_sizes <- diff(t_sec)
-    large_gaps <- which(gap_sizes > max_lag_sec)
-    if (length(large_gaps) > 0L) {
-      interval_idx <- findInterval(t_new, t_sec, rightmost.closed = TRUE)
-      in_gap <- rep(FALSE, length(t_new))
-      inside_segments <- interval_idx >= 1L & interval_idx < length(t_sec)
-      idx <- which(inside_segments)
-      if (length(idx) > 0L) {
-        seg_idx <- interval_idx[idx]
-        strictly_inside <- t_new[idx] > t_sec[seg_idx] &
-          t_new[idx] < t_sec[seg_idx + 1L]
-        in_gap[idx] <- strictly_inside & gap_sizes[seg_idx] > max_lag_sec
-      }
-      t_new <- t_new[!in_gap]
-      s_norm <- s_norm[!in_gap]
-    }
+    # drop the new times that fall strictly inside a large gap
+    gap <- findInterval(t_new, t_sec, rightmost.closed = TRUE)
+    in_gap <- diff(t_sec)[gap] > max_lag_sec &
+      t_new > t_sec[gap] &
+      t_new < t_sec[gap + 1L]
+    t_new <- t_new[!in_gap]
   }
 
   if (length(t_new) == 0L) {
     return(NULL)
   }
 
+  s_norm <- stats::approx(
+    x = t_sec,
+    y = cum_len / total_len,
+    xout = t_new,
+    method = "linear",
+    rule = 1L
+  )$y
+
   # find the segment of the path of each new location once, as interpolating
   # along the whole path walks along it for each location (quadratic time)
   on_path <- .locate_on_path(s_norm * total_len, seg_len)
-  new_geom <- if (!has_crs) {
-    .interpolate_no_crs(track, on_path)
-  } else if (!is_projected) {
-    .interpolate_s2(track, on_path, input_crs)
-  } else {
-    pts_geo <- .interpolate_s2(path, on_path, path_crs)
-    sf::st_transform(pts_geo, input_crs)
-  }
-
-  attr_cols <- setdiff(names(track), c(time_col, track_col, geom_col))
-  new_times <- .POSIXct(t_new, tz = tz)
-  n_new <- length(t_new)
-
-  base_df <- data.frame(
-    stats::setNames(list(new_times), time_col),
-    # keep the type of the track ids (e.g. factor or integer), as in the
-    # track data
-    stats::setNames(
-      list(rep(move2::mt_track_id(track)[1], n_new)),
-      track_col
-    ),
-    stringsAsFactors = FALSE,
-    # keep column names that are not syntactic (e.g. with spaces) unchanged
-    check.names = FALSE
+  list(
+    time = t_new,
+    segment = on_path$index,
+    frac = on_path$frac,
+    previous = findInterval(t_new, t_sec)
   )
-
-  if (length(attr_cols) > 0L) {
-    # approx() needs at least two values (e.g. a column can be all NA for a
-    # track); with fewer, the interpolated values are NA
-    interpolate_values <- function(vals) {
-      if (sum(!is.na(vals)) < 2L) {
-        return(rep(NA_real_, n_new))
-      }
-      stats::approx(
-        x = t_sec,
-        y = vals,
-        xout = t_new,
-        method = "linear",
-        rule = 1L
-      )$y
-    }
-    attr_df <- lapply(stats::setNames(attr_cols, attr_cols), function(col) {
-      vals <- track[[col]]
-      if (inherits(vals, "units")) {
-        units::set_units(
-          interpolate_values(as.numeric(vals)),
-          units::deparse_unit(vals),
-          mode = "standard"
-        )
-      } else if (is.numeric(vals)) {
-        interpolate_values(vals)
-      } else {
-        # value of the last observation at or before each new time (a time
-        # equal to the last observation takes the value of that observation)
-        vals[findInterval(t_new, t_sec)]
-      }
-    })
-    base_df <- cbind(
-      base_df,
-      as.data.frame(attr_df, stringsAsFactors = FALSE, check.names = FALSE)
-    )
-  }
-
-  # keep the name of the geometry column of the input (added as a column and
-  # selected by name, as it could be the name of an argument of st_sf(), e.g.
-  # "crs")
-  base_df[[geom_col]] <- new_geom
-  sf::st_sf(base_df, sf_column_name = geom_col)
 }
 
 
-#' Compute segment lengths along a point track
+#' Resample an event-level column at the new times of each track
 #'
-#' Uses \code{\link[s2]{s2_distance}} for geographic CRS and Euclidean
-#' distance for projected or missing CRS.
-#'
-#' @param sf_obj  A sorted sf POINT object.
-#' @param has_crs Logical; does the object carry a CRS?
-#' @param crs     CRS object returned by \code{sf::st_crs}.
-#' @return Numeric vector of length \code{nrow(sf_obj) - 1}.
+#' @param vals      The values of the column for the located events, sorted by
+#'   track and time.
+#' @param t_sec     The times of those events, in seconds.
+#' @param events    A list with the indices of the events of each track.
+#' @param new_times A list with the new times of each track, in seconds.
+#' @param previous  For each new time (of all tracks), the index of the last
+#'   event of its track at or before it.
+#' @return The values at the new times: interpolated within each track for
+#'   numeric columns (keeping their units, if any), or else the value of the
+#'   last observation at or before each new time (a time equal to that of the
+#'   last observation takes the value of that observation).
 #' @noRd
-.path_lengths <- function(sf_obj, has_crs, crs) {
-  if (has_crs && .is_geographic(crs)) {
-    p1 <- s2::as_s2_geography(sf_obj[-nrow(sf_obj), ])
-    p2 <- s2::as_s2_geography(sf_obj[-1L, ])
-    as.numeric(s2::s2_distance(p1, p2))
+.resample_attribute <- function(vals, t_sec, events, new_times, previous) {
+  has_units <- inherits(vals, "units")
+  if (!has_units && !is.numeric(vals)) {
+    return(vals[previous])
+  }
+  y <- if (has_units) as.numeric(vals) else vals
+  known <- !is.na(y)
+  new_vals <- unlist(lapply(seq_along(events), function(i) {
+    ev <- events[[i]]
+    # approx() needs at least two values (e.g. a column can be all NA for a
+    # track); with fewer, the interpolated values are NA
+    if (sum(known[ev]) < 2L) {
+      return(rep(NA_real_, length(new_times[[i]])))
+    }
+    stats::approx(
+      x = t_sec[ev],
+      y = y[ev],
+      xout = new_times[[i]],
+      method = "linear",
+      rule = 1L
+    )$y
+  }))
+  if (has_units) {
+    new_vals <- units::set_units(
+      new_vals,
+      units::deparse_unit(vals),
+      mode = "standard"
+    )
+  }
+  new_vals
+}
+
+
+#' Coordinates of the path along which tracks are interpolated
+#'
+#' Projected tracks are interpolated along the spherical path in WGS 84, so
+#' the positions of the points along the path have to be measured on that
+#' same path (fractions of the projected, Euclidean path differ from it).
+#'
+#' @param geometry An \code{sfc_POINT}, without empty points.
+#' @param crs      The CRS of \code{geometry}.
+#' @return A list with \code{xy}, a matrix of coordinates (longitude and
+#'   latitude, unless there is no CRS); \code{crs}, their CRS; and
+#'   \code{spherical}, whether they are longitude and latitude.
+#' @noRd
+.path_coords <- function(geometry, crs) {
+  spherical <- !is.na(crs)
+  if (spherical && !.is_geographic(crs)) {
+    crs <- sf::st_crs(4326L)
+    geometry <- sf::st_transform(geometry, crs)
+  }
+  xy <- if (length(geometry) > 0L) {
+    sf::st_coordinates(geometry)[, c("X", "Y"), drop = FALSE]
   } else {
-    xy <- sf::st_coordinates(sf_obj)
-    sqrt(diff(xy[, "X"])^2 + diff(xy[, "Y"])^2)
+    matrix(numeric(0), ncol = 2L)
+  }
+  list(xy = xy, crs = crs, spherical = spherical)
+}
+
+
+#' Compute segment lengths between consecutive points
+#'
+#' Uses \code{\link[s2]{s2_distance}} for longitude and latitude and Euclidean
+#' distance for coordinates without a CRS.
+#'
+#' @param xy        A matrix of coordinates.
+#' @param spherical Logical; are the coordinates longitude and latitude?
+#' @return Numeric vector of length \code{nrow(xy) - 1}.
+#' @noRd
+.path_lengths <- function(xy, spherical) {
+  if (spherical) {
+    points <- s2::s2_geog_point(xy[, 1L], xy[, 2L])
+    s2::s2_distance(points[-length(points)], points[-1L])
+  } else {
+    sqrt(diff(xy[, 1L])^2 + diff(xy[, 2L])^2)
   }
 }
 
@@ -478,43 +522,37 @@ tt_regular_time <- function(
 }
 
 
-#' Interpolate along the segments of a path in Euclidean space (no CRS)
+#' Interpolate along the segments of a path
 #'
-#' @param sf_obj  An sf POINT object with no CRS.
-#' @param on_path A list with the segments and fractions of the segments of
-#'   the points to interpolate, as returned by \code{.locate_on_path}.
-#' @return An \code{sfc_POINT} with \code{length(on_path$index)} points and no
-#'   CRS.
-#' @noRd
-.interpolate_no_crs <- function(sf_obj, on_path) {
-  xy <- sf::st_coordinates(sf_obj)[, c("X", "Y"), drop = FALSE]
-  from <- xy[on_path$index, , drop = FALSE]
-  to <- xy[on_path$index + 1L, , drop = FALSE]
-  new_xy <- from + on_path$frac * (to - from)
-  sf::st_cast(sf::st_sfc(sf::st_multipoint(new_xy)), "POINT")
-}
-
-
-#' Interpolate along the segments of a path using
-#' \code{s2::s2_interpolate_normalized}
+#' Follows great-circle arcs (with \code{s2::s2_interpolate_normalized}) for
+#' longitude and latitude, and straight lines for coordinates without a CRS.
 #'
-#' @param sf_obj  An sf POINT object with a geographic (lon/lat) CRS.
-#' @param on_path A list with the segments and fractions of the segments of
-#'   the points to interpolate, as returned by \code{.locate_on_path}.
-#' @param crs     The CRS to attach to the output \code{sfc}.
-#' @return An \code{sfc_POINT} with \code{length(on_path$index)} points.
+#' @param path    A path, as returned by \code{.path_coords}.
+#' @param segment The segment of the path of each point to interpolate
+#'   (segment \code{i} goes from point \code{i} to point \code{i + 1}).
+#' @param frac    The fraction of that segment covered at each point.
+#' @param crs     The CRS of the output.
+#' @return An \code{sfc_POINT} with \code{length(segment)} points.
 #' @noRd
-.interpolate_s2 <- function(sf_obj, on_path, crs) {
-  xy <- sf::st_coordinates(sf_obj)
+.interpolate_path <- function(path, segment, frac, crs) {
+  if (!path$spherical) {
+    from <- path$xy[segment, , drop = FALSE]
+    to <- path$xy[segment + 1L, , drop = FALSE]
+    new_xy <- from + frac * (to - from)
+    return(sf::st_cast(sf::st_sfc(sf::st_multipoint(new_xy)), "POINT"))
+  }
   # one line for each point to interpolate, along its segment of the path
-  ends <- c(rbind(on_path$index, on_path$index + 1L))
+  ends <- c(rbind(segment, segment + 1L))
   s2_lines <- s2::s2_make_line(
-    longitude = xy[ends, "X"],
-    latitude = xy[ends, "Y"],
-    feature_id = rep(seq_along(on_path$index), each = 2L)
+    longitude = path$xy[ends, 1L],
+    latitude = path$xy[ends, 2L],
+    feature_id = rep(seq_along(segment), each = 2L)
   )
-  pts <- s2::s2_interpolate_normalized(s2_lines, on_path$frac)
-  sf::st_as_sfc(pts, crs = crs)
+  points <- sf::st_as_sfc(
+    s2::s2_interpolate_normalized(s2_lines, frac),
+    crs = path$crs
+  )
+  if (path$crs == crs) points else sf::st_transform(points, crs)
 }
 
 
