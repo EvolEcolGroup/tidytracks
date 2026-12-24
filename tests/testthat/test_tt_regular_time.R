@@ -627,6 +627,30 @@ test_that("single-point track raises an error mentioning 'at least 2'", {
   )
 })
 
+test_that("a stationary track raises an error mentioning 'coincident'", {
+  x <- make_track(crs = 4326)
+  sf::st_geometry(x)[2:3] <- sf::st_geometry(x)[1]
+  expect_error(tt_regular_time(x, interval = s(50)), "coincident")
+})
+
+test_that("an object without events is returned without events", {
+  for (crs in list(NA, 4326, 32631)) {
+    out <- tt_regular_time(make_track(crs = crs)[0, ], interval = s(50))
+    expect_true(move2::mt_is_move2(out))
+    expect_identical(nrow(out), 0L)
+  }
+})
+
+test_that("tracks that end before the first snapped time are dropped", {
+  x <- rbind(
+    make_mv("short", x_off = 0, t_offsets = c(10, 20, 30)),
+    make_mv("long", x_off = 0, t_offsets = c(10, 20, 150))
+  )
+  out <- tt_regular_time(x, interval = s(100), snap_times = TRUE)
+  expect_identical(as.character(move2::mt_track_id(out)), "long")
+  expect_identical(move2::mt_track_data(out)$track_id, "long")
+})
+
 test_that("unsorted input timestamps are handled correctly", {
   track <- make_track(crs = NA)
   unsorted <- track[c(3, 1, 2), ]
