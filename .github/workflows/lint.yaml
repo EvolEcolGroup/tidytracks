@@ -30,7 +30,8 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
-          extra-packages: any::lintr
+          # tidyr is only suggested, but the linter needs it for two articles
+          extra-packages: any::lintr, any::tidyr
           needs: lint
 
       - name: Install tidytracks for object_usage_linter
