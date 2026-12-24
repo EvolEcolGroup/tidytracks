@@ -31,6 +31,11 @@
   longitudes and latitudes
 * the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
+* `tt_regular_time()` is much faster for many tracks (same results; e.g. 0.2
+  rather than 5.7 seconds for 200 projected tracks of 50 events), as it
+  transforms the locations of all tracks at once
+* `tt_regular_time()` keeps additional geometry columns (before, they were
+  dropped) and list columns (before, they gave an error)
 * new `render_animation()` renders an animation as `gganimate::animate()`
   does, but draws its frames on several cores (also on Windows) with a
   future plan (`future` is suggested; so are `gifski` and `magick`, the
