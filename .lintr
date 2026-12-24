@@ -16,6 +16,11 @@ exclusions: list(
     ),
     "R/PackedSpatRaster_list.R" = list( # class name derived from terra
       object_name_linter = Inf
+    ),
+    # the articles attach suggested packages (e.g. av) that the lint workflow
+    # does not install, which object_usage_linter needs; pkgdown runs them
+    "vignettes/articles" = list(
+      object_usage_linter = Inf
     )
   )
 encoding: "UTF-8"

@@ -9,7 +9,9 @@ animate_map(
   p,
   layer_to_animate = NULL,
   wake_length = 0.5,
-  label_format = "\%Y-\%m-\%d \%H:\%M:\%S"
+  label_format = NULL,
+  points = c("wake", "current"),
+  time_label = NULL
 )
 }
 \arguments{
@@ -28,10 +30,25 @@ of the fading trail as a proportion of the total animation length. Default
 is \code{0.5}. Set to \code{1} to disable fading entirely: all past positions are
 shown at full opacity (a permanently growing path or dot trail).}
 
-\item{label_format}{A character string specifying the
-\code{\link[base]{format.POSIXct}} format for the date-time label shown on
-each frame, in the time zone of the track times. Default is
-\code{"\%Y-\%m-\%d \%H:\%M:\%S"}.}
+\item{label_format}{The label of each frame, made from its time (or from
+the value of \code{time_label}): a function that takes the time of a frame
+and returns its label, a \link[base:format.POSIXct]{format()} string for
+date-times (in the time zone of the track times) and dates, or a
+\code{\link[=sprintf]{sprintf()}} format for numbers and text. Default is
+\code{"\%Y-\%m-\%d \%H:\%M:\%S"} for date-times, \code{"\%Y-\%m-\%d"} for dates, and the
+values as they are for \code{time_label}.}
+
+\item{points}{How the points of \code{geom_event_point()} are animated:
+\code{"wake"} (the default), the points leave a fading wake, as the paths do;
+\code{"current"}, only the current point of each track is shown, without a
+wake (at the head of the trail drawn by \code{geom_event_path()}, if the plot
+has one).}
+
+\item{time_label}{Optional. A column of the events, unquoted or as a
+string, whose values label the frames instead of their time (e.g.
+\code{"Month 1"}, \code{"Month 2"}): each frame takes the value of the latest time
+at or before it. It needs a single value for each time. The animation
+still steps over the time of the events.}
 }
 \value{
 A \code{gganim} object ready to pass to \code{gganimate::animate()}. The
@@ -55,6 +72,15 @@ all frames by gganimate. They are drawn once, for the first frame, and
 reused on the others, which makes rendering much faster with large layers
 such as a raster basemap.
 
+Other layers can change under the tracks over time, e.g. the extent of the
+sea ice each month: layers whose data have the time column of the
+animation (with dates or date-times), and rasters with a layer for each
+time drawn by \code{\link[=geom_spatraster_time]{geom_spatraster_time()}}. Each frame shows their rows (or
+raster layer) of the time closest to the time of the frame (as moveVis
+does), without a wake; each of their times is drawn once. Date each of
+them by the middle of the period it covers (e.g. the 15th of the month for
+monthly sea ice), so that it is shown during that period.
+
 The track data layer must be added to the \code{ggplot} with either
 \code{\link{geom_event_path}} or \code{\link{geom_event_point}}. The function
 detects which is present from the geometry type in the layer data and applies
@@ -71,13 +97,39 @@ Setting \code{wake_length = 1} is a special case for both layer types: all past
 positions are shown at full opacity with no fading, producing a permanently
 growing path or dot trail.
 
+With \code{points = "current"}, the points of \code{geom_event_point()} show only
+the current position of each track, without a wake, while the paths of
+\code{geom_event_path()} keep theirs. Adding both layers of the same tracks then
+draws each animal as a point at the head of its trail: for example, a big
+point coloured by track over a thin grey path, with \code{wake_length = 1} for
+the full trail (see the examples).
+
 All aesthetic choices (colour, size, linewidth, alpha, etc.) are set by the
 user in their \code{geom_event_path()} or \code{geom_event_point()} call.
 
+The animation always steps over the time of the events (the time column
+of the \code{move2} object), and each frame is labelled with its date and time.
+The label can be changed in two ways:
+
+\itemize{
+\item{\code{label_format}, a function that takes the time of the frame and
+returns its label, e.g. the days since a date:
+\code{function(t) paste("Day", floor(as.numeric(t - start, units = "days")))}
+(or a \link[base:format.POSIXct]{format()} string, e.g. \code{"\%B \%Y"}).}
+\item{\code{time_label}, a column of the events that holds the label of each
+time, e.g. made with \code{dplyr::mutate()}. Each frame takes the label of
+the latest time at or before it. The column only labels the frames:
+it must have the same value for all the events at the same time (e.g.
+the months since a date, not since each animal fledged).}
+}
+
 If your animation looks very jittery, with individuals not moving smoothly,
-it could be because the individuals do not have matching timestamps. Use
-\code{\link{tt_regular_time}} with \code{snap_times = TRUE} to ensure timestamps
-of all individuals match.
+it could be because timestamps are not regular or individuals do not have
+matching timestamps. \code{animate_map()} warns if within-track timestamps do not
+lie on a regular time grid, or if fewer than 75\% of timestamps where tracks
+overlap are shared between individuals. Use \code{\link{tt_regular_time}}
+with \code{snap_times = TRUE} to regularise timestamps and align them across
+concurrent tracks.
 
 Rendering with as many frames as time steps (\code{nframes = attr(result, "n_timesteps")}, with regular time steps) is also the fastest:
 each time step is then a frame of its own, and nothing needs tweening
@@ -96,6 +148,45 @@ map <- ggplot() +
 map_anim <- animate_map(p = map, wake_length = 1)
 # This is a gganim object
 class(map_anim)
+# each animal as a big point, at the head of a full thin grey trail
+map_trail <- ggplot() +
+  geom_event_path(data = example_tt, colour = "grey60", linewidth = 0.3) +
+  geom_event_point(data = example_tt, aes(colour = track_id), size = 4)
+trail_anim <- animate_map(map_trail, points = "current", wake_length = 1)
+# a layer that changes under the tracks: a square every half hour, with
+# the times in a column named as the time column of the tracks
+squares <- sf::st_sf(
+  date_time = as.POSIXct("2024-01-01 12:00", tz = "UTC") + c(0, 30, 60) * 60,
+  geometry = sf::st_sfc(
+    lapply(c(-4, 0, 4), function(x0) {
+      sf::st_polygon(list(cbind(
+        x0 + c(-1, 1, 1, -1, -1), c(-1, -1, 1, 1, -1)
+      )))
+    }),
+    crs = 4326
+  )
+)
+map_squares <- ggplot() +
+  geom_sf(data = squares, fill = "lightblue") +
+  geom_event_path(data = example_tt, aes(colour = track_id))
+squares_anim <- animate_map(map_squares)
+# frames labelled by the minutes since the start of tracking: from a
+# function of the time of each frame...
+start <- min(example_tt$date_time)
+minute_label <- function(t) {
+  paste("Minute", round(as.numeric(t - start, units = "mins")))
+}
+minute_anim <- animate_map(map, label_format = minute_label)
+# ...or from a column of the events, with a label for each time
+tracks <- dplyr::mutate(
+  example_tt,
+  minute = paste(
+    "Minute", round(as.numeric(date_time - start, units = "mins"))
+  )
+)
+map_minutes <- ggplot() +
+  geom_event_path(data = tracks, aes(colour = track_id))
+minute_anim <- animate_map(map_minutes, time_label = minute)
 \donttest{
 # Render the animation - this can take a while on real datasets
 gganimate::animate(

@@ -75,6 +75,8 @@ internally drops units before creating a \code{ggplot2} layer.
 
 Events without a location (empty points) are skipped, so that each step
 joins consecutive events with a location.
+
+Each step keeps the columns of the event it starts from.
 }
 \examples{
 library(ggplot2)

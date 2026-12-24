@@ -222,6 +222,28 @@ which is why ragg gave nothing here. `gganimate::animate()` (the first two
 animations of the article) still uses the Windows device unless given
 `type = "cairo"`.
 
+**Frames as BMP rather than PNG (19 Dec, Andrea asked): dropped.** Whole
+renders of the year-long animation (730 frames, 568x500) on one worker,
+split into drawing the frames into files (`render_animation()` with
+`file_renderer()`) and encoding them (`av::av_encode_video()`, as
+`gganimate::av_renderer()` does); laptopX1gen14, pinned to its 4
+performance cores, other sessions paused, 19 Dec 2026, commit `e56c81e`
+(installed), order png bmp bmp png png bmp after a warm-up. Medians
+(min-max) of 3 runs, indicative:
+
+| frames | drawing | encoding | total | frame files | video |
+|---|---|---|---|---|---|
+| PNG | 73.6 s (73.4-73.7) | 5.0 s (4.9-5.0) | 78.6 s (78.3-78.7) | 103 MB | 0.38 MB, 3 keyframes |
+| BMP | 70.6 s (70.5-70.8) | 2.1 s (1.9-2.1) | 72.7 s (72.6-72.8) | 622 MB | 15.5 MB, every frame a keyframe |
+
+The frames are pixel-identical; writing PNGs costs only ~4 ms of a ~100
+ms frame (4%). The faster encoding is not like for like: from BMP files,
+av gives x264 every frame as a keyframe (ffmpeg's BMP decoder marks them,
+and av passes it on; counted in the mp4's `stss` box), so the video is 40
+times larger. Also, gganimate's gifski renderer takes only PNG frames,
+and the frame files are 6 times larger (worse where an antivirus scans
+every file, as on Windows). Script: `animation_speed/bench_device.R`.
+
 Tests (`tests/testthat/test_render_animation.R`): the same frames as
 `gganimate::animate()` (paths, points, tweening, pauses with rewind); the
 defaults; the parts of gganimate's scene used (fails if gganimate changes
@@ -246,7 +268,15 @@ workers would load the installed tidytracks).
   is fine (Andrea, 19 Dec: they need only look similar), and a vector device
   (svg) would get a raster background: worth it only for raster devices,
   which are what gganimate's renderers use. Gain: at most ~20% (medium land
-  in the first animation), ~5% in the year-long one.
+  in the first animation), ~5% in the year-long one. With the layers that
+  change over time (`animation_options.md`), it would need one image per
+  window of time.
+- B skips the tween when the frames of all the rows, over all the tracks,
+  are every frame. A track with a gap in its steps (no event at a time when
+  other tracks have one) then has no row of its own on that frame, where
+  `transition_time()` would have tweened it across the gap. Frames need
+  only look similar (Andrea, 19 Dec), and the wake hides it for paths;
+  points would blink. Worth checking per track?
 
 - gganimate's own `shadow_wake()` has the same `.id` filter, so it drops
   the same wake rows with sf layers: worth reporting upstream?

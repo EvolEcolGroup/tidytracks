@@ -168,7 +168,9 @@ test_that("render_animation draws the same frames on two workers", {
     "the workers would not load the tidytracks being tested"
   )
   # a raster basemap (from tidyterra, whose layer keeps a terra raster, which
-  # cannot be copied to another R session), and a theme set in this session
+  # cannot be copied to another R session), a layer that changes over time
+  # (make_timed_squares() is in helper_animate.R), and a theme set in this
+  # session
   set.seed(1)
   basemap <- terra::rast(
     nrows = 20, ncols = 20, nlyrs = 3,
@@ -177,6 +179,7 @@ test_that("render_animation draws the same frames on two workers", {
   )
   map <- ggplot2::ggplot() +
     tidyterra::geom_spatraster_rgb(data = basemap) +
+    ggplot2::geom_sf(data = make_timed_squares(), fill = "white") +
     geom_event_path(
       data = tracks,
       ggplot2::aes(colour = .data$bird_id),

@@ -4,7 +4,9 @@ Updated 2026-12-01 (manica01); duplicated time stamps on 2026-12-04 and
 2026-12-07; the ISO 8601 section on 2026-12-03 and 2026-12-10; release 0.3.0
 on 2026-12-11, with the PRs merged since; r-universe and the website on
 2026-12-16 (laptopX1gen14); faster animations and fewer dependencies (PR
-#133) on 2026-12-19.
+#133) on 2026-12-19; PR #135, Lizzie's animation options and CRAN on the
+evening of 2026-12-19, and their CI that night; `animate_map()` timestamp
+warnings on 2026-12-21.
 tidytracks has no jobs in
 dramanica/claude_jobs: its work is tracked in its own GitHub issues, so the
 sections below are by line of work, not by job.
@@ -57,20 +59,47 @@ build. Readers who run the article with purrr 1.3.0 still get the error.
 **Next steps**
 - [ ] **P3** [decide] Stop using `basemaps` in the animations article, or wait for `slippymath`? Recommended: replace it if slippymath#17 is still open at the next release (`slippymath` has not changed since 2019). Either way, then drop the purrr pin. *Resolved by Lizzie's `433ab1b` (stored basemap, pin removed), once `speed_up_anim_article` is in `dev`.*
 
-## Faster animations and parallel rendering (one PR after #133)
+## Faster animations, parallel rendering and Lizzie's options (PR #135)
 
-**Status.** `animate_map()` animations render about twice as fast on one
-core, and `render_animation()` draws the frames on several cores, Windows
-included (futures): the article's year-long animation took 145 s, now 79 s
-on one core and 27 s on four (laptop, indicative). A wake bug (also on
-`dev`) is fixed. All on branch `render_animation`, which also has Lizzie's
-article commit and #134; it goes into `dev` as one PR after #133
-(Andrea). Tests pass; frames are byte-identical to gganimate's. Details in
-`dev_notes/animation_speed.md`.
+**Status.** PR #135 (`render_animation` into `dev`, 0.3.0.9004, Lizzie
+reviewing) makes `animate_map()` animations about twice as fast on one
+core, and adds `render_animation()`, which draws the frames on several
+cores, Windows included: the article's year-long animation went from 145 s
+to 27 s on four cores (laptop, indicative). Lizzie's three wishes are on
+`animation_options`, with a PR into `render_animation`, revised after her
+review: points at the heads of thin trails (`points = "current"`), labels
+from a column (`time_label`) or a function ("Day 3"), layers that
+change under the tracks, shown at the closest time as in moveVis (e.g.
+monthly sea ice; `geom_spatraster_time()` for rasters), and warnings when
+track timestamps are irregular or poorly shared across concurrent tracks
+(< 75% of overlapping timestamps). On Windows, frames
+are drawn with cairo (2.6 times faster than R's default device); both PRs
+pass R CMD check on all platforms. BMP frames were tried and dropped (4%
+faster to draw, but 40 times larger videos).
+Details in `animation_speed.md` and `animation_options.md`.
 
 **Next steps**
-- [ ] **P2** [claude] After #133 merges: merge `dev` into `render_animation` (bump to 0.3.0.9004; tidyterra becomes suggested), check, open the PR into `dev` with Lizzie as reviewer, close #134.
+- [x] **P2** [claude] After #133: merge `dev` into `render_animation`, open the PR into `dev` with Lizzie as reviewer, close #134. *Done: PR #135, 19 Dec.*
+- [ ] **P2** [review] Merge PR #135 (merge commit), then check that the website of `dev` builds without the purrr pin.
+- [ ] **P2** [review] Merge the PR of `animation_options` (Lizzie's options) into `render_animation`; if #135 is merged first, the PR goes to `dev` and needs a version bump.
 - [ ] **P3** [decide] Draw the static layers into one background image (at most ~20% faster with detailed land)?
+
+## CRAN submission (preparation, 19 Dec)
+
+**Status.** A CRAN check of `5e01e91` gives 0 errors and 0 warnings, only
+notes. win-builder took 727 s, over CRAN's limit of 10 minutes; seven fixes,
+mostly skipping the slowest tests on CRAN, are on the local branch
+`cran-fixes-2026-12-19` (pushed), and its second run took 558 s, with 1 NOTE (new
+submission, version, `Remotes`, move2utils). That leaves only ~40 s of
+margin, before `animation_options` adds tests. move2utils is named in
+`Additional_repositories`; our r-universe started building it at 22:07 on
+19 Dec, after win-builder looked. The version and the NEWS heading change
+when `dev` merges into `main` (Andrea).
+
+**Next steps**
+- [x] **P2** [decide] Push `cran-fixes-2026-12-19`, with `test_hr_tt_akde.R` skipped on CRAN? *Done: pushed 19 Dec, at Andrea's request.*
+- [ ] **P2** [claude] Once #135 is merged, open the PR of `cran-fixes-2026-12-19` into `dev` (version bump last), then run win-builder again.
+- [ ] **P2** [claude] Write `cran-comments.md`; drop `Remotes` once pak installs move2utils from r-universe; run R-hub once `rhub.yaml` is on `main`.
 
 ## Duplicated time stamps (PR #115, merged)
 

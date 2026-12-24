@@ -3,6 +3,108 @@
 Log of major activity, newest first. Never rewrite old entries: add a
 correction as a new entry.
 
+## 2026-12-21 (laptopX1gen14): `animate_map()` timestamp warnings on `animation_options`
+
+- **Lizzie's follow-up suggestion** (integrated into `animation_options`,
+  `6923efc`): `animate_map()` now warns if within-track timestamps do not
+  lie on a regular time grid (allowing integer-multiple gaps from
+  `max_time_lag` or dropped empty fixes), or if multiple tracks share
+  fewer than 75% of timestamps where tracks overlap, pointing to
+  `tt_regular_time(..., snap_times = TRUE)`.
+- `geom_event_point()` now also stamps `tidytracks_track_col`; both
+  failures emit a single combined warning.
+- **Checked:** new tests verified to fail before the change and pass
+  after (205 animation tests pass); verified on raw, snapped and unsnapped
+  wanderer, shag and buffalo datasets; 0 lints (`lint_package()`), 0
+  spelling issues, `devtools::check(vignettes = FALSE)` 0 errors, 0
+  warnings. Updated `animation_options.md`.
+
+## 2026-12-19 (laptopX1gen14): CI of #135 and #136; BMP frames dropped
+
+- **PR #135:** R CMD check passes on all five platforms, Windows included,
+  with png frames drawn by cairo there (`c3d6270`).
+- **PR #136:** the lint job failed: the article now defines a function, so
+  `object_usage_linter` loaded `av`, whose ffmpeg libraries the lint job
+  does not install. `.lintr` no longer runs that linter on
+  `vignettes/articles` (`e56c81e`); all checks now pass but codecov/patch.
+- **codecov/patch** fails on both PRs (88.8% and 94.2% of the new lines
+  covered, against targets of 95.1% and 94.8%); no ruleset requires it.
+- **BMP frames (Andrea asked):** 4% faster to draw, but av makes every
+  frame a keyframe, so the video is 40 times larger; dropped
+  (`animation_speed.md`, `animation_speed/bench_device.R`, `7541ba1`).
+- **win-builder, second run** (`8303711`, `cran-fixes-2026-12-19`): 558 s
+  (727 s before the fixes), 1 NOTE; move2utils was not yet on our
+  r-universe (its build started an hour after the check).
+- **Andrea:** push `cran-fixes-2026-12-19` (done, with `test_hr_tt_akde.R`
+  skipped on CRAN), and open its PR into `dev` once #135 is merged.
+
+## 2026-12-19 (laptopX1gen14): Windows renders 2.6 times faster with cairo
+
+- **Andrea:** the article's year-long animation took over 7 minutes on
+  Windows without futures (79 s here).
+- **Cause:** the default Windows `png()` device copies and blends the
+  whole plot region for each semi-transparent line (R's `devWindows.c`);
+  the wake is hundreds per frame. Andrea's timings per frame: 0.48 s
+  default, 0.18 s cairo, 0.28 s ragg.
+- **Decided (Andrea):** `render_animation()` uses `type = "cairo"` for png
+  on Windows unless a type is given (`c3d6270` on `render_animation`, PR
+  #135, after the bump, not force-pushed); merged into `animation_options`
+  (`ef3a557`). Details in `animation_speed.md`.
+- PR #136 (`animation_options` into `render_animation`) opened, Lizzie
+  reviewing.
+
+## 2026-12-19 (laptopX1gen14): the animation options after Lizzie's review
+
+- **Lizzie read the design** and asked: clearer names for the current
+  points; the time animated over is always the events' time, with a
+  column for labels only; teach label functions in the article; compare
+  rasters with moveVis.
+- **Decided (Andrea):** `points = c("wake", "current")` (Lizzie's option
+  1b) replaces `heads`; `time_label` replaces `time` (aligning the animals
+  on their own start is dropped); changing layers show the time closest to
+  each frame, as moveVis does (no fading).
+- **Commits** on `animation_options`: `50d20b1` (points), `228f44f`
+  (time_label), `70821bf` (closest time), `45618e8` (article: a column
+  `day_label` made with `day_no`, then a named function `label_by_day`,
+  Andrea's names). Each changed test fails on the code before the review.
+- `animation_options.md` rewritten (decisions, moveVis compared).
+
+## 2026-12-19 (laptopX1gen14): Lizzie's three animation options
+
+- **Branch `animation_options`** (from `render_animation` at `5e01e91`;
+  PR into `render_animation`): `animate_map(heads = TRUE)` (`709a4bc`),
+  `time =` and `label_format` as a function (`ceb2602`), layers that change
+  over time and `geom_spatraster_time()` (`f4c4840`), and an article
+  section, points leaving a trail labelled "Day n" (`a40377f`).
+- **Decided (Andrea):** a new argument for heads; both a `time` column and
+  a label function; any layer with the time column changes, plus a raster
+  helper; the branch name.
+- Tests for each (each fails without its change); frames looked at; the
+  article renders (58 s). Design in `animation_options.md`.
+
+## 2026-12-19 (laptopX1gen14): CRAN preparation (branch `cran-fixes-2026-12-19`, local)
+
+- **Andrea:** prepare for CRAN off the animation branch; the version and
+  NEWS heading wait for the merge into `main`.
+- **Checks** of `5e01e91` (`--as-cran`): 0 errors, 0 warnings, notes only
+  (new submission, `Remotes`, move2utils not on CRAN, Rd links to it).
+- **win-builder** (R-devel): 727 s, over CRAN's 10 minutes; tests 318 s.
+- **Fixes**, 7 commits on `cran-fixes-2026-12-19` (not pushed): the R-hub
+  workflow; `Additional_repositories`; no Rd links to move2utils; the
+  slowest tests skipped on CRAN; a `\donttest{}` example; codecov URL.
+- **r-universe:** move2utils added to `EvolEcolGroup/evolecolgroup.r-universe.dev`
+  (`b0b39d3`), at Andrea's request, until it is on CRAN.
+- A second win-builder run, of `8303711`, was sent (results by email).
+
+## 2026-12-19 (laptopX1gen14): PR #135, all the animation work into `dev`
+
+- After #133 merged: `dev` merged into `render_animation` (`504aff3`),
+  bumped to 0.3.0.9004 (`5e01e91`, last); R CMD check fixes (pkgload in a
+  test, gifski and magick suggested, WORDLIST, a global, an Rd link).
+- **PR #135** (`render_animation` into `dev`; Lizzie reviewing) carries
+  Lizzie's article commit, the faster `animate_map()` and
+  `render_animation()`; #134 closed with a link to it.
+
 ## 2026-12-19 (laptopX1gen14): six dependencies dropped (PR #133)
 
 - **Branch `trim_dependencies`** (worktree `~/git/tidytracks_trimdeps`),

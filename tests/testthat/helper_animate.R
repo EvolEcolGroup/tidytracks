@@ -40,3 +40,32 @@ make_points_map <- function(x) {
       size = 3
     )
 }
+
+# the points of the tracks at the heads of their paths (thin and grey), as
+# with animate_map(points = "current")
+make_trail_map <- function(x) {
+  ggplot2::ggplot() +
+    geom_event_path(data = x, colour = "grey60", linewidth = 0.3) +
+    geom_event_point(
+      data = x,
+      ggplot2::aes(colour = .data$bird_id),
+      size = 4
+    )
+}
+
+# a layer that changes over time: a square for each of the times 0, 30 and 60
+# minutes after the start of make_test_tracks(), in the column `date_time` of
+# the tracks
+make_timed_squares <- function(times = as.POSIXct("2023-01-01", tz = "UTC") +
+                                 c(0, 30, 60) * 60) {
+  squares <- lapply(seq_along(times) - 1, function(k) {
+    sf::st_polygon(list(rbind(
+      c(k, 0), c(k + 0.4, 0), c(k + 0.4, 0.4), c(k, 0.4), c(k, 0)
+    )))
+  })
+  sf::st_sf(
+    date_time = times,
+    square = letters[seq_along(times)],
+    geometry = sf::st_sfc(squares, crs = 4326)
+  )
+}
