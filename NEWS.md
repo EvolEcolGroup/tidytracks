@@ -1,3 +1,16 @@
+# tidytracks (development version)
+
+## New features and changes
+
+* `tt_regular_time()` is much faster for many tracks (same results; e.g. 0.2
+  rather than 5.7 seconds for 200 projected tracks of 50 events), as it
+  transforms the locations of all tracks at once
+
+## Bug fixes
+
+* `tt_regular_time()` keeps additional geometry columns (before, they were
+  dropped) and list columns (before, they gave an error)
+
 # tidytracks 0.3.0
 
 ## Breaking changes
