@@ -434,6 +434,67 @@ test_that("track ids keep their type", {
   }
 })
 
+test_that("tracks resampled together or one at a time are the same", {
+  # tracks of different lengths, with their events mixed up and some of them
+  # without a location
+  set.seed(1)
+  n <- c(a = 12, b = 5, c = 20)
+  id <- rep(names(n), n)
+  events <- data.frame(
+    track_id = id,
+    timestamp = as.POSIXct("2024-01-01", tz = "UTC") +
+      unlist(lapply(n, function(i) cumsum(runif(i, 50, 150)))),
+    lon = -3 + cumsum(rnorm(sum(n), sd = 0.01)),
+    lat = 55 + cumsum(rnorm(sum(n), sd = 0.01)),
+    value = rnorm(sum(n)),
+    label = paste0(id, sequence(n))
+  )
+  x <- move2::mt_as_move2(
+    sf::st_as_sf(events, coords = c("lon", "lat"), crs = 4326),
+    time_column = "timestamp",
+    track_id_column = "track_id"
+  )
+  geometry <- sf::st_geometry(x)
+  geometry[c(4, 20)] <- sf::st_point()
+  sf::st_geometry(x) <- geometry
+  x <- x[sample(nrow(x)), ]
+
+  # EPSG:27700 also has a different datum
+  inputs <- list(
+    x,
+    sf::st_transform(x, 32630),
+    sf::st_transform(x, 27700),
+    sf::st_set_crs(x, NA)
+  )
+  for (input in inputs) {
+    together <- tt_regular_time(input, interval = s(60), max_time_lag = s(140))
+    for (track in names(n)) {
+      alone <- tt_regular_time(
+        input[input$track_id == track, ],
+        interval = s(60),
+        max_time_lag = s(140)
+      )
+      from_all <- together[together$track_id == track, ]
+      expect_equal(from_all$timestamp, alone$timestamp)
+      expect_equal(from_all$value, alone$value)
+      expect_equal(from_all$label, alone$label)
+      expect_equal(sf::st_coordinates(from_all), sf::st_coordinates(alone))
+    }
+  }
+})
+
+test_that("list columns and additional geometry columns are resampled", {
+  x <- make_track(crs = 4326)
+  x$tags <- list("a", c("b", "c"), "d")
+  x$nest <- sf::st_sfc(lapply(1:3, function(i) sf::st_point(c(i, i))))
+  out <- tt_regular_time(x, interval = s(50))
+  # the preceding (or simultaneous) observation, as for non-numeric columns
+  previous <- c(1, 1, 2, 2, 3)
+  expect_identical(out$tags, x$tags[previous])
+  expect_equal(sf::st_coordinates(out$nest)[, "X"], previous)
+  expect_identical(attr(out, "sf_column"), "geometry")
+})
+
 test_that("each track has regular gaps after resampling", {
   out <- tt_regular_time(
     move2::mt_stack(
@@ -564,6 +625,30 @@ test_that("single-point track raises an error mentioning 'at least 2'", {
     tt_regular_time(make_track()[1L, ], interval = s(100)),
     "at least 2"
   )
+})
+
+test_that("a stationary track raises an error mentioning 'coincident'", {
+  x <- make_track(crs = 4326)
+  sf::st_geometry(x)[2:3] <- sf::st_geometry(x)[1]
+  expect_error(tt_regular_time(x, interval = s(50)), "coincident")
+})
+
+test_that("an object without events is returned without events", {
+  for (crs in list(NA, 4326, 32631)) {
+    out <- tt_regular_time(make_track(crs = crs)[0, ], interval = s(50))
+    expect_true(move2::mt_is_move2(out))
+    expect_identical(nrow(out), 0L)
+  }
+})
+
+test_that("tracks that end before the first snapped time are dropped", {
+  x <- rbind(
+    make_mv("short", x_off = 0, t_offsets = c(10, 20, 30)),
+    make_mv("long", x_off = 0, t_offsets = c(10, 20, 150))
+  )
+  out <- tt_regular_time(x, interval = s(100), snap_times = TRUE)
+  expect_identical(as.character(move2::mt_track_id(out)), "long")
+  expect_identical(move2::mt_track_data(out)$track_id, "long")
 })
 
 test_that("unsorted input timestamps are handled correctly", {
