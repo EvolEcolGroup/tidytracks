@@ -32,6 +32,13 @@
   (version 1.10.1 or later) also with longitudes and latitudes
 - the authors of the code adapted from gganimate and move2 are listed as
   copyright holders (`cph`) rather than contributors (`ctb`)
+- [`tt_regular_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_regular_time.md)
+  is much faster for many tracks (same results; e.g. 0.2 rather than 5.7
+  seconds for 200 projected tracks of 50 events), as it transforms the
+  locations of all tracks at once
+- [`tt_regular_time()`](https://evolecolgroup.github.io/tidytracks/dev/reference/tt_regular_time.md)
+  keeps additional geometry columns (before, they were dropped) and list
+  columns (before, they gave an error)
 
 ## tidytracks 0.3.0
 

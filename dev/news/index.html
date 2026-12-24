@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidytracks</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9003</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,10 @@
 <li>fix errors on a move2 object without events: <code><a href="../reference/event_azimuth.html">event_azimuth()</a></code>, <code><a href="../reference/track_duration.html">track_duration()</a></code> and <code><a href="../reference/track_tot_distance.html">track_tot_distance()</a></code> return empty vectors, the functions that need events ordered in time no longer say they are not, and <code><a href="../reference/track_summary_stats.html">track_summary_stats()</a></code> says that there are no events</li>
 <li>the documentation of <code><a href="../reference/event_flag_mcconnell.html">event_flag_mcconnell()</a></code> says that its flags are the same as those of <code><a href="https://trackage.github.io/trip/reference/speedfilter.html" class="external-link">trip::speedfilter()</a></code> (version 1.10.1 or later) also with longitudes and latitudes</li>
 <li>the authors of the code adapted from gganimate and move2 are listed as copyright holders (<code>cph</code>) rather than contributors (<code>ctb</code>)</li>
+<li>
+<code><a href="../reference/tt_regular_time.html">tt_regular_time()</a></code> is much faster for many tracks (same results; e.g. 0.2 rather than 5.7 seconds for 200 projected tracks of 50 events), as it transforms the locations of all tracks at once</li>
+<li>
+<code><a href="../reference/tt_regular_time.html">tt_regular_time()</a></code> keeps additional geometry columns (before, they were dropped) and list columns (before, they gave an error)</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="tidytracks-030">tidytracks 0.3.0<a class="anchor" aria-label="anchor" href="#tidytracks-030"></a></h2>
