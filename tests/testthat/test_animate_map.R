@@ -710,6 +710,17 @@ test_that("label_format formats the values of time_label", {
   )
 })
 
+test_that("label_format formats the text of time_label", {
+  labels <- frame_labels(
+    animate_map(
+      make_points_map(x_step),
+      time_label = step,
+      label_format = "<%s>"
+    )
+  )
+  expect_equal(labels, paste0("<Step ", 1:10, ">"))
+})
+
 test_that("tweened frames take the label of the latest time", {
   result <- animate_map(make_points_map(x_step), time_label = step)
   # the time steps are on frames 1, 3, ..., 19
@@ -877,6 +888,66 @@ test_that("a layer that changes over time can have dates", {
   expect_error(animate_map(map), "same kind as the time of the animation")
 })
 
+test_that("tracks with dates are labelled and matched with layers by date", {
+  days <- as.Date("2023-01-01") + 0:9
+  x_days <- x
+  x_days$date_time <- rep(days, 2)
+  # (the paths lack the final time step)
+  expect_equal(
+    frame_labels(animate_map(make_paths_map(x_days))),
+    format(days[1:9], "%Y-%m-%d")
+  )
+  expect_equal(
+    frame_labels(
+      animate_map(make_paths_map(x_days), label_format = "%d/%m/%Y")
+    ),
+    format(days[1:9], "%d/%m/%Y")
+  )
+  # squares on days 0, 3 and 6, given as dates or as date-times, are shown on
+  # the frames closest to their time
+  for (times in list(
+    days[c(1, 4, 7)],
+    as.POSIXct("2023-01-01 12:00", tz = "UTC") + c(0, 3, 6) * 86400
+  )) {
+    map <- ggplot2::ggplot() +
+      ggplot2::geom_sf(data = make_timed_squares(times)) +
+      geom_event_path(data = x_days, ggplot2::aes(colour = bird_id))
+    rows <- rows_per_frame(animate_map(map))
+    expect_equal(rows[, 1], rep(c(1L, 0L, 0L), c(2, 3, 4)))
+    expect_equal(rows[, 2], rep(c(0L, 1L, 0L), c(2, 3, 4)))
+    expect_equal(rows[, 3], rep(c(0L, 0L, 1L), c(2, 3, 4)))
+  }
+})
+
+test_that("tracks with numeric times are labelled and matched by number", {
+  x_number <- x
+  x_number$date_time <- rep(seq(0, 90, by = 10), 2)
+  expect_equal(
+    frame_labels(animate_map(make_paths_map(x_number))),
+    as.character(seq(0, 80, by = 10))
+  )
+  expect_equal(
+    frame_labels(
+      animate_map(make_paths_map(x_number), label_format = "Minute %.0f")
+    ),
+    paste("Minute", seq(0, 80, by = 10))
+  )
+  make_map <- function(times) {
+    ggplot2::ggplot() +
+      ggplot2::geom_sf(data = make_timed_squares(times)) +
+      geom_event_path(data = x_number, ggplot2::aes(colour = bird_id))
+  }
+  rows <- rows_per_frame(animate_map(make_map(c(0, 30, 60))))
+  expect_equal(rows[, 1], rep(c(1L, 0L, 0L), c(2, 3, 4)))
+  expect_equal(rows[, 2], rep(c(0L, 1L, 0L), c(2, 3, 4)))
+  expect_equal(rows[, 3], rep(c(0L, 0L, 1L), c(2, 3, 4)))
+  # dates do not go with numbers
+  expect_error(
+    animate_map(make_map(as.Date("2023-01-01") + 0:1)),
+    "same kind as the time of the animation"
+  )
+})
+
 test_that("point animation handles events without a location", {
   x_empty <- x
   sf::st_geometry(x_empty)[c(3, 14)] <- sf::st_point()
@@ -979,6 +1050,16 @@ test_that("animate_map combines both timestamp warnings into one", {
   expect_warning(
     animate_map(make_points_map(x_irreg_shared)),
     "^Track timestamps are not regular\\. .*snap_times = TRUE"
+  )
+})
+
+test_that("animate_map warns when all events of a track are simultaneous", {
+  # two events of track A, at the same time
+  x_same <- x[1:2, ]
+  x_same$date_time[2] <- x_same$date_time[1]
+  expect_warning(
+    animate_map(make_points_map(x_same)),
+    "Track timestamps are not regular"
   )
 })
 
